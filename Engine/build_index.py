@@ -101,6 +101,19 @@ def connect(path: Path) -> sqlite3.Connection:
     return con
 
 
+def finish(con: sqlite3.Connection) -> None:
+    """Give the WAL back, then close.
+
+    Work not yet committed is rolled back, as a plain close() would: commit what is worth keeping first.
+    The app keeps the index open, so closing alone leaves the WAL at its largest size (266 MB beside a
+    1.3 GB index).
+    """
+    con.rollback()
+    # Returns (busy, ...) instead of raising when the app is mid-query; the next update tries again.
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+    con.close()
+
+
 def page_range(book_id: int) -> tuple[int, int]:
     lo = book_id << PAGE_BITS
     return lo, lo | (MAX_PAGES - 1)
@@ -301,7 +314,7 @@ def build_fresh(inv: list, topics: dict, previous: Path | None) -> int:
     carry_vectors(con, previous)
     con.execute("INSERT INTO pages_fts(pages_fts) VALUES('optimize')")
     con.commit()
-    con.close()
+    finish(con)
     point_to(db)
     return changed
 
@@ -319,7 +332,7 @@ def main(full: bool = False) -> int:
     else:
         con = connect(db)
         changed = sync(con, inv, topics)
-        con.close()
+        finish(con)
         how = "updated"
     print(f"index {how}: {changed} books written in {time.time() - started:.1f}s", file=sys.stderr)
     return changed

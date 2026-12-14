@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 0.5.2.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
+**Version 0.6.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
 French and Ukrainian, following the system's language.
 
 ![Searching for "acanthus": 110 books with matches, each with the pages and passages where the word appears, and the chosen book's matching pages on the right.](documents/screenshots/search.png)
@@ -110,11 +110,15 @@ xcodebuild -scheme Zetesis -configuration Release -derivedDataPath build/dd buil
 xcodebuild test -scheme Zetesis -destination 'platform=macOS' -derivedDataPath build/dd -only-testing:ZetesisTests
 ```
 
-They are hostless and never open a window. The engine's tests:
+They are hostless and never open a window. `EngineIndexTests` builds a small index with the engine's own
+code (`EngineTests/fixture_index.py`), so they need Python 3.10 or later. The engine's tests:
 
 ```bash
 python3 EngineTests/test_engine.py
 ```
+
+`Scripts/pre-commit` runs ruff and the engine's tests (a few seconds) when a commit touches the engine.
+To use it: `ln -s ../../Scripts/pre-commit .git/hooks/pre-commit`.
 
 ## Release
 

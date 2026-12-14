@@ -233,18 +233,6 @@ def test_a_line_separator_inside_a_page_does_not_lose_the_page():
     assert ocr.helper_pages(out) == {1: "first\u2028second", 2: "next"}
 
 
-if __name__ == "__main__":
-    failed = 0
-    for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]:
-        try:
-            test()
-            print("ok  ", name)
-        except Exception as e:  # noqa: BLE001 — report every failing test, not only the first
-            failed += 1
-            print("FAIL", name, type(e).__name__, e)
-    sys.exit(1 if failed else 0)
-
-
 def _index_with_vectors(path: Path, stamps: dict) -> "sqlite3.Connection":
     """An index with one page per book, each page described by a vector."""
     import build_index
@@ -293,3 +281,33 @@ def test_filing_several_books_keeps_their_tags_and_drops_the_auto_mark():
     assert filed == {"a": {"topic": "New", "tags": ["x"]}, "b": {"topic": "New", "tags": []},
                      "c": {"topic": "Other", "tags": ["y"]}, "d": {"topic": "New", "tags": []}}
     assert topics["a"]["topic"] == "Old"
+
+def test_an_update_hands_back_the_wal_while_the_app_has_the_index_open():
+    # The app keeps the index open, so closing the engine's connection leaves the WAL at its peak
+    # size: 266 MB stayed beside a 1.3 GB index. finish() must shrink it to nothing.
+    import build_index
+    path = Path(tempfile.mkdtemp()) / "index.db"
+    _index_with_vectors(path, {1: "a"}).close()
+    app = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    app.execute("SELECT count(*) FROM books").fetchone()
+    con = build_index.connect(path)
+    for book in range(2, 40):
+        con.execute("INSERT INTO books(id, key) VALUES(?, ?)", (book, f"book{book}"))
+        build_index.insert_pages(con, book, [{"src": "pdf", "page": n, "text": "words " * 400} for n in range(20)])
+    con.commit()
+    build_index.finish(con)
+    assert Path(f"{path}-wal").stat().st_size == 0
+    app.close()
+
+
+
+if __name__ == "__main__":
+    failed = 0
+    for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]:
+        try:
+            test()
+            print("ok  ", name)
+        except Exception as e:  # noqa: BLE001 — report every failing test, not only the first
+            failed += 1
+            print("FAIL", name, type(e).__name__, e)
+    sys.exit(1 if failed else 0)

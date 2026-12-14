@@ -6,14 +6,18 @@ struct SQLiteError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-/// A read-only SQLite connection to the index. Used from one serial queue at a time (see SearchEngine);
-/// only `interrupt()` may be called from elsewhere, which SQLite allows.
+/// A connection to the index that never writes to it. Used from one serial queue at a time (see
+/// SearchEngine); only `interrupt()` may be called from elsewhere, which SQLite allows.
+///
+/// It is opened read-write with query_only on, not SQLITE_OPEN_READONLY: the index is in WAL mode, and
+/// a read-only connection cannot read it once the engine's SQLite has deleted the -wal and -shm files on
+/// closing (Homebrew's does; Apple's keeps them). A read-write one recreates them.
 final class SQLiteConnection: @unchecked Sendable {
     private let db: OpaquePointer
 
     init(readOnly path: URL) throws {
         var handle: OpaquePointer?
-        let flags = SQLITE_OPEN_READONLY | SQLITE_OPEN_NOMUTEX | SQLITE_OPEN_URI
+        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_NOMUTEX | SQLITE_OPEN_URI
         guard sqlite3_open_v2(path.path, &handle, flags, nil) == SQLITE_OK, let handle else {
             let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? String(localized: "could not be opened")
             sqlite3_close(handle)
@@ -21,6 +25,7 @@ final class SQLiteConnection: @unchecked Sendable {
         }
         db = handle
         sqlite3_busy_timeout(db, 2000)
+        guard sqlite3_exec(db, "PRAGMA query_only = ON", nil, nil, nil) == SQLITE_OK else { throw lastError() }
         try registerInflate()
     }
 

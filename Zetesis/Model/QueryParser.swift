@@ -17,6 +17,9 @@ enum QueryParser {
         var hasAlternatives = false
     }
 
+    /// Shorter prefixes are left out: one letter matches most of a library and takes a second to rank.
+    static let minimumPrefixLength = 2
+
     private static let token = try! NSRegularExpression(pattern: #""([^"]*)"?|(\S+)"#)
 
     static func ftsQuery(_ raw: String) -> String {
@@ -56,7 +59,7 @@ enum QueryParser {
                 }
                 let isPrefix = word.hasSuffix("*")
                 let text = word.replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "*", with: "")
-                guard hasWordCharacter(text) else { continue }
+                guard hasWordCharacter(text), !isPrefix || text.count >= minimumPrefixLength else { continue }
                 term = Term(text: text, isPrefix: isPrefix)
             } else {
                 continue
