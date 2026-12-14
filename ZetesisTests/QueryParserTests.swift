@@ -21,6 +21,12 @@ final class QueryParserTests: XCTestCase {
         XCTAssertEqual(QueryParser.highlightTerms("golden s*").map(\.text), ["golden"])
     }
 
+    /// A NOT whose term is left out must not exclude the word after it: "NOT a* cats" found nothing.
+    func testADroppedExclusionDoesNotPassToTheNextWord() {
+        XCTAssertEqual(QueryParser.ftsQuery("NOT a* cats"), #""cats""#)
+        XCTAssertEqual(QueryParser.ftsQuery(#"NOT "!" cats"#), #""cats""#)
+    }
+
     /// The index holds accent-folded text (Engine/textfold.py) because FTS5 keeps the Greek tonos;
     /// an unfolded query term would find nothing.
     func testGreekAccentsAreFoldedLikeTheIndex() {

@@ -43,7 +43,7 @@ enum QueryParser {
             var negative = nextNegative
             if let phrase = Range(match.range(at: 1), in: raw) {
                 let text = raw[phrase].trimmingCharacters(in: .whitespaces)
-                guard hasWordCharacter(text) else { continue }
+                guard hasWordCharacter(text) else { nextNegative = false; continue }
                 term = Term(text: text, isPrefix: false)
             } else if let wordRange = Range(match.range(at: 2), in: raw) {
                 var word = String(raw[wordRange])
@@ -59,7 +59,10 @@ enum QueryParser {
                 }
                 let isPrefix = word.hasSuffix("*")
                 let text = word.replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "*", with: "")
-                guard hasWordCharacter(text), !isPrefix || text.count >= minimumPrefixLength else { continue }
+                guard hasWordCharacter(text), !isPrefix || text.count >= minimumPrefixLength else {
+                    nextNegative = false  // a NOT whose term is left out ends with it
+                    continue
+                }
                 term = Term(text: text, isPrefix: isPrefix)
             } else {
                 continue

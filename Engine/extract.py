@@ -152,9 +152,18 @@ def is_fresh(out, srcs):
     if not out.exists():
         return False
     if not sig.exists():  # caches from before signatures existed: trust them once and record
-        sig.write_text(json.dumps(signature(srcs), ensure_ascii=False))
+        write_signature(sig, signature(srcs))
         return True
-    return json.loads(sig.read_text()) == signature(srcs)
+    try:
+        return json.loads(sig.read_text(encoding="utf-8")) == signature(srcs)
+    except (OSError, ValueError):  # cut short by a crash: read the book again
+        return False
+
+
+def write_signature(sig, value) -> None:
+    tmp = sig.with_suffix(".sigtmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(sig)
 
 
 def ocr_status(out) -> dict:
@@ -187,6 +196,7 @@ def extract_book(book):
     if is_fresh(out, srcs):
         return book["id"], "cached", None
     rows, errors, counts = [], [], {}
+    transient = False
     for s in srcs:
         handler = HANDLERS.get(s.suffix.lower())
         if handler is None:
@@ -199,11 +209,14 @@ def extract_book(book):
             else:
                 rows.extend(handler(s))
         except Exception as e:  # noqa: BLE001 — keep going; record which file failed and why
+            transient |= isinstance(e, (OSError, subprocess.TimeoutExpired))
             errors.append(f"{s.relative_to(ROOT)}: {type(e).__name__}: {e}")
     tmp = out.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     tmp.replace(out)
-    out.with_suffix(".sig").write_text(json.dumps(signature(srcs), ensure_ascii=False))
+    # A timeout, a missing tool or a read error may pass: a signature that matches nothing retries the book.
+    # A damaged file fails the same way every time, so it stays cached.
+    write_signature(out.with_suffix(".sig"), {"retry": errors} if transient else signature(srcs))
     # Books with a Markdown folder already carry recognised text (marker's); Vision would only compete with it.
     write_ocr_status(out, ocr_plan(srcs, counts) if not book["md"] else {"state": "none"})
     return book["id"], f"{len(rows)} pages", errors
@@ -239,19 +252,30 @@ def main():
     """Extract every stale book; returns how many were (re)extracted."""
     CACHE.mkdir(parents=True, exist_ok=True)
     inv = json.loads(INVENTORY.read_text())
-    changed = 0
     prune(inv)
     with open(DATA / "extract.log", "a", encoding="utf-8") as log, ThreadPoolExecutor(WORKERS) as pool:
         futures = [pool.submit(extract_book, b) for b in inv]
-        for n, f in enumerate(as_completed(futures), 1):
-            bid, status, errors = f.result()
-            log.writelines(f"ERROR book {bid}: {e}\n" for e in errors or [])
-            if status != "cached":
-                changed += 1
-                print(f"text: book {bid} ({status})", flush=True)
-            if n == len(inv):
-                print(f"{n}/{len(inv)} done", flush=True)
+        try:
+            changed = collect(futures, inv, log)
+        except BaseException:
+            # A stop (SIGTERM is SystemExit) must not wait for the rest of the library to be read.
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
         refresh_metadata(inv, pool)
+    return changed
+
+
+def collect(futures: list, inv: list, log) -> int:
+    """Waits for the extraction of every book, logging its errors; returns how many were (re)extracted."""
+    changed = 0
+    for n, f in enumerate(as_completed(futures), 1):
+        bid, status, errors = f.result()
+        log.writelines(f"ERROR book {bid}: {e}\n" for e in errors or [])
+        if status != "cached":
+            changed += 1
+            print(f"text: book {bid} ({status})", flush=True)
+        if n == len(inv):
+            print(f"{n}/{len(inv)} done", flush=True)
     return changed
 
 

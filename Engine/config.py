@@ -65,18 +65,31 @@ def current_db() -> Path | None:
     try:
         return APP_SUPPORT / json.loads(POINTER.read_text())["db"]
     except (OSError, ValueError, KeyError):
-        return None
+        # A lost pointer must not cost a rebuild from scratch: the newest index file is the one in use.
+        found = sorted(APP_SUPPORT.glob(f"{LIBRARY_ID}-*.db"))
+        return found[-1] if found else None
 
 
 def new_db_path() -> Path:
     if os.environ.get("ZETESIS_DB"):
-        return Path(os.environ["ZETESIS_DB"])
+        # Built beside the fixed path, then moved over it: the old file is where vectors are copied from.
+        return Path(os.environ["ZETESIS_DB"] + ".new")
     return APP_SUPPORT / f"{LIBRARY_ID}-{time.strftime('%Y%m%d-%H%M%S')}.db"
+
+
+def read_only(db: Path) -> str:
+    """An SQLite URI that opens db read-only, whatever characters its path holds (#, ?, %)."""
+    return db.resolve().as_uri() + "?mode=ro"
 
 
 def point_to(db: Path) -> None:
     """Make db the index in use and delete older ones (open readers keep their file until they close)."""
     if os.environ.get("ZETESIS_DB"):
+        target = Path(os.environ["ZETESIS_DB"])
+        if db != target:
+            for stale in (Path(f"{target}-wal"), Path(f"{target}-shm")):
+                stale.unlink(missing_ok=True)
+            db.replace(target)
         return
     tmp = POINTER.with_suffix(".tmp")
     tmp.write_text(json.dumps({"db": db.name, "library": str(ROOT)}, ensure_ascii=False))

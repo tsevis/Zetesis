@@ -21,6 +21,7 @@ import sqlite3
 import sys
 import time
 import zlib
+from contextlib import closing
 from pathlib import Path
 
 from config import (
@@ -33,6 +34,7 @@ from config import (
     current_db,
     new_db_path,
     point_to,
+    read_only,
 )
 from extract import cache_path
 from metadata import with_metadata
@@ -127,7 +129,10 @@ def dedupe(rows: list) -> list:
     hide that OCR text. EPUB/txt chapters are dropped when the PDF has at least half their text,
     since their numbers are chapters, not pages.
     """
-    pdf_len = {r["page"]: len(r["text"]) for r in rows if r["src"] == "pdf"}
+    # A DjVu copy of a book counts as its PDF when there is none, and is left out when there is one.
+    paged = "pdf" if any(r["src"] == "pdf" for r in rows) else "djvu"
+    rows = [r for r in rows if r["src"] != "djvu" or paged == "djvu"]
+    pdf_len = {r["page"]: len(r["text"]) for r in rows if r["src"] == paged}
     md_len: dict = {}
     for r in rows:
         if r["src"] == "md":
@@ -135,14 +140,14 @@ def dedupe(rows: list) -> list:
     covered = {p for p, n in md_len.items() if pdf_len.get(p, 0) >= max(PDF_TEXT_ENOUGH, n / 2)}
     chapters = sum(len(r["text"]) for r in rows if r["src"] in ("epub", "txt"))
     drop_chapters = chapters and sum(pdf_len.values()) >= chapters / 2
-    pdf = {r["page"]: dict(r, images=list(r.get("images", []))) for r in rows if r["src"] == "pdf"}
+    pdf = {r["page"]: dict(r, images=list(r.get("images", []))) for r in rows if r["src"] == paged}
     kept = []
     for r in rows:
         if r["src"] == "md" and r["page"] in covered:
             pdf[r["page"]]["images"].extend(r.get("images", []))
         elif r["src"] in ("epub", "txt") and drop_chapters:
             continue
-        elif r["src"] != "pdf":
+        elif r["src"] != paged:
             kept.append(r)
     return sorted(kept + list(pdf.values()), key=lambda r: (r["page"], r["src"]))
 
@@ -177,7 +182,7 @@ def load_pages(book: dict) -> list:
     cache = cache_path(book)
     if not cache.exists():
         return []
-    rows = dedupe([json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line])
+    rows = dedupe([json.loads(line) for line in cache.read_text(encoding="utf-8").split("\n") if line])
     if len(rows) > MAX_PAGES:
         print(f"{book['key']}: {len(rows)} pages, keeping the first {MAX_PAGES}", file=sys.stderr)
     return rows[:MAX_PAGES]
@@ -283,10 +288,14 @@ def carry_vectors(con: sqlite3.Connection, previous: Path | None) -> None:
 
 
 def current_version(path: Path | None) -> int:
+    """The schema version of an index file; 0 when there is none or it is damaged (it is then rebuilt)."""
     if path is None or not path.exists():
         return 0
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as con:
-        return con.execute("PRAGMA user_version").fetchone()[0]
+    try:
+        with closing(sqlite3.connect(read_only(path), uri=True)) as con:
+            return con.execute("PRAGMA user_version").fetchone()[0]
+    except sqlite3.DatabaseError:
+        return 0
 
 
 def previous_ids(path: Path | None) -> dict:
@@ -294,7 +303,7 @@ def previous_ids(path: Path | None) -> dict:
     if path is None or not path.exists():
         return {}
     try:
-        with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as con:
+        with closing(sqlite3.connect(read_only(path), uri=True)) as con:
             return {k: (i, a) for k, i, a in con.execute("SELECT key, id, added FROM books")}
     except sqlite3.Error:
         return {}

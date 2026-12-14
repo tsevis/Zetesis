@@ -2,6 +2,7 @@
 
 Run from the repository root:  python3 EngineTests/test_engine.py  (or with pytest)
 """
+import json
 import os
 import signal
 import sqlite3
@@ -231,6 +232,259 @@ def test_a_line_separator_inside_a_page_does_not_lose_the_page():
     # The helper leaves U+2028 unescaped in its JSON; only a newline ends one of its lines.
     out = '{"page": 1, "text": "first\u2028second"}\n{"page": 2, "text": "next"}\n'.encode()
     assert ocr.helper_pages(out) == {1: "first\u2028second", 2: "next"}
+
+
+def _book_in_temp_cache(name: str) -> dict:
+    """A one-file .txt book in the library, its cache in a fresh folder (restore extract.CACHE after)."""
+    extract.CACHE = Path(tempfile.mkdtemp())
+    (extract.ROOT / f"{name}.txt").write_text("words on a page", encoding="utf-8")
+    return {"id": 1, "key": name, "files": [f"{name}.txt"], "md": []}
+
+
+def test_a_cached_page_with_a_line_separator_is_read_back_whole():
+    # json.dumps leaves U+2028 unescaped; splitting the cache on it made json.loads fail and stopped every update.
+    import build_index
+    saved = extract.CACHE
+    try:
+        book = _book_in_temp_cache("separator")
+        extract.cache_path(book).write_text('{"src": "pdf", "page": 1, "text": "a b"}\n', encoding="utf-8")
+        assert [r["text"] for r in build_index.load_pages(book)] == ["a b"]
+        assert [r["text"] for r in ocr.cached_rows(book)] == ["a b"]
+    finally:
+        extract.CACHE = saved
+
+
+def test_a_book_that_failed_to_extract_is_tried_again():
+    # A timeout or a missing tool must not leave the book cached as empty for ever.
+    saved = extract.CACHE, dict(extract.HANDLERS)
+    try:
+        book = _book_in_temp_cache("flaky")
+        extract.HANDLERS[".txt"] = lambda s: (_ for _ in ()).throw(TimeoutError("pdftotext"))
+        assert extract.extract_book(book)[2]
+        extract.HANDLERS[".txt"] = saved[1][".txt"]
+        assert extract.extract_book(book)[1] != "cached"
+    finally:
+        extract.CACHE = saved[0]
+        extract.HANDLERS.clear()
+        extract.HANDLERS.update(saved[1])
+
+
+def test_a_damaged_signature_makes_the_book_be_read_again():
+    # A .sig cut short by a crash raised in every later update.
+    saved = extract.CACHE
+    try:
+        book = _book_in_temp_cache("damaged")
+        extract.extract_book(book)
+        extract.cache_path(book).with_suffix(".sig").write_text('[["damaged.txt", 1', encoding="utf-8")
+        assert extract.extract_book(book)[1] == "1 pages"
+    finally:
+        extract.CACHE = saved
+
+
+def test_a_book_the_server_times_out_on_does_not_stop_the_others():
+    # Books are described newest first: one that times out on every run would block every book after it.
+    import embed
+
+    class Alive:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def alive(self):
+            return True
+
+    def describe(con, server, book, stamp):
+        if book == 1:
+            raise TimeoutError("timed out")
+        described.append(book)
+
+    model = Path(tempfile.mkdtemp()) / "model.gguf"
+    model.write_bytes(b"")
+    names = ("stop_orphans", "current_db", "connect", "finish", "waiting", "describe_book", "Server",
+             "LLAMA_SERVER", "EMBED_MODEL")
+    saved = {n: getattr(embed, n) for n in names}
+    described = []
+    fakes = {"stop_orphans": lambda: None, "current_db": lambda: model, "connect": lambda db: None,
+             "finish": lambda con: None, "waiting": lambda con: [(1, "a"), (2, "b")], "describe_book": describe,
+             "Server": lambda *a: Alive(), "LLAMA_SERVER": "llama-server", "EMBED_MODEL": str(model)}
+    try:
+        for n, v in fakes.items():
+            setattr(embed, n, v)
+        embed.main(lambda: False)
+        assert described == [2]
+    finally:
+        for n, v in saved.items():
+            setattr(embed, n, v)
+
+
+def test_a_library_that_suddenly_looks_empty_keeps_its_inventory():
+    # An unmounted disk leaves an empty mount point; taking it at its word would drop every book's text and vectors.
+    import update
+    saved = update.INVENTORY, update.inventory.scan
+    update.INVENTORY = Path(tempfile.mkdtemp()) / "inventory.json"
+    update.INVENTORY.write_text('[{"id": 1, "key": "A Book", "files": ["A Book.pdf"], "md": []}]')
+    update.inventory.scan = list
+    try:
+        update.refresh_inventory()
+        raise AssertionError("an empty scan replaced a full inventory")
+    except update.LibraryUnreachable:
+        assert "A Book" in update.INVENTORY.read_text()
+    finally:
+        update.INVENTORY, update.inventory.scan = saved
+
+
+def test_a_library_that_loses_most_of_its_books_at_once_keeps_its_inventory():
+    # A sub-folder on a disk that is not mounted takes its books with it; a full rebuild accepts the loss.
+    import update
+    saved = update.INVENTORY, update.inventory.scan
+    books = [{"id": n, "key": f"Book {n}", "files": [f"Book {n}.pdf"], "md": []} for n in range(40)]
+    update.INVENTORY = Path(tempfile.mkdtemp()) / "inventory.json"
+    update.INVENTORY.write_text(json.dumps(books))
+    update.inventory.scan = lambda: books[:10]
+    try:
+        try:
+            update.refresh_inventory(full=False)
+            raise AssertionError("losing three books in four was taken at its word")
+        except update.LibraryUnreachable:
+            assert len(json.loads(update.INVENTORY.read_text())) == 40
+        update.refresh_inventory(full=True)
+        assert len(json.loads(update.INVENTORY.read_text())) == 10
+    finally:
+        update.INVENTORY, update.inventory.scan = saved
+
+
+def test_a_damaged_index_file_is_rebuilt_instead_of_stopping_every_update():
+    import build_index
+    path = Path(tempfile.mkdtemp()) / "index.db"
+    path.write_bytes(b"not a database" * 100)
+    assert build_index.current_version(path) != build_index.SCHEMA_VERSION
+
+
+def test_an_index_whose_pointer_was_lost_is_still_used():
+    # Without it, a full rebuild would describe every page again: hours of work.
+    import config
+    saved = config.APP_SUPPORT, config.POINTER
+    config.APP_SUPPORT = Path(tempfile.mkdtemp())
+    config.POINTER = config.APP_SUPPORT / "pointer.json"
+    try:
+        for stamp in ("20260101-000000", "20260301-000000"):
+            (config.APP_SUPPORT / f"{config.LIBRARY_ID}-{stamp}.db").write_bytes(b"")
+        assert config.current_db().name == f"{config.LIBRARY_ID}-20260301-000000.db"
+    finally:
+        config.APP_SUPPORT, config.POINTER = saved
+
+
+def test_an_index_in_a_folder_named_with_url_characters_opens():
+    import build_index
+    path = Path(tempfile.mkdtemp()) / "Books #1 ?50% off" / "index.db"
+    path.parent.mkdir()
+    con = sqlite3.connect(path)
+    con.execute("PRAGMA user_version = 7")
+    con.close()
+    assert build_index.current_version(path) == 7
+
+
+def test_a_rebuild_into_a_fixed_index_path_does_not_delete_the_index_it_copies_from():
+    import config
+    saved = os.environ.get("ZETESIS_DB")
+    os.environ["ZETESIS_DB"] = str(Path(tempfile.mkdtemp()) / "index.db")
+    try:
+        assert config.new_db_path() != config.current_db()
+        config.new_db_path().write_text("new")
+        config.point_to(config.new_db_path())
+        assert config.current_db().read_text() == "new"
+    finally:
+        if saved is None:
+            os.environ.pop("ZETESIS_DB")
+        else:
+            os.environ["ZETESIS_DB"] = saved
+
+
+def test_a_djvu_copy_of_a_book_is_not_indexed_twice():
+    import build_index
+    words = "words " * 200
+    both = build_index.dedupe([{"src": "pdf", "page": 1, "text": words}, {"src": "djvu", "page": 1, "text": words}])
+    assert [r["src"] for r in both] == ["pdf"]
+    djvu_and_epub = build_index.dedupe([{"src": "djvu", "page": 1, "text": words},
+                                        {"src": "epub", "page": 1, "text": words}])
+    assert [r["src"] for r in djvu_and_epub] == ["djvu"]
+
+
+def test_a_stopped_extraction_does_not_wait_for_every_queued_book():
+    # SIGTERM becomes SystemExit; the pool used to finish the whole library before letting go.
+    saved = extract.CACHE, extract.INVENTORY, extract.DATA, extract.extract_book
+    folder = Path(tempfile.mkdtemp())
+    extract.CACHE, extract.INVENTORY, extract.DATA = folder / "text", folder / "inventory.json", folder
+    extract.INVENTORY.write_text(json.dumps([{"id": n, "key": f"b{n}", "files": [], "md": []} for n in range(200)]))
+    started = []
+
+    def slow(book):
+        started.append(book["id"])
+        if book["id"] == 0:
+            raise SystemExit(143)
+        time.sleep(0.02)
+        return book["id"], "cached", None
+
+    extract.extract_book = slow
+    try:
+        extract.main()
+        raise AssertionError("the stop was lost")
+    except SystemExit:
+        time.sleep(0.2)
+        assert len(started) < 50
+    finally:
+        extract.CACHE, extract.INVENTORY, extract.DATA, extract.extract_book = saved
+
+
+def test_scanned_books_read_in_quick_succession_are_indexed_together():
+    # Each index pass reads every book's cache: one per recognised book made OCR of thousands quadratic.
+    import update
+    builds = []
+    saved = update.ocr.main, update.build_index.main
+    update.ocr.main = lambda should_stop, on_book: [on_book() for _ in range(10)] and 10
+    update.build_index.main = lambda full=False: builds.append(full) or 0
+    try:
+        update.recognise_scans(time.time())
+    finally:
+        update.ocr.main, update.build_index.main = saved
+    assert len(builds) == 2  # the first book at once, the rest at the end
+
+
+def test_a_failed_recognition_is_tried_again_later_but_not_for_ever():
+    # A helper killed by sleep or a timeout used to abandon the book's OCR for good.
+    saved = extract.CACHE
+    try:
+        book = _book_in_temp_cache("scan")
+        out = extract.cache_path(book)
+        out.write_text("", encoding="utf-8")
+        failed = {"state": "failed", "error": "timeout", "files": ["scan.pdf"], "share": 0.1}
+        cases = [(1, time.time() - 2 * ocr.RETRY_AFTER_S, True), (1, time.time(), False),
+                 (ocr.MAX_ATTEMPTS, time.time() - 2 * ocr.RETRY_AFTER_S, False)]
+        for attempts, at, retried in cases:
+            extract.write_ocr_status(out, dict(failed, attempts=attempts, at=at))
+            assert bool(ocr.pending([book], lambda: False)) == retried, (attempts, at)
+    finally:
+        extract.CACHE = saved
+
+
+def test_llama_server_is_stopped_when_its_start_is_interrupted():
+    import embed
+    server = embed.Server("llama-server", "model.gguf")
+    saved = embed.subprocess.Popen
+    embed.subprocess.Popen = lambda *a, **k: saved(["/bin/sleep", "30"])
+    saved_open = embed.urllib.request.urlopen
+    embed.urllib.request.urlopen = lambda *a, **k: (_ for _ in ()).throw(SystemExit(143))
+    try:
+        server.__enter__()
+        raise AssertionError("the stop was lost")
+    except SystemExit:
+        assert server.process.poll() is not None
+    finally:
+        embed.subprocess.Popen, embed.urllib.request.urlopen = saved, saved_open
+        if server.process and server.process.poll() is None:
+            server.process.kill()
 
 
 def _index_with_vectors(path: Path, stamps: dict) -> "sqlite3.Connection":

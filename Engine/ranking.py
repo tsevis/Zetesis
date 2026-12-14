@@ -18,13 +18,19 @@ def book_score(hits: int, pages: int, avg_pages: float) -> float:
     return hits * (K1 + 1) / (hits + norm)
 
 
-def ranked_books(con: sqlite3.Connection, query: str) -> list[tuple[int, int, float]]:
+def books_by_size(con: sqlite3.Connection) -> tuple[float, dict]:
+    """(average pages, {book_id: pages}): what ranked_books needs, to read once for many queries."""
+    avg = con.execute("SELECT avg(pages) FROM books").fetchone()[0] or 1.0
+    return avg, dict(con.execute("SELECT id, pages FROM books"))
+
+
+def ranked_books(con: sqlite3.Connection, query: str,
+                 sizes: tuple[float, dict] | None = None) -> list[tuple[int, int, float]]:
     """(book_id, matching pages, score) for every book with a match, best first."""
     hits = Counter(rowid >> PAGE_BITS for (rowid,) in
                    con.execute("SELECT rowid FROM pages_fts WHERE pages_fts MATCH ?", [query]))
     if not hits:
         return []
-    avg = con.execute("SELECT avg(pages) FROM books").fetchone()[0] or 1.0
-    pages = dict(con.execute("SELECT id, pages FROM books"))
+    avg, pages = sizes or books_by_size(con)
     scored = [(b, n, book_score(n, pages.get(b, 1), avg)) for b, n in hits.items()]
     return sorted(scored, key=lambda r: (-r[2], -r[1]))

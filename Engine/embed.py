@@ -20,6 +20,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+import zlib
 from array import array
 from collections.abc import Callable
 from pathlib import Path
@@ -74,16 +75,24 @@ class Server:
             # The key goes in the environment: arguments are visible to every user of the Mac in `ps`.
             env={**os.environ, "LLAMA_API_KEY": self.key},
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            self.wait_until_ready()
+        except BaseException:
+            # `with` calls __exit__ only once __enter__ returned: a stop during the start would orphan it.
+            self.__exit__()
+            raise
+        return self
+
+    def wait_until_ready(self) -> None:
         deadline = time.time() + START_TIMEOUT_S
         while time.time() < deadline:
             if self.process.poll() is not None:
                 raise ServerError(f"llama-server exited with code {self.process.returncode}")
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{self.port}/health", timeout=2)
-                return self
+                with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/health", timeout=2):
+                    return
             except (urllib.error.URLError, OSError):
                 time.sleep(0.5)
-        self.__exit__()
         raise ServerError(f"llama-server did not start within {START_TIMEOUT_S}s")
 
     def __exit__(self, *_: object) -> None:
@@ -168,7 +177,7 @@ def main(should_stop: Callable[[], bool]) -> None:
                 print(f"@meaning {done - 1} {len(books)}", flush=True)
                 try:
                     describe_book(con, server, book, stamp)
-                except (urllib.error.URLError, ServerError, ValueError, KeyError) as error:
+                except (OSError, ServerError, ValueError, KeyError, zlib.error) as error:  # OSError: URLError, timeouts, resets
                     if not server.alive():
                         raise ServerError(f"llama-server stopped while describing book {book}") from error
                     log.warning("search by meaning: book %d skipped: %s", book, error)

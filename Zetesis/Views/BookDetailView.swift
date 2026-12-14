@@ -55,7 +55,9 @@ struct BookDetailView: View {
             return
         }
         isLoading = true
-        pages = (try? await model.pages(of: book.id, limit: nil, engine: engine)) ?? []
+        let found = (try? await model.pages(of: book.id, limit: nil, engine: engine)) ?? []
+        guard !Task.isCancelled else { return }  // another book or search took over this view
+        pages = found
         isLoading = false
     }
 
@@ -107,10 +109,13 @@ struct BookHeader: View {
                 actions.padding(.top, 4)
             }
         }
-        .task(id: book.id) { cover = await Cover.image(for: book, library: model.library) }
+        .task(id: book.id) {
+            let image = await Cover.image(for: book, library: model.library)
+            if !Task.isCancelled { cover = image }
+        }
         .alert("New Topic", isPresented: $isNamingTopic) {
             TextField("Topic name", text: $newTopic)
-            Button("Set") { if !newTopic.isEmpty { model.setTopic(newTopic, for: book) } }
+            Button("Set") { model.setTopic(newTopic, for: book) }
             Button("Cancel", role: .cancel) {}
         }
     }

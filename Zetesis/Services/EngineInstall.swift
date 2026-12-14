@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// The Python engine, copied from the app bundle to Application Support so the LaunchAgent keeps a
 /// stable path when the app is moved or updated.
@@ -11,8 +12,21 @@ enum EngineInstall {
     private static let pythonCandidates = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
     private static let toolPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
-    /// Copies the bundled engine over the installed one and returns its folder.
+    /// The installed engine, once copied in this launch.
+    private static let installed = Mutex<URL?>(nil)
+
+    /// Copies the bundled engine over the installed one, once per launch, and returns its folder.
+    /// Serialised: two topic changes at once used to race on Engine.new and fail one of them.
     static func prepare() throws -> URL {
+        try installed.withLock { done in
+            if let done { return done }
+            let url = try install()
+            done = url
+            return url
+        }
+    }
+
+    private static func install() throws -> URL {
         guard let bundled = Bundle.main.url(forResource: "Engine", withExtension: nil) else {
             throw Missing(errorDescription: String(localized: "The indexing engine is missing from the app."))
         }
@@ -29,20 +43,45 @@ enum EngineInstall {
         return folder
     }
 
-    /// The first Python 3.10 or later found in the usual places.
+    /// The first Python 3.10 or later found in the usual places, looked for once per launch.
     static func python() throws -> URL {
+        try foundPython.withLock { found in
+            if let found { return found }
+            let url = try findPython()
+            found = url
+            return url
+        }
+    }
+
+    private static let foundPython = Mutex<URL?>(nil)
+    /// Apple's /usr/bin/python3 is a stub until the developer tools are installed: running it then
+    /// opens the tools' install dialog instead of answering.
+    private static let applePython = "/usr/bin/python3"
+
+    private static func findPython() throws -> URL {
         for path in pythonCandidates where FileManager.default.isExecutableFile(atPath: path) {
-            let check = Process()
-            check.executableURL = URL(filePath: path)
-            check.arguments = ["-c", "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"]
-            check.standardOutput = FileHandle.nullDevice
-            check.standardError = FileHandle.nullDevice
-            if (try? check.run()) != nil {
-                check.waitUntilExit()
-                if check.terminationStatus == 0 { return URL(filePath: path) }
+            if path == applePython && !developerToolsInstalled() { continue }
+            if exitStatus(path, ["-c", "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"]) == 0 {
+                return URL(filePath: path)
             }
         }
         throw Missing(errorDescription: String(localized: "Python 3.10 or later is needed (for example: brew install python)."))
+    }
+
+    /// `xcode-select -p` names the developer folder, and fails when there is none; it never asks to install.
+    private static func developerToolsInstalled() -> Bool {
+        exitStatus("/usr/bin/xcode-select", ["-p"]) == 0
+    }
+
+    private static func exitStatus(_ path: String, _ arguments: [String]) -> Int32? {
+        let check = Process()
+        check.executableURL = URL(filePath: path)
+        check.arguments = arguments
+        check.standardOutput = FileHandle.nullDevice
+        check.standardError = FileHandle.nullDevice
+        guard (try? check.run()) != nil else { return nil }
+        check.waitUntilExit()
+        return check.terminationStatus
     }
 
     static func environment(library: URL) -> [String: String] {

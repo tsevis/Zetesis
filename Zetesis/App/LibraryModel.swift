@@ -34,6 +34,8 @@ final class LibraryModel {
     private(set) var engine: SearchEngine?
     private(set) var booksByID: [Int64: Book] = [:]
     private(set) var booksByTitle: [Book] = []
+    /// Topics set by hand that the index has not caught up with yet.
+    @ObservationIgnored private var pendingTopics = PendingTopics()
     private(set) var topics: [(name: String, count: Int)] = []
     private(set) var lastUpdated: Date?
     private(set) var outcome: SearchOutcome = .empty
@@ -99,6 +101,12 @@ final class LibraryModel {
     var bookCount: Int { booksByID.count }
 
     func open(_ folder: URL) {
+        if folder != library {
+            // Nothing of the previous library may linger while the new one has no index yet.
+            pendingTopics = PendingTopics()
+            outcome = .empty
+            install([])
+        }
         library = folder
         LibraryLocation.library = folder
         declaredTopics = DeclaredTopics.load(for: folder)
@@ -180,12 +188,19 @@ final class LibraryModel {
             guard !Task.isCancelled else { return }
             do {
                 let result: SearchOutcome
+                var meaningError: String?
                 if let meaning {
                     let words = try await engine.search(text, books: booksByID, averagePages: averagePages)
-                    let vector = try await embedder.embed(text, with: meaning)
-                    guard !Task.isCancelled else { return }
-                    let near = try await engine.searchByMeaning(text, vector: vector, books: booksByID)
-                    result = Fusion.blend(words: words, meaning: near)
+                    do {
+                        let vector = try await embedder.embed(text, with: meaning)
+                        guard !Task.isCancelled else { return }
+                        let near = try await engine.searchByMeaning(text, vector: vector, books: booksByID)
+                        result = Fusion.blend(words: words, meaning: near)
+                    } catch let error where !(error is CancellationError) && !Task.isCancelled {
+                        // Meaning failed (llama-server would not start…): the words still found what they found.
+                        result = words
+                        meaningError = error.localizedDescription
+                    }
                 } else {
                     result = try await engine.search(text, books: booksByID, averagePages: averagePages)
                 }
@@ -193,10 +208,12 @@ final class LibraryModel {
                 bestPages = [:]
                 searchGeneration += 1
                 outcome = result
-                errorMessage = nil
+                errorMessage = meaningError
             } catch is CancellationError {
                 return
             } catch {
+                // URLSession reports a cancelled request as URLError.cancelled, not CancellationError.
+                guard !Task.isCancelled else { return }
                 errorMessage = error.localizedDescription
             }
             isSearching = false
@@ -256,7 +273,10 @@ final class LibraryModel {
         }
     }
 
-    private func install(_ books: [Book]) {
+    private func install(_ indexed: [Book]) {
+        let reloaded = pendingTopics.applied(to: indexed)
+        pendingTopics = reloaded.pending
+        let books = reloaded.books
         booksByID = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0) })
         booksByTitle = books.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)
@@ -264,6 +284,7 @@ final class LibraryModel {
         listTopics()
         let stillThere = selectedBookIDs.filter { booksByID[$0] != nil }
         if stillThere != selectedBookIDs { selectedBookIDs = stillThere }
+        outcome = outcome.with(books: booksByID)
     }
 
     private func listTopics() {
@@ -300,11 +321,14 @@ final class LibraryModel {
     }
 
     /// Files books under a topic by hand in one write, then lets the engine re-index them once.
-    func setTopic(_ topic: String, for books: [Book]) {
-        guard let library, !books.isEmpty else { return }
+    func setTopic(_ name: String, for books: [Book]) {
+        // Typed names are cleaned like the engine cleans them, and "history" files under an existing "History".
+        guard let library, !books.isEmpty, let cleaned = TopicList.cleaned(name) else { return }
+        let topic = TopicList.existing(cleaned, in: topics.map(\.name)) ?? cleaned
         Task {
             do {
                 try await TopicEditor.set(topic: topic, keys: books.map(\.key), library: library)
+                pendingTopics = pendingTopics.setting(topic, for: books.map(\.key))
                 // Shown at once; the engine's update then writes it to the index.
                 let moved = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0.with(topic: topic)) })
                 install(Array(booksByID.merging(moved) { _, new in new }.values))
