@@ -43,6 +43,9 @@ struct ReaderView: View {
                     PDFReader(url: LibraryLocation.url(pdf, in: library), page: page, terms: target.terms)
                 } else if let rowid = current ?? hits.first?.id {
                     TextPage(rowid: rowid, terms: target.terms)
+                } else if book.pages > 0 {
+                    // No PDF and no search (an EPUB opened from its header): its first indexed page.
+                    TextPage(rowid: PageID.range(of: book.id).lowerBound, terms: target.terms)
                 } else {
                     ContentUnavailableView("No file to read", systemImage: "doc.questionmark")
                 }

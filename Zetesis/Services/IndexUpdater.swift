@@ -140,6 +140,8 @@ final class IndexUpdater {
                 if p != .meaning { describing = nil }
             } else if line == "@busy" {
                 wasBusy = true
+            } else if line == "@unreachable" {
+                lastError = String(localized: "Most of the library’s books are missing (is a disk disconnected?). The index was left as it was; if they were removed on purpose, rebuild the index in Settings.")
             } else if line.hasPrefix("text: ") {
                 booksExtracted += 1
             } else if line.hasPrefix("@ocr-waiting "), let n = Int(line.dropFirst(13)) {

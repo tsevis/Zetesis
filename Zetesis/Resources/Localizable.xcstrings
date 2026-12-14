@@ -2368,6 +2368,40 @@
         }
       }
     },
+    "Most of the library’s books are missing (is a disk disconnected?). The index was left as it was; if they were removed on purpose, rebuild the index in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die meisten Bücher der Bibliothek fehlen (ist ein Laufwerk nicht verbunden?). Der Index wurde nicht verändert; wurden sie absichtlich entfernt, erstelle den Index in den Einstellungen neu."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Λείπουν τα περισσότερα βιβλία της βιβλιοθήκης (μήπως δεν είναι συνδεδεμένος κάποιος δίσκος;). Το ευρετήριο έμεινε όπως ήταν· αν αφαιρέθηκαν σκόπιμα, ξαναχτίσε το ευρετήριο από τις Ρυθμίσεις."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plupart des livres de la bibliothèque sont introuvables (un disque est-il déconnecté ?). L’index n’a pas été modifié ; s’ils ont été retirés volontairement, reconstruisez l’index dans les Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mancano quasi tutti i libri della biblioteca (un disco è scollegato?). L’indice è rimasto com’era; se sono stati tolti di proposito, ricostruisci l’indice nelle Impostazioni."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більшості книжок бібліотеки немає (можливо, диск від’єднано?). Індекс залишено без змін; якщо їх вилучено навмисно, перебудуйте індекс у Параметрах."
+          }
+        }
+      }
+    },
     "Move to Topic": {
       "localizations": {
         "de": {

@@ -34,6 +34,8 @@ final class LibraryModel {
     private(set) var engine: SearchEngine?
     private(set) var booksByID: [Int64: Book] = [:]
     private(set) var booksByTitle: [Book] = []
+    /// Topics set by hand that the index has not caught up with yet.
+    @ObservationIgnored private var pendingTopics = PendingTopics()
     private(set) var topics: [(name: String, count: Int)] = []
     private(set) var lastUpdated: Date?
     private(set) var outcome: SearchOutcome = .empty
@@ -99,6 +101,12 @@ final class LibraryModel {
     var bookCount: Int { booksByID.count }
 
     func open(_ folder: URL) {
+        if folder != library {
+            // Nothing of the previous library may linger while the new one has no index yet.
+            pendingTopics = PendingTopics()
+            outcome = .empty
+            install([])
+        }
         library = folder
         LibraryLocation.library = folder
         declaredTopics = DeclaredTopics.load(for: folder)
@@ -265,7 +273,10 @@ final class LibraryModel {
         }
     }
 
-    private func install(_ books: [Book]) {
+    private func install(_ indexed: [Book]) {
+        let reloaded = pendingTopics.applied(to: indexed)
+        pendingTopics = reloaded.pending
+        let books = reloaded.books
         booksByID = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0) })
         booksByTitle = books.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)
@@ -273,6 +284,7 @@ final class LibraryModel {
         listTopics()
         let stillThere = selectedBookIDs.filter { booksByID[$0] != nil }
         if stillThere != selectedBookIDs { selectedBookIDs = stillThere }
+        outcome = outcome.with(books: booksByID)
     }
 
     private func listTopics() {
@@ -316,6 +328,7 @@ final class LibraryModel {
         Task {
             do {
                 try await TopicEditor.set(topic: topic, keys: books.map(\.key), library: library)
+                pendingTopics = pendingTopics.setting(topic, for: books.map(\.key))
                 // Shown at once; the engine's update then writes it to the index.
                 let moved = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0.with(topic: topic)) })
                 install(Array(booksByID.merging(moved) { _, new in new }.values))
