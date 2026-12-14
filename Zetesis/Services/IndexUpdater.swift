@@ -82,51 +82,64 @@ final class IndexUpdater {
         describing = nil
         lastError = nil
         wasBusy = false
-        do {
-            let tools = try resolvedTools()
-            let process = Process()
-            process.executableURL = tools.python
-            process.arguments = [tools.engine.appending(path: "update.py").path] + (now ? ["--now"] : [])
-                + (full ? ["--full"] : [])
-            process.currentDirectoryURL = tools.engine
-            process.environment = EngineInstall.environment(library: library)
-            let output = Pipe()
-            process.standardOutput = output
-            process.standardError = FileHandle.nullDevice
-            let reader = output.fileHandleForReading
-            reader.readabilityHandler = { [weak self] handle in
-                let data = handle.availableData
-                guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
-                Task { @MainActor in self?.consume(text) }
+        Task {
+            do {
+                let tools = try await resolvedTools()
+                // Stopped (another library chosen, the app quitting) while the tools were being found.
+                guard !stopRequested else { return finished(status: 0) }
+                try launch(tools, library: library, now: now, full: full)
+            } catch {
+                isRunning = false
+                stopRequested = false
+                lastError = error.localizedDescription
             }
-            process.terminationHandler = { [weak self] finished in
-                reader.readabilityHandler = nil
-                let rest = String(data: reader.readDataToEndOfFile(), encoding: .utf8) ?? ""
-                let status = finished.terminationStatus
-                Task { @MainActor in
-                    self?.consume(rest)
-                    self?.finished(status: status)
-                }
-            }
-            try process.run()
-            self.process = process
-        } catch {
-            isRunning = false
-            lastError = error.localizedDescription
         }
     }
 
-    /// Asks the running engine to stop (SIGTERM); it ends the program it is waiting for and exits.
-    func stop() {
-        guard let process else { return }
-        stopRequested = true
-        process.terminate()
+    private func launch(_ tools: (engine: URL, python: URL), library: URL, now: Bool, full: Bool) throws {
+        let process = Process()
+        process.executableURL = tools.python
+        process.arguments = [tools.engine.appending(path: "update.py").path] + (now ? ["--now"] : [])
+            + (full ? ["--full"] : [])
+        process.currentDirectoryURL = tools.engine
+        process.environment = EngineInstall.environment(library: library)
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        let reader = output.fileHandleForReading
+        reader.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
+            Task { @MainActor in self?.consume(text) }
+        }
+        process.terminationHandler = { [weak self] finished in
+            reader.readabilityHandler = nil
+            let rest = String(data: reader.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            let status = finished.terminationStatus
+            Task { @MainActor in
+                self?.consume(rest)
+                self?.finished(status: status)
+            }
+        }
+        try process.run()
+        self.process = process
     }
 
-    /// The engine is copied and Python located once per launch.
-    private func resolvedTools() throws -> (engine: URL, python: URL) {
+    /// Asks the running engine to stop (SIGTERM); it ends the program it is waiting for and exits.
+    /// A run still finding its tools is stopped before it starts the engine.
+    func stop() {
+        guard isRunning else { return }
+        stopRequested = true
+        process?.terminate()
+    }
+
+    /// The engine is copied and Python located once per launch, off the main thread: both start
+    /// processes and wait for them.
+    private func resolvedTools() async throws -> (engine: URL, python: URL) {
         if let tools { return tools }
-        let resolved = (engine: try EngineInstall.prepare(), python: try EngineInstall.python())
+        let resolved = try await Task.detached(priority: .utility) {
+            (engine: try EngineInstall.prepare(), python: try EngineInstall.python())
+        }.value
         tools = resolved
         return resolved
     }
