@@ -62,7 +62,13 @@ targets:
     type: bundle.unit-test
     platform: macOS
     # Hostless: the model sources are compiled into the bundle so a test run never opens a window.
-    sources: [ZetesisTests, Zetesis/Model]
+    # SearchEngine and its SQLite reader too, for EngineIndexTests (an index the engine wrote, read by the app).
+    sources:
+      - ZetesisTests
+      - Zetesis/Model
+      - Zetesis/Services/SearchEngine.swift
+      - Zetesis/Services/SQLite.swift
+      - Zetesis/Services/VectorStore.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

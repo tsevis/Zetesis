@@ -1,0 +1,83 @@
+import XCTest
+
+/// The app reads an index that another program writes: the Python engine. These tests build one with
+/// the engine's own code (EngineTests/fixture_index.py) and read it through SearchEngine, so a change to
+/// the engine's schema, compression, page numbering or accent folding that the app cannot follow fails
+/// here, not silently in the app.
+final class EngineIndexTests: XCTestCase {
+    private static let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    private static let pythonCandidates = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+
+    private var folder: URL!
+    private var engine: SearchEngine!
+    private var books: [Int64: Book] = [:]
+
+    override func setUp() async throws {
+        folder = FileManager.default.temporaryDirectory.appending(path: "zetesis-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let database = folder.appending(path: "index.db")
+        try Self.buildFixture(at: database, library: folder)
+        engine = try SearchEngine(databaseURL: database, vectors: VectorStore())
+        books = Dictionary(uniqueKeysWithValues: try await engine.loadBooks().map { ($0.id, $0) })
+    }
+
+    override func tearDown() {
+        engine = nil
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    func testBooksKeepTheirTitlesAndPageCounts() {
+        XCTAssertEqual(books[1]?.title, "The Orders")
+        XCTAssertEqual(books[1]?.pages, 3)
+        XCTAssertEqual(books[2]?.author, "Γομπρίχ")
+    }
+
+    func testAWordFindsItsBookAndCountsItsPages() async throws {
+        let outcome = try await engine.search("acanthus", books: books, averagePages: 2)
+        XCTAssertEqual(outcome.hits.map(\.book.id), [1])
+        XCTAssertEqual(outcome.hits.first?.pages, 2)
+    }
+
+    func testGreekWithoutAccentsFindsTheAccentedText() async throws {
+        let outcome = try await engine.search("αρχιτεκτονικη", books: books, averagePages: 2)
+        XCTAssertEqual(outcome.hits.map(\.book.id), [2])
+    }
+
+    func testTheAuthorFindsTheBookByItsMetadata() async throws {
+        let outcome = try await engine.search("vitruvius", books: books, averagePages: 2)
+        XCTAssertEqual(outcome.titleMatches.map(\.id), [1])
+    }
+
+    func testPassagesNameTheirPagesAndMarkTheWord() async throws {
+        let outcome = try await engine.search("acanthus", books: books, averagePages: 2)
+        let pages = try await engine.allPages(book: 1, query: outcome.query)
+        XCTAssertEqual(pages.map(\.page), [2, 3])
+        XCTAssertEqual(pages.first?.snippet.parts.filter(\.isMatch).map(\.text), ["acanthus"])
+    }
+
+    func testPageTextComesBackAsTheEngineStoredIt() async throws {
+        let text = try await engine.pageText(rowid: PageID.range(of: 1).lowerBound + 1)
+        XCTAssertEqual(text, "The Corinthian capital is dressed with acanthus leaves.")
+    }
+
+    private static func buildFixture(at database: URL, library: URL) throws {
+        guard let python = pythonCandidates.first(where: FileManager.default.isExecutableFile(atPath:)) else {
+            throw NSError(domain: "EngineIndexTests", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey: "python3 is needed to build the index"])
+        }
+        let process = Process()
+        process.executableURL = URL(filePath: python)
+        process.arguments = [repository.appending(path: "EngineTests/fixture_index.py").path, database.path]
+        process.environment = ["ZETESIS_LIBRARY": library.path, "PYTHONDONTWRITEBYTECODE": "1",
+                               "HOME": NSHomeDirectory()]
+        let errors = Pipe()
+        process.standardError = errors
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            let message = String(data: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            throw NSError(domain: "fixture_index.py", code: Int(process.terminationStatus),
+                          userInfo: [NSLocalizedDescriptionKey: message])
+        }
+    }
+}

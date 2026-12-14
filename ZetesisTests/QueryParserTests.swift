@@ -12,6 +12,15 @@ final class QueryParserTests: XCTestCase {
         XCTAssertEqual(QueryParser.ftsQuery("-only"), "")
     }
 
+    /// A one-letter prefix matches most pages of a library (368k of 444k for a*) and takes a second to
+    /// rank: it narrows nothing, so it is left out of the query.
+    func testOneLetterPrefixesAreLeftOut() {
+        XCTAssertEqual(QueryParser.ftsQuery("a*"), "")
+        XCTAssertEqual(QueryParser.ftsQuery("golden s*"), #""golden""#)
+        XCTAssertEqual(QueryParser.ftsQuery("ab*"), #""ab"*"#)
+        XCTAssertEqual(QueryParser.highlightTerms("golden s*").map(\.text), ["golden"])
+    }
+
     /// The index holds accent-folded text (Engine/textfold.py) because FTS5 keeps the Greek tonos;
     /// an unfolded query term would find nothing.
     func testGreekAccentsAreFoldedLikeTheIndex() {

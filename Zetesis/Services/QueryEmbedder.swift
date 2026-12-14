@@ -81,8 +81,10 @@ actor QueryEmbedder {
         let process = Process()
         process.executableURL = tools.server
         process.arguments = ["-m", tools.model.path(percentEncoded: false), "--embedding", "--pooling", "cls",
-                             "--host", "127.0.0.1", "--port", String(port), "--api-key", key,
+                             "--host", "127.0.0.1", "--port", String(port),
                              "-c", context, "-b", context, "-ub", context, "-ngl", "99", "--alias", alias]
+        // The key goes in the environment: arguments are visible to every user of the Mac in `ps`.
+        process.environment = ProcessInfo.processInfo.environment.merging(["LLAMA_API_KEY": key]) { $1 }
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         try process.run()

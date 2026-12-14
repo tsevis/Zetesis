@@ -90,10 +90,17 @@ enum VectorSearch {
     /// product, then each row's scale.
     private static func scores(of block: VectorBlock, query: [Float], dims: Int) -> [Float] {
         let rows = block.ids.count
-        var matrix = [Float](repeating: 0, count: rows * dims)
-        vDSP.convertElements(of: block.components, to: &matrix)
-        var products = [Float](repeating: 0, count: rows)
-        vDSP_mmul(matrix, 1, query, 1, &products, 1, vDSP_Length(rows), 1, vDSP_Length(dims))
+        // Converted into uninitialised memory: zero-filling the matrix first cost as much as the product.
+        let products = [Float](unsafeUninitializedCapacity: rows) { products, count in
+            withUnsafeTemporaryAllocation(of: Float.self, capacity: rows * dims) { matrix in
+                block.components.withUnsafeBufferPointer { components in
+                    vDSP_vflt8(components.baseAddress!, 1, matrix.baseAddress!, 1, vDSP_Length(rows * dims))
+                }
+                vDSP_mmul(matrix.baseAddress!, 1, query, 1, products.baseAddress!, 1,
+                          vDSP_Length(rows), 1, vDSP_Length(dims))
+            }
+            count = rows
+        }
         return vDSP.multiply(products, block.scales)
     }
 }

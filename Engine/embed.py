@@ -11,6 +11,7 @@ meaning as soon as it is done; the app picks up new vectors at its next search.
 """
 import json
 import logging
+import os
 import secrets
 import socket
 import sqlite3
@@ -23,7 +24,7 @@ from array import array
 from collections.abc import Callable
 from pathlib import Path
 
-from build_index import connect, page_range, unz
+from build_index import connect, finish, page_range, unz
 from config import EMBED_MODEL, LLAMA_SERVER, current_db
 
 MODEL_NAME = "bge-m3"
@@ -68,8 +69,10 @@ class Server:
     def __enter__(self) -> "Server":  # noqa: PYI034 (typing.Self needs Python 3.11; the engine runs on 3.10)
         self.process = subprocess.Popen(
             [self.binary, "-m", self.model, "--embedding", "--pooling", "cls", "--host", "127.0.0.1",
-             "--port", str(self.port), "--api-key", self.key, "-c", str(CONTEXT), "-np", str(SLOTS),
+             "--port", str(self.port), "-c", str(CONTEXT), "-np", str(SLOTS),
              "-b", "8192", "-ub", "8192", "-ngl", "99", "--alias", ALIAS],
+            # The key goes in the environment: arguments are visible to every user of the Mac in `ps`.
+            env={**os.environ, "LLAMA_API_KEY": self.key},
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.time() + START_TIMEOUT_S
         while time.time() < deadline:
@@ -176,4 +179,4 @@ def main(should_stop: Callable[[], bool]) -> None:
                         return
             print(f"@meaning {len(books)} {len(books)}", flush=True)
     finally:
-        con.close()
+        finish(con)
