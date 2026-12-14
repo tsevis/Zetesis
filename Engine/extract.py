@@ -252,19 +252,30 @@ def main():
     """Extract every stale book; returns how many were (re)extracted."""
     CACHE.mkdir(parents=True, exist_ok=True)
     inv = json.loads(INVENTORY.read_text())
-    changed = 0
     prune(inv)
     with open(DATA / "extract.log", "a", encoding="utf-8") as log, ThreadPoolExecutor(WORKERS) as pool:
         futures = [pool.submit(extract_book, b) for b in inv]
-        for n, f in enumerate(as_completed(futures), 1):
-            bid, status, errors = f.result()
-            log.writelines(f"ERROR book {bid}: {e}\n" for e in errors or [])
-            if status != "cached":
-                changed += 1
-                print(f"text: book {bid} ({status})", flush=True)
-            if n == len(inv):
-                print(f"{n}/{len(inv)} done", flush=True)
+        try:
+            changed = collect(futures, inv, log)
+        except BaseException:
+            # A stop (SIGTERM is SystemExit) must not wait for the rest of the library to be read.
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
         refresh_metadata(inv, pool)
+    return changed
+
+
+def collect(futures: list, inv: list, log) -> int:
+    """Waits for the extraction of every book, logging its errors; returns how many were (re)extracted."""
+    changed = 0
+    for n, f in enumerate(as_completed(futures), 1):
+        bid, status, errors = f.result()
+        log.writelines(f"ERROR book {bid}: {e}\n" for e in errors or [])
+        if status != "cached":
+            changed += 1
+            print(f"text: book {bid} ({status})", flush=True)
+        if n == len(inv):
+            print(f"{n}/{len(inv)} done", flush=True)
     return changed
 
 

@@ -38,6 +38,11 @@ from config import (
 )
 
 SETTLE_S = 90
+# More than this share of the books gone at once looks like a disk that is not mounted, not a clear-out.
+MAX_LOSS_SHARE = 0.5
+MAX_LOSS_UNCHECKED = 20  # a small library may lose a handful of books without being suspected
+# Recognised books are indexed at most this often, and once more at the end.
+OCR_INDEX_EVERY_S = 60
 POLL_S = 15
 MAX_WAIT_S = 3 * 3600
 MAX_ROUNDS = 5
@@ -87,16 +92,20 @@ def wait_until_quiet(settle: float) -> bool:
     return False
 
 
-class LibraryLooksEmpty(RuntimeError):
-    """The folder held books last time and none now: most likely a disk that is not mounted."""
+class LibraryUnreachable(RuntimeError):
+    """The folder held books last time and most are gone now: most likely a disk that is not mounted."""
 
 
-def refresh_inventory() -> bool:
-    """Rescan the folder; True when the set of books or their files changed."""
+def refresh_inventory(full: bool = False) -> bool:
+    """Rescan the folder; True when the set of books or their files changed.
+
+    A library that suddenly looks empty is never taken at its word. One that lost most of its books is
+    taken at its word only by a full rebuild, which the person asks for after clearing books out."""
     old = json.loads(INVENTORY.read_text()) if INVENTORY.exists() else []
     new = inventory.scan()
-    if old and not new:
-        raise LibraryLooksEmpty(f"no books found where there were {len(old)}; the index is left as it was")
+    lost = len(old) - len(new)
+    if old and (not new or (not full and lost > MAX_LOSS_UNCHECKED and lost > len(old) * MAX_LOSS_SHARE)):
+        raise LibraryUnreachable(f"{len(new)} books found where there were {len(old)}; the index is left as it was")
     tmp = INVENTORY.with_suffix(".tmp")
     tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
     tmp.replace(INVENTORY)
@@ -112,7 +121,7 @@ def phase(name: str) -> None:
 def one_round(full: bool) -> bool:
     """One pass; True if anything was re-indexed."""
     phase("inventory")
-    changed = refresh_inventory()
+    changed = refresh_inventory(full)
     phase("text")
     extracted = extract.main()
     if changed or extracted:
@@ -130,13 +139,27 @@ def one_round(full: bool) -> bool:
 def recognise_scans(since: float) -> bool:
     """Text recognition of scanned books, until done or the library changes; True if it was interrupted."""
     changed = lambda: last_change() >= since
+    indexed_at, waiting = 0.0, False
 
-    def book_done() -> None:
+    def index() -> None:
+        nonlocal indexed_at, waiting
         build_index.main(False)
+        indexed_at, waiting = time.time(), False
         print("@indexed", flush=True)
 
+    def book_done() -> None:
+        # The first book is searchable at once; after it, an index pass at most every OCR_INDEX_EVERY_S.
+        nonlocal waiting
+        waiting = True
+        if time.time() - indexed_at >= OCR_INDEX_EVERY_S:
+            index()
+
     phase("ocr")
-    ocr.main(changed, book_done)
+    try:
+        ocr.main(changed, book_done)
+    finally:
+        if waiting:
+            index()
     return changed()
 
 
@@ -190,8 +213,9 @@ def main() -> int:
             try:
                 did = one_round(full)
                 full = False
-            except LibraryLooksEmpty as e:
+            except LibraryUnreachable as e:
                 log.info("the library is not reachable (disk not connected?): %s", e)
+                print("@unreachable", flush=True)
                 return 0
             except Exception:
                 log.exception("the update failed")

@@ -29,9 +29,10 @@ from config import (
     TOPICS_LOCK,
     UNSORTED,
     current_db,
+    read_only,
 )
 from extract import cache_path
-from ranking import ranked_books
+from ranking import books_by_size, ranked_books
 from textfold import fold
 
 SAMPLE_PAGES = 40
@@ -74,9 +75,9 @@ def distinctive(con: sqlite3.Connection, words: Counter, total_pages: int) -> li
     return [w for _, w in sorted(scored, reverse=True)[:QUERY_WORDS]]
 
 
-def vote(con: sqlite3.Connection, terms: list, exclude: int | None = None) -> dict:
+def vote(con: sqlite3.Connection, terms: list, exclude: int | None = None, sizes: tuple | None = None) -> dict:
     query = " OR ".join(f'"{t}"' for t in terms)
-    ranked = [r for r in ranked_books(con, query) if r[0] != exclude][:NEIGHBOURS]
+    ranked = [r for r in ranked_books(con, query, sizes) if r[0] != exclude][:NEIGHBOURS]
     ids = [r[0] for r in ranked]
     info = {r[0]: (r[1], r[2]) for r in con.execute(
         f"SELECT id, topic, tags FROM books WHERE id IN ({','.join('?' * len(ids))})", ids)}
@@ -146,12 +147,14 @@ def classify(inventory: list, topics: dict, found: dict) -> dict:
     db = current_db()
     if not new or db is None or not db.exists():
         return {**result, **{b["key"]: from_subjects(b, found, unsorted_name) for b in new}}
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    con = sqlite3.connect(read_only(db), uri=True)
     con.execute("CREATE VIRTUAL TABLE temp.vocab USING fts5vocab(main, pages_fts, row)")
     total = con.execute("SELECT count(*) FROM pages").fetchone()[0] or 1
+    # Read once: thousands of new books used to read the whole book table once each.
+    sizes = books_by_size(con)
     for book in new:
         terms = distinctive(con, book_words(book), total)
-        voted = vote(con, terms) if terms else unsorted()
+        voted = vote(con, terms, sizes=sizes) if terms else unsorted()
         result[book["key"]] = voted if voted["topic"] != UNSORTED else from_subjects(book, found, unsorted_name)
     con.close()
     return result

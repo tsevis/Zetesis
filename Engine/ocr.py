@@ -15,6 +15,7 @@ import logging
 import re
 import shutil
 import subprocess
+import time
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
@@ -35,6 +36,10 @@ PAGE_TIMEOUT_S = 30
 # Checking for library changes walks the whole tree, so it is done only every so many books.
 STOP_CHECK_EVERY = 50
 INFO_TIMEOUT_S = 30
+# A book whose recognition failed (the Mac slept, the helper timed out) is tried again after a while,
+# up to MAX_ATTEMPTS times in all.
+RETRY_AFTER_S = 12 * 3600
+MAX_ATTEMPTS = 3
 GREEK = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]")
 LETTER = re.compile(r"[^\W\d_]")
 # Tesseract's models for Greek, for English (in Greek books) and for script detection.
@@ -171,14 +176,34 @@ def pending(inventory: list, should_stop: Callable[[], bool]) -> list:
             assessed += 1
             if assessed % STOP_CHECK_EVERY == 0 and should_stop():
                 break
-            try:
-                status = assess(book)
-            except Exception as e:  # noqa: BLE001 — one unreadable book must not stop the others
-                status = {"state": "failed", "error": f"{type(e).__name__}: {e}"}
+            status = assess_safely(book)
             write_ocr_status(out, status)
-        if status.get("state") == "pending":
+        elif retry_due(status) and not status.get("files") and out.exists():
+            # Failed before failures kept their files: look at the book again, counting the attempt.
+            status = {**assess_safely(book), "attempts": status.get("attempts", 1) + 1}
+            write_ocr_status(out, status)
+        if status.get("state") == "pending" or (retry_due(status) and status.get("files")):
             todo.append((status.get("share", 0), book, status["files"]))
     return [(book, files) for _, book, files in sorted(todo, key=lambda t: t[0])]
+
+
+def assess_safely(book: dict) -> dict:
+    try:
+        return assess(book)
+    except Exception as e:  # noqa: BLE001 — one unreadable book must not stop the others
+        return {"state": "failed", "error": f"{type(e).__name__}: {e}", "at": time.time()}
+
+
+def retry_due(status: dict) -> bool:
+    return (status.get("state") == "failed" and status.get("attempts", 1) < MAX_ATTEMPTS
+            and time.time() - status.get("at", 0) >= RETRY_AFTER_S)
+
+
+def failed(previous: dict, files: list, error: str) -> dict:
+    """The status of a failed attempt, keeping what a retry needs."""
+    attempts = previous.get("attempts", 0) + 1
+    return {"state": "failed", "error": error, "files": files, "share": previous.get("share", 0),
+            "attempts": attempts, "at": time.time()}
 
 
 def main(should_stop: Callable[[], bool], on_book: Callable[[], None]) -> int:
@@ -195,17 +220,18 @@ def main(should_stop: Callable[[], bool], on_book: Callable[[], None]) -> int:
         if should_stop():
             break
         print(f"@ocr {n} {len(todo)}", flush=True)
+        previous = ocr_status(cache_path(book))
         try:
             found, cut_short = read_book(files, args)
             write_rows(book, merged(cached_rows(book), found))
             if cut_short:
-                write_ocr_status(cache_path(book), {"state": "failed", "error": cut_short})
+                write_ocr_status(cache_path(book), failed(previous, files, cut_short))
                 log.info("text recognition failed: %s: %s", book["key"], cut_short)
             else:
                 write_ocr_status(cache_path(book), {"state": "done"})
                 log.info("text recognised: %s (%d pages)", book["key"], len(found))
         except Exception as e:  # noqa: BLE001 — record it and go on with the next book
-            write_ocr_status(cache_path(book), {"state": "failed", "error": f"{type(e).__name__}: {e}"})
+            write_ocr_status(cache_path(book), failed(previous, files, f"{type(e).__name__}: {e}"))
             log.info("text recognition failed: %s: %s", book["key"], e)
         done += 1
         on_book()
