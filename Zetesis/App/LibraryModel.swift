@@ -328,6 +328,8 @@ final class LibraryModel {
         Task {
             do {
                 try await TopicEditor.set(topic: topic, keys: books.map(\.key), library: library)
+                // The engine may have waited hours for its lock: these books may belong to a library left since.
+                guard self.library == library else { return }
                 pendingTopics = pendingTopics.setting(topic, for: books.map(\.key))
                 // Shown at once; the engine's update then writes it to the index.
                 let moved = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0.with(topic: topic)) })

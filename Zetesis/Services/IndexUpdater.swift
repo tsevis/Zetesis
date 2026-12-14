@@ -42,6 +42,8 @@ final class IndexUpdater {
     /// How long to wait before trying again when another update (the LaunchAgent's) holds the lock.
     /// That one may be recognising scanned books for hours, and it indexes new books itself.
     static let busyRetry: Duration = .seconds(300)
+    /// The engine's exit status when most of the library is missing (Engine/update.py, UNREACHABLE_EXIT).
+    static let unreachableExit: Int32 = 75
 
     private var process: Process?
     private var rerunWanted = false
@@ -153,8 +155,6 @@ final class IndexUpdater {
                 if p != .meaning { describing = nil }
             } else if line == "@busy" {
                 wasBusy = true
-            } else if line == "@unreachable" {
-                lastError = String(localized: "Most of the library’s books are missing (is a disk disconnected?). The index was left as it was; if they were removed on purpose, rebuild the index in Settings.")
             } else if line.hasPrefix("text: ") {
                 booksExtracted += 1
             } else if line.hasPrefix("@ocr-waiting "), let n = Int(line.dropFirst(13)) {
@@ -178,7 +178,9 @@ final class IndexUpdater {
         process = nil
         let wasStopped = stopRequested
         stopRequested = false
-        if status != 0 && !wasStopped {
+        if status == Self.unreachableExit {
+            lastError = String(localized: "Most of the library’s books are missing (is a disk disconnected?). The index was left as it was; if they were removed on purpose, rebuild the index in Settings.")
+        } else if status != 0 && !wasStopped {
             lastError = String(localized: "The update failed (code \(status)). Details: \(LibraryLocation.log.path)")
         }
         onFinish?()

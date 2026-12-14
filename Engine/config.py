@@ -12,8 +12,10 @@ for search by meaning with ZETESIS_LLAMA_SERVER (llama.cpp) and ZETESIS_EMBED_MO
 import hashlib
 import json
 import os
+import sqlite3
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 LEGACY_DATA_DIRNAME = "_SEARCH"
@@ -65,9 +67,18 @@ def current_db() -> Path | None:
     try:
         return APP_SUPPORT / json.loads(POINTER.read_text())["db"]
     except (OSError, ValueError, KeyError):
-        # A lost pointer must not cost a rebuild from scratch: the newest index file is the one in use.
-        found = sorted(APP_SUPPORT.glob(f"{LIBRARY_ID}-*.db"))
-        return found[-1] if found else None
+        # A lost pointer must not cost a rebuild from scratch: the newest finished index file is the one
+        # in use (a rebuild stopped half-way leaves a newer file whose version is still 0).
+        found = sorted(APP_SUPPORT.glob(f"{LIBRARY_ID}-*.db"), reverse=True)
+        return next((db for db in found if _schema_version(db) > 0), None)
+
+
+def _schema_version(db: Path) -> int:
+    try:
+        with closing(sqlite3.connect(read_only(db), uri=True)) as con:
+            return con.execute("PRAGMA user_version").fetchone()[0]
+    except sqlite3.Error:
+        return 0
 
 
 def new_db_path() -> Path:

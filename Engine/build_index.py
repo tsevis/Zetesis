@@ -28,6 +28,7 @@ from config import (
     APP_SUPPORT,
     INVENTORY,
     METADATA,
+    POINTER,
     ROOT,
     TOPICS,
     UNSORTED,
@@ -130,8 +131,10 @@ def dedupe(rows: list) -> list:
     since their numbers are chapters, not pages.
     """
     # A DjVu copy of a book counts as its PDF when there is none, and is left out when there is one.
-    paged = "pdf" if any(r["src"] == "pdf" for r in rows) else "djvu"
-    rows = [r for r in rows if r["src"] != "djvu" or paged == "djvu"]
+    # Whichever holds more text: a scanned PDF may have text only on its cover until it is recognised.
+    text = {src: sum(len(r["text"]) for r in rows if r["src"] == src) for src in ("pdf", "djvu")}
+    paged = "djvu" if text["djvu"] > text["pdf"] else "pdf"
+    rows = [r for r in rows if r["src"] != ("pdf" if paged == "djvu" else "djvu")]
     pdf_len = {r["page"]: len(r["text"]) for r in rows if r["src"] == paged}
     md_len: dict = {}
     for r in rows:
@@ -318,9 +321,10 @@ def build_fresh(inv: list, topics: dict, previous: Path | None) -> int:
         leftover.unlink(missing_ok=True)
     con = connect(db)
     con.executescript(SCHEMA)
-    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     changed = sync(con, inv, topics, keep)
     carry_vectors(con, previous)
+    # Set last: a rebuild stopped half-way leaves a file of version 0, never taken for an index.
+    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     con.execute("INSERT INTO pages_fts(pages_fts) VALUES('optimize')")
     con.commit()
     finish(con)
@@ -342,6 +346,8 @@ def main(full: bool = False) -> int:
         con = connect(db)
         changed = sync(con, inv, topics)
         finish(con)
+        if not POINTER.exists():  # the app finds the index only through it
+            point_to(db)
         how = "updated"
     print(f"index {how}: {changed} books written in {time.time() - started:.1f}s", file=sys.stderr)
     return changed
