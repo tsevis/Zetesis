@@ -21,6 +21,8 @@ from config import CACHE, DATA, INVENTORY, METADATA, ROOT
 
 PDF_TIMEOUT_S = 600
 WORKERS = 4
+# A book whose files could not be read for a reason that may pass is read this many times in all.
+MAX_ATTEMPTS = 3
 MD_CHUNK_CHARS = 3000
 MIN_PAGE_CHARS = 3
 TOOL_TIMEOUT_S = 300
@@ -154,10 +156,7 @@ def is_fresh(out, srcs):
     if not sig.exists():  # caches from before signatures existed: trust them once and record
         write_signature(sig, signature(srcs))
         return True
-    try:
-        return json.loads(sig.read_text(encoding="utf-8")) == signature(srcs)
-    except (OSError, ValueError):  # cut short by a crash: read the book again
-        return False
+    return read_signature(sig) == signature(srcs)  # None when cut short by a crash: read the book again
 
 
 def write_signature(sig, value) -> None:
@@ -211,15 +210,45 @@ def extract_book(book):
         except Exception as e:  # noqa: BLE001 — keep going; record which file failed and why
             transient |= isinstance(e, (OSError, subprocess.TimeoutExpired))
             errors.append(f"{s.relative_to(ROOT)}: {type(e).__name__}: {e}")
+    # A timeout, a missing tool or a read error may pass: a signature that matches nothing retries the book,
+    # MAX_ATTEMPTS times in all. A damaged file fails the same way every time, so it stays cached.
+    previous = read_signature(out.with_suffix(".sig"))
+    retrying = isinstance(previous, dict) and previous.get("of") == signature(srcs)
+    attempts = previous.get("attempts", 1) + 1 if retrying else 1
+    # Books with a Markdown folder already carry recognised text (marker's); Vision would only compete with it.
+    status = ocr_plan(srcs, counts) if not book["md"] else {"state": "none"}
+    if retrying and ocr_status(out).get("state") == "done":
+        # The same files as last time: the pages recognised since then still hold.
+        rows, status = with_recognised_pages(rows, cached(out)), {"state": "done"}
     tmp = out.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     tmp.replace(out)
-    # A timeout, a missing tool or a read error may pass: a signature that matches nothing retries the book.
-    # A damaged file fails the same way every time, so it stays cached.
-    write_signature(out.with_suffix(".sig"), {"retry": errors} if transient else signature(srcs))
-    # Books with a Markdown folder already carry recognised text (marker's); Vision would only compete with it.
-    write_ocr_status(out, ocr_plan(srcs, counts) if not book["md"] else {"state": "none"})
+    again = transient and attempts < MAX_ATTEMPTS
+    write_signature(out.with_suffix(".sig"),
+                    {"retry": errors, "attempts": attempts, "of": signature(srcs)} if again else signature(srcs))
+    write_ocr_status(out, status)
     return book["id"], f"{len(rows)} pages", errors
+
+
+def read_signature(sig):
+    try:
+        return json.loads(sig.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def cached(out) -> list:
+    try:
+        return [json.loads(line) for line in out.read_text(encoding="utf-8").split("\n") if line]
+    except (OSError, ValueError):
+        return []
+
+
+def with_recognised_pages(rows: list, old: list) -> list:
+    """rows with the PDF pages that are empty in them taken from old, where text recognition filled them."""
+    recognised = {r["page"]: r for r in old if r["src"] == "pdf" and len(r["text"].strip()) >= OCR_MIN_CHARS}
+    return [recognised.get(r["page"], r) if r["src"] == "pdf" and len(r["text"].strip()) < OCR_MIN_CHARS else r
+            for r in rows]
 
 
 def prune(inv):

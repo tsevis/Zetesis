@@ -106,18 +106,30 @@ final class SearchEngine: Sendable {
     func pages(ids: [Int64]) async throws -> [PageHit] {
         guard !ids.isEmpty else { return [] }
         let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
-        let sql = "SELECT id, page, src, images, substr(unz(z), 1, \(Self.openingChars * 2)) FROM pages WHERE id IN (\(marks))"
-        let found = try await run(on: readQueue) { [reader] in
-            var hits: [Int64: PageHit] = [:]
-            try reader.query(sql, ids.map { .int($0) }) { r in
+        let found = try await openings(where: "id IN (\(marks))", ids.map { .int($0) })
+        let byID = Dictionary(uniqueKeysWithValues: found.map { ($0.id, $0) })
+        return ids.compactMap { byID[$0] }
+    }
+
+    /// Every page of one book in order, each with its opening (capped at bookPageHitLimit).
+    func everyPage(of book: Int64) async throws -> [PageHit] {
+        let range = PageID.range(of: book)
+        return try await openings(where: "id BETWEEN ? AND ? ORDER BY id LIMIT ?",
+                                  [.int(range.lowerBound), .int(range.upperBound), .int(Int64(Self.bookPageHitLimit))])
+    }
+
+    private func openings(where condition: String, _ arguments: [SQLValue]) async throws -> [PageHit] {
+        let sql = "SELECT id, page, src, images, substr(unz(z), 1, \(Self.openingChars * 2)) FROM pages WHERE \(condition)"
+        return try await run(on: readQueue) { [reader] in
+            var hits: [PageHit] = []
+            try reader.query(sql, arguments) { r in
                 let opening = r.text(4).split(whereSeparator: \.isWhitespace).joined(separator: " ")
                 let passage = opening.count > Self.openingChars ? opening.prefix(Self.openingChars) + "…" : opening
-                hits[r.int(0)] = PageHit(id: r.int(0), page: Int(r.int(1)), source: r.text(2),
-                                         images: Self.strings(r.text(3)), snippet: Snippet(marked: passage))
+                hits.append(PageHit(id: r.int(0), page: Int(r.int(1)), source: r.text(2),
+                                    images: Self.strings(r.text(3)), snippet: Snippet(marked: passage)))
             }
             return hits
         }
-        return ids.compactMap { found[$0] }
     }
 
     private static func titleMatches(_ query: String, books: [Int64: Book], in db: SQLiteConnection) throws -> [Book] {

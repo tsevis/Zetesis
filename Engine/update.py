@@ -43,6 +43,9 @@ MAX_LOSS_SHARE = 0.5
 MAX_LOSS_UNCHECKED = 20  # a small library may lose a handful of books without being suspected
 # Recognised books are indexed at most this often, and once more at the end.
 OCR_INDEX_EVERY_S = 60
+# The exit status that tells the app most of the library is missing (EX_TEMPFAIL): a line printed just
+# before exiting can reach the app after it has seen the exit, an exit status cannot.
+UNREACHABLE_EXIT = 75
 POLL_S = 15
 MAX_WAIT_S = 3 * 3600
 MAX_ROUNDS = 5
@@ -99,12 +102,13 @@ class LibraryUnreachable(RuntimeError):
 def refresh_inventory(full: bool = False) -> bool:
     """Rescan the folder; True when the set of books or their files changed.
 
-    A library that suddenly looks empty is never taken at its word. One that lost most of its books is
-    taken at its word only by a full rebuild, which the person asks for after clearing books out."""
+    A library that suddenly looks empty or lost most of its books is taken at its word only by a full
+    rebuild, which the person asks for after clearing books out; otherwise it is most likely a disk
+    that is not mounted."""
     old = json.loads(INVENTORY.read_text()) if INVENTORY.exists() else []
     new = inventory.scan()
     lost = len(old) - len(new)
-    if old and (not new or (not full and lost > MAX_LOSS_UNCHECKED and lost > len(old) * MAX_LOSS_SHARE)):
+    if old and not full and (not new or (lost > MAX_LOSS_UNCHECKED and lost > len(old) * MAX_LOSS_SHARE)):
         raise LibraryUnreachable(f"{len(new)} books found where there were {len(old)}; the index is left as it was")
     tmp = INVENTORY.with_suffix(".tmp")
     tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
@@ -143,8 +147,9 @@ def recognise_scans(since: float) -> bool:
 
     def index() -> None:
         nonlocal indexed_at, waiting
+        waiting = False  # a failed pass is reported once, not run again
         build_index.main(False)
-        indexed_at, waiting = time.time(), False
+        indexed_at = time.time()
         print("@indexed", flush=True)
 
     def book_done() -> None:
@@ -155,11 +160,10 @@ def recognise_scans(since: float) -> bool:
             index()
 
     phase("ocr")
-    try:
-        ocr.main(changed, book_done)
-    finally:
-        if waiting:
-            index()
+    # Not in a finally: a stop must not wait for an index pass. The next run's index pass picks them up.
+    ocr.main(changed, book_done)
+    if waiting:
+        index()
     return changed()
 
 
@@ -215,8 +219,7 @@ def main() -> int:
                 full = False
             except LibraryUnreachable as e:
                 log.info("the library is not reachable (disk not connected?): %s", e)
-                print("@unreachable", flush=True)
-                return 0
+                return UNREACHABLE_EXIT
             except Exception:
                 log.exception("the update failed")
                 return 1

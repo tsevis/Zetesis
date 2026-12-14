@@ -55,6 +55,13 @@ final class EngineIndexTests: XCTestCase {
         XCTAssertEqual(pages.first?.snippet.parts.filter(\.isMatch).map(\.text), ["acanthus"])
     }
 
+    /// A book without a PDF opened with no search: the reader lists every page so it can be paged through.
+    func testEveryPageOfABookIsListedInOrderWithItsOpening() async throws {
+        let pages = try await engine.everyPage(of: 1)
+        XCTAssertEqual(pages.map(\.page), [1, 2, 3])
+        XCTAssertEqual(pages[1].snippet.parts.map(\.text).joined(), "The Corinthian capital is dressed with acanthus leaves.")
+    }
+
     func testPageTextComesBackAsTheEngineStoredIt() async throws {
         let text = try await engine.pageText(rowid: PageID.range(of: 1).lowerBound + 1)
         XCTAssertEqual(text, "The Corinthian capital is dressed with acanthus leaves.")

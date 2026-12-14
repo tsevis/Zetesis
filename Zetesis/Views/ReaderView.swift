@@ -8,6 +8,8 @@ struct ReaderView: View {
     @State private var hits: [PageHit] = []
     /// How many of `hits` contain the words; the rest are near the search in meaning.
     @State private var wordHits = 0
+    /// The sidebar lists every page of a book that has no PDF, opened without a search.
+    @State private var listsEveryPage = false
     @State private var current: PageHit.ID?
     @State private var page: Int
 
@@ -61,6 +63,12 @@ struct ReaderView: View {
         // Keyed on the index: a window restored at launch opens before the index does.
         .task(id: model.engine?.databaseURL) {
             guard let engine = model.engine else { return }
+            if target.query.isEmpty && target.nearest == nil && book?.mainPDF == nil {
+                hits = (try? await engine.everyPage(of: target.bookID)) ?? []
+                wordHits = 0
+                listsEveryPage = true
+                return
+            }
             // Pages with the words first, then the pages nearest in meaning that are not among them.
             let words = target.query.isEmpty ? []
                 : (try? await engine.allPages(book: target.bookID, query: target.query)) ?? []
@@ -73,7 +81,7 @@ struct ReaderView: View {
 
     private var subtitle: String {
         let nearest = hits.count - wordHits
-        if hits.isEmpty { return String(localized: "p. \(page)") }
+        if hits.isEmpty || listsEveryPage { return String(localized: "p. \(page)") }
         if nearest == 0 { return String(localized: "Pages with matches: \(wordHits) · p. \(page)") }
         if wordHits == 0 { return String(localized: "Nearest pages by meaning: \(nearest) · p. \(page)") }
         return String(localized: "Pages with matches: \(wordHits) · nearest by meaning: \(nearest) · p. \(page)")

@@ -362,18 +362,48 @@ def test_a_damaged_index_file_is_rebuilt_instead_of_stopping_every_update():
     assert build_index.current_version(path) != build_index.SCHEMA_VERSION
 
 
+def _finished_index(path: Path, version: int) -> None:
+    con = sqlite3.connect(path)
+    con.execute(f"PRAGMA user_version = {version}")
+    con.close()
+
+
 def test_an_index_whose_pointer_was_lost_is_still_used():
-    # Without it, a full rebuild would describe every page again: hours of work.
+    # Without it, a full rebuild would describe every page again: hours of work. A rebuild that was
+    # stopped half-way leaves a newer file that is not an index yet.
+    import build_index
     import config
     saved = config.APP_SUPPORT, config.POINTER
     config.APP_SUPPORT = Path(tempfile.mkdtemp())
     config.POINTER = config.APP_SUPPORT / "pointer.json"
     try:
-        for stamp in ("20260101-000000", "20260301-000000"):
-            (config.APP_SUPPORT / f"{config.LIBRARY_ID}-{stamp}.db").write_bytes(b"")
+        for stamp, version in (("20260101-000000", build_index.SCHEMA_VERSION),
+                               ("20260301-000000", build_index.SCHEMA_VERSION), ("20260401-000000", 0)):
+            _finished_index(config.APP_SUPPORT / f"{config.LIBRARY_ID}-{stamp}.db", version)
         assert config.current_db().name == f"{config.LIBRARY_ID}-20260301-000000.db"
     finally:
         config.APP_SUPPORT, config.POINTER = saved
+
+
+def test_an_update_writes_back_a_lost_pointer():
+    # The app finds the index only through the pointer.
+    import build_index
+    import config
+    folder = Path(tempfile.mkdtemp())
+    names = ("METADATA", "INVENTORY", "TOPICS", "APP_SUPPORT")
+    saved = {n: getattr(build_index, n) for n in names}, config.APP_SUPPORT, config.POINTER
+    for n in names:
+        setattr(build_index, n, folder / n.lower())
+    build_index.INVENTORY.write_text("[]")
+    config.APP_SUPPORT, config.POINTER = folder, folder / "pointer.json"
+    try:
+        _index_with_vectors(folder / f"{config.LIBRARY_ID}-20260101-000000.db", {}).close()
+        build_index.main(False)
+        assert json.loads(config.POINTER.read_text())["db"] == f"{config.LIBRARY_ID}-20260101-000000.db"
+    finally:
+        for n, v in saved[0].items():
+            setattr(build_index, n, v)
+        config.APP_SUPPORT, config.POINTER = saved[1], saved[2]
 
 
 def test_an_index_in_a_folder_named_with_url_characters_opens():
@@ -485,6 +515,71 @@ def test_llama_server_is_stopped_when_its_start_is_interrupted():
         embed.subprocess.Popen, embed.urllib.request.urlopen = saved, saved_open
         if server.process and server.process.poll() is None:
             server.process.kill()
+
+
+def test_a_book_that_keeps_failing_is_tried_only_a_few_times():
+    # A .djvu beside a book while djvutxt is missing fails the same way on every run.
+    saved = extract.CACHE, dict(extract.HANDLERS)
+    try:
+        book = _book_in_temp_cache("stubborn")
+        extract.HANDLERS[".txt"] = lambda s: (_ for _ in ()).throw(FileNotFoundError("djvutxt"))
+        statuses = [extract.extract_book(book)[1] for _ in range(extract.MAX_ATTEMPTS + 2)]
+        assert statuses.count("cached") == 2, statuses
+    finally:
+        extract.CACHE = saved[0]
+        extract.HANDLERS.clear()
+        extract.HANDLERS.update(saved[1])
+
+
+def test_trying_a_book_again_keeps_its_recognised_pages():
+    # Hours of OCR must not be thrown away because another file of the book could not be read.
+    saved = extract.CACHE, dict(extract.HANDLERS)
+    try:
+        book = _book_in_temp_cache("scanned")
+        (extract.ROOT / "scanned.djvu").write_text("")
+        book = dict(book, files=["scanned.txt", "scanned.djvu"])
+        extract.HANDLERS[".txt"] = lambda s: [{"src": "pdf", "page": 1, "text": ""}]
+        extract.HANDLERS[".djvu"] = lambda s: (_ for _ in ()).throw(FileNotFoundError("djvutxt"))
+        extract.extract_book(book)
+        out = extract.cache_path(book)
+        out.write_text(json.dumps({"src": "pdf", "page": 1, "text": "recognised " * 20}) + "\n", encoding="utf-8")
+        extract.write_ocr_status(out, {"state": "done"})
+        extract.extract_book(book)
+        assert "recognised" in out.read_text(encoding="utf-8")
+        assert extract.ocr_status(out) == {"state": "done"}
+    finally:
+        extract.CACHE = saved[0]
+        extract.HANDLERS.clear()
+        extract.HANDLERS.update(saved[1])
+
+
+def test_a_pdf_with_text_only_on_its_cover_does_not_hide_the_djvu():
+    import build_index
+    words = "words " * 200
+    rows = build_index.dedupe([{"src": "pdf", "page": 1, "text": "Copyright 2001"}]
+                              + [{"src": "djvu", "page": p, "text": words} for p in (1, 2, 3)])
+    assert [r["src"] for r in rows] == ["djvu", "djvu", "djvu"]
+
+
+def test_an_index_pass_that_fails_during_recognition_is_not_run_again():
+    import update
+    builds = []
+
+    def broken(full=False):
+        builds.append(full)
+        raise RuntimeError("disk full")
+
+    saved = update.ocr.main, update.build_index.main
+    update.ocr.main = lambda should_stop, on_book: on_book()
+    update.build_index.main = broken
+    try:
+        update.recognise_scans(time.time())
+        raise AssertionError("the failure was hidden")
+    except RuntimeError as e:
+        assert str(e) == "disk full"
+    finally:
+        update.ocr.main, update.build_index.main = saved
+    assert len(builds) == 1
 
 
 def _index_with_vectors(path: Path, stamps: dict) -> "sqlite3.Connection":
