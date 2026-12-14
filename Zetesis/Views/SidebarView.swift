@@ -48,12 +48,15 @@ struct SidebarView: View {
         } message: {
             Text("To file books under it, drag them onto it from the list of books.")
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 IndexStatus()
                 TsevisMark()
             }
             .padding(10)
+            // Opaque, so topics scrolled under the status do not show through its text.
+            .background(.bar)
+            .overlay(alignment: .top) { Divider() }
         }
     }
 
