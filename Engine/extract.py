@@ -152,9 +152,18 @@ def is_fresh(out, srcs):
     if not out.exists():
         return False
     if not sig.exists():  # caches from before signatures existed: trust them once and record
-        sig.write_text(json.dumps(signature(srcs), ensure_ascii=False))
+        write_signature(sig, signature(srcs))
         return True
-    return json.loads(sig.read_text()) == signature(srcs)
+    try:
+        return json.loads(sig.read_text(encoding="utf-8")) == signature(srcs)
+    except (OSError, ValueError):  # cut short by a crash: read the book again
+        return False
+
+
+def write_signature(sig, value) -> None:
+    tmp = sig.with_suffix(".sigtmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(sig)
 
 
 def ocr_status(out) -> dict:
@@ -187,6 +196,7 @@ def extract_book(book):
     if is_fresh(out, srcs):
         return book["id"], "cached", None
     rows, errors, counts = [], [], {}
+    transient = False
     for s in srcs:
         handler = HANDLERS.get(s.suffix.lower())
         if handler is None:
@@ -199,11 +209,14 @@ def extract_book(book):
             else:
                 rows.extend(handler(s))
         except Exception as e:  # noqa: BLE001 — keep going; record which file failed and why
+            transient |= isinstance(e, (OSError, subprocess.TimeoutExpired))
             errors.append(f"{s.relative_to(ROOT)}: {type(e).__name__}: {e}")
     tmp = out.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     tmp.replace(out)
-    out.with_suffix(".sig").write_text(json.dumps(signature(srcs), ensure_ascii=False))
+    # A timeout, a missing tool or a read error may pass: a signature that matches nothing retries the book.
+    # A damaged file fails the same way every time, so it stays cached.
+    write_signature(out.with_suffix(".sig"), {"retry": errors} if transient else signature(srcs))
     # Books with a Markdown folder already carry recognised text (marker's); Vision would only compete with it.
     write_ocr_status(out, ocr_plan(srcs, counts) if not book["md"] else {"state": "none"})
     return book["id"], f"{len(rows)} pages", errors

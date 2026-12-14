@@ -233,6 +233,107 @@ def test_a_line_separator_inside_a_page_does_not_lose_the_page():
     assert ocr.helper_pages(out) == {1: "first\u2028second", 2: "next"}
 
 
+def _book_in_temp_cache(name: str) -> dict:
+    """A one-file .txt book in the library, its cache in a fresh folder (restore extract.CACHE after)."""
+    extract.CACHE = Path(tempfile.mkdtemp())
+    (extract.ROOT / f"{name}.txt").write_text("words on a page", encoding="utf-8")
+    return {"id": 1, "key": name, "files": [f"{name}.txt"], "md": []}
+
+
+def test_a_cached_page_with_a_line_separator_is_read_back_whole():
+    # json.dumps leaves U+2028 unescaped; splitting the cache on it made json.loads fail and stopped every update.
+    import build_index
+    saved = extract.CACHE
+    try:
+        book = _book_in_temp_cache("separator")
+        extract.cache_path(book).write_text('{"src": "pdf", "page": 1, "text": "a b"}\n', encoding="utf-8")
+        assert [r["text"] for r in build_index.load_pages(book)] == ["a b"]
+        assert [r["text"] for r in ocr.cached_rows(book)] == ["a b"]
+    finally:
+        extract.CACHE = saved
+
+
+def test_a_book_that_failed_to_extract_is_tried_again():
+    # A timeout or a missing tool must not leave the book cached as empty for ever.
+    saved = extract.CACHE, dict(extract.HANDLERS)
+    try:
+        book = _book_in_temp_cache("flaky")
+        extract.HANDLERS[".txt"] = lambda s: (_ for _ in ()).throw(TimeoutError("pdftotext"))
+        assert extract.extract_book(book)[2]
+        extract.HANDLERS[".txt"] = saved[1][".txt"]
+        assert extract.extract_book(book)[1] != "cached"
+    finally:
+        extract.CACHE = saved[0]
+        extract.HANDLERS.clear()
+        extract.HANDLERS.update(saved[1])
+
+
+def test_a_damaged_signature_makes_the_book_be_read_again():
+    # A .sig cut short by a crash raised in every later update.
+    saved = extract.CACHE
+    try:
+        book = _book_in_temp_cache("damaged")
+        extract.extract_book(book)
+        extract.cache_path(book).with_suffix(".sig").write_text('[["damaged.txt", 1', encoding="utf-8")
+        assert extract.extract_book(book)[1] == "1 pages"
+    finally:
+        extract.CACHE = saved
+
+
+def test_a_book_the_server_times_out_on_does_not_stop_the_others():
+    # Books are described newest first: one that times out on every run would block every book after it.
+    import embed
+
+    class Alive:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def alive(self):
+            return True
+
+    def describe(con, server, book, stamp):
+        if book == 1:
+            raise TimeoutError("timed out")
+        described.append(book)
+
+    model = Path(tempfile.mkdtemp()) / "model.gguf"
+    model.write_bytes(b"")
+    names = ("stop_orphans", "current_db", "connect", "finish", "waiting", "describe_book", "Server",
+             "LLAMA_SERVER", "EMBED_MODEL")
+    saved = {n: getattr(embed, n) for n in names}
+    described = []
+    fakes = {"stop_orphans": lambda: None, "current_db": lambda: model, "connect": lambda db: None,
+             "finish": lambda con: None, "waiting": lambda con: [(1, "a"), (2, "b")], "describe_book": describe,
+             "Server": lambda *a: Alive(), "LLAMA_SERVER": "llama-server", "EMBED_MODEL": str(model)}
+    try:
+        for n, v in fakes.items():
+            setattr(embed, n, v)
+        embed.main(lambda: False)
+        assert described == [2]
+    finally:
+        for n, v in saved.items():
+            setattr(embed, n, v)
+
+
+def test_a_library_that_suddenly_looks_empty_keeps_its_inventory():
+    # An unmounted disk leaves an empty mount point; taking it at its word would drop every book's text and vectors.
+    import update
+    saved = update.INVENTORY, update.inventory.scan
+    update.INVENTORY = Path(tempfile.mkdtemp()) / "inventory.json"
+    update.INVENTORY.write_text('[{"id": 1, "key": "A Book", "files": ["A Book.pdf"], "md": []}]')
+    update.inventory.scan = list
+    try:
+        update.refresh_inventory()
+        raise AssertionError("an empty scan replaced a full inventory")
+    except update.LibraryLooksEmpty:
+        assert "A Book" in update.INVENTORY.read_text()
+    finally:
+        update.INVENTORY, update.inventory.scan = saved
+
+
 def _index_with_vectors(path: Path, stamps: dict) -> "sqlite3.Connection":
     """An index with one page per book, each page described by a vector."""
     import build_index

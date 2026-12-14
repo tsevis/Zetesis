@@ -87,10 +87,16 @@ def wait_until_quiet(settle: float) -> bool:
     return False
 
 
+class LibraryLooksEmpty(RuntimeError):
+    """The folder held books last time and none now: most likely a disk that is not mounted."""
+
+
 def refresh_inventory() -> bool:
     """Rescan the folder; True when the set of books or their files changed."""
     old = json.loads(INVENTORY.read_text()) if INVENTORY.exists() else []
     new = inventory.scan()
+    if old and not new:
+        raise LibraryLooksEmpty(f"no books found where there were {len(old)}; the index is left as it was")
     tmp = INVENTORY.with_suffix(".tmp")
     tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
     tmp.replace(INVENTORY)
@@ -184,6 +190,9 @@ def main() -> int:
             try:
                 did = one_round(full)
                 full = False
+            except LibraryLooksEmpty as e:
+                log.info("the library is not reachable (disk not connected?): %s", e)
+                return 0
             except Exception:
                 log.exception("the update failed")
                 return 1

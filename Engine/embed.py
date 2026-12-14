@@ -20,6 +20,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+import zlib
 from array import array
 from collections.abc import Callable
 from pathlib import Path
@@ -168,7 +169,7 @@ def main(should_stop: Callable[[], bool]) -> None:
                 print(f"@meaning {done - 1} {len(books)}", flush=True)
                 try:
                     describe_book(con, server, book, stamp)
-                except (urllib.error.URLError, ServerError, ValueError, KeyError) as error:
+                except (OSError, ServerError, ValueError, KeyError, zlib.error) as error:  # OSError: URLError, timeouts, resets
                     if not server.alive():
                         raise ServerError(f"llama-server stopped while describing book {book}") from error
                     log.warning("search by meaning: book %d skipped: %s", book, error)

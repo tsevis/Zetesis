@@ -82,7 +82,7 @@ def runnable(todo: list, tesseract: str | None) -> tuple[list, int]:
 
 def cached_rows(book: dict) -> list:
     path = cache_path(book)
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]
 
 
 def assess(book: dict) -> dict:

@@ -177,7 +177,7 @@ def load_pages(book: dict) -> list:
     cache = cache_path(book)
     if not cache.exists():
         return []
-    rows = dedupe([json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line])
+    rows = dedupe([json.loads(line) for line in cache.read_text(encoding="utf-8").split("\n") if line])
     if len(rows) > MAX_PAGES:
         print(f"{book['key']}: {len(rows)} pages, keeping the first {MAX_PAGES}", file=sys.stderr)
     return rows[:MAX_PAGES]
