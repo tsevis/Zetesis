@@ -180,12 +180,19 @@ final class LibraryModel {
             guard !Task.isCancelled else { return }
             do {
                 let result: SearchOutcome
+                var meaningError: String?
                 if let meaning {
                     let words = try await engine.search(text, books: booksByID, averagePages: averagePages)
-                    let vector = try await embedder.embed(text, with: meaning)
-                    guard !Task.isCancelled else { return }
-                    let near = try await engine.searchByMeaning(text, vector: vector, books: booksByID)
-                    result = Fusion.blend(words: words, meaning: near)
+                    do {
+                        let vector = try await embedder.embed(text, with: meaning)
+                        guard !Task.isCancelled else { return }
+                        let near = try await engine.searchByMeaning(text, vector: vector, books: booksByID)
+                        result = Fusion.blend(words: words, meaning: near)
+                    } catch let error where !(error is CancellationError) && !Task.isCancelled {
+                        // Meaning failed (llama-server would not start…): the words still found what they found.
+                        result = words
+                        meaningError = error.localizedDescription
+                    }
                 } else {
                     result = try await engine.search(text, books: booksByID, averagePages: averagePages)
                 }
@@ -193,10 +200,12 @@ final class LibraryModel {
                 bestPages = [:]
                 searchGeneration += 1
                 outcome = result
-                errorMessage = nil
+                errorMessage = meaningError
             } catch is CancellationError {
                 return
             } catch {
+                // URLSession reports a cancelled request as URLError.cancelled, not CancellationError.
+                guard !Task.isCancelled else { return }
                 errorMessage = error.localizedDescription
             }
             isSearching = false
@@ -300,8 +309,10 @@ final class LibraryModel {
     }
 
     /// Files books under a topic by hand in one write, then lets the engine re-index them once.
-    func setTopic(_ topic: String, for books: [Book]) {
-        guard let library, !books.isEmpty else { return }
+    func setTopic(_ name: String, for books: [Book]) {
+        // Typed names are cleaned like the engine cleans them, and "history" files under an existing "History".
+        guard let library, !books.isEmpty, let cleaned = TopicList.cleaned(name) else { return }
+        let topic = TopicList.existing(cleaned, in: topics.map(\.name)) ?? cleaned
         Task {
             do {
                 try await TopicEditor.set(topic: topic, keys: books.map(\.key), library: library)

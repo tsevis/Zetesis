@@ -45,6 +45,8 @@ final class IndexUpdater {
 
     private var process: Process?
     private var rerunWanted = false
+    /// Set by stop(): the exit that follows was asked for, not a failure to report.
+    private var stopRequested = false
     private var wasBusy = false
     private var watcher: FolderWatcher?
     private var library: URL?
@@ -52,6 +54,8 @@ final class IndexUpdater {
     private var quitObserver: NSObjectProtocol?
 
     func start(library: URL) {
+        // Another library's run could go on for hours; the new library's run follows once it has stopped.
+        if let previous = self.library, previous != library { stop() }
         self.library = library
         // The engine is a separate process: without this it would go on recognising scans for hours
         // after the app quit, even with background updates switched off.
@@ -114,7 +118,9 @@ final class IndexUpdater {
 
     /// Asks the running engine to stop (SIGTERM); it ends the program it is waiting for and exits.
     func stop() {
-        process?.terminate()
+        guard let process else { return }
+        stopRequested = true
+        process.terminate()
     }
 
     /// The engine is copied and Python located once per launch.
@@ -155,7 +161,9 @@ final class IndexUpdater {
         isRunning = false
         phase = .idle
         process = nil
-        if status != 0 {
+        let wasStopped = stopRequested
+        stopRequested = false
+        if status != 0 && !wasStopped {
             lastError = String(localized: "The update failed (code \(status)). Details: \(LibraryLocation.log.path)")
         }
         onFinish?()

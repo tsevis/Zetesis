@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// The Python engine, copied from the app bundle to Application Support so the LaunchAgent keeps a
 /// stable path when the app is moved or updated.
@@ -11,8 +12,21 @@ enum EngineInstall {
     private static let pythonCandidates = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
     private static let toolPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
-    /// Copies the bundled engine over the installed one and returns its folder.
+    /// The installed engine, once copied in this launch.
+    private static let installed = Mutex<URL?>(nil)
+
+    /// Copies the bundled engine over the installed one, once per launch, and returns its folder.
+    /// Serialised: two topic changes at once used to race on Engine.new and fail one of them.
     static func prepare() throws -> URL {
+        try installed.withLock { done in
+            if let done { return done }
+            let url = try install()
+            done = url
+            return url
+        }
+    }
+
+    private static func install() throws -> URL {
         guard let bundled = Bundle.main.url(forResource: "Engine", withExtension: nil) else {
             throw Missing(errorDescription: String(localized: "The indexing engine is missing from the app."))
         }
