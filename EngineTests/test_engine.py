@@ -96,6 +96,13 @@ def test_embedded_titles_replace_only_uninformative_file_names():
         "Storia della stampa", "Die Traumdeutung", "Le Rouge et le Noir"]
 
 
+def test_embedded_titles_written_for_the_web_read_as_text():
+    # Library scans carry titles copied from web pages; metadata.json keeps them as they were read.
+    found = {"a": {"title": "Lace, its history &amp; manufacture", "author": "Jourdain &amp; Son"}}
+    book = metadata.with_metadata([{"key": "a", "title": "cu31924055000339", "author": ""}], found)[0]
+    assert (book["title"], book["author"]) == ("Lace, its history & manufacture", "Jourdain & Son")
+
+
 def test_titles_shared_by_several_books_or_shaped_like_codes_are_not_titles():
     # Digitisation projects stamp their own name into every file; some tools leave a code.
     found = {f"r{i}": {"title": "BNCR Tecadigitale", "author": ""} for i in range(3)}

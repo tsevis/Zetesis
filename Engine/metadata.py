@@ -5,6 +5,7 @@ read: a Calibre `metadata.opf` beside the file, the OPF package inside an EPUB, 
 dictionary. PDF titles are often left over from the program that made the file ("Microsoft Word -
 draft.docx", "untitled"), so those are ignored.
 """
+import html
 import re
 import subprocess
 import xml.etree.ElementTree as ET
@@ -139,6 +140,7 @@ def with_metadata(inventory: list, found: dict) -> list:
         title = meta.get("title", "")
         usable = is_real_title(title) and shared[title] < SHARED_TITLE_BOOKS and not ID_LIKE.search(title)
         if not book["author"] and usable and (meta.get("author") or ID_LIKE.search(book["title"])):
-            book = dict(book, title=meta["title"], author=meta.get("author", ""))
+            # Titles copied from web pages keep their escapes ("&amp;").
+            book = dict(book, title=html.unescape(meta["title"]), author=html.unescape(meta.get("author", "")))
         result.append(book)
     return result
