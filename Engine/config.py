@@ -6,8 +6,9 @@ and one index file per library, so read-only folders and network shares work too
 already keeps its data in a _SEARCH folder inside it goes on using that folder.
 
 Optional, from the app: ZETESIS_TOPIC_FOLDERS=1 keeps a folder of topic symlinks inside the library,
-ZETESIS_OCR names the text-recognition helper for scanned books, and ZETESIS_SEMANTIC=1 describes pages
-for search by meaning with ZETESIS_LLAMA_SERVER (llama.cpp) and ZETESIS_EMBED_MODEL (bge-m3, GGUF).
+ZETESIS_OCR names the text-recognition helper for scanned books. ZETESIS_LLAMA_SERVER (llama.cpp) and
+ZETESIS_EMBED_MODEL (bge-m3, GGUF) sort books by what they are about; with ZETESIS_SEMANTIC=1 they also
+describe every page, for search by meaning.
 """
 import hashlib
 import json
@@ -54,6 +55,8 @@ TOPICS_LOCK = APP_SUPPORT / f"{LIBRARY_ID}.topics.lock"
 # The pointer names the index file in use. A full rebuild writes a new file and moves the pointer,
 # so a reader holding the old file open never shares its WAL with the new one.
 POINTER = APP_SUPPORT / f"{LIBRARY_ID}.json"
+# One vector per book (book_vectors.py); its name must not match the index files' (LIBRARY_ID-*.db).
+BOOK_VECTORS = APP_SUPPORT / f"{LIBRARY_ID}.vectors.db"
 # Books without a topic; the app shows them under its own word for "unsorted".
 UNSORTED = ""
 # What earlier versions called unsorted books; still read as unsorted.

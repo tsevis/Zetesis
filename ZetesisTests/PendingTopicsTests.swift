@@ -10,12 +10,28 @@ final class PendingTopicsTests: XCTestCase {
     }
 
     func testABookFiledByHandKeepsItsNewTopicUntilTheIndexHasIt() {
-        let pending = PendingTopics().setting("Art", for: ["1"])
+        let pending = PendingTopics().adding([TopicMove(key: "1", topic: "Art", auto: false)])
         let reloaded = pending.applied(to: [book(1, topic: "Maths"), book(2, topic: "Maths")])
         XCTAssertEqual(reloaded.books.map(\.topic), ["Art", "Maths"])
         XCTAssertEqual(reloaded.books.map(\.autoTopic), [false, true])
-        XCTAssertEqual(reloaded.pending.topics, ["1": "Art"])
-        XCTAssertTrue(reloaded.pending.applied(to: [book(1, topic: "Art", auto: false)]).pending.topics.isEmpty)
+        XCTAssertEqual(reloaded.pending, pending)
+        XCTAssertTrue(reloaded.pending.applied(to: [book(1, topic: "Art", auto: false)]).pending.moves.isEmpty)
+    }
+
+    /// Renaming a topic must not make its guessed books look checked while the index catches up.
+    func testAGuessMovedWithItsTopicIsStillAGuess() {
+        let pending = PendingTopics().adding([TopicMove(key: "1", topic: "Numbers", auto: true)])
+        let reloaded = pending.applied(to: [book(1, topic: "Maths")])
+        XCTAssertEqual(reloaded.books.map(\.topic), ["Numbers"])
+        XCTAssertEqual(reloaded.books.map(\.autoTopic), [true])
+    }
+
+    /// A change the engine could not write is taken back, but not the newer one made while it was trying.
+    func testAFailedChangeDoesNotTakeBackANewerOne() {
+        let failed = TopicMove(key: "1", topic: "Art", auto: false)
+        let newer = TopicMove(key: "1", topic: "Maths", auto: false)
+        XCTAssertTrue(PendingTopics().adding([failed]).dropping([failed]).moves.isEmpty)
+        XCTAssertEqual(PendingTopics().adding([failed]).adding([newer]).dropping([failed]).moves, ["1": newer])
     }
 
     func testResultsShowTheBooksAsTheyAreNow() {

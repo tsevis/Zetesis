@@ -7,7 +7,7 @@ import Observation
 @MainActor @Observable
 final class IndexUpdater {
     enum Phase: String {
-        case idle, waiting, inventory, text, classify, index, topics, ocr, meaning
+        case idle, waiting, inventory, text, classify, index, topics, books, ocr, meaning
 
         var label: String {
             switch self {
@@ -18,6 +18,7 @@ final class IndexUpdater {
             case .classify: String(localized: "Sorting new books…")
             case .index: String(localized: "Updating the index…")
             case .topics: String(localized: "Topic folders…")
+            case .books: String(localized: "Comparing books for topics…")
             case .ocr: String(localized: "Recognising scanned pages…")
             case .meaning: String(localized: "Preparing search by meaning…")
             }
@@ -29,7 +30,7 @@ final class IndexUpdater {
     private(set) var booksExtracted = 0
     /// Scanned books recognised so far in this run, and how many were waiting.
     private(set) var recognition: (done: Int, total: Int)?
-    /// Books described for search by meaning so far in this run, and how many were waiting.
+    /// Books described for topics or for search by meaning so far in this run, and how many were waiting.
     private(set) var describing: (done: Int, total: Int)?
     /// Scanned books with Greek titles left unread because Tesseract is not installed, as of the last
     /// run that reached text recognition.
@@ -152,7 +153,7 @@ final class IndexUpdater {
             if line.hasPrefix("@phase "), let p = Phase(rawValue: String(line.dropFirst(7))) {
                 phase = p
                 if p != .ocr { recognition = nil }
-                if p != .meaning { describing = nil }
+                if p != .meaning && p != .books { describing = nil }
             } else if line == "@busy" {
                 wasBusy = true
             } else if line.hasPrefix("text: ") {
@@ -162,7 +163,7 @@ final class IndexUpdater {
             } else if line.hasPrefix("@ocr ") {
                 let numbers = line.split(separator: " ").dropFirst().compactMap { Int($0) }
                 if numbers.count == 2 { recognition = (numbers[0], numbers[1]) }
-            } else if line.hasPrefix("@meaning ") {
+            } else if line.hasPrefix("@meaning ") || line.hasPrefix("@books ") {
                 let numbers = line.split(separator: " ").dropFirst().compactMap { Int($0) }
                 if numbers.count == 2 { describing = (numbers[0], numbers[1]) }
             } else if line == "@indexed" || line.hasPrefix("@done ") {

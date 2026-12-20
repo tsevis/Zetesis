@@ -6,6 +6,7 @@ struct SidebarView: View {
     @State private var isNamingTopic = false
     /// The topic a dragged book hovers over.
     @State private var dropTarget: String?
+    @State private var task: TopicTask?
 
     var body: some View {
         @Bindable var model = model
@@ -14,6 +15,9 @@ struct SidebarView: View {
                 row(String(localized: "All Books"), systemImage: "books.vertical", shelf: .all)
                 row(String(localized: "Recent"), systemImage: "clock", shelf: .recent)
                 row(String(localized: "Sorted Automatically"), systemImage: "sparkles", shelf: .unchecked)
+                if model.desk.hasVectors {
+                    Label("Suggestions", systemImage: "lightbulb").badge(model.suggestionCount).tag(LibraryModel.Shelf.suggestions)
+                }
             }
             Section {
                 ForEach(model.topics, id: \.name) { topic in
@@ -30,17 +34,14 @@ struct SidebarView: View {
                         } isTargeted: { isOver in
                             if isOver { dropTarget = topic.name } else if dropTarget == topic.name { dropTarget = nil }
                         }
-                        .contextMenu {
-                            if topic.count == 0 {
-                                Button("Remove Topic") { model.removeTopic(topic.name) }
-                            }
-                        }
+                        .contextMenu { topicMenu(topic.name, count: topic.count) }
                 }
             } header: {
                 topicsHeader
             }
         }
         .listStyle(.sidebar)
+        .sheet(item: $task) { TopicSheet(task: $0) }
         .alert("New Topic", isPresented: $isNamingTopic) {
             TextField("Topic name", text: $newTopic)
             Button("Create") { model.addTopic(newTopic) }
@@ -57,6 +58,24 @@ struct SidebarView: View {
             // Opaque, so topics scrolled under the status do not show through its text.
             .background(.bar)
             .overlay(alignment: .top) { Divider() }
+        }
+    }
+
+    @ViewBuilder
+    private func topicMenu(_ name: String, count: Int) -> some View {
+        if !Topic.isUnsorted(name) {
+            Button("Rename…") { task = .rename(name) }
+            if count > 0 {
+                Menu("Merge Into") {
+                    ForEach(model.namedTopics.filter { $0 != name }, id: \.self) { other in
+                        Button(other) { task = .merge(name, into: other) }
+                    }
+                }
+                Divider()
+                Button("Remove Topic…") { task = .dissolve(name) }
+            } else {
+                Button("Remove Topic") { model.removeTopic(name) }
+            }
         }
     }
 

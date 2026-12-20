@@ -21,9 +21,9 @@ struct Book: Identifiable, Hashable, Sendable {
 
     var mainPDF: String? { files.first { $0.lowercased().hasSuffix(".pdf") } }
 
-    /// The same book filed under another topic, set by hand.
-    func with(topic: String) -> Book {
-        Book(id: id, key: key, title: title, author: author, topic: topic, tags: tags, autoTopic: false,
+    /// The same book filed under another topic, by hand unless `auto`.
+    func with(topic: String, auto: Bool = false) -> Book {
+        Book(id: id, key: key, title: title, author: author, topic: topic, tags: tags, autoTopic: auto,
              files: files, markdown: markdown, folder: folder, images: images, pages: pages, added: added)
     }
     var mainFile: String? { mainPDF ?? files.first }
@@ -56,6 +56,17 @@ struct PageHit: Identifiable, Hashable, Sendable {
 
 /// Topic names come from the library; the engine's empty name means "not sorted yet".
 enum Topic {
+    static let unsorted = ""
+    /// What earlier versions of the engine called unsorted books (Engine/config.py, LEGACY_UNSORTED).
+    static let legacyUnsorted = "Άλλα"
+
+    static func isUnsorted(_ name: String) -> Bool { name == unsorted || name == legacyUnsorted }
+
+    /// The name a library uses for unsorted books: the old one where it is still in use.
+    static func unsortedName(in names: [String]) -> String {
+        names.contains(legacyUnsorted) ? legacyUnsorted : unsorted
+    }
+
     static func displayName(_ name: String) -> String {
         name.isEmpty ? String(localized: "Unsorted") : name
     }

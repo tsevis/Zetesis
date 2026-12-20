@@ -3,22 +3,27 @@
 For each book in the inventory that has no entry in topics.json, in this order:
 1. the topic most of the other books in its folder have;
 2. the folder's name, when the folder holds several books (a category, not one book's own folder);
-3. the topics of the books it resembles: the most distinctive words of its title and first pages
-   (tf-idf against the current index) become an OR query, and the best matches vote, weighted by rank;
-4. the first subject in its metadata (Calibre's tags, an EPUB's subjects), so a library that is
-   already sorted is not given new topics by whoever catalogued the files.
+3. the topic of the books it resembles. With llama-server and bge-m3 (book_vectors.py), its nearest books
+   vote, and it is filed only when the vote is clear: otherwise it stays unsorted and the app offers the
+   likeliest topics. Without them, the most distinctive words of its title and first pages (tf-idf
+   against the current index) become an OR query, and the best matches vote, weighted by rank;
+4. without the model, the first subject in its metadata (Calibre's tags, an EPUB's subjects), so a library
+   that is already sorted is not given new topics by whoever catalogued the files.
 Otherwise it stays unsorted. Results are stored with "auto": true so they can be told apart from
 hand-checked ones, and are never overwritten once set. A Calibre library's folders are authors, so
 steps 1 and 2 are skipped there.
 """
 import fcntl
 import json
+import logging
 import math
 import re
 import sqlite3
 import sys
 from collections import Counter
+from operator import mul
 
+import book_vectors
 from config import (
     APP_SUPPORT,
     INVENTORY,
@@ -31,6 +36,7 @@ from config import (
     current_db,
     read_only,
 )
+from embed import ServerError
 from extract import cache_path
 from ranking import books_by_size, ranked_books
 from textfold import fold
@@ -41,6 +47,16 @@ NEIGHBOURS = 15
 TITLE_WEIGHT = 3
 MIN_WORD = 4
 MIN_FOLDER_BOOKS = 3
+# The vote of the nearest books. The app votes with the same rule (Zetesis/Model/TopicAdvisor.swift).
+CLOSENESS_POWER = 12
+AUTO_WEIGHT = 0.5  # a topic nobody checked counts for less
+CLEAR_VOTE = 0.6
+# The nearest book must be this close, or the book is about something the library has no topic for. On the
+# 1.114 checked books of a 1.771-book library, filing each from the others: 648 filed, 616 of them right.
+CLOSE_ENOUGH = 0.7
+# Each is compared with every sorted book; in a larger batch the rest wait for the app's suggestions.
+MAX_COMPARED = 500
+log = logging.getLogger("library-update")
 WORD = re.compile(rf"[^\W\d_]{{{MIN_WORD},}}")
 
 
@@ -132,6 +148,42 @@ def from_folders(inventory: list, topics: dict) -> dict:
     return result
 
 
+def is_sorted(entry: dict) -> bool:
+    return entry.get("topic", UNSORTED) not in (UNSORTED, LEGACY_UNSORTED)
+
+
+def resembling(key: str, vectors: dict, topics: dict) -> str:
+    """The topic the nearest sorted books clearly agree on, or UNSORTED."""
+    scale, book = vectors[key]
+    near = sorted(((scale * other_scale * sum(map(mul, book, other)), other_key)
+                   for other_key, (other_scale, other) in vectors.items()
+                   if other_key != key and is_sorted(topics.get(other_key, {}))), reverse=True)[:NEIGHBOURS]
+    if not near or near[0][0] < CLOSE_ENOUGH:
+        return UNSORTED
+    votes = Counter()
+    for similarity, other_key in near:
+        entry = topics[other_key]
+        votes[entry["topic"]] += max(similarity, 0) ** CLOSENESS_POWER * (AUTO_WEIGHT if entry.get("auto") else 1)
+    topic, share = votes.most_common(1)[0]
+    return topic if share >= CLEAR_VOTE * votes.total() else UNSORTED
+
+
+def from_vectors(new: list, topics: dict, unsorted_name: str) -> dict:
+    """Topics for the new books that could be described; {} when the sorted books have no vectors yet."""
+    wanted = {b["key"] for b in new[:MAX_COMPARED]}
+    try:
+        if not any(is_sorted(topics.get(key, {})) for key in book_vectors.load()):
+            return {}
+        book_vectors.refresh([b for b in book_vectors.books_of_library() if b["key"] in wanted])
+        vectors = book_vectors.load()
+    except (ServerError, OSError, sqlite3.Error) as error:
+        log.warning("sorting by meaning failed, sorting by words: %s", error)
+        return {}
+    found = {key: resembling(key, vectors, topics) for key in wanted if key in vectors}
+    left = {b["key"]: UNSORTED for b in new[MAX_COMPARED:]}
+    return {key: {"topic": topic or unsorted_name, "tags": [], "auto": True} for key, topic in {**found, **left}.items()}
+
+
 def from_subjects(book: dict, found: dict, unsorted_name: str) -> dict:
     subjects = (found.get(book["key"]) or {}).get("subjects") or []
     if not subjects:
@@ -144,6 +196,9 @@ def classify(inventory: list, topics: dict, found: dict) -> dict:
     new = [b for b in inventory if b["key"] not in topics and b["key"] not in result]
     # A library sorted by an earlier version keeps its word for unsorted books.
     unsorted_name = LEGACY_UNSORTED if any(t.get("topic") == LEGACY_UNSORTED for t in topics.values()) else UNSORTED
+    if new and book_vectors.available():
+        result.update(from_vectors(new, {**topics, **result}, unsorted_name))
+        new = [b for b in new if b["key"] not in result]
     db = current_db()
     if not new or db is None or not db.exists():
         return {**result, **{b["key"]: from_subjects(b, found, unsorted_name) for b in new}}

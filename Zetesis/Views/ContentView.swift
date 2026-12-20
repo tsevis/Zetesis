@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(LibraryModel.self) private var model
+    @Environment(\.undoManager) private var undoManager
     @State private var isExporting = false
     @State private var exportError: String?
 
@@ -35,6 +36,7 @@ struct ContentView: View {
                 .toolbar { toolbar }
             }
         }
+        .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .alert("The Export Failed", isPresented: .constant(exportError != nil)) {
             Button("OK") { exportError = nil }
         } message: {

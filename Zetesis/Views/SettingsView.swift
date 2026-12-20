@@ -47,6 +47,8 @@ struct SettingsView: View {
                     .disabled(model.library == nil || (meaningTools == nil && !prepareMeaning))
                 Text("Finds pages about what you describe, even when they use other words or another language. Every page is read once by the bge-m3 model, in the background, newest books first. For a large library this takes hours; each book can be searched by meaning as soon as it is done.")
                     .font(.callout).foregroundStyle(.secondary)
+                Text("Topic suggestions and similar books use the same model. They are ready in minutes, whether this is on or off.")
+                    .font(.callout).foregroundStyle(.secondary)
                 if meaningTools == nil {
                     Text("It needs llama.cpp and the bge-m3 model (605 MB). In Terminal:").font(.callout)
                     Text(verbatim: EmbeddingTools.installCommand + "\n" + EmbeddingTools.downloadCommand)

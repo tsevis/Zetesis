@@ -11,6 +11,8 @@ struct ResultsView: View {
                 FirstIndexing()
             } else if model.isQuerying {
                 results
+            } else if model.shelf == .suggestions {
+                SuggestionsView()
             } else {
                 List(model.shelfBooks, selection: $model.selectedBookIDs) { book in
                     BookRow(book: book).tag(book.id).draggable(BookDrag.payload(book.id))
@@ -53,6 +55,7 @@ struct ResultsView: View {
             let ms = Int((model.outcome.elapsed * 1000).rounded())
             return String(localized: "Pages: \(pages.formatted()) · books: \(hits.count.formatted()) · \(ms) ms")
         }
+        if model.shelf == .suggestions { return String(localized: "\(model.suggestions.count) books") }
         return String(localized: "\(model.shelfBooks.count) books")
     }
 }

@@ -2,8 +2,8 @@
 
 Waits until nothing in the folder has changed for SETTLE_S seconds (so a copy in progress is not
 indexed half-way), then: inventory → extract new/changed books → classify new books → rebuild the
-index → topic folders, if kept → text recognition of scanned books, a slice at a time → page vectors
-for search by meaning, if switched on. Does nothing when the folder is unchanged. Repeats if books were added
+index → topic folders, if kept → one vector per book, for topics → text recognition of scanned books, a
+slice at a time → page vectors for search by meaning, if switched on. Does nothing when the folder is unchanged. Repeats if books were added
 while it was working. Only one copy runs at a time.
 
 Started by the app when it opens and when the folder changes, and by the LaunchAgent (install_watcher.py)
@@ -17,6 +17,7 @@ import signal
 import sys
 import time
 
+import book_vectors
 import build_index
 import classify_new
 import embed
@@ -175,6 +176,18 @@ def describe_pages(since: float) -> bool:
     return changed()
 
 
+def describe_books(since: float) -> None:
+    """One vector per book, for topics. Its failure is logged and costs only the suggestions."""
+    if not book_vectors.available():
+        return
+    phase("books")
+    try:
+        if book_vectors.main(lambda: last_change() >= since):
+            print("@indexed", flush=True)
+    except Exception:
+        log.exception("describing books for topics failed")
+
+
 def make_private(folder) -> None:
     """The index, text caches and topics hold what the library contains: readable by its owner only."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -226,6 +239,7 @@ def main() -> int:
             log.info("index updated" if did else "no change")
             print(f"@done {int(did)}", flush=True)
             if last_change() < started:
+                describe_books(started)
                 try:
                     interrupted = recognise_scans(started)
                 except Exception:

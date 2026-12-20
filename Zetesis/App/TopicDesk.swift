@@ -1,0 +1,73 @@
+import Foundation
+import Observation
+
+/// What the books' vectors say about the topics: where guessed books belong, which groups could have a
+/// topic of their own, and which books are alike. Worked out again, off the main thread, whenever the
+/// books or their topics change. Without vectors (no llama.cpp or model) there is simply nothing to show.
+@MainActor @Observable
+final class TopicDesk {
+    private(set) var advice: [TopicAdvice] = []
+    private(set) var adviceByBook: [Int64: TopicAdvice] = [:]
+    private(set) var groups: [TopicGroup] = []
+    private(set) var hasVectors = false
+    @ObservationIgnored private var block: VectorBlock?
+    @ObservationIgnored private var work: Task<Void, Never>?
+
+    nonisolated static let similarBooks = 8
+    /// Books less alike than this have little more in common than being books (the median pair of one
+    /// topic's books in the library this was made on scores about 0.6).
+    nonisolated static let similarEnough: Float = 0.6
+    /// Several changes in a row are worked out once.
+    private static let pause: Duration = .milliseconds(300)
+
+    private struct Findings: Sendable {
+        let block: VectorBlock
+        let advice: [TopicAdvice]
+        let groups: [TopicGroup]
+    }
+
+    func clear() {
+        work?.cancel()
+        (advice, adviceByBook, groups, block, hasVectors) = ([], [:], [], nil, false)
+    }
+
+    func refresh(library: URL, books: [Int64: Book]) {
+        work?.cancel()
+        guard let database = LibraryLocation.bookVectors(for: library) else { return clear() }
+        work = Task { [weak self] in
+            try? await Task.sleep(for: Self.pause)
+            guard !Task.isCancelled else { return }
+            let computing = Task.detached(priority: .utility) { () -> Findings? in
+                guard let block = try? BookVectorStore.load(database, books: Array(books.values)) else { return nil }
+                let matrix = VectorMatrix(block)
+                return Findings(block: block, advice: TopicAdvisor.suggestions(books: books, matrix: matrix),
+                                groups: TopicGroups.find(books: books, matrix: matrix))
+            }
+            let found = await withTaskCancellationHandler { await computing.value } onCancel: { computing.cancel() }
+            // Vectors that could not be read (the engine is writing them) are read at the next refresh.
+            guard !Task.isCancelled, let self, let found else { return }
+            (block, advice, groups) = (found.block, found.advice, found.groups)
+            adviceByBook = Dictionary(uniqueKeysWithValues: found.advice.map { ($0.book, $0) })
+            hasVectors = !found.block.ids.isEmpty
+        }
+    }
+
+    /// The books most like `book`, best first.
+    func similar(to book: Int64) async -> [Int64] {
+        guard let block else { return [] }
+        return await Task.detached(priority: .userInitiated) {
+            guard let query = VectorSearch.vector(of: book, in: block) else { return [] }
+            return VectorSearch.nearest(query, in: [block], limit: Self.similarBooks + 1)
+                .filter { $0.id != book && $0.score >= Self.similarEnough }.prefix(Self.similarBooks).map(\.id)
+        }.value
+    }
+
+    /// Where the books of `topic` would go without it.
+    func adviceWithout(_ topic: String, books: [Int64: Book]) async -> [TopicAdvice] {
+        guard let block else { return [] }
+        return await Task.detached(priority: .userInitiated) {
+            let leaving = books.values.filter { $0.topic == topic }.map(\.id).sorted()
+            return TopicAdvisor.advise(on: leaving, books: books, matrix: VectorMatrix(block), without: topic)
+        }.value
+    }
+}
