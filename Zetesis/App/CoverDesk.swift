@@ -26,8 +26,8 @@ final class CoverDesk {
     @ObservationIgnored private var store: CoverStore?
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var books: Set<String> = []
-    /// Keys of books on screen, whose covers are made first.
-    @ObservationIgnored private var wanted: [String] = []
+    /// Keys of the books on screen, shelf by shelf: their covers are made first.
+    @ObservationIgnored private var wanted: [Int: [String]] = [:]
     @ObservationIgnored private let pictures: NSCache<NSString, CGImage> = {
         let cache = NSCache<NSString, CGImage>()
         cache.totalCostLimit = cacheLimit
@@ -51,11 +51,12 @@ final class CoverDesk {
     func clear() {
         work?.cancel()
         (work, store, progress) = (nil, nil, nil)
-        (traits, books, wanted) = ([:], [], [])
+        (traits, books, wanted) = ([:], [], [:])
         pictures.removeAllObjects()
     }
 
-    func want(_ keys: [String]) { wanted = keys }
+    /// The books on a shelf that came into view; none when it has left.
+    func want(_ keys: [String], shelf: Int) { wanted[shelf] = keys.isEmpty ? nil : keys }
 
     func cached(_ key: String, _ size: Size) -> CGImage? { pictures.object(forKey: Self.name(key, size)) }
 
@@ -89,7 +90,9 @@ final class CoverDesk {
 
         // The books on screen first, then the rest in order.
         func next() -> Book? {
-            if let key = wanted.first(where: { missing[$0] != nil }) { return missing.removeValue(forKey: key) }
+            for shelf in wanted.keys.sorted() {
+                if let key = wanted[shelf]?.first(where: { missing[$0] != nil }) { return missing.removeValue(forKey: key) }
+            }
             while let key = order.popFirst() { if let book = missing.removeValue(forKey: key) { return book } }
             return nil
         }

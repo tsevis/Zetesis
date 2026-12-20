@@ -8,37 +8,45 @@ struct ShelfView: View {
     @AppStorage("shelfZoom") private var zoomValue = ShelfZoom.standard
     @State private var pointer = ShelfPointer()
     @State private var pinchStart: Double?
+    /// Measured inside the scroll view: where the scroll bar is always shown, the shelves are narrower than the view.
+    @State private var width = 0.0
+    @FocusState private var isFocused: Bool
     static let margin = 28.0
 
     var body: some View {
         let zoom = ShelfZoom(value: zoomValue)
-        GeometryReader { geometry in
-            let rows = model.shelfRows(zoom, width: max(geometry.size.width - 2 * Self.margin, 100))
-            ScrollViewReader { scroller in
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(rows) { row in
-                            ShelfRowView(row: row, level: zoom.level, rowHeight: zoom.rowHeight, pointer: pointer, open: open)
-                                .onAppear { want(row) }
-                        }
+        let rows = width > 2 * Self.margin ? model.shelfRows(zoom, width: width - 2 * Self.margin) : []
+        ScrollViewReader { scroller in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(rows) { row in
+                        ShelfRowView(row: row, level: zoom.level, rowHeight: zoom.rowHeight, pointer: pointer, open: open)
+                            .onAppear { model.covers.want(keys(row), shelf: row.id) }
+                            .onDisappear { model.covers.want([], shelf: row.id) }
                     }
-                    .padding(.horizontal, Self.margin)
-                    .padding(.vertical, 12)
                 }
-                .onChange(of: model.searchGeneration) { scroll(scroller, rows, to: bestMatch(in: rows)) }
-                .onChange(of: zoom.level) { scroll(scroller, rows, to: model.selectedBookIDs.first) }
-                .onMoveCommand { direction in
-                    if let id = neighbour(direction, in: rows) {
-                        model.selectedBookIDs = [id]
-                        scroll(scroller, rows, to: id)
-                    }
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+            }
+            // The arrow keys go to the shelves once a book is clicked, rather than staying with the search field.
+            .focusable()
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .simultaneousGesture(TapGesture().onEnded { isFocused = true })
+            .onChange(of: model.searchGeneration) { scroll(scroller, rows, to: bestMatch(in: rows)) }
+            // A book that opens beside the shelves makes them narrower and moves every book, itself too.
+            .onChange(of: width) { scroll(scroller, rows, to: model.selectedBook?.id, isAnimated: false) }
+            .onChange(of: zoom.level) { scroll(scroller, rows, to: model.selectedBookIDs.first) }
+            .onMoveCommand { direction in
+                if let id = neighbour(direction, in: rows) {
+                    model.selectedBookIDs = [id]
+                    scroll(scroller, rows, to: id)
                 }
             }
-            .overlay { emptyMessage(isEmpty: rows.isEmpty) }
         }
+        .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty) }
         .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
-        .focusable()
-        .focusEffectDisabled()
         .gesture(pinch)
         .safeAreaInset(edge: .bottom, spacing: 0) { ShelfBar(pointer: pointer, zoom: $zoomValue) }
         .task(id: model.booksRevision) {
@@ -53,9 +61,7 @@ struct ShelfView: View {
 
     // MARK: - Moving about
 
-    private func want(_ row: ShelfRow) {
-        model.covers.want(row.slots.compactMap { model.booksByID[$0.item.id]?.key })
-    }
+    private func keys(_ row: ShelfRow) -> [String] { row.slots.compactMap { model.booksByID[$0.item.id]?.key } }
 
     private func bestMatch(in rows: [ShelfRow]) -> Int64? {
         guard model.isQuerying else { return nil }
@@ -65,9 +71,9 @@ struct ShelfView: View {
         return pages.max { $0.pages < $1.pages }?.id
     }
 
-    private func scroll(_ scroller: ScrollViewProxy, _ rows: [ShelfRow], to id: Int64?) {
+    private func scroll(_ scroller: ScrollViewProxy, _ rows: [ShelfRow], to id: Int64?, isAnimated: Bool = true) {
         guard let id, let row = rows.first(where: { $0.slots.contains { $0.item.id == id } }) else { return }
-        withAnimation { scroller.scrollTo(row.id, anchor: .center) }
+        withAnimation(isAnimated ? .default : nil) { scroller.scrollTo(row.id, anchor: .center) }
     }
 
     private func neighbour(_ direction: MoveCommandDirection, in rows: [ShelfRow]) -> Int64? {
