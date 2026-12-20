@@ -1,0 +1,152 @@
+import SwiftUI
+
+/// The library as shelves: far away a wall of covers, nearer spines, nearest covers facing out.
+struct ShelfView: View {
+    @Environment(LibraryModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("shelfZoom") private var zoomValue = ShelfZoom.standard
+    @State private var pointer = ShelfPointer()
+    @State private var pinchStart: Double?
+    static let margin = 28.0
+
+    var body: some View {
+        let zoom = ShelfZoom(value: zoomValue)
+        GeometryReader { geometry in
+            let rows = model.shelfRows(zoom, width: max(geometry.size.width - 2 * Self.margin, 100))
+            ScrollViewReader { scroller in
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(rows) { row in
+                            ShelfRowView(row: row, level: zoom.level, rowHeight: zoom.rowHeight, pointer: pointer, open: open)
+                                .onAppear { want(row) }
+                        }
+                    }
+                    .padding(.horizontal, Self.margin)
+                    .padding(.vertical, 12)
+                }
+                .onChange(of: model.searchGeneration) { scroll(scroller, rows, to: bestMatch(in: rows)) }
+                .onChange(of: zoom.level) { scroll(scroller, rows, to: model.selectedBookIDs.first) }
+                .onMoveCommand { direction in
+                    if let id = neighbour(direction, in: rows) {
+                        model.selectedBookIDs = [id]
+                        scroll(scroller, rows, to: id)
+                    }
+                }
+            }
+            .overlay { emptyMessage(isEmpty: rows.isEmpty) }
+        }
+        .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
+        .focusable()
+        .focusEffectDisabled()
+        .gesture(pinch)
+        .safeAreaInset(edge: .bottom, spacing: 0) { ShelfBar(pointer: pointer, zoom: $zoomValue) }
+        .task(id: model.booksRevision) {
+            if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
+        }
+    }
+
+    @ViewBuilder
+    private func emptyMessage(isEmpty: Bool) -> some View {
+        if isEmpty { ContentUnavailableView("No Books Here", systemImage: "books.vertical") }
+    }
+
+    // MARK: - Moving about
+
+    private func want(_ row: ShelfRow) {
+        model.covers.want(row.slots.compactMap { model.booksByID[$0.item.id]?.key })
+    }
+
+    private func bestMatch(in rows: [ShelfRow]) -> Int64? {
+        guard model.isQuerying else { return nil }
+        let pages = rows.lazy.flatMap(\.slots).compactMap { slot -> (id: Int64, pages: Int)? in
+            if case .match(let pages) = slot.item.standing { (slot.item.id, pages) } else { nil }
+        }
+        return pages.max { $0.pages < $1.pages }?.id
+    }
+
+    private func scroll(_ scroller: ScrollViewProxy, _ rows: [ShelfRow], to id: Int64?) {
+        guard let id, let row = rows.first(where: { $0.slots.contains { $0.item.id == id } }) else { return }
+        withAnimation { scroller.scrollTo(row.id, anchor: .center) }
+    }
+
+    private func neighbour(_ direction: MoveCommandDirection, in rows: [ShelfRow]) -> Int64? {
+        guard let first = rows.first?.slots.first else { return nil }
+        guard let selected = model.selectedBookIDs.first,
+              let index = rows.firstIndex(where: { $0.slots.contains { $0.item.id == selected } }),
+              let place = rows[index].slots.firstIndex(where: { $0.item.id == selected }) else { return first.item.id }
+        let books = rows.flatMap(\.slots), at = rows[..<index].reduce(place) { $0 + $1.slots.count }
+        func nearest(in row: ShelfRow) -> Int64? {
+            let x = rows[index].slots[place].x
+            return row.slots.min { abs($0.x - x) < abs($1.x - x) }?.item.id
+        }
+        switch direction {
+        case .left: return at > 0 ? books[at - 1].item.id : nil
+        case .right: return at + 1 < books.count ? books[at + 1].item.id : nil
+        case .up: return index > 0 ? nearest(in: rows[index - 1]) : nil
+        case .down: return index + 1 < rows.count ? nearest(in: rows[index + 1]) : nil
+        @unknown default: return nil
+        }
+    }
+
+    private var pinch: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                let start = pinchStart ?? zoomValue
+                pinchStart = start
+                zoomValue = min(max(start + log2(value.magnification) / 3, 0), 1)
+            }
+            .onEnded { _ in pinchStart = nil }
+    }
+
+    private func open(_ book: Book) {
+        openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
+    }
+}
+
+/// Under the shelves: the book at the pointer, how many covers are still to come, and the distance.
+struct ShelfBar: View {
+    @Environment(LibraryModel.self) private var model
+    let pointer: ShelfPointer
+    @Binding var zoom: Double
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let book = pointer.book.flatMap({ model.booksByID[$0] }) {
+                Text(book.title).fontWeight(.semibold).lineLimit(1)
+                if !book.author.isEmpty { Text(book.author).foregroundStyle(.secondary).lineLimit(1) }
+                TopicChip(book: book).fixedSize()
+                Text("\(book.pages) pages").foregroundStyle(.secondary).fixedSize()
+            } else if let progress = model.covers.progress {
+                ProgressView().controlSize(.small)
+                Text("Preparing covers: \(progress.done) of \(progress.total)").foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 12)
+            distance
+        }
+        .font(.callout)
+        .padding(.horizontal, 14)
+        .frame(height: 38)
+        .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+    }
+
+    private var distance: some View {
+        HStack(spacing: 6) {
+            Button("Farther", systemImage: "square.grid.4x3.fill") { step(-1) }
+                .keyboardShortcut("-")
+                .help("The whole library on one wall")
+            Slider(value: $zoom, in: 0...1).frame(width: 130).labelsHidden()
+                .accessibilityLabel("Distance from the shelves")
+            Button("Nearer", systemImage: "book.closed.fill") { step(1) }
+                .keyboardShortcut("+")
+                .help("Covers facing out")
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+    }
+
+    private func step(_ direction: Double) {
+        zoom = min(max(zoom + direction * ShelfZoom.step, 0), 1)
+    }
+}

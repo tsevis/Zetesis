@@ -79,6 +79,13 @@ final class LibraryModel {
 
     let updater = IndexUpdater()
     let desk = TopicDesk()
+    let covers = CoverDesk()
+    /// Counts the times the books were loaded or changed.
+    private(set) var booksRevision = 0
+    /// The books stand on shelves instead of in a list.
+    var showsShelves = UserDefaults.standard.bool(forKey: LibraryModel.showsShelvesKey) {
+        didSet { UserDefaults.standard.set(showsShelves, forKey: Self.showsShelvesKey) }
+    }
 
     init() {
         updater.onFinish = { [weak self] in
@@ -117,6 +124,7 @@ final class LibraryModel {
             pendingTopics = PendingTopics()
             outcome = .empty
             desk.clear()
+            covers.clear()
             undoManager?.removeAllActions(withTarget: self)
             install([])
         }
@@ -302,6 +310,7 @@ final class LibraryModel {
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)
         recentIDs = Set(books.sorted { $0.added > $1.added }.prefix(Self.recentCount).map(\.id))
         listTopics()
+        booksRevision += 1
         let stillThere = selectedBookIDs.filter { booksByID[$0] != nil }
         if stillThere != selectedBookIDs { selectedBookIDs = stillThere }
         outcome = outcome.with(books: booksByID)

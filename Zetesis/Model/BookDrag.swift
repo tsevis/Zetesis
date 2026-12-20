@@ -6,9 +6,11 @@ enum BookDrag {
 
     static func payload(_ id: Int64) -> String { prefix + String(id) }
 
+    static func payload(_ ids: [Int64]) -> String { ids.map { payload($0) }.joined(separator: "\n") }
+
     /// The books in dropped text; anything that is not a dragged book is ignored.
     static func ids(in items: [String]) -> [Int64] {
-        items.compactMap { item in
+        items.flatMap { $0.split(separator: "\n") }.compactMap { item in
             item.hasPrefix(prefix) ? Int64(item.dropFirst(prefix.count)) : nil
         }
     }
