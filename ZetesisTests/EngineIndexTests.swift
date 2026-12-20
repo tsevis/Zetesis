@@ -67,6 +67,17 @@ final class EngineIndexTests: XCTestCase {
         XCTAssertEqual(text, "The Corinthian capital is dressed with acanthus leaves.")
     }
 
+    /// The engine writes one vector per book to a file of its own, by book key.
+    func testBookVectorsComeBackUnderTheirBooks() throws {
+        let block = try BookVectorStore.load(folder.appending(path: "books.vectors.db"), books: Array(books.values))
+        XCTAssertEqual(Set(block.ids), [1, 2])
+        let query = try XCTUnwrap(VectorSearch.vector(of: 2, in: block))
+        XCTAssertEqual(query.prefix(3).map { ($0 * 10).rounded() / 10 }, [0, 0.6, 0.8])
+        let near = VectorSearch.nearest(query, in: [block], limit: 2)
+        XCTAssertEqual(near.map(\.id), [2, 1])
+        XCTAssertEqual(near[0].score, 1, accuracy: 0.02)
+    }
+
     private static func buildFixture(at database: URL, library: URL) throws {
         guard let python = pythonCandidates.first(where: FileManager.default.isExecutableFile(atPath:)) else {
             throw NSError(domain: "EngineIndexTests", code: 1,

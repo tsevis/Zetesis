@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 0.6.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
+**Version 0.7.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
 French and Ukrainian, following the system's language.
 
 ![Searching for "acanthus": 110 books with matches, each with the pages and passages where the word appears, and the chosen book's matching pages on the right.](documents/screenshots/search.png)
@@ -40,12 +40,19 @@ French and Ukrainian, following the system's language.
 - **Titles from the books.** A file named `Title (Author)` is read as such. Otherwise the title and
   author come from the book itself: Calibre's `metadata.opf`, the EPUB's package or the PDF's info.
 - **Topics.** The sidebar groups books by topic. A new book takes the topic of the other books in its
-  folder; otherwise the folder's name when it holds several books; otherwise its first metadata
-  subject; otherwise the topic of the books it resembles. Automatic topics are marked ✨ until you
-  confirm or change them. The **+** beside Topics makes a new, empty topic. To file books, drag
-  them from the list onto a topic in the sidebar (⌘- or ⇧-click selects several), or use a book's topic
-  menu. On request, a `_Topics/` folder in the library holds the same grouping as
-  symlinks. Nothing is moved.
+  folder, or the folder's name when it holds several books; otherwise the topic the books most like it
+  clearly agree on. When they do not agree it stays unsorted and the app offers the likeliest topics.
+  Automatic topics are marked ✨ until you confirm or change them. The **+** beside Topics makes a new,
+  empty topic. To file books, drag them from the list onto a topic in the sidebar (⌘- or ⇧-click selects
+  several), or use a book's topic menu. Right-click a topic to rename it, merge it into another, or
+  remove it: you see first where its books would go. ⌘Z undoes any of these. On request, a `_Topics/`
+  folder in the library holds the same grouping as symlinks. Nothing is moved.
+- **Suggestions.** One place for what Zetesis would change: automatic topics the neighbouring books
+  disagree with, unsorted books with up to three topics each, and groups of books inside a topic that
+  could have a topic of their own, with the words their titles share. Nothing happens until you say so,
+  and a topic you chose or confirmed is never questioned. Each book also lists its **similar books**.
+  These need llama.cpp and the bge-m3 model (see Search by meaning), but not the hours that describing
+  every page takes. Without them, new books are sorted by the words they share with the others.
 - **Scanned books.** PDFs whose pages are mostly images are read with macOS's text recognition, in
   the background after the normal update, the ones with the least text first. A book becomes
   searchable as soon as it is done. Vision reads Latin and Cyrillic scripts, Chinese, Japanese,
@@ -78,6 +85,12 @@ French and Ukrainian, following the system's language.
   after ten idle minutes, and compares it with every page vector in memory (Accelerate). A page is
   kept when its cosine similarity is at least 0.45 and within 0.12 of the best page's
   (`VectorSearch.relevant`); both limits were set on a labelled sample of the library.
+- Topics. The engine (`book_vectors.py`) keeps one bge-m3 vector per book, made from its title, its author
+  and passages from six places in its text, in a small database beside the index. The fifteen nearest
+  sorted books vote; a book is filed when one topic has at least 0.6 of the vote and the nearest book's
+  similarity is at least 0.7. On the 1,114 hand-checked books of a 1,771-book library, filing each from
+  the others, this filed 648 and got 616 right. The app applies the same rule (`TopicAdvisor`) and finds
+  the groups with k-means inside each topic (`TopicGroups`).
 - **Design for large libraries.**
   - A page's rowid encodes its book (`book << 17 | n`). Ranking books therefore only reads the FTS
     doclist and never looks a page up.

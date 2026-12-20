@@ -13,6 +13,7 @@ import tempfile
 import time
 import zipfile
 from pathlib import Path
+from typing import ClassVar
 
 os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
@@ -621,15 +622,146 @@ def test_reindexing_a_book_drops_the_vectors_of_its_old_pages():
     assert [r[0] for r in con.execute("SELECT book FROM embedded")] == [2]
 
 
-def test_filing_several_books_keeps_their_tags_and_drops_the_auto_mark():
-    # Books dragged onto a topic are written in one locked rewrite; their tags must survive the move.
+def test_moving_books_keeps_their_tags_and_marks_only_what_a_person_checked():
+    # Renaming a topic moves its automatic books too: they must stay automatic, or they would never be suggested
+    # a better topic again. Tags must survive every move.
     import set_topic
-    topics = {"a": {"topic": "Old", "tags": ["x"], "auto": True}, "b": {"topic": "Old", "tags": []},
+    topics = {"a": {"topic": "Old", "tags": ["x"], "auto": True}, "b": {"topic": "Old", "tags": ["z"], "auto": True},
               "c": {"topic": "Other", "tags": ["y"]}}
-    filed = set_topic.filed(topics, "New", ["a", "b", "d"])
-    assert filed == {"a": {"topic": "New", "tags": ["x"]}, "b": {"topic": "New", "tags": []},
+    moved = set_topic.moved(topics, [{"key": "a", "topic": "New", "auto": False}, {"key": "b", "topic": "New", "auto": True},
+                                     {"key": "d", "topic": "New", "auto": False}])
+    assert moved == {"a": {"topic": "New", "tags": ["x"]}, "b": {"topic": "New", "tags": ["z"], "auto": True},
                      "c": {"topic": "Other", "tags": ["y"]}, "d": {"topic": "New", "tags": []}}
     assert topics["a"]["topic"] == "Old"
+
+
+def _axis(*weights: float) -> list:
+    """A vector along the first axes, long enough for the model's size."""
+    return list(weights) + [0.0] * (1024 - len(weights))
+
+
+def _described(vectors: dict) -> dict:
+    import book_vectors
+    import embed
+    return {key: book_vectors.decode(embed.quantize(v)) for key, v in vectors.items()}
+
+
+def test_a_new_book_takes_the_topic_of_the_books_it_resembles():
+    vectors = _described({"t1": _axis(1, 0.1), "t2": _axis(1, 0.2), "m1": _axis(0.1, 1), "new": _axis(1, 0.15)})
+    topics = {"t1": {"topic": "Textiles"}, "t2": {"topic": "Textiles"}, "m1": {"topic": "Maths"}}
+    assert classify_new.resembling("new", vectors, topics) == "Textiles"
+
+
+def test_a_book_between_two_topics_is_left_for_the_person_to_decide():
+    vectors = _described({"t1": _axis(1, 0), "m1": _axis(0, 1), "new": _axis(1, 1)})
+    topics = {"t1": {"topic": "Textiles"}, "m1": {"topic": "Maths"}}
+    assert classify_new.resembling("new", vectors, topics) == ""
+
+
+def test_topics_a_person_checked_count_more_than_guesses():
+    # Two equally close books, one filed by hand: alone it has 2/3 of the vote, which is enough to decide.
+    vectors = _described({"hand": _axis(1, 0.1), "auto": _axis(1, 0, 0.1), "new": _axis(1)})
+    topics = {"hand": {"topic": "Textiles"}, "auto": {"topic": "Maths", "auto": True}}
+    assert classify_new.resembling("new", vectors, topics) == "Textiles"
+
+
+def test_a_book_unlike_every_other_is_not_filed_under_the_only_topic():
+    # With one topic in the library the vote is always unanimous; only closeness tells a stranger apart.
+    vectors = _described({"t1": _axis(1), "t2": _axis(1, 0.1), "new": _axis(0.65, 0, 0.76)})
+    topics = {"t1": {"topic": "Textiles"}, "t2": {"topic": "Textiles"}}
+    assert classify_new.resembling("new", vectors, topics) == ""
+
+
+class _FakeServer:
+    """Answers with one vector per text; a text with "bad" in it fails its whole request."""
+    asked: ClassVar[list] = []
+
+    def __init__(self, *_: object) -> None:
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc: object) -> bool:
+        return False
+
+    def alive(self) -> bool:
+        return True
+
+    def embed(self, texts: list) -> list:
+        if any("bad" in t for t in texts):
+            raise TimeoutError("timed out")
+        _FakeServer.asked += texts
+        return [_axis(1) for _ in texts]
+
+
+def _with_fake_server(run) -> None:
+    import book_vectors
+    folder = Path(tempfile.mkdtemp())
+    model = folder / "model.gguf"
+    model.write_bytes(b"")
+    fakes = {"Server": _FakeServer, "LLAMA_SERVER": "llama-server", "EMBED_MODEL": str(model),
+             "BOOK_VECTORS": folder / "lib.vectors.db", "stop_orphans": lambda: None}
+    saved = {n: getattr(book_vectors, n) for n in fakes}
+    _FakeServer.asked = []
+    try:
+        for n, v in fakes.items():
+            setattr(book_vectors, n, v)
+        run(book_vectors)
+    finally:
+        for n, v in saved.items():
+            setattr(book_vectors, n, v)
+
+
+def _book(title: str) -> dict:
+    return {"key": title, "id": title, "title": title, "author": "", "files": [], "md": [], "folder": None, "images": 0}
+
+
+def test_only_new_or_changed_books_are_described_again():
+    def run(book_vectors):
+        book_vectors.refresh([_book("one"), _book("two")])
+        _FakeServer.asked = []
+        book_vectors.refresh([_book("one"), _book("two"), _book("three")])
+        assert {t.split(".")[0] for t in _FakeServer.asked} == {"three"}
+        assert set(book_vectors.load()) == {"one", "two", "three"}
+    _with_fake_server(run)
+
+
+def test_a_book_the_model_fails_on_does_not_cost_its_batch():
+    def run(book_vectors):
+        book_vectors.refresh([_book("one"), _book("bad"), _book("two")])
+        assert set(book_vectors.load()) == {"one", "two"}
+    _with_fake_server(run)
+
+
+def test_sorting_by_meaning_never_stops_an_update():
+    # Classifying comes before indexing: a damaged vector file or a vanished server must cost only the vote.
+    def run(book_vectors):
+        book_vectors.BOOK_VECTORS.write_bytes(b"not a database" * 100)
+        assert classify_new.from_vectors([_book("new")], {"old": {"topic": "Maths"}}, "") == {}
+        book_vectors.refresh([_book("old")])  # the damaged file was replaced
+        assert set(book_vectors.load()) == {"old"}
+
+        def vanished(*_: object) -> None:
+            raise FileNotFoundError("llama-server")
+        book_vectors.Server, book_vectors.books_of_library = vanished, lambda: [_book("new")]
+        assert classify_new.from_vectors([_book("new")], {"old": {"topic": "Maths"}}, "") == {}
+    import book_vectors
+    library = book_vectors.books_of_library
+    try:
+        _with_fake_server(run)
+    finally:
+        book_vectors.books_of_library = library
+
+
+def test_books_that_left_the_library_lose_their_vectors():
+    # A topic entry outlives its book (a disk may come back), so a vector left behind would go on voting.
+    def run(book_vectors):
+        book_vectors.refresh([_book("one"), _book("two")])
+        book_vectors.forget_all_but(["one"])
+        assert set(book_vectors.load()) == {"one"}
+    _with_fake_server(run)
+
 
 def test_an_update_hands_back_the_wal_while_the_app_has_the_index_open():
     # The app keeps the index open, so closing the engine's connection leaves the WAL at its peak

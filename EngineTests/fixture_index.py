@@ -2,7 +2,7 @@
 
     python3 EngineTests/fixture_index.py <path.db>
 
-Book 1 has the word "acanthus" on its pages 2 and 3; book 2 is Greek, with accents the index folds away.
+Beside it, books.vectors.db holds one vector per book. Book 1 has the word "acanthus" on its pages 2 and 3; book 2 is Greek, with accents the index folds away.
 """
 import os
 import sys
@@ -12,7 +12,9 @@ from pathlib import Path
 os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
-import build_index  # after the path above
+import book_vectors  # after the path above
+import build_index
+import embed
 
 BOOKS = {
     1: ("Architecture/Orders", "The Orders", "Vitruvius", "Architecture", [
@@ -26,7 +28,21 @@ BOOKS = {
 }
 
 
+VECTORS = {1: [1.0, 0.0, 0.0], 2: [0.0, 0.6, 0.8]}  # the rest of each vector is zeros
+
+
+def write_vectors(path: Path) -> None:
+    book_vectors.BOOK_VECTORS = path
+    rows = [(BOOKS[book][0], "s", embed.quantize(v + [0.0] * (embed.DIMS - len(v)))) for book, v in VECTORS.items()]
+    con = book_vectors.connect()
+    with con:
+        con.executemany("INSERT OR REPLACE INTO book_vectors VALUES(?, ?, ?)",
+                        [*rows, ("A book that left", "s", rows[0][2])])
+    con.close()
+
+
 def main(path: Path) -> None:
+    write_vectors(path.with_name("books.vectors.db"))
     for leftover in (path, Path(f"{path}-wal"), Path(f"{path}-shm")):
         leftover.unlink(missing_ok=True)
     con = build_index.connect(path)

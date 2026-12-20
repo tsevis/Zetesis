@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 final class LibraryModel {
     enum Shelf: Hashable {
-        case all, recent, unchecked
+        case all, recent, unchecked, suggestions
         case topic(String)
     }
 
@@ -34,16 +34,21 @@ final class LibraryModel {
     private(set) var engine: SearchEngine?
     private(set) var booksByID: [Int64: Book] = [:]
     private(set) var booksByTitle: [Book] = []
-    /// Topics set by hand that the index has not caught up with yet.
-    @ObservationIgnored private var pendingTopics = PendingTopics()
+    /// Topic changes that the index has not caught up with yet.
+    @ObservationIgnored var pendingTopics = PendingTopics()
+    /// The last topic change handed to the engine; the next one waits for it.
+    @ObservationIgnored var topicWrites: Task<Void, Never>?
+    /// The window's, for undoing topic changes.
+    @ObservationIgnored weak var undoManager: UndoManager?
     private(set) var topics: [(name: String, count: Int)] = []
     private(set) var lastUpdated: Date?
     private(set) var outcome: SearchOutcome = .empty
     private(set) var isSearching = false
-    private(set) var errorMessage: String?
+    var errorMessage: String?
     private var averagePages = 1.0
     private var recentIDs: Set<Int64> = []
-    private var declaredTopics: [String] = []
+    var declaredTopics: [String] = []
+    var dismissedGroups: [Set<String>] = []
     private var searchTask: Task<Void, Never>?
     private var bestPages: [Int64: [PageHit]] = [:]
     /// Counts the searches shown, so passages fetched for an earlier one are not kept for this one
@@ -70,6 +75,7 @@ final class LibraryModel {
     }
 
     let updater = IndexUpdater()
+    let desk = TopicDesk()
 
     init() {
         updater.onFinish = { [weak self] in
@@ -105,11 +111,14 @@ final class LibraryModel {
             // Nothing of the previous library may linger while the new one has no index yet.
             pendingTopics = PendingTopics()
             outcome = .empty
+            desk.clear()
+            undoManager?.removeAllActions(withTarget: self)
             install([])
         }
         library = folder
         LibraryLocation.library = folder
         declaredTopics = DeclaredTopics.load(for: folder)
+        dismissedGroups = DismissedGroups.load(for: folder)
         listTopics()
         Task { await reopen(force: true) }
         updater.start(library: folder)
@@ -156,6 +165,7 @@ final class LibraryModel {
         case .all: true
         case .recent: recentIDs.contains(book.id)
         case .unchecked: book.autoTopic
+        case .suggestions: desk.adviceByBook[book.id].map(stillHolds) ?? false
         case .topic(let name): book.topic == name
         }
     }
@@ -165,6 +175,7 @@ final class LibraryModel {
         case .all: String(localized: "All Books")
         case .recent: String(localized: "Recent")
         case .unchecked: String(localized: "Sorted Automatically")
+        case .suggestions: String(localized: "Suggestions")
         case .topic(let name): Topic.displayName(name)
         }
     }
@@ -273,10 +284,14 @@ final class LibraryModel {
         }
     }
 
+    /// Takes the books as the index has them.
     private func install(_ indexed: [Book]) {
         let reloaded = pendingTopics.applied(to: indexed)
         pendingTopics = reloaded.pending
-        let books = reloaded.books
+        show(reloaded.books)
+    }
+
+    func show(_ books: [Book]) {
         booksByID = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0) })
         booksByTitle = books.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)
@@ -285,69 +300,11 @@ final class LibraryModel {
         let stillThere = selectedBookIDs.filter { booksByID[$0] != nil }
         if stillThere != selectedBookIDs { selectedBookIDs = stillThere }
         outcome = outcome.with(books: booksByID)
+        if let library, !books.isEmpty { desk.refresh(library: library, books: booksByID) }
     }
 
-    private func listTopics() {
+    func listTopics() {
         topics = TopicList.entries(bookTopics: booksByID.values.map(\.topic), declared: declaredTopics)
-    }
-
-    /// Makes a topic that has no book yet and shows it; a name already in use shows that topic.
-    func addTopic(_ name: String) {
-        guard let library, let name = TopicList.cleaned(name) else { return }
-        if let known = TopicList.existing(name, in: topics.map(\.name)) {
-            shelf = .topic(known)
-            return
-        }
-        declare(declaredTopics + [name], in: library)
-        shelf = .topic(name)
-    }
-
-    /// Removes a topic made by hand. One that has books stays: it goes when its books move.
-    func removeTopic(_ name: String) {
-        guard let library, !booksByID.values.contains(where: { $0.topic == name }) else { return }
-        declare(declaredTopics.filter { $0 != name }, in: library)
-        if shelf == .topic(name) { shelf = .all }
-    }
-
-    private func declare(_ names: [String], in library: URL) {
-        declaredTopics = names
-        DeclaredTopics.save(names, for: library)
-        listTopics()
-    }
-
-    /// Sets a book's topic by hand (no longer automatic) and lets the engine re-index it.
-    func setTopic(_ topic: String, for book: Book) {
-        setTopic(topic, for: [book])
-    }
-
-    /// Files books under a topic by hand in one write, then lets the engine re-index them once.
-    func setTopic(_ name: String, for books: [Book]) {
-        // Typed names are cleaned like the engine cleans them, and "history" files under an existing "History".
-        guard let library, !books.isEmpty, let cleaned = TopicList.cleaned(name) else { return }
-        let topic = TopicList.existing(cleaned, in: topics.map(\.name)) ?? cleaned
-        Task {
-            do {
-                try await TopicEditor.set(topic: topic, keys: books.map(\.key), library: library)
-                // The engine may have waited hours for its lock: these books may belong to a library left since.
-                guard self.library == library else { return }
-                pendingTopics = pendingTopics.setting(topic, for: books.map(\.key))
-                // Shown at once; the engine's update then writes it to the index.
-                let moved = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0.with(topic: topic)) })
-                install(Array(booksByID.merging(moved) { _, new in new }.values))
-                updater.run(now: true)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    /// Books dropped on a topic: a dragged book that is part of the selection brings the whole selection.
-    func fileDropped(_ ids: [Int64], under topic: String) -> Bool {
-        let dropped = Set(ids)
-        let moving = dropped.isDisjoint(with: selectedBookIDs) ? dropped : dropped.union(selectedBookIDs)
-        let books = moving.compactMap { booksByID[$0] }.filter { $0.topic != topic || $0.autoTopic }
-        setTopic(topic, for: books)
-        return !moving.isEmpty
     }
 
     func exportMarkdown() async throws -> String {

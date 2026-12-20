@@ -22,6 +22,7 @@ struct BookDetailView: View {
                 } else {
                     Text("Type a word in the search field to see on which pages of this book it appears.")
                         .foregroundStyle(.secondary)
+                    SimilarBooks(book: book)
                 }
             }
             .padding(20)

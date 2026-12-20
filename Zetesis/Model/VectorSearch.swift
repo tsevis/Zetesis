@@ -44,6 +44,13 @@ enum VectorSearch {
         return VectorBlock(book: book, stamp: stamp, ids: valid.map(\.id), scales: scales, components: components)
     }
 
+    /// The vector a block holds for `id`, unpacked.
+    static func vector(of id: Int64, in block: VectorBlock, dims: Int = dims) -> [Float]? {
+        block.ids.firstIndex(of: id).map { row in
+            block.components[row * dims..<(row + 1) * dims].map { Float($0) * block.scales[row] }
+        }
+    }
+
     /// The `limit` pages whose vectors are closest to `query` (unit length), best first.
     static func nearest(_ query: [Float], in blocks: [VectorBlock], limit: Int, dims: Int = dims) -> [PageScore] {
         guard query.count == dims, limit > 0 else { return [] }

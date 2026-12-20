@@ -29,15 +29,26 @@ enum LibraryLocation {
     /// The index in use for `library`, found through the pointer file the engine writes next to it
     /// (Engine/config.py, POINTER), so the app never has to agree with Python on how paths hash.
     static func index(for library: URL) -> URL? {
+        guard let (_, info) = pointer(for: library) else { return nil }
+        let db = supportFolder.appending(path: info.db)
+        return FileManager.default.fileExists(atPath: db.path) ? db : nil
+    }
+
+    /// The vectors of the library's books (Engine/config.py, BOOK_VECTORS), named after the pointer file.
+    static func bookVectors(for library: URL) -> URL? {
+        guard let (file, _) = pointer(for: library) else { return nil }
+        let db = file.deletingPathExtension().appendingPathExtension("vectors.db")
+        return FileManager.default.fileExists(atPath: db.path) ? db : nil
+    }
+
+    private static func pointer(for library: URL) -> (file: URL, info: Pointer)? {
         let wanted = normalized(library)
-        let pointers = (try? FileManager.default.contentsOfDirectory(at: supportFolder, includingPropertiesForKeys: nil))
-            ?? []
-        for pointer in pointers where pointer.pathExtension == "json" {
-            guard let data = try? Data(contentsOf: pointer),
+        let files = (try? FileManager.default.contentsOfDirectory(at: supportFolder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension == "json" {
+            guard let data = try? Data(contentsOf: file),
                   let info = try? JSONDecoder().decode(Pointer.self, from: data),
                   normalized(URL(filePath: info.library)) == wanted else { continue }
-            let db = supportFolder.appending(path: info.db)
-            return FileManager.default.fileExists(atPath: db.path) ? db : nil
+            return (file, info)
         }
         return nil
     }
