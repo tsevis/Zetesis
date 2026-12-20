@@ -27,6 +27,9 @@ extension LibraryModel {
         }
     }
 
+    /// Books compared so far and in all, while the engine compares the library's books.
+    var comparing: (done: Int, total: Int)? { updater.phase == .books ? updater.describing : nil }
+
     var suggestionCount: Int { suggestions.count + proposedGroups.count }
 
     /// Moves many books on the advice alone: they stay marked as sorted automatically.

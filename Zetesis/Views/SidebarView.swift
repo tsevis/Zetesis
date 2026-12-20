@@ -7,6 +7,8 @@ struct SidebarView: View {
     /// The topic a dragged book hovers over.
     @State private var dropTarget: String?
     @State private var task: TopicTask?
+    /// The topic under the pointer, which shows its menu button in place of its count.
+    @State private var hovered: String?
 
     var body: some View {
         @Bindable var model = model
@@ -15,15 +17,17 @@ struct SidebarView: View {
                 row(String(localized: "All Books"), systemImage: "books.vertical", shelf: .all)
                 row(String(localized: "Recent"), systemImage: "clock", shelf: .recent)
                 row(String(localized: "Sorted Automatically"), systemImage: "sparkles", shelf: .unchecked)
-                if model.desk.hasVectors {
-                    Label("Suggestions", systemImage: "lightbulb").badge(model.suggestionCount).tag(LibraryModel.Shelf.suggestions)
-                }
+                if model.desk.hasVectors || model.canCompareBooks { suggestionsRow }
             }
             Section {
                 ForEach(model.topics, id: \.name) { topic in
                     let isDropTarget = dropTarget == topic.name
                     row(Topic.displayName(topic.name), systemImage: isDropTarget ? "folder.fill.badge.plus" : "folder",
-                        shelf: .topic(topic.name))
+                        shelf: .topic(topic.name), showsCount: hovered != topic.name || Topic.isUnsorted(topic.name))
+                        .overlay(alignment: .trailing) { menuButton(topic.name, count: topic.count) }
+                        .onHover { isOver in
+                            if isOver { hovered = topic.name } else if hovered == topic.name { hovered = nil }
+                        }
                         .background {
                             if isDropTarget {
                                 RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(0.25)).padding(-4)
@@ -61,6 +65,34 @@ struct SidebarView: View {
         }
     }
 
+    /// There from the start, so it is known to exist; while books are compared it shows how far that is.
+    private var suggestionsRow: some View {
+        let comparing = model.comparing
+        let share = comparing.map { Double($0.done) / Double(max($0.total, 1)) }
+        return Label("Suggestions", systemImage: "lightbulb")
+            .badge(share.map { Text($0, format: .percent.precision(.fractionLength(0))) }
+                ?? (model.suggestionCount > 0 ? Text(model.suggestionCount, format: .number) : nil))
+            .foregroundStyle(.primary)
+            .tag(LibraryModel.Shelf.suggestions)
+    }
+
+    /// The same menu as the right click. Always there and only faded out: removing it when the pointer
+    /// moves into the open menu would close that menu.
+    @ViewBuilder
+    private func menuButton(_ name: String, count: Int) -> some View {
+        if !Topic.isUnsorted(name) {
+            Menu { topicMenu(name, count: count) } label: {
+                Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .opacity(hovered == name ? 1 : 0)
+            .help("Rename, merge or remove this topic")
+        }
+    }
+
     @ViewBuilder
     private func topicMenu(_ name: String, count: Int) -> some View {
         if !Topic.isUnsorted(name) {
@@ -94,10 +126,12 @@ struct SidebarView: View {
         }
     }
 
-    private func row(_ title: String, systemImage: String, shelf: LibraryModel.Shelf) -> some View {
+    private func row(_ title: String, systemImage: String, shelf: LibraryModel.Shelf,
+                     showsCount: Bool = true) -> some View {
         let count = model.count(on: shelf)
         return Label(title, systemImage: systemImage)
-            .badge(count)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .badge(showsCount ? count : 0)
             .foregroundStyle(model.isQuerying && count == 0 ? .secondary : .primary)
             .tag(shelf)
     }

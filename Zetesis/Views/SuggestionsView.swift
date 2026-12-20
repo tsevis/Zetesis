@@ -36,7 +36,16 @@ struct SuggestionsView: View {
             }
         }
         .overlay {
-            if suggestions.isEmpty && groups.isEmpty {
+            if suggestions.isEmpty && groups.isEmpty, let comparing = model.comparing {
+                ContentUnavailableView {
+                    Label("Comparing books for topics…", systemImage: "lightbulb")
+                } description: {
+                    VStack(spacing: 8) {
+                        ProgressView(value: Double(comparing.done), total: Double(max(comparing.total, 1))).frame(width: 200)
+                        Text("Book \(min(comparing.done + 1, comparing.total)) of \(comparing.total)")
+                    }
+                }
+            } else if suggestions.isEmpty && groups.isEmpty {
                 ContentUnavailableView("No Suggestions", systemImage: "checkmark.circle",
                                        description: Text("Suggestions appear here as books are added and compared."))
             }
@@ -53,7 +62,7 @@ struct SuggestionsView: View {
 }
 
 /// A book, the topic it has now, and the topics it could have.
-private struct SuggestionRow: View {
+struct SuggestionRow: View {
     @Environment(LibraryModel.self) private var model
     let book: Book
     let advice: TopicAdvice
@@ -85,7 +94,7 @@ private struct SuggestionRow: View {
 }
 
 /// Books of one topic that belong together: the words their titles share, and a few of them.
-private struct GroupCard: View {
+struct GroupCard: View {
     @Environment(LibraryModel.self) private var model
     let group: TopicGroup
     @State private var name = ""
@@ -98,20 +107,16 @@ private struct GroupCard: View {
             Text(group.words.joined(separator: " · ")).font(.headline)
             Text("\(books.count) books in \(Topic.displayName(group.topic))").foregroundStyle(.secondary)
             ForEach(books.prefix(Self.examples)) { Text($0.title).font(.callout).lineLimit(1) }
-            HStack(spacing: 6) {
-                Button("New Topic…") {
-                    name = ""
-                    isNaming = true
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    moveButtons(books)
+                    Spacer(minLength: 0)
+                    otherButtons
                 }
-                Menu("Move to Topic") {
-                    ForEach(model.namedTopics.filter { $0 != group.topic }, id: \.self) { topic in
-                        Button(topic) { model.setTopic(topic, for: books) }
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    moveButtons(books)
+                    otherButtons
                 }
-                .fixedSize()
-                Button("Select the Books") { model.selectedBookIDs = Set(group.books) }
-                Spacer()
-                Button("Not a Topic") { model.dismiss(group) }.buttonStyle(.link)
             }
             .controlSize(.small)
         }
@@ -124,5 +129,31 @@ private struct GroupCard: View {
         } message: {
             Text("\(books.count) books move to it.")
         }
+    }
+
+    @ViewBuilder
+    private func moveButtons(_ books: [Book]) -> some View {
+        Button("New Topic…") {
+            name = ""
+            isNaming = true
+        }
+        .fixedSize()
+        Menu("Move to Topic") {
+            ForEach(model.namedTopics.filter { $0 != group.topic }, id: \.self) { topic in
+                Button(topic) { model.setTopic(topic, for: books) }
+            }
+        }
+        .fixedSize()
+    }
+
+    private var otherButtons: some View {
+        Menu {
+            Button("Select the Books") { model.selectedBookIDs = Set(group.books) }
+            Button("Not a Topic") { model.dismiss(group) }
+        } label: {
+            Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .fixedSize()
     }
 }

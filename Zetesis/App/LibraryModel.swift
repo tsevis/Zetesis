@@ -60,6 +60,9 @@ final class LibraryModel {
     /// llama-server and the model, when search by meaning is switched on in Settings and both are found.
     private(set) var meaningTools: EmbeddingTools.Found?
 
+    /// llama-server and the model are on this Mac, so books can be compared even with search by meaning off.
+    private(set) var canCompareBooks = false
+
     var shelf: Shelf = .all
     var sortOrder: SortOrder = .relevance
     var selectedBookIDs: Set<Int64> = []
@@ -94,7 +97,9 @@ final class LibraryModel {
 
     /// Looks for llama-server and the model again (after Settings changed, or they were installed).
     func refreshMeaningTools() {
-        meaningTools = EmbeddingTools.isPrepared ? EmbeddingTools.find() : nil
+        let found = EmbeddingTools.find()
+        canCompareBooks = found != nil
+        meaningTools = EmbeddingTools.isPrepared ? found : nil
         if !canSearchByMeaning { embedder.stop() }
         if searchesByMeaning { scheduleSearch() }
     }
