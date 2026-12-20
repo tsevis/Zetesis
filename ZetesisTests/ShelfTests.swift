@@ -59,7 +59,9 @@ final class ShelfTests: XCTestCase {
     func testATextPageIsNotACover() {
         let text = page { x, y in y % 4 == 0 && x % 3 != 0 && (8..<56).contains(x) ? ink : white }
         let cover = page { x, y in (24..<40).contains(x) && (24..<40).contains(y) ? red : white }
+        let blackCover = page { x, y in (20..<30).contains(y) ? white : ink }
         XCTAssertTrue(text.isPaper)
+        XCTAssertFalse(blackCover.isPaper)
         XCTAssertFalse(cover.isPaper)
         XCTAssertEqual(cover.spine.r, red.r, accuracy: 0.001)
         XCTAssertEqual(cover.spine.g, red.g, accuracy: 0.001)
