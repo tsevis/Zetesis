@@ -68,10 +68,7 @@ struct BookDetailView: View {
     }
 
     private func open(page: Int, rowid: Int64?) {
-        let terms = QueryParser.highlightTerms(model.outcome.text).map(\.text)
-        openWindow(id: ReaderTarget.windowID,
-                   value: ReaderTarget(bookID: book.id, query: model.outcome.query, terms: terms, page: page,
-                                       rowid: rowid, nearest: model.outcome.meaningPages?[book.id]))
+        openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: page, rowid: rowid))
     }
 }
 
@@ -111,7 +108,9 @@ struct BookHeader: View {
             }
         }
         .task(id: book.id) {
-            let image = await Cover.image(for: book, library: model.library)
+            // The shelves' cover where there is one: a real cover, when the PDF opens with a blank page.
+            let kept = await model.covers.picture(book.key, .full).map { NSImage(cgImage: $0, size: .zero) }
+            let image = if let kept { kept } else { await Cover.image(for: book, library: model.library) }
             if !Task.isCancelled { cover = image }
         }
         .alert("New Topic", isPresented: $isNamingTopic) {

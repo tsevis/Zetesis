@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 0.7.1.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
+**Version 0.8.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
 French and Ukrainian, following the system's language.
 
 ![Searching for "acanthus": 110 books with matches, each with the pages and passages where the word appears, and the chosen book's matching pages on the right.](documents/screenshots/search.png)
@@ -47,6 +47,13 @@ French and Ukrainian, following the system's language.
   several), or use a book's topic menu. Right-click a topic, or use its … button, to rename it, merge it into another, or
   remove it: you see first where its books would go. ⌘Z undoes any of these. On request, a `_Topics/`
   folder in the library holds the same grouping as symlinks. Nothing is moved.
+- **Shelves.** The switch in the toolbar puts the books on shelves. One slider (or a pinch, or ⌘+ and ⌘−)
+  goes from the whole library as a wall of covers, in colour order within each topic, to spines as thick as
+  the books have pages, to covers facing out. A search turns the books with the most matching pages to
+  show their covers, with the number of pages, and dims the rest. Click a book to open it beside the
+  shelves, double-click to read it, drag it onto a topic to file it. Covers come from the PDFs, are made
+  once in the background and kept in `~/Library/Caches/com.tsevis.zetesis`; a book without one gets a
+  cloth binding with its title.
 - **Suggestions.** One place for what Zetesis would change: automatic topics the neighbouring books
   disagree with, unsorted books with up to three topics each, and groups of books inside a topic that
   could have a topic of their own, with the words their titles share. Nothing happens until you say so,

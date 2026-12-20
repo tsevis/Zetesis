@@ -14,21 +14,8 @@ struct ContentView: View {
             if model.library == nil {
                 Onboarding()
             } else {
-                NavigationSplitView {
-                    SidebarView()
-                        .navigationSplitViewColumnWidth(min: 190, ideal: 230, max: 320)
-                } content: {
-                    ResultsView()
-                        .navigationSplitViewColumnWidth(min: 340, ideal: 460)
-                } detail: {
-                    if let book = model.selectedBook {
-                        BookDetailView(book: book)
-                    } else if model.selectedBookIDs.count > 1 {
-                        SelectionView()
-                    } else {
-                        ContentUnavailableView("Choose a Book", systemImage: "book.closed",
-                                               description: Text("Pages with matches appear here."))
-                    }
+                Group {
+                    if model.isShowingShelves { shelves } else { list }
                 }
                 .searchable(text: $model.searchText, placement: .toolbar,
                             prompt: model.isSearchingByMeaning ? "Describe what you are looking for"
@@ -44,10 +31,62 @@ struct ContentView: View {
         }
     }
 
+    private var list: some View {
+        NavigationSplitView {
+            sidebar
+        } content: {
+            ResultsView()
+                .navigationSplitViewColumnWidth(min: 340, ideal: 460)
+        } detail: {
+            detail
+        }
+    }
+
+    /// The shelves take the whole window; a chosen book opens beside them.
+    private var shelves: some View {
+        NavigationSplitView {
+            sidebar
+        } detail: {
+            ShelfView()
+                .navigationTitle(model.shelfTitle)
+                .navigationSubtitle(model.resultsSubtitle)
+                .inspector(isPresented: isBookOpen) {
+                    detail.inspectorColumnWidth(min: 320, ideal: 400, max: 620)
+                }
+        }
+    }
+
+    private var sidebar: some View {
+        SidebarView().navigationSplitViewColumnWidth(min: 190, ideal: 230, max: 320)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if let book = model.selectedBook {
+            BookDetailView(book: book)
+        } else if model.selectedBookIDs.count > 1 {
+            SelectionView()
+        } else {
+            ContentUnavailableView("Choose a Book", systemImage: "book.closed",
+                                   description: Text("Pages with matches appear here."))
+        }
+    }
+
+    private var isBookOpen: Binding<Bool> {
+        Binding { !model.selectedBookIDs.isEmpty } set: { if !$0 { model.selectedBookIDs = [] } }
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         @Bindable var model = model
         ToolbarItemGroup(placement: .primaryAction) {
+            Picker("View", selection: $model.showsShelves) {
+                Label("List", systemImage: "list.bullet").tag(false)
+                Label("Shelves", systemImage: "books.vertical").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .help("Show the books as a list or on shelves")
+
             if model.canSearchByMeaning {
                 Toggle(isOn: $model.searchesByMeaning) {
                     Label("Search by Meaning", systemImage: "sparkle.magnifyingglass")

@@ -20,7 +20,7 @@ struct ResultsView: View {
             }
         }
         .navigationTitle(model.shelfTitle)
-        .navigationSubtitle(subtitle)
+        .navigationSubtitle(model.resultsSubtitle)
     }
 
     private var results: some View {
@@ -45,18 +45,6 @@ struct ResultsView: View {
                 ContentUnavailableView.search(text: model.outcome.text)
             }
         }
-    }
-
-    private var subtitle: String {
-        if model.isSearching { return String(localized: "Searching…") }
-        if model.isQuerying {
-            let hits = model.visibleHits
-            let pages = hits.reduce(0) { $0 + $1.pages }
-            let ms = Int((model.outcome.elapsed * 1000).rounded())
-            return String(localized: "Pages: \(pages.formatted()) · books: \(hits.count.formatted()) · \(ms) ms")
-        }
-        if model.shelf == .suggestions { return String(localized: "\(model.suggestions.count) books") }
-        return String(localized: "\(model.shelfBooks.count) books")
     }
 }
 

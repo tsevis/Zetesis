@@ -96,6 +96,13 @@ final class TopicAdvisorTests: XCTestCase {
         XCTAssertFalse(TopicGroups.isDismissed(["a", "x", "y", "z"], dismissed: refused))
     }
 
+    /// "decoratorsassist01lond" is a scan's code, "book" says nothing, and "textile" repeats "textiles".
+    func testAGroupIsNamedByWordsThatSaySomething() {
+        let titles = ["Textiles of India", "African textiles book", "Textile book", "decoratorsassist01lond", "decoratorsassist02lond"]
+        let found = TopicGroups.naming(titles.map(TopicGroups.words), frequency: ["textiles": 2, "textile": 1], library: 100)
+        XCTAssertEqual(found, ["textiles"])
+    }
+
     func testRenamingLeavesGuessesAsGuesses() {
         let moves = TopicMove.renaming("Old", to: "New", books: [book(1, "Old"), book(2, "Old", auto: true), book(3, "Else")])
         XCTAssertEqual(moves, [TopicMove(key: "1", topic: "New", auto: false), TopicMove(key: "2", topic: "New", auto: true)])

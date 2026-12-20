@@ -57,20 +57,37 @@ enum TopicGroups {
     }
 
     /// The words most telling of these titles, or nil when they do not cover enough of them.
-    private static func naming(_ titles: [Set<String>], frequency: [String: Int], library: Int) -> [String]? {
+    static func naming(_ titles: [Set<String>], frequency: [String: Int], library: Int) -> [String]? {
         let counts = titles.reduce(into: [String: Int]()) { counts, words in
             for word in words { counts[word, default: 0] += 1 }
         }
         let telling = counts.filter { $0.value > 1 }
             .map { (word: $0.key, weight: Double($0.value) * log(Double(library) / Double(frequency[$0.key] ?? 1))) }
             .sorted { ($0.weight, $1.word) > ($1.weight, $0.word) }
-            .prefix(namingWords).map(\.word)
-        let named = titles.count { !$0.isDisjoint(with: telling) }
+            .reduce(into: [String]()) { chosen, next in
+                // "textile" adds nothing to "textiles".
+                if chosen.count < namingWords && !says(next.word, oneOf: chosen) { chosen.append(next.word) }
+            }
+        guard !telling.isEmpty else { return nil }
+        let named = titles.count { $0.contains { says($0, oneOf: telling) } }
         return Double(named) >= titlesNamed * Double(titles.count) ? telling : nil
     }
 
+    /// Whether the word, or a longer or shorter form of it, is among `words`.
+    private static func says(_ word: String, oneOf words: [String]) -> Bool {
+        words.contains { $0.hasPrefix(word) || word.hasPrefix($0) }
+    }
+
+    /// Words on the covers of books about anything.
+    private static let generic: Set<String> = [
+        "book", "books", "work", "works", "containing", "guide", "handbook", "volume", "edition", "complete",
+        "collection", "introduction", "with", "from", "their", "into", "your", "illustrated", "livre", "buch",
+    ]
+
+    /// The title's telling words. Words with digits in them are codes of scans, not words.
     static func words(in title: String) -> Set<String> {
-        Set(title.lowercased().split { !$0.isLetter }.filter { $0.count >= 4 }.map(String.init))
+        let parts = title.lowercased().split { !$0.isLetter && !$0.isNumber }
+        return Set(parts.filter { $0.count >= 4 && $0.allSatisfy(\.isLetter) }.map(String.init)).subtracting(generic)
     }
 
     /// How many of each member's nearest books, of the whole library, are members (0...1).
