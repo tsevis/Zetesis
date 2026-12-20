@@ -1,0 +1,245 @@
+# Zetesis Manual
+
+Version 0.8.1, macOS 15 or later.
+
+Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
+meet things: the first launch, searching, reading, the shelves, topics, and the settings. What the app is
+made of, and how to build it, is in the [README](README.md).
+
+## Contents
+
+1. [First launch](#1-first-launch)
+2. [The window](#2-the-window)
+3. [Searching](#3-searching)
+4. [Searching by meaning](#4-searching-by-meaning)
+5. [A book and its pages](#5-a-book-and-its-pages)
+6. [The shelves](#6-the-shelves)
+7. [Topics](#7-topics)
+8. [Suggestions](#8-suggestions)
+9. [Adding books](#9-adding-books)
+10. [Scanned books](#10-scanned-books)
+11. [Settings](#11-settings)
+12. [Keyboard and pointer](#12-keyboard-and-pointer)
+13. [When something is wrong](#13-when-something-is-wrong)
+14. [Where things are kept](#14-where-things-are-kept)
+
+## 1. First launch
+
+Before the first launch, install the tools that read PDF and DjVu files. In Terminal, with
+[Homebrew](https://brew.sh):
+
+```bash
+brew install poppler djvulibre
+```
+
+Open Zetesis and press **Choose Folder…**. Any folder of books will do, a Calibre library included: PDF,
+EPUB, DjVu, Word, RTF, OpenDocument, plain text, and folders of Markdown with images. Subfolders are read too.
+
+Zetesis does not move, rename or change your books. It writes inside the folder only if you ask for topic
+folders ([Settings](#11-settings)), or if the library already keeps a `_SEARCH` folder, which it goes on using.
+
+The first indexing of a large library takes a while. After that only new and changed books are read.
+
+## 2. The window
+
+- **The sidebar** holds the whole library, the recent books, the books sorted automatically, the
+  suggestions, and your topics. During a search the numbers beside them count the books that match.
+  At its foot you see what Zetesis is doing, or when the index was last brought up to date.
+- **The middle** holds the books: a list, or the shelves.
+- **The right** shows the chosen book.
+
+In the toolbar:
+
+| Control | What it does |
+|---|---|
+| **List / Shelves** | Shows the books as a list or on shelves |
+| **✨ magnifier** | Adds meaning to the search; there only when search by meaning is ready |
+| **Relevance, Matches, Title, Date added** | The order of the books |
+| **Share arrow** (⌘E) | Saves every book of the search, with its best passages, as one Markdown file |
+| **Round arrow** (⌘R) | Looks for new books now |
+
+## 3. Searching
+
+Type in the search field. Results arrive while you type, from two letters on.
+
+![Searching for "acanthus" in the list](documents/screenshots/search.png)
+
+| You type | You find |
+|---|---|
+| `acanthus scroll` | pages with both words |
+| `"acanthus scroll"` | pages with the exact phrase |
+| `geom*` | words that begin with *geom* |
+| `mosaic OR tessera` | pages with either word |
+| `mosaic -roman` | pages with the first word and without the second |
+
+Accents and capitals make no difference: `μαιανδρος` finds *μαίανδρος*.
+
+Books whose title, author, topic or tags match come first. Under them come the books that have the words
+inside, each with the number of matching pages and its two best passages. Choose a topic in the sidebar to
+see only its books; the search stays.
+
+## 4. Searching by meaning
+
+Search by meaning finds pages about what you describe, even when they use other words or another language.
+A question in Greek finds English pages.
+
+It needs two things that the app does not download by itself:
+
+```bash
+brew install llama.cpp
+hf download ggml-org/bge-m3-Q8_0-GGUF bge-m3-q8_0.gguf
+```
+
+Then switch on **Settings → Prepare search by meaning**. Every page is read once, in the background, newest
+books first. A large library takes hours, but each book can be searched as soon as it is done.
+
+Press the ✨ magnifier and describe what you are looking for. Books with your exact words keep their
+highlighted passages; books found only by meaning list their **Nearest Pages by Meaning**.
+
+## 5. A book and its pages
+
+Choose a book to see its cover, its topic and its files. **Read** opens it in Zetesis, **Preview** in your
+PDF app, **Finder** shows the file, and **md Folder** opens its Markdown folder when it has one.
+
+During a search, every matching page is listed with its passage. Click a page number, or double-click the
+passage, to open the reader there. Without a search you see **Similar Books** instead.
+
+![The reader, open at a matching page](documents/screenshots/reader.png)
+
+In the reader the words are highlighted, and all the other matching pages are listed at the left. A book
+without a PDF shows the text of the page.
+
+## 6. The shelves
+
+Choose **Shelves** in the toolbar. One slider, at the bottom right, sets how far you stand from the books.
+
+**Far away: the wall.** The whole library in small covers, topic by topic, in the order of the colours.
+
+![The library as a wall of covers](documents/screenshots/shelves-wall.jpg)
+
+**Nearer: the spines.** A book is as thick as it has pages, and takes its colour from its cover.
+
+![Books on shelves, showing their spines](documents/screenshots/shelves.jpg)
+
+**Nearest: the covers,** facing out, in proportion to the size of their pages.
+
+![Books on shelves, showing their covers](documents/screenshots/shelves-covers.jpg)
+
+**Searching on the shelves.** While you see spines, up to 24 books, those with the most matching pages, turn
+to show their covers, with the number of pages on each. Other matches stay bright; everything else fades,
+and on long shelves closes up to bring the matches together.
+
+![A search on the shelves: matching books turn to show their covers](documents/screenshots/shelves-search.jpg)
+
+With the books:
+
+- **Point** at a book to see its title, author and topic in the bar below.
+- **Click** to open it beside the shelves. ⌘-click to choose several.
+- **Double-click** to read it.
+- **Drag** it onto a topic in the sidebar to file it.
+- **Right-click** to read it or move it to a topic.
+
+In **All Books** the books stand by topic. Order them by matches or by date added and they stand in one
+line instead.
+
+The first time you open the shelves, Zetesis makes the covers in the background, beginning with the books on
+screen; the bar at the bottom counts them. They are made once. The cover is looked for in the first four
+pages of the PDF. A bare binding gets its title stamped on it, and a book without a picture gets a cloth one.
+
+## 7. Topics
+
+A new book gets its topic from the other books in its folder, or from the books most like it, when they
+clearly agree. Otherwise it stays unsorted and waits in [Suggestions](#8-suggestions). Topics given
+automatically are marked ✨ until you confirm or change them.
+
+| To | Do this |
+|---|---|
+| Make a topic | Press **+** beside *Topics* |
+| File books | Drag them onto a topic; in the list, ⌘- or ⇧-click chooses several |
+| Change one book's topic | Click the topic in the book's page |
+| Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
+| Rename, merge or remove a topic | Point at it and press **…**, or right-click it |
+
+Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
+books would go. **⌘Z** undoes any of these. Your files stay where they are.
+
+## 8. Suggestions
+
+Suggestions gathers what Zetesis would change. Nothing happens until you say so.
+
+- **Could Be Topics**: books of one topic that belong together, with the words their titles share. Give them
+  a **New Topic…**, or **Move to Topic**. The **…** button chooses the books, or drops the idea with
+  **Not a Topic**.
+- **Move to …**: books whose neighbours are filed elsewhere. Press a topic to accept it, **Keep It Here** to
+  refuse, or **Move All**.
+- **Which Topic?**: books with up to three likely topics.
+
+A topic you chose or confirmed is never questioned. Suggestions and similar books need llama.cpp and the
+bge-m3 model ([Searching by meaning](#4-searching-by-meaning)), but are ready in minutes, whether search by
+meaning is on or off.
+
+## 9. Adding books
+
+Copy a book into the folder. While Zetesis is open, it is indexed as soon as the copy has finished. To have
+that while Zetesis is closed too, switch on **Settings → Also update while Zetesis is closed**.
+
+Name files `Title (Author)` when you can: that is how they are shown. For other names, the title and author
+come from the book itself, where it carries them.
+
+## 10. Scanned books
+
+Pages that are only pictures are read with the text recognition of macOS, in the background. A book can be
+searched as soon as it is done.
+
+macOS does not read Greek. For scanned Greek books, with or without polytonic accents, install Tesseract:
+
+```bash
+brew install tesseract tesseract-lang
+```
+
+Until then, scanned books with Greek titles wait, and the sidebar says how many.
+
+## 11. Settings
+
+![Settings](documents/screenshots/settings.png)
+
+- **Change Folder…** opens another library. Each library keeps its own index.
+- **Also update while Zetesis is closed** lets macOS start the update by itself.
+- **Keep topic folders in the library** makes a folder of links, one subfolder per topic. Nothing is moved;
+  switching it off leaves the folder as it is.
+- **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
+- **Open Log** shows what the updates did.
+- **Prepare search by meaning**: see [Searching by meaning](#4-searching-by-meaning).
+
+## 12. Keyboard and pointer
+
+| Keys | Action |
+|---|---|
+| ⌘R | Look for new books now |
+| ⌘E | Export the search as Markdown |
+| ⌘Z | Undo the last change of topics |
+| ⌘+ / ⌘− | On the shelves: nearer, farther |
+| Pinch | On the shelves: nearer, farther |
+| Arrow keys | On the shelves, after clicking a book: the next one |
+| ⌘, | Settings |
+
+## 13. When something is wrong
+
+| You see | What to do |
+|---|---|
+| *The library's disk is not connected* | Connect it. Searching works without it; opening books does not. |
+| A new book does not appear | Press ⌘R. If it still does not, look in **Settings → Open Log**. |
+| A scanned book finds nothing | It may be waiting its turn; the foot of the sidebar shows how many are left. |
+| No Suggestions row, no Similar Books | llama.cpp or the bge-m3 model is missing. Install both, then press **Look Again** in Settings. |
+| A book on the shelves has a plain cloth cover | It has no PDF, or its first pages show no cover. |
+| Results look wrong or incomplete | **Settings → Rebuild the Index from Scratch**. |
+
+## 14. Where things are kept
+
+| Folder | What is in it |
+|---|---|
+| `~/Library/Application Support/Zetesis` | The index, your topics and the text of the books |
+| `~/Library/Caches/com.tsevis.zetesis` | The covers; they are made again if deleted |
+| `~/Library/Logs/Zetesis.log` | The log |
+
+Everything is done on your Mac. No book, search or title is sent anywhere.
