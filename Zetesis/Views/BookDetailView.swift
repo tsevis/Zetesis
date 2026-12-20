@@ -96,15 +96,19 @@ struct BookHeader: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(book.title).font(.title2.bold()).textSelection(.enabled)
                 if !book.author.isEmpty { Text(book.author).font(.title3).foregroundStyle(.secondary) }
-                HStack {
-                    topicMenu
-                    Text("\(book.pages) pages").foregroundStyle(.secondary)
-                    if book.images > 0 { Text("· \(book.images) images").foregroundStyle(.secondary) }
+                // Beside the shelves the column is narrow: the counts go under the topic.
+                ViewThatFits(in: .horizontal) {
+                    HStack { topicMenu; counts }
+                    VStack(alignment: .leading, spacing: 4) { topicMenu; counts }
                 }
                 if !book.tags.isEmpty {
                     Text(book.tags.joined(separator: " · ")).font(.callout).foregroundStyle(.secondary)
                 }
-                actions.padding(.top, 4)
+                ViewThatFits(in: .horizontal) {
+                    actions.fixedSize()
+                    actions.labelStyle(.iconOnly)
+                }
+                .padding(.top, 4)
             }
         }
         .task(id: book.id) {
@@ -118,6 +122,15 @@ struct BookHeader: View {
             Button("Set") { model.setTopic(newTopic, for: book) }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    private var counts: some View {
+        HStack {
+            Text("\(book.pages) pages")
+            if book.images > 0 { Text("· \(book.images) images") }
+        }
+        .foregroundStyle(.secondary)
+        .fixedSize()
     }
 
     private var topicMenu: some View {
@@ -146,18 +159,22 @@ struct BookHeader: View {
         HStack {
             Button("Read", systemImage: "book", action: open)
                 .buttonStyle(.borderedProminent)
+                .help("Read")
             if let file = book.mainFile, let library = model.library {
                 Button("Preview", systemImage: "arrow.up.forward.app") {
                     NSWorkspace.shared.open(LibraryLocation.url(file, in: library))
                 }
+                .help("Preview")
                 Button("Finder", systemImage: "folder") {
                     NSWorkspace.shared.activateFileViewerSelecting([LibraryLocation.url(file, in: library)])
                 }
+                .help("Finder")
             }
             if let folder = book.folder, let library = model.library {
                 Button("md Folder", systemImage: "photo.on.rectangle") {
                     NSWorkspace.shared.open(LibraryLocation.url(folder, in: library))
                 }
+                .help("md Folder")
             }
         }
         .controlSize(.small)

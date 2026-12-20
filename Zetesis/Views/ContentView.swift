@@ -51,7 +51,7 @@ struct ContentView: View {
                 .navigationTitle(model.shelfTitle)
                 .navigationSubtitle(model.resultsSubtitle)
                 .inspector(isPresented: isBookOpen) {
-                    detail.inspectorColumnWidth(min: 320, ideal: 400, max: 620)
+                    detail.inspectorColumnWidth(min: 320, ideal: 440, max: 620)
                 }
         }
     }

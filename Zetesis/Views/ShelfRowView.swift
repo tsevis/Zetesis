@@ -30,12 +30,28 @@ struct ShelfRowView: View {
 
     private var floor: Double { Self.headroom(level) + rowHeight }
 
+    /// What the drawing depends on. Read in `body` and handed to the canvas: a change of something
+    /// that only the canvas reads does not draw the shelf again.
+    private struct Scene {
+        let books: [Int64: (book: Book, traits: CoverTraits)]
+        let pictures: [Int64: CGImage]
+        let selected: Set<Int64>
+        let hovered: Int64?
+    }
+
+    private var scene: Scene {
+        let books = row.slots.compactMap { model.booksByID[$0.item.id] }
+        return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
+                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered)
+    }
+
     var body: some View {
-        Canvas { context, size in draw(context, size) }
+        let scene = scene, look = ShelfLook(colorScheme)
+        Canvas { context, size in draw(scene, look, context, size) }
             .frame(height: floor + Self.footroom(level))
             .contentShape(Rectangle())
             .onContinuousHover { phase in
-                if case .active(let point) = phase { hover(row.item(at: point.x)?.id) } else { hover(nil) }
+                if case .active(let point) = phase { hover(item(at: point)?.id) } else { hover(nil) }
             }
             .gesture(SpatialTapGesture(count: 2).onEnded { tap in
                 if let book = book(at: tap.location) { open(book) }
@@ -62,7 +78,9 @@ struct ShelfRowView: View {
         hovered = id
     }
 
-    private func book(at point: CGPoint) -> Book? { row.item(at: point.x).flatMap { model.booksByID[$0.id] } }
+    private func item(at point: CGPoint) -> ShelfItem? { row.item(at: point.x - ShelfView.margin) }
+
+    private func book(at point: CGPoint) -> Book? { item(at: point).flatMap { model.booksByID[$0.id] } }
 
     private func select(at point: CGPoint) {
         guard let book = book(at: point) else { return model.selectedBookIDs = [] }
@@ -123,19 +141,21 @@ struct ShelfRowView: View {
 
     // MARK: - Drawing
 
-    private func draw(_ context: GraphicsContext, _ size: CGSize) {
-        let look = ShelfLook(colorScheme)
+    private func draw(_ scene: Scene, _ look: ShelfLook, _ context: GraphicsContext, _ size: CGSize) {
         if level != .wall { drawLedge(context, look, width: size.width) }
+        // The canvas is as wide as the window, so the ledge reaches its sides; the books keep a margin.
+        var context = context
+        context.translateBy(x: ShelfView.margin, y: 0)
         for label in row.labels { drawLabel(context, look, label) }
         for slot in row.slots {
-            guard let book = model.booksByID[slot.item.id] else { continue }
-            draw(book, slot, in: context)
+            draw(slot, scene, in: context)
         }
     }
 
-    private func draw(_ book: Book, _ slot: ShelfRow.Slot, in context: GraphicsContext) {
-        let item = slot.item, isSelected = model.selectedBookIDs.contains(item.id)
-        let art = BookArt(book: book, traits: model.covers.traits(for: book), picture: pictures[item.id])
+    private func draw(_ slot: ShelfRow.Slot, _ scene: Scene, in context: GraphicsContext) {
+        guard let (book, traits) = scene.books[slot.item.id] else { return }
+        let item = slot.item, isSelected = scene.selected.contains(item.id), hovered = scene.hovered
+        let art = BookArt(book: book, traits: traits, picture: scene.pictures[item.id])
         let lift = level == .wall ? 0 : item.id == hovered || isSelected ? Self.raised : 0
         let rect = CGRect(x: slot.x, y: floor - item.height - lift, width: item.width, height: item.height)
         var context = context
@@ -171,7 +191,7 @@ struct ShelfRowView: View {
     }
 
     private func drawLedge(_ context: GraphicsContext, _ look: ShelfLook, width: CGFloat) {
-        let full = CGRect(x: -ShelfView.margin, y: floor, width: width + 2 * ShelfView.margin, height: 0)
+        let full = CGRect(x: 0, y: floor, width: width, height: 0)
         let shade = full.offsetBy(dx: 0, dy: 8)
         context.fill(Path(CGRect(x: shade.minX, y: shade.minY, width: shade.width, height: 18)), with: .linearGradient(
             Gradient(colors: [.black.opacity(0.20), .clear]), startPoint: shade.origin,
