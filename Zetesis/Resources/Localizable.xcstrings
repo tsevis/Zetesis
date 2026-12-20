@@ -2776,6 +2776,40 @@
         }
       }
     },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περισσότερα"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altro"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше"
+          }
+        }
+      }
+    },
     "Most of the library’s books are missing (is a disk disconnected?). The index was left as it was; if they were removed on purpose, rebuild the index in Settings.": {
       "localizations": {
         "de": {
@@ -4132,6 +4166,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перейменувати «%@»"
+          }
+        }
+      }
+    },
+    "Rename, merge or remove this topic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Thema umbenennen, zusammenführen oder entfernen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετονομασία, συγχώνευση ή αφαίρεση του θέματος"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer, fusionner ou supprimer ce thème"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinomina, unisci o rimuovi questo argomento"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейменувати, об’єднати або вилучити цю тему"
           }
         }
       }
