@@ -44,7 +44,9 @@ def install() -> int:
         "WatchPaths": [str(ROOT), *map(str, FOLDERS.values())],
         "StartInterval": HOURLY_S,
         "ThrottleInterval": THROTTLE_S,
-        "EnvironmentVariables": {"PATH": TOOL_PATH, "ZETESIS_LIBRARY": str(ROOT), **passed_on()},
+        # Without PYTHONDONTWRITEBYTECODE the app's own Python writes inside the app and breaks its signature.
+        "EnvironmentVariables": {"PATH": TOOL_PATH, "PYTHONDONTWRITEBYTECODE": "1", "ZETESIS_LIBRARY": str(ROOT),
+                                 **passed_on()},
         "StandardOutPath": str(LOG),
         "StandardErrorPath": str(LOG),
         "Nice": 10,
