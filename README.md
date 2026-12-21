@@ -8,7 +8,7 @@ folder of books works, Calibre libraries included, and nothing in it is moved or
 philosophers' word for inquiry: the search that goes on until it finds.
 
 **Version 1.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
-French and Ukrainian, following the system's language.
+French and Ukrainian: English at first, the others from Settings.
 
 ![Books on shelves during a search for "mosaic": the books with the most matching pages have turned to show their covers, each with its number of pages, and the rest have faded.](documents/screenshots/shelves-search.jpg)
 
@@ -99,7 +99,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 
 ## How it is built
 
-- `Engine/` (Python 3.10+, standard library only). It scans the library, extracts text per page
+- `Engine/` (Python 3.10+, standard library only; the app carries its own Python). It scans the library, extracts text per page
   (`pdftotext` and `pdfinfo` from poppler, or PDFKit where poppler is not installed; `djvutxt` from djvulibre for DjVu, macOS's `textutil` for
   Word, RTF and OpenDocument), classifies new books and keeps the SQLite FTS5 index up to date.
   The app copies it into `~/Library/Application Support/Zetesis/Engine` and runs it there.
@@ -142,6 +142,7 @@ already keeps a `_SEARCH/` folder goes on using it.
 
 ```bash
 brew install xcodegen
+Scripts/fetch-python.sh                 # the Python that ships inside the app (Apple Silicon)
 brew install poppler djvulibre           # optional: poppler for PDF, djvulibre for DjVu books
 brew install tesseract tesseract-lang   # optional: OCR for Greek scans
 brew install llama.cpp                  # optional: search by meaning (plus the bge-m3 model)

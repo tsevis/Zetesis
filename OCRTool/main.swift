@@ -218,6 +218,9 @@ func describe(_ flag: String, _ path: String) -> Never {
     exit(0)
 }
 
+// Inside the app's bundle macOS takes this tool for the app itself, and shows it in the Dock a second time.
+NSApplication.shared.setActivationPolicy(.prohibited)
+
 if CommandLine.arguments.count == 3, ["--text", "--info"].contains(CommandLine.arguments[1]) {
     describe(CommandLine.arguments[1], CommandLine.arguments[2])
 }

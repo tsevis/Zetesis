@@ -126,11 +126,15 @@ struct ConvertCard: View {
     let books: [URL]
     let formats: String
 
+    static func explanation(_ formats: String) -> LocalizedStringKey {
+        "\(formats). Biblioteca turns them into PDF beside the originals, and Zetesis then adds them by itself."
+    }
+
     var body: some View {
         GuideRow(icon: "arrow.triangle.2.circlepath", title: Text("\(books.count) books in other formats"),
-                 text: Text("\(formats). Biblioteca turns them into PDF beside the originals, and Zetesis then adds them by itself."),
+                 text: Text(Self.explanation(formats)),
                  isMarked: true) {
-            ConvertButton(books: books)
+            ConvertButton(books: books).fixedSize()
         }
     }
 }
@@ -142,7 +146,6 @@ struct ConvertButton: View {
     var body: some View {
         Button(isInstalled ? "Convert to PDF with Biblioteca…" : "Get Biblioteca…") { Biblioteca.convert(books) }
             .buttonStyle(.borderedProminent)
-            .fixedSize()
             .help(isInstalled ? "Opens Biblioteca with these books in its list"
                               : "Opens Biblioteca’s page on GitHub")
             // Installed meanwhile: the button changes when Zetesis comes to the front again.

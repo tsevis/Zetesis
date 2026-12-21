@@ -82,6 +82,8 @@ final class LibraryModel {
     let covers = CoverDesk()
     let reportDesk = ReportDesk()
     let guide = GuideDesk()
+    /// The page of Settings on screen; nil while the books are.
+    var settingsPage: SettingsPage?
     /// Counts the times the books were loaded or changed.
     private(set) var booksRevision = 0
     /// The books stand on shelves instead of in a list.

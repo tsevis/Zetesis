@@ -122,7 +122,8 @@ def refresh_inventory(full: bool = False) -> bool:
     tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
     tmp.replace(INVENTORY)
     if places.FOLDERS or names.exists():
-        names.write_text(json.dumps(sorted(places.FOLDERS), ensure_ascii=False))
+        tmp.write_text(json.dumps(sorted(places.FOLDERS), ensure_ascii=False))
+        tmp.replace(names)
     strip = [{k: v for k, v in b.items() if k != "id"} for b in old]
     return strip != [{k: v for k, v in b.items() if k != "id"} for b in new]
 
@@ -229,6 +230,7 @@ def main() -> int:
     DATA.mkdir(parents=True, exist_ok=True)
     full = "--full" in sys.argv
     settle = 0 if "--now" in sys.argv else SETTLE_S
+    LOG.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=LOG, level=logging.INFO, format="%(asctime)s %(message)s")
     log.addHandler(logging.StreamHandler(sys.stderr))
     if not ROOT.exists():

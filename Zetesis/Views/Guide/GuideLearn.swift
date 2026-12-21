@@ -39,7 +39,11 @@ struct GuideFeatures: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             GuideTitle(title: "What you can do", text: "A short tour, while your books are read.")
-            if model.updater.isRunning { progress }
+            if model.updater.isRunning {
+                progress
+            } else if let error = model.updater.lastError {
+                Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+            }
             LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 14) {
                 GuideNote(icon: "magnifyingglass", title: "Search",
                           text: "A word, an “exact phrase”, or geom* for every word that begins so.")

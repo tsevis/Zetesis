@@ -1184,40 +1184,6 @@
         }
       }
     },
-    "Change Folder…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ordner ändern …"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Αλλαγή φακέλου…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changer de dossier…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambia cartella…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Змінити теку…"
-          }
-        }
-      }
-    },
     "Change Topics": {
       "localizations": {
         "de": {
@@ -2204,40 +2170,6 @@
         }
       }
     },
-    "Finds pages about what you describe, even when they use other words or another language. Every page is read once by the bge-m3 model, in the background, newest books first. For a large library this takes hours; each book can be searched by meaning as soon as it is done.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Findet Seiten zu dem, was Sie beschreiben, auch wenn sie andere Worte oder eine andere Sprache verwenden. Jede Seite wird einmal vom Modell bge-m3 im Hintergrund gelesen, die neuesten Bücher zuerst. Bei einer großen Bibliothek dauert das Stunden; jedes Buch ist nach Bedeutung durchsuchbar, sobald es fertig ist."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Βρίσκει σελίδες για ό,τι περιγράφετε, ακόμη κι όταν χρησιμοποιούν άλλες λέξεις ή άλλη γλώσσα. Κάθε σελίδα διαβάζεται μία φορά από το μοντέλο bge-m3, στο παρασκήνιο, πρώτα τα νεότερα βιβλία. Για μεγάλη βιβλιοθήκη αυτό διαρκεί ώρες· κάθε βιβλίο γίνεται αναζητήσιμο με νόημα μόλις ολοκληρωθεί."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trouve les pages qui parlent de ce que vous décrivez, même quand elles emploient d’autres mots ou une autre langue. Chaque page est lue une fois par le modèle bge-m3, en arrière-plan, en commençant par les livres les plus récents. Pour une grande bibliothèque, cela prend des heures ; chaque livre peut être cherché par le sens dès qu’il est prêt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trova pagine su ciò che descrivi, anche quando usano altre parole o un’altra lingua. Ogni pagina viene letta una volta dal modello bge-m3, in background, a partire dai libri più recenti. Per una biblioteca grande ci vogliono ore; ogni libro è cercabile per significato appena è pronto."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Знаходить сторінки про те, що ви описуєте, навіть коли вони вживають інші слова чи іншу мову. Кожну сторінку один раз читає модель bge-m3 у фоновому режимі, починаючи з найновіших книг. Для великої бібліотеки це триває години; кожну книгу можна шукати за змістом, щойно її опрацьовано."
-          }
-        }
-      }
-    },
     "First Indexing": {
       "localizations": {
         "de": {
@@ -2268,40 +2200,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перше індексування"
-          }
-        }
-      }
-    },
-    "Folder": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ordner"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Φάκελος"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dossier"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cartella"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тека"
           }
         }
       }
@@ -2874,40 +2772,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тематичні теки в бібліотеці"
-          }
-        }
-      }
-    },
-    "Last updated": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zuletzt aktualisiert"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τελευταία ενημέρωση"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dernière mise à jour"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ultimo aggiornamento"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Останнє оновлення"
           }
         }
       }
@@ -6584,40 +6448,6 @@
         }
       }
     },
-    "Topic suggestions and similar books use the same model. They are ready in minutes, whether this is on or off.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Themenvorschläge und ähnliche Bücher nutzen dasselbe Modell. Sie sind in wenigen Minuten bereit, ob dies eingeschaltet ist oder nicht."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Οι προτάσεις θεμάτων και τα παρόμοια βιβλία χρησιμοποιούν το ίδιο μοντέλο. Είναι έτοιμα μέσα σε λίγα λεπτά, είτε αυτό είναι ενεργό είτε όχι."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les suggestions de thèmes et les livres similaires utilisent le même modèle. Ils sont prêts en quelques minutes, que cette option soit activée ou non."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I suggerimenti di argomenti e i libri simili usano lo stesso modello. Sono pronti in pochi minuti, che questa opzione sia attiva o no."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропозиції тем і подібні книжки використовують ту саму модель. Вони готові за кілька хвилин, незалежно від цього перемикача."
-          }
-        }
-      }
-    },
     "Topics": {
       "localizations": {
         "de": {
@@ -7875,40 +7705,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додати теку…"
-          }
-        }
-      }
-    },
-    "Also": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Außerdem"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Επίσης"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aussi"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anche"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Також"
           }
         }
       }
@@ -9711,6 +9507,1128 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» не є текою."
+          }
+        }
+      }
+    },
+    "Always up to date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer aktuell"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πάντα ενημερωμένο"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours à jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre aggiornato"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завжди актуально"
+          }
+        }
+      }
+    },
+    "Back to the Books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zu den Büchern"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πίσω στα βιβλία"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour aux livres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna ai libri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад до книжок"
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αλλαγή…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити…"
+          }
+        }
+      }
+    },
+    "Describe what you look for, and find pages that say it in other words or in another language.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschreiben Sie, was Sie suchen, und finden Sie Seiten, die es mit anderen Worten oder in einer anderen Sprache sagen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περίγραψε αυτό που ψάχνεις και βρες σελίδες που το λένε με άλλα λόγια ή σε άλλη γλώσσα."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrivez ce que vous cherchez et trouvez les pages qui le disent autrement ou dans une autre langue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrivi ciò che cerchi e trova le pagine che lo dicono con altre parole o in un’altra lingua."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опишіть, що шукаєте, і знайдіть сторінки, де це сказано іншими словами чи мовою."
+          }
+        }
+      }
+    },
+    "Every page is read once, in the background, newest books first. For a large library this takes hours; each book is ready as soon as it is done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Seite wird einmal im Hintergrund gelesen, die neuesten Bücher zuerst. Bei einer großen Bibliothek dauert das Stunden; jedes Buch ist bereit, sobald es fertig ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάθε σελίδα διαβάζεται μία φορά, στο παρασκήνιο, με πρώτα τα πιο νέα βιβλία. Σε μεγάλη βιβλιοθήκη αυτό θέλει ώρες· κάθε βιβλίο είναι έτοιμο μόλις τελειώσει."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque page est lue une fois, en arrière-plan, les livres récents d’abord. Pour une grande bibliothèque, cela prend des heures ; chaque livre est prêt dès qu’il est terminé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni pagina viene letta una volta, in background, dai libri più recenti. Per una biblioteca grande servono ore; ogni libro è pronto appena finito."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожна сторінка читається один раз у фоні, спершу найновіші книжки. Для великої бібліотеки це триває години; кожна книжка готова, щойно її прочитано."
+          }
+        }
+      }
+    },
+    "Folders, updates, search by meaning and language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner, Aktualisierungen, Suche nach Bedeutung und Sprache"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φάκελοι, ενημερώσεις, αναζήτηση με το νόημα και γλώσσα"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers, mises à jour, recherche par le sens et langue"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartelle, aggiornamenti, ricerca per significato e lingua"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Теки, оновлення, пошук за змістом і мова"
+          }
+        }
+      }
+    },
+    "For when something looks wrong. Your topics are kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falls etwas nicht stimmt. Ihre Themen bleiben erhalten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για όταν κάτι δεν φαίνεται σωστό. Τα θέματά σου μένουν."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand quelque chose semble faux. Vos thèmes sont conservés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per quando qualcosa non va. I tuoi argomenti restano."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо щось не так. Ваші теми збережуться."
+          }
+        }
+      }
+    },
+    "Help": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βοήθεια"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuto"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довідка"
+          }
+        }
+      }
+    },
+    "How Zetesis works, and what to look at when it does not.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie Zetesis funktioniert, und wo man nachsieht, wenn nicht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πώς δουλεύει το Zetesis, και πού να κοιτάξεις όταν δεν δουλεύει."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment fonctionne Zetesis, et où regarder quand ça ne va pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come funziona Zetesis, e cosa guardare quando non funziona."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як працює Zetesis і куди дивитися, коли щось не так."
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γλώσσα"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingua"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мова"
+          }
+        }
+      }
+    },
+    "Last updated %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt aktualisiert: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τελευταία ενημέρωση: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière mise à jour : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo aggiornamento: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останнє оновлення: %@"
+          }
+        }
+      }
+    },
+    "Log": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αρχείο καταγραφής"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журнал"
+          }
+        }
+      }
+    },
+    "Look for new books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach neuen Büchern suchen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έλεγχος για νέα βιβλία"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher de nouveaux livres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca nuovi libri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук нових книжок"
+          }
+        }
+      }
+    },
+    "No library yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Bibliothek"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχει ακόμα βιβλιοθήκη"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de bibliothèque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessuna biblioteca"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліотеки ще немає"
+          }
+        }
+      }
+    },
+    "Not updated yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht aktualisiert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν έχει ενημερωθεί ακόμα"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore mis à jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ancora aggiornato"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще не оновлено"
+          }
+        }
+      }
+    },
+    "Open Guide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einführung öffnen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα οδηγού"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le guide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la guida"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити посібник"
+          }
+        }
+      }
+    },
+    "Open Zetesis again to see it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis neu öffnen, um sie zu sehen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιξε ξανά το Zetesis για να τη δεις"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrez Zetesis pour la voir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riapri Zetesis per vederla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте Zetesis знову, щоб побачити її"
+          }
+        }
+      }
+    },
+    "Rebuild": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu aufbauen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανακατασκευή"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconstruire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricostruisci"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перебудувати"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αφαίρεση"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати"
+          }
+        }
+      }
+    },
+    "Reopen Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt neu öffnen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα ξανά"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riapri ora"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити знову"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ρυθμίσεις"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ρυθμίσεις…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри…"
+          }
+        }
+      }
+    },
+    "Suggestions and similar books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschläge und ähnliche Bücher"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προτάσεις και παρόμοια βιβλία"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions et livres semblables"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggerimenti e libri simili"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропозиції та схожі книжки"
+          }
+        }
+      }
+    },
+    "The first steps, the topics and everything you can do.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ersten Schritte, die Themen und alles, was Sie tun können."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα πρώτα βήματα, τα θέματα και όλα όσα μπορείς να κάνεις."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les premiers pas, les thèmes et tout ce que vous pouvez faire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I primi passi, gli argomenti e tutto ciò che puoi fare."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перші кроки, теми й усе, що ви можете робити."
+          }
+        }
+      }
+    },
+    "The folders Zetesis reads. It never moves or changes your books.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Ordner, die Zetesis liest. Ihre Bücher werden nie verschoben oder verändert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι φάκελοι που διαβάζει το Zetesis. Δεν μετακινεί και δεν αλλάζει ποτέ τα βιβλία σου."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dossiers que Zetesis lit. Il ne déplace ni ne modifie jamais vos livres."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cartelle che Zetesis legge. Non sposta né modifica mai i tuoi libri."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Теки, які читає Zetesis. Він ніколи не переміщує й не змінює ваші книжки."
+          }
+        }
+      }
+    },
+    "The guide helps you make one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einführung hilft Ihnen, eine anzulegen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο οδηγός σε βοηθά να φτιάξεις μία."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le guide vous aide à en créer une."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La guida ti aiuta a crearne una."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посібник допоможе її створити."
+          }
+        }
+      }
+    },
+    "The language of the buttons and menus. Your books are searched in every language.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sprache der Tasten und Menüs. Ihre Bücher werden in jeder Sprache durchsucht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η γλώσσα των κουμπιών και των μενού. Τα βιβλία σου τα ψάχνει σε κάθε γλώσσα."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La langue des boutons et des menus. Vos livres sont cherchés dans toutes les langues."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lingua di pulsanti e menu. I tuoi libri si cercano in ogni lingua."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мова кнопок і меню. У книжках пошук працює будь-якою мовою."
+          }
+        }
+      }
+    },
+    "The new language appears at the next launch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neue Sprache erscheint beim nächsten Start."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η νέα γλώσσα εμφανίζεται στην επόμενη εκκίνηση."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nouvelle langue apparaît au prochain lancement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuova lingua appare al prossimo avvio."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова мова з’явиться під час наступного запуску."
+          }
+        }
+      }
+    },
+    "They use the same model and are ready in minutes, whether this is on or off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie nutzen dasselbe Modell und sind in Minuten bereit, ob dies an oder aus ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποιούν το ίδιο μοντέλο και είναι έτοιμα σε λίγα λεπτά, είτε αυτό είναι ανοιχτό είτε όχι."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils utilisent le même modèle et sont prêts en quelques minutes, que ceci soit activé ou non."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usano lo stesso modello e sono pronti in pochi minuti, che questo sia attivo o no."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вони використовують ту саму модель і готові за лічені хвилини, увімкнено це чи ні."
+          }
+        }
+      }
+    },
+    "Update Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt aktualisieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενημέρωση τώρα"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna ora"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновити зараз"
+          }
+        }
+      }
+    },
+    "What the updates did, for when something went wrong.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was die Aktualisierungen getan haben, falls etwas schiefging."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι έκαναν οι ενημερώσεις, για όταν κάτι πήγε στραβά."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’ont fait les mises à jour, quand quelque chose a mal tourné."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa hanno fatto gli aggiornamenti, per quando qualcosa va storto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що зробили оновлення, якщо щось пішло не так."
+          }
+        }
+      }
+    },
+    "Your library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Bibliothek"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η βιβλιοθήκη σου"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre bibliothèque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua biblioteca"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша бібліотека"
+          }
+        }
+      }
+    },
+    "macOS starts the update by itself when a book is added.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS startet die Aktualisierung von selbst, wenn ein Buch hinzukommt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το macOS ξεκινά μόνο του την ενημέρωση όταν προστεθεί βιβλίο."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS lance la mise à jour de lui-même quand un livre est ajouté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS avvia da solo l’aggiornamento quando si aggiunge un libro."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS сам запускає оновлення, коли додано книжку."
           }
         }
       }

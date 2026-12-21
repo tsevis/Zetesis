@@ -94,7 +94,7 @@ brew install llama.cpp
 hf download ggml-org/bge-m3-Q8_0-GGUF bge-m3-q8_0.gguf
 ```
 
-Then switch on **Settings → Prepare search by meaning**. Every page is read once, in the background, newest
+Then switch on **Settings → Search by Meaning → Prepare search by meaning**. Every page is read once, in the background, newest
 books first. A large library takes hours, but each book can be searched as soon as it is done.
 
 Press the ✨ magnifier and describe what you are looking for. Books with your exact words keep their
@@ -200,9 +200,9 @@ again after each update that changed something.
 ## 10. Adding books
 
 Copy a book into the folder. While Zetesis is open, it is indexed as soon as the copy has finished. To have
-that while Zetesis is closed too, switch on **Settings → Also update while Zetesis is closed**.
+that while Zetesis is closed too, switch on **Settings → Updates → Also update while Zetesis is closed**.
 
-To add another folder, use **Settings → Add Folder…**. A folder inside one you already have is not added: its
+To add another folder, use **Settings → Library → Add Folder…**. A folder inside one you already have is not added: its
 books are there already.
 
 **Books in other formats** (MOBI, PRC, AZW, FB2, CBZ, XPS) must become PDF first. When there are any, *My Library*
@@ -228,17 +228,21 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 
 ## 12. Settings
 
-![Settings](documents/screenshots/settings.png)
+Press **Settings** at the foot of the sidebar, or ⌘, (comma). Settings take the main window; **Back to the Books** or
+Escape returns.
 
-- **Change Folder…** opens another library. Each library keeps its own index.
-- **Add Folder…** adds a folder to this library. The button beside an added folder takes its books out of the
-  library; the files stay where they are.
-- **Also update while Zetesis is closed** lets macOS start the update by itself.
-- **Keep topic folders in the library** makes a folder of links, one subfolder per topic. Nothing is moved;
-  switching it off leaves the folder as it is.
-- **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
-- **Open Log** shows what the updates did.
-- **Prepare search by meaning**: see [Searching by meaning](#4-searching-by-meaning).
+- **Library** shows the folders of the library. **Change…** opens another library; each keeps its own index.
+  **Add Folder…** adds a folder to this one, and **Remove** takes an added folder's books out of it; the files stay
+  where they are.
+- **Updates**
+  - **Update Now** looks for new books.
+  - **Also update while Zetesis is closed** lets macOS start the update by itself.
+  - **Keep topic folders in the library** makes a folder of links, one subfolder per topic. Nothing is moved;
+    switching it off leaves the folder as it is.
+  - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
+- **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
+- **Language**: English, Greek, Italian, German, French or Ukrainian. It changes when Zetesis is opened again.
+- **Help** opens the guide and the log, which shows what the updates did.
 
 ## 13. Keyboard and pointer
 
@@ -257,11 +261,11 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 | You see | What to do |
 |---|---|
 | *The library's disk is not connected* | Connect it. Searching works without it; opening books does not. |
-| A new book does not appear | Press ⌘R. If it still does not, look in **Settings → Open Log**. |
+| A new book does not appear | Press ⌘R. If it still does not, look in **Settings → Help → Open Log**. |
 | A scanned book finds nothing | It may be waiting its turn; the foot of the sidebar shows how many are left. |
 | No Suggestions row, no Similar Books | llama.cpp or the bge-m3 model is missing. Install both, then press **Look Again** in Settings. |
 | A book on the shelves has a plain cloth cover | It has no PDF, or its first pages show no cover. |
-| Results look wrong or incomplete | **Settings → Rebuild the Index from Scratch**. |
+| Results look wrong or incomplete | **Settings → Updates → Rebuild the Index from Scratch**. |
 
 ## 15. Where things are kept
 

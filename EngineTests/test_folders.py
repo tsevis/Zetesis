@@ -12,6 +12,7 @@ from pathlib import Path
 os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
+import classify_new
 import extract
 import inventory
 import ocr
@@ -62,6 +63,32 @@ def test_books_of_a_folder_whose_disk_is_away_stay_in_the_library():
         assert _files() == before
         assert extract.extract_book(book)[1] == "cached"
         assert extract.cached(extract.cache_path(book)) == read != []
+
+
+def test_loose_files_at_the_top_of_an_added_folder_are_read_as_in_the_first():
+    # A stray note there made the whole folder one book of Markdown, and its text books vanished.
+    with _library({}, {"notes.md": "x", **{f"{n}.txt": "x" for n in range(9)}}):
+        assert _files() == {f"Papers/{n}": [f"Papers/{n}.txt"] for n in range(9)}
+
+
+def test_the_folders_inside_an_added_folder_become_topics_as_in_the_first():
+    # Otherwise a folder with a whole library in it is one topic.
+    books = [f"Papers/Lace/{n}" for n in range(3)] + [f"Papers/{n}" for n in range(3)] + [f"Art/{n}" for n in range(3)]
+    with _library({}, {}):
+        topics = classify_new.folder_topics(books)
+        assert [topics[k] for k in ("Papers/Lace/0", "Papers/0", "Art/0")] == ["Lace", "Papers", "Art"]
+
+
+def test_scans_of_a_disk_that_is_away_do_not_use_up_their_attempts():
+    with _library({}, {"Scan.pdf": "x"}) as (_, extra):
+        book = inventory.scan()[0]
+        out = extract.cache_path(book)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("")
+        ocr.write_ocr_status(out, {"state": "pending", "share": 0, "files": book["files"]})
+        assert len(ocr.pending([book], lambda: False)) == 1
+        extra.rename(extra.with_name(extra.name + "-away"))
+        assert ocr.pending([book], lambda: False) == []
 
 
 def test_a_folder_taken_out_is_not_mistaken_for_a_missing_disk():

@@ -30,7 +30,7 @@ from extract import (
     ocr_status,
     write_ocr_status,
 )
-from places import place
+from places import away, place
 
 BOOK_TIMEOUT_S = 3 * 3600
 # Long books get more: the helper read a page in 0.4–1.7 s in the tests, so this is far above that.
@@ -171,6 +171,8 @@ def write_rows(book: dict, rows: list) -> None:
 def pending(inventory: list, should_stop: Callable[[], bool]) -> list:
     todo, assessed = [], 0
     for book in inventory:
+        if any(away(f) for f in book["files"]):
+            continue  # A failure to open it now would count as an attempt.
         out = cache_path(book)
         status = ocr_status(out)
         if not status and out.exists():

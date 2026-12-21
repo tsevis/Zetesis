@@ -103,6 +103,6 @@ extension LibraryModel {
     private func foldersChanged() {
         guard let library else { return }
         updater.start(library: library)
-        if BackgroundAgent.isInstalled { Task { try? await BackgroundAgent.set(true, library: library) } }
+        rewriteAgent()
     }
 }

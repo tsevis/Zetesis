@@ -151,9 +151,14 @@ def walk(cache: dict) -> dict:
     return found
 
 
+def is_top(rel: str) -> bool:
+    """The library's folder itself, or one added to it."""
+    return not rel or rel in places.FOLDERS
+
+
 def txt_books_here(rel: str, names: list) -> bool:
-    """Text files are books at the top, and in folders that hold a few of them and no Markdown."""
-    if not rel:
+    """Text files are books at the top of the library's folders, and in folders that hold a few of them and no Markdown."""
+    if is_top(rel):
         return True
     exts = [os.path.splitext(n)[1].lower() for n in names]
     return ".md" not in exts and exts.count(".txt") <= MAX_TXT_BOOKS_PER_FOLDER
@@ -181,7 +186,7 @@ def scan():
                 key = str(rel_dir / os.path.splitext(name)[0])
                 books.setdefault(key, {"files": [], "md": [], "folder": None})
                 books[key]["files"].append(path)
-            elif ext == ".md" and rel and is_main_md(rel_dir, name):
+            elif ext == ".md" and not is_top(rel) and is_main_md(rel_dir, name):
                 md_files.append((rel_dir, path))
     file_index = {}
     for key in books:

@@ -32,6 +32,18 @@ targets:
         embed: true
         copy:
           destination: executables
+    postBuildScripts:
+      - name: Copy Python
+        basedOnDependencyAnalysis: false
+        # A release without it would need Python installed; other builds make do with the Mac's.
+        script: |
+          to="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Python"
+          if [ -d "$SRCROOT/Vendor/Python" ]; then
+            rsync -a --delete "$SRCROOT/Vendor/Python/" "$to/"
+          elif [ "$CONFIGURATION" = Release ]; then
+            echo "error: run Scripts/fetch-python.sh first"
+            exit 1
+          fi
     settings:
       base:
         PRODUCT_NAME: Zetesis

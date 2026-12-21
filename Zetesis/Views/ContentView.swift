@@ -13,6 +13,8 @@ struct ContentView: View {
         Group {
             if model.guide.isShown {
                 GuideView()
+            } else if let page = model.settingsPage {
+                SettingsView(page: page)
             } else if model.library == nil {
                 Onboarding()
             } else {

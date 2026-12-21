@@ -26,7 +26,6 @@ struct GuideView: View {
         }
         .background(Color(nsColor: .windowBackgroundColor))
         .tint(Self.clay)
-        .animation(.easeInOut(duration: 0.2), value: guide.step)
     }
 
     private func page(@ViewBuilder _ content: () -> some View) -> some View {
@@ -47,6 +46,7 @@ struct GuideView: View {
                         .frame(width: step == guide.step ? 22 : 8, height: 8)
                 }
             }
+            .animation(.easeInOut(duration: 0.2), value: guide.step)
             .accessibilityElement()
             .accessibilityLabel("Step \(guide.step.rawValue + 1) of \(GuideDesk.Step.allCases.count)")
             HStack {

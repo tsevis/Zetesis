@@ -14,7 +14,13 @@ struct ReportDetailView: View {
             DuplicatesView(group: group).id(group)
         } else if desk.tab == .convert {
             ScrollView {
-                ConvertCard(books: desk.toConvert.convertible, formats: desk.toConvert.convertibleFormats).padding(20)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("\(desk.toConvert.convertible.count) books in other formats").font(.title2.bold())
+                    Text(ConvertCard.explanation(desk.toConvert.convertibleFormats)).foregroundStyle(.secondary)
+                    ConvertButton(books: desk.toConvert.convertible)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
             }
         } else {
             ContentUnavailableView("My Library", systemImage: "books.vertical",
