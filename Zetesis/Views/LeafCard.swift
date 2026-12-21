@@ -37,7 +37,7 @@ struct LeafCard: View {
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.separator))
         .contentShape(RoundedRectangle(cornerRadius: 16))
         .gesture(DragGesture(minimumDistance: LeafDesk.slack)
-            .onChanged { desk.drag($0, over: book, model: model) }
+            .onChanged { desk.drag(from: $0.startLocation, by: $0.translation.width, over: book, model: model) }
             .onEnded { _ in desk.letGo() })
     }
 
@@ -192,11 +192,12 @@ private struct LeafedRow: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .contentShape(Rectangle())
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(LeafDesk.space)) } action: { place.frame = $0 }
-            .gesture(DragGesture(minimumDistance: LeafDesk.slack)
-                .onChanged { desk.drag($0, over: book, at: place.frame, model: model) }
-                .onEnded { _ in desk.letGo() })
+            .overlay {
+                RowDrag { start, width in
+                    desk.drag(from: start, by: width, over: book, at: place.frame, model: model)
+                } onEnded: { desk.letGo() }
+            }
             .overlay { if desk.isFiling { BookHandle(ids: dragged) } }
     }
 

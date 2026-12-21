@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import Observation
-import SwiftUI
 
 /// The book being leafed through: opened by dragging across it, its pages turn with the pointer.
 @MainActor @Observable
@@ -34,12 +33,11 @@ final class LeafDesk {
     var shown: Int { Int(turned.rounded()) }
 
     /// Across the book, which opens its card, or across the card of the open book.
-    func drag(_ drag: DragGesture.Value, over book: Book, at place: CGRect? = nil, model: LibraryModel) {
+    func drag(from start: CGPoint, by width: Double, over book: Book, at place: CGRect? = nil, model: LibraryModel) {
         if self.book?.id != book.id { open(book, at: place ?? .zero, model: model) }
-        let width = drag.translation.width
-        if hold?.point != drag.startLocation {
+        if hold?.point != start {
             forward = LeafPlan.forward(width, turned: turned, before: forward)
-            hold = (drag.startLocation, turned)
+            hold = (start, turned)
         }
         wanted = LeafPlan.turned(from: hold?.turned ?? 0, by: width * forward)
     }

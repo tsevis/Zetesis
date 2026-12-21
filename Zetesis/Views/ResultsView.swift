@@ -25,8 +25,7 @@ struct ResultsView: View {
             }
         }
         .leafsThrough(leaves)
-        // The press that begins a drag selects its row: that alone does not put the card away.
-        .onChange(of: model.selectedBookIDs) { _, ids in if ids != leaves.book.map({ [$0.id] }) { leaves.close() } }
+        .onChange(of: model.selectedBookIDs) { leaves.close() }
         .navigationTitle(model.shelfTitle)
         .navigationSubtitle(model.resultsSubtitle)
     }

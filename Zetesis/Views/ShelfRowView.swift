@@ -86,7 +86,7 @@ struct ShelfRowView: View {
     private func leaf(_ drag: DragGesture.Value) {
         guard let id = item(at: drag.startLocation)?.id, let slot = row.slots.first(where: { $0.item.id == id }),
               let book = model.booksByID[id] else { return }
-        leaves.drag(drag, over: book, at: standing(slot), model: model)
+        leaves.drag(from: drag.startLocation, by: drag.translation.width, over: book, at: standing(slot), model: model)
     }
 
     /// Where a book stands among all the shelves.
