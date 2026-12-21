@@ -788,6 +788,30 @@ def test_an_update_hands_back_the_wal_while_the_app_has_the_index_open():
     app.close()
 
 
+def test_books_that_share_a_title_keep_their_own_markdown():
+    # One book's text under another's name sends a search to the wrong book.
+    def books_of(entries: list) -> dict:
+        root = Path(tempfile.mkdtemp())
+        for rel in entries:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text("x")
+        root_was, cache_was = inventory.ROOT, inventory.DIR_CACHE
+        inventory.ROOT, inventory.DIR_CACHE = root, root / ".dirs.json"
+        inventory.DATA = root
+        try:
+            return {b["key"]: b["md"] for b in inventory.scan()}
+        finally:
+            inventory.ROOT, inventory.DIR_CACHE = root_was, cache_was
+
+    chen, chiang = "Chinese Calligraphy (Chen Tingyou)", "Chinese Calligraphy (Chiang Yee)"
+    md = f"{chiang}/{chiang}.md"
+    assert books_of([f"{chen}.pdf", f"{chiang}.pdf", md]) == {chen: [], chiang: [md]}
+    assert books_of([f"{chen}.pdf", md])[chen] == []
+    assert books_of([f"{chen}.pdf", f"md/{md}"])[chen] == []
+    # The same author, written the other way round, is still the same book.
+    turned = "Chinese Calligraphy (Yee, Chiang)/book.md"
+    assert books_of([f"{chiang}.pdf", turned]) == {chiang: [turned]}
+
 
 if __name__ == "__main__":
     failed = 0

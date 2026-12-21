@@ -18,6 +18,8 @@ MAX_TXT_BOOKS_PER_FOLDER = 5
 NOT_BOOKS = re.compile(r"(manifest|readme|licen[cs]e|copying|changelog|checksums?)$", re.IGNORECASE)
 IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 FRESH_S = 3
+# A shorter title says too little to match a folder to a book by.
+MIN_TITLE_MATCH = 6
 
 
 def parse_title_author(stem):
@@ -37,30 +39,58 @@ def is_main_md(rel_dir, name):
     return "machine" not in rel_dir.parts and name.lower() != "readme.md"
 
 
+def author_words(author: str) -> set:
+    return {w for w in re.findall(r"[^\W\d_]{3,}", unicodedata.normalize("NFC", author).lower())}
+
+
+def same_author(a: str, b: str) -> bool:
+    """False only when both names are known and share no word: "Yee, Chiang" is "Chiang Yee"."""
+    a, b = author_words(a), author_words(b)
+    return not (a and b) or bool(a & b)
+
+
+def names_of(key: str) -> tuple:
+    """(normalised name, normalised title, author) of a book file, for matching folders to it."""
+    name = Path(key).name
+    title, author = parse_title_author(name)
+    return norm(name), norm(title), author
+
+
+def matching_book(name: str, candidates: list) -> str | None:
+    """The book a folder called `name` belongs to: one of that very name before one of the same title.
+
+    Different books share titles ("African Textiles"), so a title counts only when the authors agree."""
+    full = norm(name)
+    title, author = parse_title_author(name)
+    title = norm(title)
+    exact = next((k for k, f, _, _ in candidates if f == full), None)
+    if exact or len(title) < MIN_TITLE_MATCH:
+        return exact
+    return next((k for k, _, t, a in candidates if t == title and same_author(a, author)), None)
+
+
 def find_owner(md_dir, file_index):
     """Return key of the book file this md folder belongs to (deepest match first), or None."""
     parts = md_dir.parts
     for i in range(len(parts), 0, -1):
         anc = Path(*parts[:i])
-        full, title = norm(anc.name), norm(parse_title_author(anc.name)[0])
-        for key, fnorm, ftitle in file_index.get(str(anc.parent), []):
-            if fnorm == full or (len(title) >= 6 and ftitle == title):
-                return key
+        found = matching_book(anc.name, file_index.get(str(anc.parent), []))
+        if found:
+            return found
     return None
 
 
 def merge_orphans(books):
     """Attach md-only folders to a book file with the same title anywhere in the tree."""
-    with_files = [(k, norm(Path(k).name), norm(parse_title_author(Path(k).name)[0]))
-                  for k, b in books.items() if b["files"]]
+    with_files = [(k, *names_of(k)) for k, b in books.items() if b["files"]]
     merged = {k: dict(v, md=list(v["md"])) for k, v in books.items()}
     for key, b in books.items():
         if b["files"]:
             continue
         name = re.sub(r"-[0-9a-f]{12}-(verified|balanced)$", "", Path(key).name)
-        full, title = norm(name), norm(parse_title_author(name)[0])
-        target = next((k for k, f, t in with_files if f == full or (len(title) >= 6 and t == title)), None)
-        target = target or next((k for k, f, t in with_files if len(full) >= 15 and t.startswith(full)), None)
+        full = norm(name)
+        target = matching_book(name, with_files)
+        target = target or next((k for k, _, t, _ in with_files if len(full) >= 15 and t.startswith(full)), None)
         if target:
             merged[target]["md"].extend(b["md"])
             merged[target]["folder"] = merged[target]["folder"] or b["folder"]
@@ -149,7 +179,7 @@ def scan():
     file_index = {}
     for key in books:
         k = Path(key)
-        file_index.setdefault(str(k.parent), []).append((key, norm(k.name), norm(parse_title_author(k.name)[0])))
+        file_index.setdefault(str(k.parent), []).append((key, *names_of(key)))
     for rel_dir, rel in md_files:
         owner = find_owner(rel_dir, file_index) or str(rel_dir)
         b = books.setdefault(owner, {"files": [], "md": [], "folder": None})
