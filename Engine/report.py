@@ -33,7 +33,7 @@ from config import APP_SUPPORT, LIBRARY_ID, ROOT, current_db, read_only
 REPORT = APP_SUPPORT / f"{LIBRARY_ID}.report.json"
 # Its name must not match the index files' (LIBRARY_ID-*.db).
 SCAN = APP_SUPPORT / f"{LIBRARY_ID}.citations.db"
-VERSION = 1  # raise it when books must be read again, or the report made again
+VERSION = 2  # raise it when books must be read again, or the report made again
 WORKERS = 4
 MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
 CHUNK = 8
@@ -49,6 +49,9 @@ AROUND = 90  # characters of a passage on each side of the title
 MAX_PHRASE = 8
 MOST_WORDS = 0.75  # of a title's words, for a book to be that title
 SAME_PAGES = 0.5  # one title under two authors is one book when they share this much of their pages
+
+# Markdown's own signs, which a passage is read without: emphasis, headings, and the address of a link.
+MARKDOWN = re.compile(r"\*+|(?<!\S)#+ |(?<=\])\([^()\s]*\)")
 
 log = logging.getLogger("library-update")
 
@@ -215,13 +218,18 @@ def mentions(con: sqlite3.Connection, surname: str, title: str) -> dict:
     phrase = " ".join(re.findall(r"[^\W_]+", fold(main_title(title)))[:MAX_PHRASE])
     found = defaultdict(list)
     query = f'NEAR("{surname}" "{phrase}", {NEAR})'
-    for rowid, in con.execute("SELECT rowid FROM pages_fts WHERE pages_fts MATCH ? ORDER BY rowid", (query,)).fetchall():
+    hits = con.execute("SELECT rowid FROM pages_fts WHERE pages_fts MATCH ?", (query,)).fetchall()
+    rows = [(src == "md", rowid) for rowid, in hits
+            for src, in con.execute("SELECT src FROM pages WHERE id = ?", (rowid,))]
+    # Markdown last: it numbers its pages in its own way, and the page is opened in the PDF.
+    for is_markdown, rowid in sorted(rows):
         book = rowid >> PAGE_BITS
         if found.get(book):
             found[book].append((rowid, None, None))
             continue
         page, z = con.execute("SELECT page, z FROM pages WHERE id = ?", (rowid,)).fetchone()
-        around = passage(unz(z) or "", title)
+        text = unz(z) or ""
+        around = passage(MARKDOWN.sub("", text) if is_markdown else text, title)
         if around:
             found[book].append((rowid, page, around))
     return {book: pages for book, pages in found.items() if pages}

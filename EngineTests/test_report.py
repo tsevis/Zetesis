@@ -137,6 +137,22 @@ def test_a_passage_is_found_whatever_accents_it_is_printed_with():
     assert "\x02ΙΣΤΟΡΙΑ ΤΗΣ ΤΕΧΝΗΣ\x03" in (report.passage("Γκόμπριχ, ΙΣΤΟΡΙΑ ΤΗΣ ΤΕΧΝΗΣ, Αθήνα 1998", "Ιστορία της τέχνης") or "")
 
 
+def test_a_passage_comes_from_the_pdf_before_the_markdown():
+    # Markdown numbers its pages in its own way: its link opened the page before the passage.
+    folder, _ = _library({1: ("Seeing", "", [_prose(1)])})
+    con = build_index.connect(folder / "index.db")
+    cited = "see Edward R. Tufte, {}The Visual Display of Quantitative Information{} (Cheshire, 1983)"
+    for book, name in ((2, "Both"), (3, "Markdown only")):
+        con.execute("INSERT INTO books(id, key, title, author, files, pages, text_stamp) VALUES(?, ?, ?, '', '[]', 2, 's')",
+                    (book, name, name))
+        rows = [{"src": "md", "page": 24, "text": cited.format("*", "*")}]
+        build_index.insert_pages(con, book, rows + [{"src": "pdf", "page": 25, "text": cited.format("", "")}] * (book == 2))
+    con.commit()
+    found = report.mentions(con, "tufte", "The Visual Display of Quantitative Information")
+    assert (found[2][0][1], found[3][0][1]) == (25, 24)
+    assert found[3][0][2] == "…see Edward R. Tufte, \x02The Visual Display of Quantitative Information\x03 (Cheshire, 1983)…"
+
+
 def test_an_interrupted_first_reading_goes_on_where_it_stopped():
     folder, _ = _library({n: (f"Book {_prose(n, 2)}", "", [_prose(n)]) for n in range(1, 5)})
     scan, read, original = folder / "again.db", [], report.read_book
