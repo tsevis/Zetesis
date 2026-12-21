@@ -2,7 +2,8 @@ import AppKit
 
 /// The language of the interface: English until another is chosen, whatever the Mac speaks.
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case english = "en", greek = "el", italian = "it", german = "de", french = "fr", ukrainian = "uk"
+    case english = "en", greek = "el", italian = "it", german = "de", french = "fr"
+    case spanish = "es", portuguese = "pt", dutch = "nl", ukrainian = "uk"
 
     /// Where macOS keeps an app's own choice, the one in System Settings included.
     private static let key = "AppleLanguages"

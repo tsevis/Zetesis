@@ -228,7 +228,7 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 
 ## 12. Settings
 
-Press **Settings** at the foot of the sidebar, or ⌘, (comma). Settings take the main window; **Back to the Books** or
+Press **Settings** at the foot of the sidebar, or choose **Zetesis → Settings…** in the menu bar (⌘,). Settings take the main window; **Back to the Books** or
 Escape returns.
 
 - **Library** shows the folders of the library. **Change…** opens another library; each keeps its own index.
@@ -241,7 +241,7 @@ Escape returns.
     switching it off leaves the folder as it is.
   - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
 - **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
-- **Language**: English, Greek, Italian, German, French or Ukrainian. It changes when Zetesis is opened again.
+- **Language**: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
 - **Help** opens the guide and the log, which shows what the updates did.
 
 ## 13. Keyboard and pointer

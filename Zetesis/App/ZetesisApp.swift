@@ -27,9 +27,13 @@ struct ZetesisApp: App {
             CommandGroup(replacing: .appInfo) {
                 Button("About Zetesis") { isAboutPresented = true }
             }
-            SettingsCommands(model: model)
+            SettingsCommands(model: model, isAboutPresented: $isAboutPresented)
             CommandGroup(replacing: .help) {
-                Button("Zetesis Guide") { model.guide.begin(library: model.library) }
+                Button("Zetesis Guide") {
+                    isAboutPresented = false
+                    model.settingsPage = nil
+                    model.guide.begin(library: model.library)
+                }
             }
             CommandGroup(after: .newItem) {
                 Button("Update Index") { model.updater.run(now: true) }
@@ -53,15 +57,17 @@ struct ZetesisApp: App {
 struct SettingsCommands: Commands {
     @Environment(\.openWindow) private var openWindow
     let model: LibraryModel
+    /// The splash screen would hide them.
+    @Binding var isAboutPresented: Bool
 
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") {
                 openWindow(id: "main")
+                isAboutPresented = false
                 model.settingsPage = .library
             }
             .keyboardShortcut(",")
-            .disabled(model.guide.isShown)
         }
     }
 }

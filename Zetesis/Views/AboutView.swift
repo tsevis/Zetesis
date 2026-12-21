@@ -34,7 +34,7 @@ struct AboutView: View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             // The name as its Greek letters: the same in every language.
             Text(verbatim: "ΖΗΤΗΣΙΣ")
-                .font(.custom("Didot-Bold", fixedSize: 40))
+                .font(.system(size: 36, weight: .bold, design: .serif))
                 .tracking(2)
                 .foregroundStyle(GuideView.clay)
                 .accessibilityLabel(Text(Brand.name))

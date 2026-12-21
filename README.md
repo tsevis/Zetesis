@@ -1,6 +1,6 @@
 # Zetesis
 
-<img src="documents/icon.png" width="128" align="right" alt="Zetesis' icon: a black-figure Greek capital Zeta on terracotta, over a meander band.">
+<img src="documents/icon.png" width="128" align="right" alt="Zetesis' icon: a Greek lowercase zeta with a book leaning on it, on terracotta.">
 
 A native macOS app that searches inside every book of a large personal library: PDF (scanned
 ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdown with images. Any
@@ -8,7 +8,7 @@ folder of books works, Calibre libraries included, and nothing in it is moved or
 philosophers' word for inquiry: the search that goes on until it finds.
 
 **Version 1.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
-French and Ukrainian: English at first, the others from Settings.
+French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
 ![Books on shelves during a search for "mosaic": the books with the most matching pages have turned to show their covers, each with its number of pages, and the rest have faded.](documents/screenshots/shelves-search.jpg)
 
@@ -150,7 +150,7 @@ xcodegen generate
 xcodebuild -scheme Zetesis -configuration Release -derivedDataPath build/dd build
 ```
 
-`python3 Scripts/make-icon.py` redraws the icon.
+`Scripts/art/scene.py` renders the shelf and the icon in Blender; its first lines say how.
 
 ## Tests
 

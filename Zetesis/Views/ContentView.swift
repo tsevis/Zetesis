@@ -11,10 +11,10 @@ struct ContentView: View {
     var body: some View {
         @Bindable var model = model
         Group {
-            if model.guide.isShown {
-                GuideView()
-            } else if let page = model.settingsPage {
+            if let page = model.settingsPage {
                 SettingsView(page: page)
+            } else if model.guide.isShown {
+                GuideView()
             } else if model.library == nil {
                 Onboarding()
             } else {
