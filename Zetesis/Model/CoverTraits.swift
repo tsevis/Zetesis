@@ -113,13 +113,23 @@ struct CoverAnalysis {
     var spine: RGB {
         let edge = RGB.mean((0..<Self.side).flatMap { y in pixels[(y * Self.side)..<(y * Self.side + 3)] })
         guard edge.luminance > 0.8, edge.saturation < 0.14 else { return edge }
-        let bands = stride(from: 0, to: pixels.count, by: Self.side * 4).flatMap { row in
-            stride(from: 0, to: Self.side, by: 4).map { x in
-                RGB.mean((0..<4).flatMap { y in pixels[(row + y * Self.side + x)..<(row + y * Self.side + x + 4)] })
-            }
+        let bands: [RGB] = stride(from: 0, to: pixels.count, by: Self.side * 4).flatMap { row in
+            stride(from: 0, to: Self.side, by: 4).map { x in block(at: row + x) }
         }
-        let strongest = bands.max { $0.saturation * max($0.r, $0.g, $0.b) < $1.saturation * max($1.r, $1.g, $1.b) }
+        let strongest = bands.max { Self.strength($0) < Self.strength($1) }
         guard let strongest, strongest.saturation > 0.2 else { return edge }
         return strongest
+    }
+
+    /// The mean colour of the four by four pixels that start at `first`.
+    private func block(at first: Int) -> RGB {
+        RGB.mean((0..<4).flatMap { y in
+            let start = first + y * Self.side
+            return pixels[start..<(start + 4)]
+        })
+    }
+
+    private static func strength(_ colour: RGB) -> Double {
+        colour.saturation * max(colour.r, colour.g, colour.b)
     }
 }

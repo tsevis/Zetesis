@@ -11,6 +11,7 @@ final class ShelfPointer {
 struct ShelfRowView: View {
     @Environment(LibraryModel.self) private var model
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(LeafDesk.self) private var leaves
     let row: ShelfRow
     let level: ShelfZoom.Level
     let rowHeight: Double
@@ -18,6 +19,7 @@ struct ShelfRowView: View {
     let open: (Book) -> Void
     @State private var hovered: Int64?
     @State private var pictures: [Int64: CGImage] = [:]
+    @State private var place = LeafPlace()
 
     /// Room above the books for a raised one and for the number on a match.
     static func headroom(_ level: ShelfZoom.Level) -> Double { level == .wall ? 0 : 20 }
@@ -50,6 +52,7 @@ struct ShelfRowView: View {
         Canvas { context, size in draw(scene, look, context, size) }
             .frame(height: floor + Self.footroom(level))
             .contentShape(Rectangle())
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(LeafDesk.space)) } action: { place.frame = $0 }
             .onContinuousHover { phase in
                 if case .active(let point) = phase { hover(item(at: point)?.id) } else { hover(nil) }
             }
@@ -75,7 +78,18 @@ struct ShelfRowView: View {
         guard hovered != id else { return }
         // The shelf being left is told after the one being entered: it may clear only its own book.
         if id != nil || pointer.book == hovered { pointer.book = id }
+        if let slot = row.slots.first(where: { $0.item.id == id }), let book = model.booksByID[slot.item.id] {
+            leaves.enter(book, at: standing(slot), model: model)
+        } else if let hovered {
+            leaves.leave(hovered)
+        }
         hovered = id
+    }
+
+    /// Where a book stands among all the shelves.
+    private func standing(_ slot: ShelfRow.Slot) -> CGRect {
+        CGRect(x: place.frame.minX + ShelfView.margin + slot.x, y: place.frame.minY + floor - slot.item.height,
+               width: slot.item.width, height: slot.item.height)
     }
 
     private func item(at point: CGPoint) -> ShelfItem? { row.item(at: point.x - ShelfView.margin) }
@@ -83,6 +97,7 @@ struct ShelfRowView: View {
     private func book(at point: CGPoint) -> Book? { item(at: point).flatMap { model.booksByID[$0.id] } }
 
     private func select(at point: CGPoint) {
+        leaves.close()
         guard let book = book(at: point) else { return model.selectedBookIDs = [] }
         if NSEvent.modifierFlags.contains(.command) {
             model.selectedBookIDs = model.selectedBookIDs.symmetricDifference([book.id])
@@ -103,7 +118,7 @@ struct ShelfRowView: View {
     private var menu: some View {
         let books = acted
         if books.count == 1, let book = books.first {
-            Button("Read") { open(book) }
+            OpenBookButtons(book: book, read: { open(book) })
             Divider()
         }
         if !books.isEmpty {
@@ -185,7 +200,8 @@ struct ShelfRowView: View {
         let font = Font(isTile ? Self.tileLabelFont : Self.labelFont)
         let text = context.resolve(Text(label.text).font(font).foregroundStyle(look.ink.opacity(0.85)))
         let line = text.measure(in: CGSize(width: CGFloat.infinity, height: .infinity)).height
-        let y = isTile ? floor - (rowHeight + line) / 2 : floor - line - 8
+        let rise: CGFloat = isTile ? (rowHeight + line) / 2 : line + 8
+        let y: CGFloat = self.floor - rise
         // A hair wider than measured, or rounding would cut the last letter.
         context.draw(text, in: CGRect(x: label.x, y: y, width: label.width + 1, height: line))
     }

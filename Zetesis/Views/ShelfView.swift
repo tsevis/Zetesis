@@ -7,6 +7,7 @@ struct ShelfView: View {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("shelfZoom") private var zoomValue = ShelfZoom.standard
     @State private var pointer = ShelfPointer()
+    @State private var leaves = LeafDesk()
     @State private var pinchStart: Double?
     /// Measured inside the scroll view: where the scroll bar is always shown, the shelves are narrower than the view.
     @State private var width = 0.0
@@ -46,6 +47,7 @@ struct ShelfView: View {
             }
         }
         .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty) }
+        .leafsThrough(leaves)
         .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
         .gesture(pinch)
         .safeAreaInset(edge: .bottom, spacing: 0) { ShelfBar(pointer: pointer, zoom: $zoomValue) }
@@ -100,7 +102,8 @@ struct ShelfView: View {
             .onChanged { value in
                 let start = pinchStart ?? zoomValue
                 pinchStart = start
-                zoomValue = min(max(start + log2(value.magnification) / 3, 0), 1)
+                let doublings: Double = log2(Double(value.magnification))
+                zoomValue = min(max(start + doublings / 3, 0), 1)
             }
             .onEnded { _ in pinchStart = nil }
     }

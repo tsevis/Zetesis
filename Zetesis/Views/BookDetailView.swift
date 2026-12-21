@@ -160,6 +160,9 @@ struct BookHeader: View {
             Button("Read", systemImage: "book", action: open)
                 .buttonStyle(.borderedProminent)
                 .help("Read")
+            if let pdf = Acrobat.pdf(of: book, in: model.library) {
+                Button { Acrobat.open(pdf) } label: { Text(verbatim: "Acrobat") }.help("Open in Acrobat")
+            }
             if let file = book.mainFile, let library = model.library {
                 Button("Preview", systemImage: "arrow.up.forward.app") {
                     NSWorkspace.shared.open(LibraryLocation.url(file, in: library))

@@ -137,11 +137,18 @@ and on long shelves closes up to bring the matches together.
 
 With the books:
 
-- **Point** at a book to see its title, author and topic in the bar below.
+- **Point** at a book to see its title, author and topic in the bar below. Rest there a moment and the book
+  opens to be leafed through (see below).
 - **Click** to open it beside the shelves. ⌘-click to choose several.
 - **Double-click** to read it.
 - **Drag** it onto a topic in the sidebar to file it.
-- **Right-click** to read it or move it to a topic.
+- **Right-click** to read it, open it in Acrobat or move it to a topic.
+
+**Leafing through.** Rest the pointer on a book, on the shelves or in the list, and a card beside it turns
+pages from the whole book, from the first to the last. During a search it turns the pages that match. Move
+the pointer across the pages to turn them yourself, and click one to read the book from there. **Acrobat** opens
+the PDF in Adobe Acrobat or the free Reader, if one is installed. To switch the cards off, choose **View → Leaf
+Through Books Under the Pointer**.
 
 In **All Books** the books stand by topic. Order them by matches or by date added and they stand in one
 line instead.

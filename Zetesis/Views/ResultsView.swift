@@ -3,6 +3,8 @@ import SwiftUI
 /// The middle column: search results, or the shelf's books when nothing is searched.
 struct ResultsView: View {
     @Environment(LibraryModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    @State private var leaves = LeafDesk()
 
     var body: some View {
         @Bindable var model = model
@@ -17,10 +19,13 @@ struct ResultsView: View {
                 ReportView()
             } else {
                 List(model.shelfBooks, selection: $model.selectedBookIDs) { book in
-                    BookRow(book: book).tag(book.id).draggable(BookDrag.payload(book.id))
+                    BookRow(book: book).leafed(book).tag(book.id).draggable(BookDrag.payload(book.id))
                 }
+                .contextMenu(forSelectionType: Int64.self) { menu($0) } primaryAction: { read($0) }
             }
         }
+        .leafsThrough(leaves)
+        .onChange(of: model.selectedBookIDs) { leaves.close() }
         .navigationTitle(model.shelfTitle)
         .navigationSubtitle(model.resultsSubtitle)
     }
@@ -32,20 +37,48 @@ struct ResultsView: View {
         return List(selection: $model.selectedBookIDs) {
             if !titles.isEmpty {
                 Section("In the title, author or topic · \(titles.count)") {
-                    ForEach(titles.prefix(12)) { BookRow(book: $0).tag($0.id).draggable(BookDrag.payload($0.id)) }
+                    ForEach(titles.prefix(12)) { BookRow(book: $0).leafed($0).tag($0.id).draggable(BookDrag.payload($0.id)) }
                 }
             }
             Section("Inside the texts · \(hits.count) books") {
                 ForEach(hits) { hit in
-                    HitRow(hit: hit, query: model.outcome.query).tag(hit.book.id)
+                    HitRow(hit: hit, query: model.outcome.query).leafed(hit.book).tag(hit.book.id)
                         .draggable(BookDrag.payload(hit.book.id))
                 }
             }
         }
+        .contextMenu(forSelectionType: Int64.self) { menu($0) } primaryAction: { read($0) }
         .overlay {
             if hits.isEmpty && titles.isEmpty && !model.isSearching {
                 ContentUnavailableView.search(text: model.outcome.text)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func menu(_ ids: Set<Int64>) -> some View {
+        if ids.count == 1, let book = ids.first.flatMap({ model.booksByID[$0] }) {
+            OpenBookButtons(book: book, read: { read(ids) })
+        }
+    }
+
+    /// A double click opens the book here, as it does on the shelves.
+    private func read(_ ids: Set<Int64>) {
+        guard ids.count == 1, let book = ids.first.flatMap({ model.booksByID[$0] }) else { return }
+        openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
+    }
+}
+
+/// The two ways to open a book, for its menu.
+struct OpenBookButtons: View {
+    @Environment(LibraryModel.self) private var model
+    let book: Book
+    let read: () -> Void
+
+    var body: some View {
+        Button("Read", action: read)
+        if let pdf = Acrobat.pdf(of: book, in: model.library) {
+            Button("Open in Acrobat") { Acrobat.open(pdf) }
         }
     }
 }

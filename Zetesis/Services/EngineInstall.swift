@@ -10,7 +10,7 @@ enum EngineInstall {
 
     static let folder = LibraryLocation.supportFolder.appending(path: "Engine", directoryHint: .isDirectory)
     /// The Python inside the app comes first, so a Mac with nothing installed can read books.
-    private static let bundledPython = Bundle.main.resourceURL?.appending(path: "Python/bin/python3").path(percentEncoded: false)
+    private static let bundledPython = Bundle.main.resourceURL?.appending(path: "Python/bin/python3").absoluteURL.path(percentEncoded: false)
     private static let pythonCandidates = [bundledPython].compactMap(\.self) + ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
     private static let toolPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
@@ -101,7 +101,8 @@ enum EngineInstall {
         }
         // The text-recognition helper built into the app (OCRTool), for scanned books.
         if let ocr = Bundle.main.url(forAuxiliaryExecutable: "zetesis-ocr") {
-            env["ZETESIS_OCR"] = ocr.path(percentEncoded: false)
+            // The bundle answers with a URL relative to its folder, and macOS 15 gives only that part as the path.
+            env["ZETESIS_OCR"] = ocr.absoluteURL.path(percentEncoded: false)
         }
         // Sorting books by topic needs the model too, and takes minutes; describing every page takes hours
         // and waits for the switch in Settings.

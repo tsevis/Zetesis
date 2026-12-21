@@ -10,6 +10,7 @@ enum Launch {
 
 struct ZetesisApp: App {
     @State private var model = LibraryModel()
+    @AppStorage(LeafDesk.switchKey) private var leafsThrough = true
     /// The splash screen, shown at every launch and again from About Zetesis.
     /// Not at the first one, which opens the guide.
     @State private var isAboutPresented = LibraryLocation.library != nil
@@ -34,6 +35,9 @@ struct ZetesisApp: App {
                     model.settingsPage = nil
                     model.guide.begin(library: model.library)
                 }
+            }
+            CommandGroup(after: .toolbar) {
+                Toggle("Leaf Through Books Under the Pointer", isOn: $leafsThrough)
             }
             CommandGroup(after: .newItem) {
                 Button("Update Index") { model.updater.run(now: true) }
