@@ -57,6 +57,11 @@ struct ReaderView: View {
         }
         .navigationTitle(book?.title ?? "Zetesis")
         .navigationSubtitle(subtitle)
+        .toolbar {
+            if let book, let pdf = Acrobat.pdf(of: book, in: model.library) {
+                Button("Open in Acrobat", systemImage: "arrow.up.forward.app") { Acrobat.open(pdf) }.help("Open in Acrobat")
+            }
+        }
         .onChange(of: current) { _, id in
             if let hit = hits.first(where: { $0.id == id }) { page = hit.page }
         }
