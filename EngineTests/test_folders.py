@@ -64,6 +64,19 @@ def test_books_of_a_folder_whose_disk_is_away_stay_in_the_library():
         assert extract.cached(extract.cache_path(book)) == read != []
 
 
+def test_a_folder_taken_out_is_not_mistaken_for_a_missing_disk():
+    # It may hold most of the books: that much gone at once otherwise stops the update.
+    with _library({"One.pdf": "x"}, {f"{n}.pdf": "x" for n in range(60)}):
+        was, update.INVENTORY = update.INVENTORY, inventory.DATA / "inventory.json"
+        try:
+            update.refresh_inventory()
+            places.FOLDERS = {}
+            assert update.refresh_inventory()
+            assert [b["key"] for b in update.json.loads(update.INVENTORY.read_text())] == ["One"]
+        finally:
+            update.INVENTORY = was
+
+
 def test_a_copy_into_the_second_folder_is_waited_for():
     with _library({"One.pdf": "x"}, {"Two.pdf": "x"}) as (root, extra):
         os.utime(root / "One.pdf", (1, 1))

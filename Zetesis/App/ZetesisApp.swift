@@ -4,7 +4,8 @@ import SwiftUI
 struct ZetesisApp: App {
     @State private var model = LibraryModel()
     /// The splash screen, shown at every launch and again from About Zetesis.
-    @State private var isAboutPresented = true
+    /// Not at the first one, which opens the guide.
+    @State private var isAboutPresented = LibraryLocation.library != nil
 
     var body: some Scene {
         Window("Zetesis", id: "main") {
@@ -18,6 +19,9 @@ struct ZetesisApp: App {
             // Replaces the standard About panel with the splash screen.
             CommandGroup(replacing: .appInfo) {
                 Button("About Zetesis") { isAboutPresented = true }
+            }
+            CommandGroup(replacing: .help) {
+                Button("Zetesis Guide") { model.guide.begin(library: model.library) }
             }
             CommandGroup(after: .newItem) {
                 Button("Update Index") { model.updater.run(now: true) }

@@ -1,6 +1,6 @@
 # Zetesis Manual
 
-Version 0.9.1, macOS 15 or later.
+Version 1.0, macOS 15 or later.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading, the shelves, topics, and the settings. What the app is
@@ -26,15 +26,18 @@ made of, and how to build it, is in the [README](README.md).
 
 ## 1. First launch
 
-Before the first launch, install the tools that read PDF and DjVu files. In Terminal, with
-[Homebrew](https://brew.sh):
+Zetesis opens with a guide:
 
-```bash
-brew install poppler djvulibre
-```
+1. Add the folders that hold your books, with **Add Folder…** or by dragging them from Finder. Any folder will
+   do, a Calibre library included, and subfolders are read too.
+2. See how many books were found and in which formats.
+3. Press **Build My Library**. While the books are read, the guide shows how topics work and what you can do.
 
-Open Zetesis and press **Choose Folder…**. Any folder of books will do, a Calibre library included: PDF,
-EPUB, DjVu, Word, RTF, OpenDocument, plain text, and folders of Markdown with images. Subfolders are read too.
+You can close the guide at any time after that; reading goes on. **Help → Zetesis Guide** opens it again.
+
+Zetesis reads PDF, EPUB, Word, RTF, OpenDocument, plain text, and folders of Markdown with images. DjVu books need
+djvulibre, from [Homebrew](https://brew.sh): `brew install djvulibre`. For other formats see
+[Adding books](#10-adding-books).
 
 Zetesis does not move, rename or change your books. It writes inside the folder only if you ask for topic
 folders ([Settings](#12-settings)), or if the library already keeps a `_SEARCH` folder, which it goes on using.
@@ -199,6 +202,14 @@ again after each update that changed something.
 Copy a book into the folder. While Zetesis is open, it is indexed as soon as the copy has finished. To have
 that while Zetesis is closed too, switch on **Settings → Also update while Zetesis is closed**.
 
+To add another folder, use **Settings → Add Folder…**. A folder inside one you already have is not added: its
+books are there already.
+
+**Books in other formats** (MOBI, PRC, AZW, FB2, CBZ, XPS) must become PDF first. When there are any, *My Library*
+shows them under **Other Formats**. **Convert to PDF with Biblioteca…** opens them in Biblioteca, which puts each PDF
+beside its original; Zetesis then adds it by itself. If Biblioteca is not on your Mac, the button opens its page on
+GitHub. AZW3 and KFX files cannot be read or converted.
+
 Name files `Title (Author)` when you can: that is how they are shown. For other names, the title and author
 come from the book itself, where it carries them.
 
@@ -220,6 +231,8 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 ![Settings](documents/screenshots/settings.png)
 
 - **Change Folder…** opens another library. Each library keeps its own index.
+- **Add Folder…** adds a folder to this library. The button beside an added folder takes its books out of the
+  library; the files stay where they are.
 - **Also update while Zetesis is closed** lets macOS start the update by itself.
 - **Keep topic folders in the library** makes a folder of links, one subfolder per topic. Nothing is moved;
   switching it off leaves the folder as it is.

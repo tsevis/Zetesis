@@ -68,7 +68,7 @@ final class IndexUpdater {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.stop() }
         }
-        watcher = FolderWatcher(folder: library) { [weak self] in self?.folderChanged() }
+        watcher = FolderWatcher(folders: [library] + LibraryFolders.urls(for: library)) { [weak self] in self?.folderChanged() }
         run(now: true)
     }
 
@@ -210,7 +210,7 @@ final class FolderWatcher: @unchecked Sendable {
     private static let ignored = ["/_SEARCH/", "/_ΘΕΜΑΤΑ/", "/_Topics/", "/.DS_Store"]
     private static let latency: CFTimeInterval = 5
 
-    init(folder: URL, onChange: @escaping @MainActor () -> Void) {
+    init(folders: [URL], onChange: @escaping @MainActor () -> Void) {
         self.onChange = onChange
         var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
                                            retain: nil, release: nil, copyDescription: nil)
@@ -222,7 +222,7 @@ final class FolderWatcher: @unchecked Sendable {
             if relevant { MainActor.assumeIsolated { watcher.onChange() } }
         }
         let flags = FSEventStreamCreateFlags(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagFileEvents)
-        stream = FSEventStreamCreate(nil, callback, &context, [folder.path] as CFArray,
+        stream = FSEventStreamCreate(nil, callback, &context, folders.map(\.path) as CFArray,
                                      FSEventStreamEventId(kFSEventStreamEventIdSinceNow), Self.latency, flags)
         if let stream {
             FSEventStreamSetDispatchQueue(stream, .main)

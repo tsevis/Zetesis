@@ -12,6 +12,11 @@ enum Brand {
     /// silently blank asset lookup somewhere in a view.
     static let logo = resource("TVDLogo", "pdf")
     static let splashArt = resource("SplashArt", "jpg")
+    /// Old books on shelves, for the guide.
+    static let guideArt = resource("GuideArt", "jpg")
+    static let guideOrnament = resource("GuideOrnament", "png")
+    static let guideNeedlework = resource("GuideNeedlework", "png")
+    static let guideLettering = resource("GuideLettering", "png")
 
     static var version: String {
         let info = Bundle.main.infoDictionary ?? [:]

@@ -11,6 +11,7 @@ struct ReportView: View {
             Picker("My Library", selection: $desk.tab) {
                 Text("Missing").tag(ReportDesk.Tab.missing)
                 Text("Duplicates").tag(ReportDesk.Tab.duplicates)
+                if !desk.toConvert.convertible.isEmpty { Text("Other Formats").tag(ReportDesk.Tab.convert) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -19,8 +20,9 @@ struct ReportView: View {
             switch desk.tab {
             case .missing: missing(shown.missing, chosen: $desk.chosenMissing)
             case .duplicates: duplicates(shown.duplicates, chosen: $desk.chosenDuplicates)
+            case .convert: otherFormats(desk.toConvert.convertible)
             }
-            if !desk.hidden.isEmpty {
+            if !desk.hidden.isEmpty && desk.tab != .convert {
                 Divider()
                 HStack {
                     Text("Hidden: \(desk.hidden.count)").foregroundStyle(.secondary)
@@ -31,11 +33,24 @@ struct ReportView: View {
                 .padding(10)
             }
         }
+        .task(id: model.booksRevision) {
+            if let library = model.library { await desk.findOtherFormats(library: library) }
+        }
     }
 
     private func missing(_ books: [LibraryReport.MissingBook], chosen: Binding<String?>) -> some View {
         List(books, selection: chosen) { MissingRow(book: $0).tag($0.id) }
             .overlay { if books.isEmpty { empty } }
+    }
+
+    private func otherFormats(_ books: [URL]) -> some View {
+        List(books, id: \.self) { book in
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: book.lastPathComponent).font(.headline).lineLimit(2)
+                Text(verbatim: book.deletingLastPathComponent().lastPathComponent).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .padding(.vertical, 3)
+        }
     }
 
     private func duplicates(_ groups: [LibraryReport.DuplicateGroup],

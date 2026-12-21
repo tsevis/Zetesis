@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 0.9.1.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
+**Version 1.0.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
 French and Ukrainian, following the system's language.
 
 ![Books on shelves during a search for "mosaic": the books with the most matching pages have turned to show their covers, each with its number of pages, and the rest have faded.](documents/screenshots/shelves-search.jpg)
@@ -83,6 +83,12 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   (`brew install tesseract tesseract-lang`): pages Vision is unsure of and that Tesseract sees as
   Greek are read by Tesseract, and so is every page of a book with a Greek title. Without it, books
   with Greek titles wait for it instead of getting garbled text.
+- **First steps.** A guide opens at the first launch: choose the folders, see what is in them, and learn what
+  Zetesis does while it reads them. It is in the Help menu afterwards.
+- **Several folders.** A library can have more than one folder, on more than one disk.
+- **Other formats.** MOBI, FB2, CBZ, XPS and other books Zetesis does not read are listed, and a button opens
+  them in [Biblioteca](https://github.com/tsevis/biblioteca), which turns them into PDF; without it, the button
+  leads to its page.
 - **Export.** Every book that matches a search can be saved as one Markdown file, with its best
   passages and `file://` links to the exact PDF pages.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
@@ -94,7 +100,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 ## How it is built
 
 - `Engine/` (Python 3.10+, standard library only). It scans the library, extracts text per page
-  (`pdftotext` and `pdfinfo` from poppler, `djvutxt` from djvulibre for DjVu, macOS's `textutil` for
+  (`pdftotext` and `pdfinfo` from poppler, or PDFKit where poppler is not installed; `djvutxt` from djvulibre for DjVu, macOS's `textutil` for
   Word, RTF and OpenDocument), classifies new books and keeps the SQLite FTS5 index up to date.
   The app copies it into `~/Library/Application Support/Zetesis/Engine` and runs it there.
 - `Zetesis/` (Swift). It reads the index directly through the system SQLite. Its strings are in
@@ -135,14 +141,15 @@ already keeps a `_SEARCH/` folder goes on using it.
 ## Build
 
 ```bash
-brew install xcodegen poppler djvulibre
+brew install xcodegen
+brew install poppler djvulibre           # optional: poppler for PDF, djvulibre for DjVu books
 brew install tesseract tesseract-lang   # optional: OCR for Greek scans
 brew install llama.cpp                  # optional: search by meaning (plus the bge-m3 model)
 xcodegen generate
 xcodebuild -scheme Zetesis -configuration Release -derivedDataPath build/dd build
 ```
 
-`python3 Scripts/make-icon.py` redraws the icon and the splash screen's key art.
+`python3 Scripts/make-icon.py` redraws the icon.
 
 ## Tests
 

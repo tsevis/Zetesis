@@ -5,6 +5,8 @@ struct SettingsView: View {
     @State private var backgroundUpdates = BackgroundAgent.isInstalled
     @State private var agentError: String?
     @State private var topicFolders = false
+    @State private var addedFolders: [URL] = []
+    @State private var folderError: String?
     @State private var prepareMeaning = EmbeddingTools.isPrepared
     @State private var meaningTools = EmbeddingTools.find()
 
@@ -15,6 +17,19 @@ struct SettingsView: View {
                     Text(model.library?.path(percentEncoded: false) ?? "—").textSelection(.enabled)
                 }
                 Button("Change Folder…") { FolderPicker.chooseLibrary(for: model) }
+                ForEach(addedFolders, id: \.self) { folder in
+                    LabeledContent("Also") {
+                        Text(folder.path(percentEncoded: false)).textSelection(.enabled)
+                        Button("Remove Folder", systemImage: "minus.circle") { change { model.removeFolder(folder) } }
+                            .labelStyle(.iconOnly).buttonStyle(.plain)
+                            .help("Takes its books out of the library. The files stay where they are.")
+                    }
+                }
+                Button("Add Folder…") {
+                    change { folderError = FolderPicker.chooseFolders().compactMap(model.addFolder).first }
+                }
+                .disabled(model.library == nil)
+                if let folderError { Text(folderError).foregroundStyle(.red).font(.caption) }
                 LabeledContent("Books", value: model.bookCount.formatted())
                 if let updated = model.lastUpdated {
                     LabeledContent("Last updated", value: updated.formatted(date: .abbreviated, time: .shortened))
@@ -62,9 +77,16 @@ struct SettingsView: View {
             }
         }
         .onAppear { topicFolders = model.library.map(LibraryLocation.keepsTopicFolders) ?? false }
+        .onChange(of: model.library, initial: true) { change {} }
         .formStyle(.grouped)
         .frame(width: 560)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Does something to the added folders, and shows them as they are after it.
+    private func change(_ action: () -> Void) {
+        action()
+        addedFolders = model.library.map(LibraryFolders.urls) ?? []
     }
 
     private func setTopicFolders(_ on: Bool) {

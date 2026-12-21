@@ -12,6 +12,10 @@ struct ReportDetailView: View {
             MissingBookView(book: book).id(book.id)
         } else if desk.tab == .duplicates, let group = desk.chosenDuplicates, shown.duplicates.contains(group) {
             DuplicatesView(group: group).id(group)
+        } else if desk.tab == .convert {
+            ScrollView {
+                ConvertCard(books: desk.toConvert.convertible, formats: desk.toConvert.convertibleFormats).padding(20)
+            }
         } else {
             ContentUnavailableView("My Library", systemImage: "books.vertical",
                                    description: Text(desk.tab == .missing

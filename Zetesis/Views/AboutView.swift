@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 /// The splash screen: shown over the window at every launch and again from
@@ -7,81 +6,52 @@ struct AboutView: View {
     let close: () -> Void
     @Environment(\.openURL) private var openURL
 
-    private static let titleSize: CGFloat = 36
-    private static let subtitleSize: CGFloat = 13
-    private static let artHeight: CGFloat = 220
-
-    /// Cap height of the title down to the subtitle's baseline, so the mark is
-    /// as tall as the two lines of type beside it.
-    private static let logoHeight: CGFloat = {
-        let title = NSFont.systemFont(ofSize: titleSize, weight: .semibold)
-        let subtitle = NSFont.systemFont(ofSize: subtitleSize)
-        let titleLine = title.ascender - title.descender
-        return titleLine + subtitle.ascender - (title.ascender - title.capHeight)
-    }()
+    private static let artHeight: CGFloat = 310
 
     var body: some View {
         VStack(spacing: 0) {
-            keyArt
-            Text(verbatim: Self.about)
-                .font(.system(size: 12.5))
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 26)
-                .padding(.top, 20)
-            Spacer(minLength: 16)
-            footer
-        }
-        .frame(width: 640, height: 440)
-        .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private var keyArt: some View {
-        ZStack(alignment: .bottomLeading) {
             Image(nsImage: Brand.splashArt)
                 .resizable()
                 .scaledToFill()
                 .frame(height: Self.artHeight)
                 .clipped()
-            // The clay is too light for white type, so the scrim starts a third
-            // of the way down and ends dark.
-            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.3),
-                                   .init(color: .black.opacity(0.75), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                Image(nsImage: Brand.logo)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: Self.logoHeight)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(Brand.name)
-                        .font(.system(size: Self.titleSize, weight: .semibold))
-                        .tracking(-0.6)
-                    Text(Brand.tagline)
-                        .font(.system(size: Self.subtitleSize))
-                        .opacity(0.85)
-                }
-                Spacer()
-                Text(Brand.version)
-                    .font(.system(size: 11, weight: .medium))
-                    .monospacedDigit()
-                    .opacity(0.75)
-                    .fixedSize()
-            }
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.5), radius: 6, y: 1)
-            .padding(.horizontal, 26)
-            .padding(.bottom, 18)
+                .accessibilityHidden(true)
+            title
+            Text(verbatim: Self.about)
+                .font(.system(size: 12.5))
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 30)
+                .padding(.bottom, 18)
+            footer
         }
-        .frame(height: Self.artHeight)
+        .frame(width: 760)
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    private var title: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            // The name as its Greek letters: the same in every language.
+            Text(verbatim: "ΖΗΤΗΣΙΣ")
+                .font(.custom("Didot-Bold", fixedSize: 40))
+                .tracking(2)
+                .foregroundStyle(GuideView.clay)
+                .accessibilityLabel(Text(Brand.name))
+            Text(Brand.tagline).font(.system(size: 14)).foregroundStyle(.secondary)
+            Spacer()
+            Text(Brand.version).font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary).fixedSize()
+        }
+        .padding(.horizontal, 30)
+        .padding(.top, 20)
+        .padding(.bottom, 12)
     }
 
     private var footer: some View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 14) {
+                Image(nsImage: Brand.logo).resizable().scaledToFit().frame(height: 20).accessibilityHidden(true)
                 Text("Created by Charis Tsevis, with the help of Claude Code.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -91,7 +61,7 @@ struct AboutView: View {
                 Button("Continue", action: close)
                     .keyboardShortcut(.defaultAction)
             }
-            .padding(.horizontal, 26)
+            .padding(.horizontal, 30)
             .padding(.vertical, 14)
         }
         .background(.bar)

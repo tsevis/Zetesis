@@ -111,12 +111,18 @@ def refresh_inventory(full: bool = False) -> bool:
     that is not mounted."""
     old = json.loads(INVENTORY.read_text()) if INVENTORY.exists() else []
     new = inventory.scan()
-    lost = len(old) - len(new)
-    if old and not full and (not new or (lost > MAX_LOSS_UNCHECKED and lost > len(old) * MAX_LOSS_SHARE)):
+    # Books of a folder the person took out of the library are not lost.
+    names = INVENTORY.with_name("folders.json")
+    taken_out = set(json.loads(names.read_text()) if names.exists() else []) - places.FOLDERS.keys()
+    expected = [b for b in old if b["key"].partition("/")[0] not in taken_out]
+    lost = len(expected) - len(new)
+    if expected and not full and (not new or (lost > MAX_LOSS_UNCHECKED and lost > len(expected) * MAX_LOSS_SHARE)):
         raise LibraryUnreachable(f"{len(new)} books found where there were {len(old)}; the index is left as it was")
     tmp = INVENTORY.with_suffix(".tmp")
     tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
     tmp.replace(INVENTORY)
+    if places.FOLDERS or names.exists():
+        names.write_text(json.dumps(sorted(places.FOLDERS), ensure_ascii=False))
     strip = [{k: v for k, v in b.items() if k != "id"} for b in old]
     return strip != [{k: v for k, v in b.items() if k != "id"} for b in new]
 
