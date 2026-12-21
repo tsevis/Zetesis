@@ -66,9 +66,10 @@ enum EngineInstall {
     private static let applePython = "/usr/bin/python3"
 
     private static func findPython() throws -> URL {
+        // -B: a cache file written beside the Python inside the app would break the app's signature.
         for path in pythonCandidates where FileManager.default.isExecutableFile(atPath: path) {
             if path == applePython && !developerToolsInstalled() { continue }
-            if exitStatus(path, ["-c", "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"]) == 0 {
+            if exitStatus(path, ["-B", "-c", "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"]) == 0 {
                 return URL(filePath: path)
             }
         }

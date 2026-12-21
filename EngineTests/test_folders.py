@@ -3,6 +3,7 @@
 Run from the repository root:  python3 EngineTests/test_folders.py  (or with pytest)
 """
 import os
+import plistlib
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
 import classify_new
 import extract
+import install_watcher
 import inventory
 import ocr
 import pdftools
@@ -155,6 +157,21 @@ def test_the_helper_separates_pages_the_way_the_engine_expects():
     run = lambda flag: subprocess.run([folder / "helper", flag, folder / "two.pdf"], capture_output=True, check=True)
     assert [t.strip() for t in run("--text").stdout.decode().split("\f")] == ["Alpha one", "Beta two", ""]
     assert run("--info").stdout.decode().splitlines() == ["Title: A Title", "Author: Ann Lee", "Pages: 2"]
+
+
+def test_background_updates_leave_the_app_as_it_was_signed():
+    """The agent runs the Python inside the app: a cache file written next to it breaks the app's signature."""
+    was = (install_watcher.PLIST, install_watcher.launchctl)
+    install_watcher.PLIST = Path(tempfile.mkdtemp()) / "agent.plist"
+    install_watcher.launchctl = lambda *args: subprocess.CompletedProcess(args, 0, "", "")
+    try:
+        assert install_watcher.install() == 0
+        env = plistlib.loads(install_watcher.PLIST.read_bytes())["EnvironmentVariables"]
+    finally:
+        install_watcher.PLIST, install_watcher.launchctl = was
+    out = subprocess.run([sys.executable, "-c", "import sys; print(sys.dont_write_bytecode)"], env=env,
+                         capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "True"
 
 
 if __name__ == "__main__":
