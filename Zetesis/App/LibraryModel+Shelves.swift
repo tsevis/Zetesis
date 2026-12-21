@@ -4,8 +4,12 @@ import AppKit
 extension LibraryModel {
     static let showsShelvesKey = "showsShelves"
 
-    /// Suggestions are a list of decisions, not of books, so they keep their own view.
-    var isShowingShelves: Bool { showsShelves && engine != nil && (shelf != .suggestions || isQuerying) }
+    /// Suggestions and My Library are lists of findings, not of books, so they keep their own views.
+    var isShowingShelves: Bool {
+        showsShelves && engine != nil && (isQuerying || (shelf != .suggestions && shelf != .report))
+    }
+
+    var isShowingReport: Bool { shelf == .report && !isQuerying && engine != nil }
 
     /// The chosen order runs across topics, so the books are not kept together by topic.
     var isSortedAcrossTopics: Bool { sortOrder == .added || sortOrder == .hits }
@@ -53,6 +57,13 @@ extension LibraryModel {
             let pages = hits.reduce(0) { $0 + $1.pages }
             let ms = Int((outcome.elapsed * 1000).rounded())
             return String(localized: "Pages: \(pages.formatted()) · books: \(hits.count.formatted()) · \(ms) ms")
+        }
+        if shelf == .report {
+            let shown = shownReport
+            return switch reportDesk.tab {
+            case .missing: String(localized: "Missing: \(shown.missing.count)")
+            case .duplicates: String(localized: "Duplicates: \(shown.duplicates.count)")
+            }
         }
         if shelf == .suggestions { return String(localized: "\(suggestions.count) books") }
         return String(localized: "\(shelfBooks.count) books")

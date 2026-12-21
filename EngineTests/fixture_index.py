@@ -2,7 +2,7 @@
 
     python3 EngineTests/fixture_index.py <path.db>
 
-Beside it, books.vectors.db holds one vector per book. Book 1 has the word "acanthus" on its pages 2 and 3; book 2 is Greek, with accents the index folds away.
+Beside it, books.vectors.db holds one vector per book and books.report.json the report on the library. Book 1 has the word "acanthus" on its pages 2 and 3; book 2 is Greek, with accents the index folds away.
 """
 import os
 import sys
@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 import book_vectors  # after the path above
 import build_index
 import embed
+import report
 
 BOOKS = {
     1: ("Architecture/Orders", "The Orders", "Vitruvius", "Architecture", [
@@ -41,7 +42,24 @@ def write_vectors(path: Path) -> None:
     con.close()
 
 
+def write_report(path: Path) -> None:
+    """The report on a small library of its own: four books that cite one, two of them the same book."""
+    cite = "Bibliography 1999. Tufte, Edward R. Envisioning Information. Cheshire, CT: Graphics Press, 1990. 2001"
+    db = path.with_name("cited.db")
+    con = build_index.connect(db)
+    con.executescript(build_index.SCHEMA)
+    for book, name in enumerate(("alpha", "alpha", "beta", "gamma", "delta"), 1):
+        text = " ".join(f"{name}{chr(97 + n % 26)}{chr(97 + n // 26)}" for n in range(600))
+        con.execute("INSERT INTO books(id, key, title, author, files, pages, text_stamp) VALUES(?, ?, ?, '', '[]', 2, 's')",
+                    (book, f"{name}{book}", name))
+        build_index.insert_pages(con, book, [{"src": "pdf", "page": n, "text": t} for n, t in enumerate((text, cite), 1)])
+    con.commit()
+    build_index.finish(con)
+    report.make(db, path.with_name("cited.scan.db"), path.with_name("books.report.json"))
+
+
 def main(path: Path) -> None:
+    write_report(path)
     write_vectors(path.with_name("books.vectors.db"))
     for leftover in (path, Path(f"{path}-wal"), Path(f"{path}-shm")):
         leftover.unlink(missing_ok=True)

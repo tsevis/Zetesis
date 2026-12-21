@@ -41,6 +41,13 @@ enum LibraryLocation {
         return FileManager.default.fileExists(atPath: db.path) ? db : nil
     }
 
+    /// What the library lacks and has twice (Engine/report.py, REPORT), named after the pointer file.
+    static func report(for library: URL) -> URL? {
+        guard let (file, _) = pointer(for: library) else { return nil }
+        let report = file.deletingPathExtension().appendingPathExtension("report.json")
+        return FileManager.default.fileExists(atPath: report.path) ? report : nil
+    }
+
     private static func pointer(for library: URL) -> (file: URL, info: Pointer)? {
         let wanted = normalized(library)
         let files = (try? FileManager.default.contentsOfDirectory(at: supportFolder, includingPropertiesForKeys: nil)) ?? []

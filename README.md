@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 0.8.1.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
+**Version 0.9.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
 French and Ukrainian, following the system's language.
 
 ![Books on shelves during a search for "mosaic": the books with the most matching pages have turned to show their covers, each with its number of pages, and the rest have faded.](documents/screenshots/shelves-search.jpg)
@@ -71,6 +71,11 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   and a topic you chose or confirmed is never questioned. Each book also lists its **similar books**.
   These need llama.cpp and the bge-m3 model (see Search by meaning), but not the hours that describing
   every page takes. Without them, new books are sorted by the words they share with the others.
+- **My Library.** What the library lacks and what it has twice. *Missing* lists the books that several of yours
+  cite in their notes and bibliographies but the library does not have, the most cited first, with every
+  passage that names them. *Duplicates* finds the same book in several files by the text they share, whatever they
+  are called: the same file, another scan or edition, or one book inside another. Files are only shown, never moved
+  or deleted. The bibliographies are read by rules, so a few entries are wrong: “Not Interested” hides them.
 - **Scanned books.** PDFs whose pages are mostly images are read with macOS's text recognition, in
   the background after the normal update, the ones with the least text first. A book becomes
   searchable as soon as it is done. Vision reads Latin and Cyrillic scripts, Chinese, Japanese,
@@ -109,6 +114,10 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   similarity is at least 0.7. On the 1,114 hand-checked books of a 1,771-book library, filing each from
   the others, this filed 648 and got 616 right. The app applies the same rule (`TopicAdvisor`) and finds
   the groups with k-means inside each topic (`TopicGroups`).
+- My Library. `report.py` reads each book once for its citations (`citations.py`: a place, a publisher and a year,
+  then the author and title before them) and for a sketch of its phrases (`duplicates.py`), and keeps both beside
+  the index, so only new or changed books are read again. A title that two bibliographies agree on is counted through
+  the full-text index, near its author's name.
 - **Design for large libraries.**
   - A page's rowid encodes its book (`book << 17 | n`). Ranking books therefore only reads the FTS
     doclist and never looks a page up.
@@ -146,6 +155,7 @@ code (`EngineTests/fixture_index.py`), so they need Python 3.10 or later. The en
 
 ```bash
 python3 EngineTests/test_engine.py
+python3 EngineTests/test_report.py
 ```
 
 `Scripts/pre-commit` runs ruff and the engine's tests (a few seconds) when a commit touches the engine.

@@ -42,7 +42,7 @@ NOT_A_PERSON = re.compile(r"Press|University|Museum|Books|Publish|Sons\b|York|Lo
 ANOTHER = re.compile(r"\d{4}\)|\d{4}\. |[a-z]{3,}\. [A-Z]")
 # What follows is a chapter, an article or a leftover, not a book.
 NOT_A_BOOK = re.compile(r"(?:In|Ibid|See|Trans|Vol|eds?|Unpub|Journal|Proceedings|Proc|Transactions)\b"
-                        r"|\d+(?:st|nd|rd|th) ed|\d+ vols"
+                        r"|\d+(?:st|nd|rd|th) ed|\d+ vols|\w+;"
                         rf"|[{UPPER}]\.|.*(?:Press|Publish\w*)$|\W")
 IN_A_BOOK = re.compile(r"[”\"’],? [iI]n |\bin [A-Z][\w. ]+ \(?eds?\b|\bIn:? ")
 STOP_WORDS = frozenset(["the", "a", "an", "of", "and", "in", "on", "for", "to", "with", "from", "by", "de", "la", "le", "les", "der", "die", "das", "und", "des", "et", "il", "i", "e", "di", "del", "l", "d", "s", "its"])

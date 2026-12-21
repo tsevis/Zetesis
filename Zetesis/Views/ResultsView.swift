@@ -13,6 +13,8 @@ struct ResultsView: View {
                 results
             } else if model.shelf == .suggestions {
                 SuggestionsView()
+            } else if model.isShowingReport {
+                ReportView()
             } else {
                 List(model.shelfBooks, selection: $model.selectedBookIDs) { book in
                     BookRow(book: book).tag(book.id).draggable(BookDrag.payload(book.id))
