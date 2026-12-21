@@ -18,6 +18,10 @@ struct SidebarView: View {
                 row(String(localized: "Recent"), systemImage: "clock", shelf: .recent)
                 row(String(localized: "Sorted Automatically"), systemImage: "sparkles", shelf: .unchecked)
                 if model.desk.hasVectors || model.canCompareBooks { suggestionsRow }
+                Label("My Library", systemImage: "checklist")
+                    .foregroundStyle(.primary)
+                    .help("Books your library cites but does not have, and books it has twice")
+                    .tag(LibraryModel.Shelf.report)
             }
             Section {
                 ForEach(model.topics, id: \.name) { topic in

@@ -2,7 +2,8 @@
 
 Waits until nothing in the folder has changed for SETTLE_S seconds (so a copy in progress is not
 indexed half-way), then: inventory → extract new/changed books → classify new books → rebuild the
-index → topic folders, if kept → one vector per book, for topics → text recognition of scanned books, a
+index → topic folders, if kept → one vector per book, for topics → the report on
+what the library lacks and has twice → text recognition of scanned books, a
 slice at a time → page vectors for search by meaning, if switched on. Does nothing when the folder is unchanged. Repeats if books were added
 while it was working. Only one copy runs at a time.
 
@@ -25,6 +26,7 @@ import extract
 import inventory
 import make_topic_folders
 import ocr
+import report
 from config import (
     APP_SUPPORT,
     DATA,
@@ -188,6 +190,16 @@ def describe_books(since: float) -> None:
         log.exception("describing books for topics failed")
 
 
+def report_library() -> None:
+    """What the library lacks and has twice, for the app. Its failure is logged and costs only the report."""
+    phase("report")
+    try:
+        if report.main():
+            print("@indexed", flush=True)
+    except Exception:
+        log.exception("the report on the library failed")
+
+
 def make_private(folder) -> None:
     """The index, text caches and topics hold what the library contains: readable by its owner only."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -240,6 +252,7 @@ def main() -> int:
             print(f"@done {int(did)}", flush=True)
             if last_change() < started:
                 describe_books(started)
+                report_library()
                 try:
                     interrupted = recognise_scans(started)
                 except Exception:

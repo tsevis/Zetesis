@@ -62,7 +62,9 @@ struct ContentView: View {
 
     @ViewBuilder
     private var detail: some View {
-        if let book = model.selectedBook {
+        if model.isShowingReport {
+            ReportDetailView()
+        } else if let book = model.selectedBook {
             BookDetailView(book: book)
         } else if model.selectedBookIDs.count > 1 {
             SelectionView()

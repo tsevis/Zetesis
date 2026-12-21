@@ -1,6 +1,6 @@
 # Zetesis Manual
 
-Version 0.8.1, macOS 15 or later.
+Version 0.9, macOS 15 or later.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading, the shelves, topics, and the settings. What the app is
@@ -16,12 +16,13 @@ made of, and how to build it, is in the [README](README.md).
 6. [The shelves](#6-the-shelves)
 7. [Topics](#7-topics)
 8. [Suggestions](#8-suggestions)
-9. [Adding books](#9-adding-books)
-10. [Scanned books](#10-scanned-books)
-11. [Settings](#11-settings)
-12. [Keyboard and pointer](#12-keyboard-and-pointer)
-13. [When something is wrong](#13-when-something-is-wrong)
-14. [Where things are kept](#14-where-things-are-kept)
+9. [My Library](#9-my-library)
+10. [Adding books](#10-adding-books)
+11. [Scanned books](#11-scanned-books)
+12. [Settings](#12-settings)
+13. [Keyboard and pointer](#13-keyboard-and-pointer)
+14. [When something is wrong](#14-when-something-is-wrong)
+15. [Where things are kept](#15-where-things-are-kept)
 
 ## 1. First launch
 
@@ -36,7 +37,7 @@ Open Zetesis and press **Choose Folder…**. Any folder of books will do, a Cali
 EPUB, DjVu, Word, RTF, OpenDocument, plain text, and folders of Markdown with images. Subfolders are read too.
 
 Zetesis does not move, rename or change your books. It writes inside the folder only if you ask for topic
-folders ([Settings](#11-settings)), or if the library already keeps a `_SEARCH` folder, which it goes on using.
+folders ([Settings](#12-settings)), or if the library already keeps a `_SEARCH` folder, which it goes on using.
 
 The first indexing of a large library takes a while. After that only new and changed books are read.
 
@@ -178,7 +179,22 @@ A topic you chose or confirmed is never questioned. Suggestions and similar book
 bge-m3 model ([Searching by meaning](#4-searching-by-meaning)), but are ready in minutes, whether search by
 meaning is on or off.
 
-## 9. Adding books
+## 9. My Library
+
+What your library lacks, and what it has twice.
+
+- **Missing** lists books that several of yours cite and you do not have, the most cited first. Choose one to
+  read the passages that name it; the page number opens that page in the reader. **Copy Citation** puts the
+  reference on the clipboard.
+- **Duplicates** shows the same book in several files, side by side: the same file, the same text in another
+  file, another edition or scan, or one book inside another. Zetesis never deletes or moves them; **Finder** shows
+  you the file.
+
+Bibliographies are printed in many ways and scans are read with mistakes, so some entries are wrong. **I Have
+It**, **Not Interested** and **Not Duplicates** hide an entry; ⌘Z or **Show Again** brings it back. The lists are made
+again after each update that changed something.
+
+## 10. Adding books
 
 Copy a book into the folder. While Zetesis is open, it is indexed as soon as the copy has finished. To have
 that while Zetesis is closed too, switch on **Settings → Also update while Zetesis is closed**.
@@ -186,7 +202,7 @@ that while Zetesis is closed too, switch on **Settings → Also update while Zet
 Name files `Title (Author)` when you can: that is how they are shown. For other names, the title and author
 come from the book itself, where it carries them.
 
-## 10. Scanned books
+## 11. Scanned books
 
 Pages that are only pictures are read with the text recognition of macOS, in the background. A book can be
 searched as soon as it is done.
@@ -199,7 +215,7 @@ brew install tesseract tesseract-lang
 
 Until then, scanned books with Greek titles wait, and the sidebar says how many.
 
-## 11. Settings
+## 12. Settings
 
 ![Settings](documents/screenshots/settings.png)
 
@@ -211,7 +227,7 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 - **Open Log** shows what the updates did.
 - **Prepare search by meaning**: see [Searching by meaning](#4-searching-by-meaning).
 
-## 12. Keyboard and pointer
+## 13. Keyboard and pointer
 
 | Keys | Action |
 |---|---|
@@ -223,7 +239,7 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 | Arrow keys | On the shelves, after clicking a book: the next one |
 | ⌘, | Settings |
 
-## 13. When something is wrong
+## 14. When something is wrong
 
 | You see | What to do |
 |---|---|
@@ -234,7 +250,7 @@ Until then, scanned books with Greek titles wait, and the sidebar says how many.
 | A book on the shelves has a plain cloth cover | It has no PDF, or its first pages show no cover. |
 | Results look wrong or incomplete | **Settings → Rebuild the Index from Scratch**. |
 
-## 14. Where things are kept
+## 15. Where things are kept
 
 | Folder | What is in it |
 |---|---|

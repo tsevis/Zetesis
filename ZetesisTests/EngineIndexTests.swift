@@ -78,6 +78,33 @@ final class EngineIndexTests: XCTestCase {
         XCTAssertEqual(near[0].score, 1, accuracy: 0.02)
     }
 
+    /// The engine writes the report for My Library as JSON, with matches marked as in the index.
+    func testTheReportNamesTheMissingBookAndTheCopies() throws {
+        let data = try Data(contentsOf: folder.appending(path: "books.report.json"))
+        let report = try JSONDecoder().decode(LibraryReport.self, from: data)
+        let tufte = try XCTUnwrap(report.missing.first)
+        XCTAssertEqual(tufte.citation, "Tufte, Edward R. Envisioning Information. Cheshire, CT: Graphics Press, 1990.")
+        XCTAssertEqual(tufte.count, 4)
+        let mention = try XCTUnwrap(tufte.books.first)
+        XCTAssertEqual(mention.page, 2)
+        XCTAssertEqual(Snippet(marked: mention.passage).parts.filter(\.isMatch).map(\.text), ["Envisioning Information"])
+        XCTAssertEqual(report.duplicates, [.init(kind: .text, books: [1, 2])])
+    }
+
+    /// The report may name a book that has left the library since; hidden findings stay hidden after a rebuild.
+    func testTheReportLeavesOutHiddenFindingsAndBooksThatLeft() {
+        let title = LibraryReport.MissingBook(id: "tufte|x", title: "X", author: "", place: "", publisher: "", year: "",
+                                              count: 5, books: [])
+        let here = LibraryReport.DuplicateGroup(kind: .file, books: [1, 2])
+        let gone = LibraryReport.DuplicateGroup(kind: .file, books: [1, 99])
+        let report = LibraryReport(missing: [title], duplicates: [here, gone])
+        let shown = report.visible(books: books, hidden: [])
+        XCTAssertEqual(shown.missing, [title])
+        XCTAssertEqual(shown.duplicates, [here])
+        let hidden = report.visible(books: books, hidden: ["tufte|x", LibraryReport.key(of: here, books: books)])
+        XCTAssertTrue(hidden.missing.isEmpty && hidden.duplicates.isEmpty)
+    }
+
     private static func buildFixture(at database: URL, library: URL) throws {
         guard let python = pythonCandidates.first(where: FileManager.default.isExecutableFile(atPath:)) else {
             throw NSError(domain: "EngineIndexTests", code: 1,

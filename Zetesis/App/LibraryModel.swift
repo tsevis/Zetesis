@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 final class LibraryModel {
     enum Shelf: Hashable {
-        case all, recent, unchecked, suggestions
+        case all, recent, unchecked, suggestions, report
         case topic(String)
     }
 
@@ -80,6 +80,7 @@ final class LibraryModel {
     let updater = IndexUpdater()
     let desk = TopicDesk()
     let covers = CoverDesk()
+    let reportDesk = ReportDesk()
     /// Counts the times the books were loaded or changed.
     private(set) var booksRevision = 0
     /// The books stand on shelves instead of in a list.
@@ -125,6 +126,7 @@ final class LibraryModel {
             outcome = .empty
             desk.clear()
             covers.clear()
+            reportDesk.clear()
             undoManager?.removeAllActions(withTarget: self)
             install([])
         }
@@ -179,6 +181,7 @@ final class LibraryModel {
         case .recent: recentIDs.contains(book.id)
         case .unchecked: book.autoTopic
         case .suggestions: desk.adviceByBook[book.id].map(stillHolds) ?? false
+        case .report: false
         case .topic(let name): book.topic == name
         }
     }
@@ -189,6 +192,7 @@ final class LibraryModel {
         case .recent: String(localized: "Recent")
         case .unchecked: String(localized: "Sorted Automatically")
         case .suggestions: String(localized: "Suggestions")
+        case .report: String(localized: "My Library")
         case .topic(let name): Topic.displayName(name)
         }
     }
@@ -289,6 +293,7 @@ final class LibraryModel {
             let books = try await engine.loadBooks()
             self.engine = engine
             install(books)
+            await reportDesk.load(library: library)
             lastUpdated = await engine.lastUpdated()
             errorMessage = nil
             if !searchText.isEmpty { scheduleSearch() }
