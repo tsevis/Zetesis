@@ -2,9 +2,11 @@ import CoreGraphics
 
 /// Which pages a book shows while it is leafed through, and where its card stands.
 enum LeafPlan {
-    /// Pages shown: enough to get an idea of the book, few enough to draw while the pointer waits.
-    static let limit = 12
-    /// Between the book and its card. Narrow, so the pointer reaches the card without leaving both.
+    /// Pages shown: enough to get an idea of the book, few enough to be drawn while it is dragged.
+    static let limit = 20
+    /// The pointer's way for one page.
+    static let stride = 28.0
+    /// Between the book and its card.
     private static let gap: CGFloat = 4
     private static let edge: CGFloat = 8
 
@@ -14,9 +16,22 @@ enum LeafPlan {
         return (0..<limit).map { $0 * (total - 1) / (limit - 1) }
     }
 
-    /// The leaf under the pointer: the card's left edge is the first page, its right edge the last.
-    static func leaf(at fraction: Double, of count: Int) -> Int {
-        min(max(Int(fraction * Double(count)), 0), max(count - 1, 0))
+    /// A drag from the first page turns pages whichever way it goes; after that the other way turns them back.
+    static func forward(_ width: Double, turned: Double, before: Double) -> Double {
+        turned > 0 || width == 0 ? before : width < 0 ? -1 : 1
+    }
+
+    /// Pages turned once the pointer has moved `distance` the forward way.
+    static func turned(from start: Double, by distance: Double) -> Double {
+        min(max(start + distance / stride, 0), Double(limit - 1))
+    }
+
+    /// How far page `leaf` has gone over: 0 lies flat, 1 is out of sight.
+    static func lift(of leaf: Int, turned: Double) -> Double { min(max(turned - Double(leaf), 0), 1) }
+
+    /// The card, made smaller where the window is low.
+    static func card(_ size: CGSize, in area: CGSize) -> CGSize {
+        CGSize(width: size.width, height: min(size.height, max(area.height - 2 * edge, 0)))
     }
 
     /// Beside the book, on the right if there is room; a wide row has its card under it, or above.

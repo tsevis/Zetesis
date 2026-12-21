@@ -11,11 +11,18 @@ struct LeafPlanTests {
         #expect(LeafPlan.spread(0).isEmpty)
     }
 
-    @Test func thePointerReachesTheFirstAndTheLastPage() {
-        #expect(LeafPlan.leaf(at: -0.1, of: 5) == 0)
-        #expect(LeafPlan.leaf(at: 0.5, of: 5) == 2)
-        #expect(LeafPlan.leaf(at: 1, of: 5) == 4)
-        #expect(LeafPlan.leaf(at: 0.5, of: 0) == 0)
+    /// The first drag opens the book whichever way it goes, and going back never runs past the cover.
+    @Test func pagesTurnWithTheDragAndBackAgain() {
+        #expect(LeafPlan.forward(-5, turned: 0, before: 1) == -1)
+        #expect(LeafPlan.forward(5, turned: 0, before: -1) == 1)
+        #expect(LeafPlan.forward(5, turned: 3, before: -1) == -1)
+        #expect(LeafPlan.turned(from: 2, by: 1.5 * LeafPlan.stride) == 3.5)
+        #expect(LeafPlan.turned(from: 2, by: -900) == 0)
+        #expect(LeafPlan.turned(from: 2, by: 9000) == Double(LeafPlan.limit - 1))
+    }
+
+    @Test func onlyTheTopPageIsOnItsWay() {
+        #expect((0..<4).map { LeafPlan.lift(of: $0, turned: 1.5) } == [1, 0.5, 0, 0])
     }
 
     /// The card never covers the book it belongs to, and never leaves the window.
@@ -23,7 +30,7 @@ struct LeafPlanTests {
                       CGRect(x: 10, y: 0, width: 20, height: 100), CGRect(x: 0, y: 20, width: 1000, height: 60),
                       CGRect(x: 0, y: 600, width: 1000, height: 60)])
     func theCardStandsBesideItsBook(book: CGRect) {
-        let area = CGSize(width: 1000, height: 700), card = CGSize(width: 252, height: 396)
+        let area = CGSize(width: 1000, height: 700), card = LeafPlan.card(CGSize(width: 372, height: 576), in: CGSize(width: 1000, height: 700))
         let frame = CGRect(origin: LeafPlan.origin(of: card, beside: book, in: area), size: card)
         #expect(CGRect(origin: .zero, size: area).contains(frame))
         #expect(!frame.intersects(book))

@@ -1,86 +1,66 @@
 import CoreGraphics
 import Foundation
 import Observation
+import SwiftUI
 
-/// The book being leafed through under the pointer: waits until the pointer rests on one, collects its
-/// pages, and puts it away when the pointer leaves both the book and its card.
+/// The book being leafed through: opened by dragging across it, its pages turn with the pointer.
 @MainActor @Observable
 final class LeafDesk {
-    static let switchKey = "leafsThrough"
     static let space = "leaves"
+    /// A press that moves less than this is a click.
+    static let slack = 4.0
 
     private(set) var book: Book?
     /// Where the book stands, in the coordinate space of the shelves or the list.
     private(set) var place = CGRect.zero
-    /// Empty until the first page is drawn; the card appears then.
     private(set) var leaves: [Leaf] = []
-    /// The page on top.
-    var shown = 0
+    private(set) var isCollecting = false
+    /// ⌥ is held: a drag carries the book to a topic instead.
+    var isFiling = false
 
-    /// Shorter, and crossing the shelves would open a book at every step.
-    private static let rest = Duration.milliseconds(550)
-    /// Time to cross from the book to its card.
-    private static let grace = Duration.milliseconds(250)
+    /// How many pages the pointer has turned; between two whole numbers a page is on its way over.
+    private var wanted = 0.0
+    /// The way that turns pages forward: the way the book was first dragged.
+    @ObservationIgnored private var forward = -1.0
+    /// The drag going on: where it began, and the pages turned by then.
+    @ObservationIgnored private var hold: (point: CGPoint, turned: Double)?
+    @ObservationIgnored private var collecting: Task<Void, Never>?
+
     /// Of a page of text; more does not fit the card.
-    private static let characters = 900
+    private static let characters = 1400
 
-    @ObservationIgnored private var opening: Task<Void, Never>?
-    @ObservationIgnored private var closing: Task<Void, Never>?
-    /// The book the pointer is on, opened or not yet.
-    @ObservationIgnored private var pointed: Int64?
-    @ObservationIgnored private var isOnCard = false
+    /// As far as pages are drawn: the rest of the way is made up when they are.
+    var turned: Double { min(wanted, Double(max(leaves.count - 1, 0))) }
+    var shown: Int { Int(turned.rounded()) }
 
-    private static var isOn: Bool { UserDefaults.standard.object(forKey: switchKey) as? Bool ?? true }
-
-    func enter(_ book: Book, at place: CGRect, model: LibraryModel) {
-        guard !isOnCard, Self.isOn, pointed != book.id else { return }
-        pointed = book.id
-        if self.book?.id == book.id { return keep() }
-        opening?.cancel()
-        opening = Task {
-            try? await Task.sleep(for: Self.rest)
-            guard !Task.isCancelled else { return }
-            keep()
-            (self.book, self.place, leaves, shown) = (book, place, [], 0)
-            await collect(book, model: model)
+    /// Across the book, which opens its card, or across the card of the open book.
+    func drag(_ drag: DragGesture.Value, over book: Book, at place: CGRect? = nil, model: LibraryModel) {
+        if self.book?.id != book.id { open(book, at: place ?? .zero, model: model) }
+        let width = drag.translation.width
+        if hold?.point != drag.startLocation {
+            forward = LeafPlan.forward(width, turned: turned, before: forward)
+            hold = (drag.startLocation, turned)
         }
+        wanted = LeafPlan.turned(from: hold?.turned ?? 0, by: width * forward)
     }
 
-    /// The row being left is told after the one being entered: it may put away only its own book.
-    func leave(_ id: Int64) {
-        guard pointed == id else { return }
-        pointed = nil
-        if book?.id != id { opening?.cancel() }
-        closeSoon()
-    }
-
-    func enterCard() {
-        isOnCard = true
-        // A neighbour crossed on the way here does not open.
-        if let pointed, pointed != book?.id { opening?.cancel() }
-        keep()
-    }
-
-    func leaveCard() {
-        (isOnCard, pointed) = (false, nil)
-        closeSoon()
+    /// A page let go halfway falls to the nearer side.
+    func letGo() {
+        hold = nil
+        wanted = wanted.rounded()
     }
 
     func close() {
-        opening?.cancel()
-        closing?.cancel()
-        (book, leaves, shown, isOnCard) = (nil, [], 0, false)
+        collecting?.cancel()
+        (book, leaves, wanted, hold, isCollecting) = (nil, [], 0, nil, false)
     }
 
-    private func keep() { closing?.cancel() }
-
-    private func closeSoon() {
-        closing?.cancel()
-        closing = Task {
-            try? await Task.sleep(for: Self.grace)
-            guard !Task.isCancelled else { return }
-            // Another book may be about to open: only this one is put away.
-            if pointed == nil { close() } else { (book, leaves, shown) = (nil, [], 0) }
+    private func open(_ book: Book, at place: CGRect, model: LibraryModel) {
+        close()
+        (self.book, self.place, isCollecting) = (book, place, true)
+        collecting = Task {
+            await collect(book, model: model)
+            if !Task.isCancelled { isCollecting = false }
         }
     }
 

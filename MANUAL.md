@@ -137,18 +137,18 @@ and on long shelves closes up to bring the matches together.
 
 With the books:
 
-- **Point** at a book to see its title, author and topic in the bar below. Rest there a moment and the book
-  opens to be leafed through (see below).
+- **Point** at a book to see its title, author and topic in the bar below.
 - **Click** to open it beside the shelves. ⌘-click to choose several.
 - **Double-click** to read it.
-- **Drag** it onto a topic in the sidebar to file it.
+- **Drag** across it to leaf through it (see below).
+- **⌥-drag** it onto a topic in the sidebar to file it.
 - **Right-click** to read it, open it in Acrobat or move it to a topic.
 
-**Leafing through.** Rest the pointer on a book, on the shelves or in the list, and a card beside it turns
-pages from the whole book, from the first to the last. During a search it turns the pages that match. Move
-the pointer across the pages to turn them yourself, and click one to read the book from there. **Acrobat** opens
-the PDF in Adobe Acrobat or the free Reader, if one is installed. To switch the cards off, choose **View → Leaf
-Through Books Under the Pointer**.
+**Leafing through.** Press on a book, on the shelves or in the list, and drag sideways: a card opens beside it
+and its pages turn with the pointer. Drag back to turn them back. The pages are taken from the whole book, from
+the first to the last; during a search they are the pages that match. The card stays when you let go: drag
+across it to go on, click a page to read the book from there, or click **Acrobat** to open the PDF in Adobe
+Acrobat or the free Reader, if one is installed. Esc closes it.
 
 In **All Books** the books stand by topic. Order them by matches or by date added and they stand in one
 line instead.
@@ -166,7 +166,7 @@ automatically are marked ✨ until you confirm or change them.
 | To | Do this |
 |---|---|
 | Make a topic | Press **+** beside *Topics* |
-| File books | Drag them onto a topic; in the list, ⌘- or ⇧-click chooses several |
+| File books | ⌥-drag them onto a topic, or right-click them; in the list, ⌘- or ⇧-click chooses several |
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
 | Rename, merge or remove a topic | Point at it and press **…**, or right-click it |

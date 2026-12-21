@@ -126,6 +126,7 @@ struct ShelfBar: View {
                 if !book.author.isEmpty { Text(book.author).foregroundStyle(.secondary).lineLimit(1) }
                 TopicChip(book: book).fixedSize()
                 Text("\(book.pages) pages").foregroundStyle(.secondary).fixedSize()
+                Text("Drag to leaf through").foregroundStyle(.tertiary).lineLimit(1).layoutPriority(-1)
             } else if let progress = model.covers.progress {
                 ProgressView().controlSize(.small)
                 Text("Preparing covers: \(progress.done) of \(progress.total)").foregroundStyle(.secondary)

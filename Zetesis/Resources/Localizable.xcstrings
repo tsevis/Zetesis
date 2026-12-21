@@ -2782,54 +2782,54 @@
         }
       }
     },
-    "Drag them onto a topic in the sidebar, or choose one here.": {
+    "⌥-drag them onto a topic in the sidebar, or choose one here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ziehe sie auf ein Thema in der Seitenleiste oder wähle hier eines."
+            "value": "Ziehe sie mit gedrückter ⌥-Taste auf ein Thema in der Seitenleiste oder wähle hier eines."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Σύρε τα σε ένα θέμα στην πλαϊνή στήλη ή διάλεξε ένα εδώ."
+            "value": "Σύρε τα με πατημένο το ⌥ σε ένα θέμα στην πλαϊνή στήλη ή διάλεξε ένα εδώ."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrástralos a un tema de la barra lateral, o elige uno aquí."
+            "value": "Arrástralos con ⌥ pulsada a un tema de la barra lateral, o elige uno aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fais-les glisser sur un sujet dans la barre latérale, ou choisis-en un ici."
+            "value": "Fais-les glisser, touche ⌥ enfoncée, sur un sujet dans la barre latérale, ou choisis-en un ici."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trascinali su un argomento nella barra laterale, o scegline uno qui."
+            "value": "Trascinali tenendo premuto ⌥ su un argomento nella barra laterale, o scegline uno qui."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sleep ze naar een onderwerp in de navigatiekolom, of kies er hier een."
+            "value": "Sleep ze met ⌥ ingedrukt naar een onderwerp in de navigatiekolom, of kies er hier een."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arraste-os para um tema na barra lateral, ou escolha um aqui."
+            "value": "Arraste-os com ⌥ premida para um tema na barra lateral, ou escolha um aqui."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перетягни їх на тему в бічній панелі або вибери тут."
+            "value": "Перетягни їх, утримуючи ⌥, на тему в бічній панелі або вибери тут."
           }
         }
       }
@@ -4162,54 +4162,106 @@
         }
       }
     },
-    "Leaf Through Books Under the Pointer": {
+    "Drag to leaf through": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bücher unter dem Zeiger durchblättern"
+            "value": "Zum Durchblättern ziehen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ξεφύλλισμα βιβλίων με τον δείκτη"
+            "value": "Σύρε για ξεφύλλισμα"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hojear los libros bajo el puntero"
+            "value": "Arrastra para hojear"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feuilleter les livres sous le pointeur"
+            "value": "Glisser pour feuilleter"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sfoglia i libri sotto il puntatore"
+            "value": "Trascina per sfogliare"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door boeken onder de aanwijzer bladeren"
+            "value": "Sleep om te bladeren"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folhear os livros sob o ponteiro"
+            "value": "Arraste para folhear"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Гортати книжки під вказівником"
+            "value": "Тягніть, щоб гортати"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κλείσιμο"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити"
           }
         }
       }
@@ -9622,54 +9674,54 @@
         }
       }
     },
-    "To file books under it, drag them onto it from the list of books.": {
+    "To file books under it, ⌥-drag them onto it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um Bücher darunter abzulegen, ziehe sie aus der Bücherliste darauf."
+            "value": "Um Bücher darunter abzulegen, ziehe sie mit gedrückter ⌥-Taste darauf."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Για να βάλεις βιβλία σε αυτό, σύρε τα πάνω του από τη λίστα των βιβλίων."
+            "value": "Για να βάλεις βιβλία σε αυτό, σύρε τα πάνω του με πατημένο το ⌥."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para archivar libros en él, arrástralos desde la lista de libros."
+            "value": "Para archivar libros en él, arrástralos con ⌥ pulsada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour y classer des livres, fais-les glisser dessus depuis la liste des livres."
+            "value": "Pour y classer des livres, fais-les glisser dessus, touche ⌥ enfoncée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per archiviarvi dei libri, trascinali su di esso dall’elenco dei libri."
+            "value": "Per archiviarvi dei libri, trascinali su di esso tenendo premuto ⌥."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sleep boeken er vanuit de boekenlijst naartoe om ze eronder te plaatsen."
+            "value": "Sleep boeken er met ⌥ ingedrukt naartoe om ze eronder te plaatsen."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para arquivar livros nele, arraste-os da lista de livros."
+            "value": "Para arquivar livros nele, arraste-os com ⌥ premida."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Щоб додати до неї книжки, перетягни їх на неї зі списку книжок."
+            "value": "Щоб додати до неї книжки, перетягни їх на неї, утримуючи ⌥."
           }
         }
       }
@@ -12415,54 +12467,54 @@
         }
       }
     },
-    "Drag a book onto a topic in the sidebar. What you set never changes by itself.": {
+    "⌥-drag a book onto a topic in the sidebar. What you set never changes by itself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ziehen Sie ein Buch auf ein Thema in der Seitenleiste. Was Sie festlegen, ändert sich nie von selbst."
+            "value": "Ziehen Sie ein Buch mit gedrückter ⌥-Taste auf ein Thema in der Seitenleiste. Was Sie festlegen, ändert sich nie von selbst."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Σύρε ένα βιβλίο πάνω σε ένα θέμα στην πλαϊνή στήλη. Ό,τι ορίζεις εσύ δεν αλλάζει ποτέ μόνο του."
+            "value": "Σύρε ένα βιβλίο με πατημένο το ⌥ πάνω σε ένα θέμα στην πλαϊνή στήλη. Ό,τι ορίζεις εσύ δεν αλλάζει ποτέ μόνο του."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrastra un libro a un tema de la barra lateral. Lo que tú decides nunca cambia solo."
+            "value": "Arrastra un libro con ⌥ pulsada a un tema de la barra lateral. Lo que tú decides nunca cambia solo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites glisser un livre sur un thème de la barre latérale. Ce que vous fixez ne change jamais tout seul."
+            "value": "Faites glisser un livre, touche ⌥ enfoncée, sur un thème de la barre latérale. Ce que vous fixez ne change jamais tout seul."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trascina un libro su un argomento nella barra laterale. Ciò che imposti non cambia mai da solo."
+            "value": "Trascina un libro tenendo premuto ⌥ su un argomento nella barra laterale. Ciò che imposti non cambia mai da solo."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sleep een boek naar een onderwerp in de navigatiekolom. Wat jij kiest, verandert nooit vanzelf."
+            "value": "Sleep een boek met ⌥ ingedrukt naar een onderwerp in de navigatiekolom. Wat jij kiest, verandert nooit vanzelf."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arraste um livro para um tema na barra lateral. O que define nunca muda sozinho."
+            "value": "Arraste um livro com ⌥ premida para um tema na barra lateral. O que define nunca muda sozinho."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перетягніть книжку на тему на бічній панелі. Те, що ви задали, ніколи не змінюється саме."
+            "value": "Перетягніть книжку, утримуючи ⌥, на тему на бічній панелі. Те, що ви задали, ніколи не змінюється саме."
           }
         }
       }

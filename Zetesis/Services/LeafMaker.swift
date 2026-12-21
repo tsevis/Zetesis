@@ -17,26 +17,70 @@ struct Leaf: Identifiable, Sendable {
     let content: Content
 }
 
-/// Draws pages of a PDF away from the main thread, one at a time, so the first is seen at once.
+/// Draws pages of a PDF away from the main thread, a few at a time: the pointer turns them faster than one
+/// after the other can be drawn.
 enum LeafMaker {
-    /// `pages` counted from 1; nil for pages spread over the whole book. Blank pages are passed over.
+    /// Longest side of a page, in pixels: the card's paper on a Retina screen.
+    private static let side = 1000
+    private static let lanes = 4
+
+    private struct Drawn: Sendable {
+        let place: Int
+        let image: CGImage?
+    }
+
+    /// `pages` counted from 1; nil for pages spread over the whole book. In order, blank pages passed over.
     static func leaves(of pdf: URL, pages: [Int]?) -> AsyncStream<Leaf> {
         AsyncStream { stream in
             let work = Task.detached(priority: .userInitiated) {
                 defer { stream.finish() }
                 guard let document = PDFDocument(url: pdf), !document.isLocked else { return }
-                let wanted = pages?.map { $0 - 1 }.filter { (0..<document.pageCount).contains($0) }
-                    ?? LeafPlan.spread(document.pageCount)
-                var made = 0
-                for index in wanted {
-                    guard !Task.isCancelled else { return }
-                    let image = autoreleasepool { document.page(at: index).flatMap { CoverMaker.picture(of: $0) } }
-                    guard let image, CoverMaker.analysis(of: image)?.isBlank != true else { continue }
-                    stream.yield(Leaf(id: made, page: index + 1, rowid: nil, content: .picture(image)))
-                    made += 1
-                }
+                let count = document.pageCount
+                let wanted = pages?.map { $0 - 1 }.filter { (0..<count).contains($0) } ?? LeafPlan.spread(count)
+                await draw(wanted, of: pdf) { stream.yield($0) }
             }
             stream.onTermination = { _ in work.cancel() }
+        }
+    }
+
+    /// Every lane opens the PDF for itself: a PDFDocument is not to be drawn from several threads.
+    private static func draw(_ wanted: [Int], of pdf: URL, yield: (Leaf) -> Void) async {
+        let (drawn, output) = AsyncStream.makeStream(of: Drawn.self)
+        let work = Task.detached(priority: .userInitiated) {
+            await withTaskGroup(of: Void.self) { group in
+                for lane in 0..<min(lanes, wanted.count) {
+                    group.addTask {
+                        guard let document = PDFDocument(url: pdf) else { return }
+                        for place in Swift.stride(from: lane, to: wanted.count, by: lanes) {
+                            guard !Task.isCancelled else { return }
+                            output.yield(Drawn(place: place, image: picture(wanted[place], of: document)))
+                        }
+                    }
+                }
+            }
+            output.finish()
+        }
+        await withTaskCancellationHandler {
+            var waiting: [Int: CGImage?] = [:], next = 0, made = 0
+            for await page in drawn {
+                waiting[page.place] = .some(page.image)
+                while let image = waiting.removeValue(forKey: next) {
+                    if let image {
+                        yield(Leaf(id: made, page: wanted[next] + 1, rowid: nil, content: .picture(image)))
+                        made += 1
+                    }
+                    next += 1
+                }
+            }
+        } onCancel: { work.cancel() }
+    }
+
+    /// Nil for a page that cannot be drawn or is blank.
+    private static func picture(_ index: Int, of document: PDFDocument) -> CGImage? {
+        autoreleasepool {
+            guard let page = document.page(at: index), let image = CoverMaker.picture(of: page, side: side),
+                  CoverMaker.analysis(of: image)?.isBlank != true else { return nil }
+            return image
         }
     }
 }

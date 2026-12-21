@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.1.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
+**Version 1.2.** SwiftUI, macOS 15 or later. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
 ![Books on shelves during a search for "mosaic": the books with the most matching pages have turned to show their covers, each with its number of pages, and the rest have faded.](documents/screenshots/shelves-search.jpg)
@@ -54,7 +54,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   folder, or the folder's name when it holds several books; otherwise the topic the books most like it
   clearly agree on. When they do not agree it stays unsorted and the app offers the likeliest topics.
   Automatic topics are marked ✨ until you confirm or change them. The **+** beside Topics makes a new,
-  empty topic. To file books, drag them from the list onto a topic in the sidebar (⌘- or ⇧-click selects
+  empty topic. To file books, ⌥-drag them from the list onto a topic in the sidebar (⌘- or ⇧-click selects
   several), or use a book's topic menu. Right-click a topic, or use its … button, to rename it, merge it into another, or
   remove it: you see first where its books would go. ⌘Z undoes any of these. On request, a `_Topics/`
   folder in the library holds the same grouping as symlinks. Nothing is moved.
@@ -62,7 +62,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   goes from the whole library as a wall of covers, in colour order within each topic, to spines as thick as
   the books have pages, to covers facing out. A search turns the books with the most matching pages to
   show their covers, with the number of pages, and dims the rest. Click a book to open it beside the
-  shelves, double-click to read it, drag it onto a topic to file it. Covers come from the PDFs, are made
+  shelves, double-click to read it, drag across it to leaf through its pages, ⌥-drag it onto a topic to file it. Covers come from the PDFs, are made
   once in the background and kept in `~/Library/Caches/com.tsevis.zetesis`; a book without one gets a
   cloth binding with its title.
 - **Suggestions.** One place for what Zetesis would change: automatic topics the neighbouring books
