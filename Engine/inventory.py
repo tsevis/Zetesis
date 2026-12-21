@@ -8,6 +8,7 @@ import time
 import unicodedata
 from pathlib import Path
 
+import places
 from config import DATA, INVENTORY, ROOT, SKIP_DIRS
 from textfold import fold
 
@@ -127,13 +128,17 @@ def walk(cache: dict) -> dict:
     entry inside it is added, removed or renamed); otherwise the cached listing is reused. At tens
     of thousands of books this turns a scan of every file name into a stat of every folder.
     """
-    found, stack = {}, [""]
+    found, stack = {}, [*places.FOLDERS, ""]
     while stack:
         rel = stack.pop()
-        path = os.path.join(ROOT, rel) if rel else str(ROOT)
+        path = str(places.place(rel, ROOT)) if rel else str(ROOT)
         try:
             mtime = os.stat(path).st_mtime_ns
         except OSError:
+            # A folder whose disk is away keeps the books it had: they are not gone.
+            if places.away(rel) and rel in cache:
+                found[rel] = cache[rel]
+                stack.extend(os.path.join(rel, d) for d in cache[rel]["d"])
             continue
         entry = cache.get(rel)
         if entry is None or entry["m"] != mtime:
@@ -141,7 +146,8 @@ def walk(cache: dict) -> dict:
         found[rel] = entry
         # Reverse-sorted onto the stack, so folders are visited in sorted pre-order like os.walk.
         stack.extend(os.path.join(rel, d) if rel else d for d in sorted(entry["d"], reverse=True)
-                     if d not in SKIP_DIRS and not d.endswith("_jp2"))
+                     if d not in SKIP_DIRS and not d.endswith("_jp2")
+                     and (rel or d not in places.FOLDERS))
     return found
 
 

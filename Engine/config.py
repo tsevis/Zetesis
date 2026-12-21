@@ -5,7 +5,8 @@ its working data (inventory, topics, text cache) and its index live on the inter
 and one index file per library, so read-only folders and network shares work too. A library that
 already keeps its data in a _SEARCH folder inside it goes on using that folder.
 
-Optional, from the app: ZETESIS_TOPIC_FOLDERS=1 keeps a folder of topic symlinks inside the library,
+Optional, from the app: ZETESIS_FOLDERS names more folders of the same library (places.py),
+ZETESIS_TOPIC_FOLDERS=1 keeps a folder of topic symlinks inside the library,
 ZETESIS_OCR names the text-recognition helper for scanned books. ZETESIS_LLAMA_SERVER (llama.cpp) and
 ZETESIS_EMBED_MODEL (bge-m3, GGUF) sort books by what they are about; with ZETESIS_SEMANTIC=1 they also
 describe every page, for search by meaning.

@@ -39,6 +39,7 @@ from config import (
 )
 from extract import cache_path
 from metadata import with_metadata
+from places import place
 from textfold import fold
 
 SCHEMA_VERSION = 3  # 3: text folded before indexing (textfold.py)
@@ -175,7 +176,7 @@ def first_seen(book: dict) -> float:
     times = []
     for rel in book["files"] + book["md"]:
         try:
-            times.append(os.stat(ROOT / rel).st_ctime)
+            times.append(os.stat(place(rel)).st_ctime)
         except OSError:
             pass
     return min(times, default=time.time())

@@ -10,7 +10,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from config import INVENTORY, ROOT, TOPIC_FOLDER, TOPICS, UNSORTED
+from config import INVENTORY, TOPIC_FOLDER, TOPICS, UNSORTED
+from places import place
 
 OUT = TOPIC_FOLDER
 UNSORTED_FOLDER = "Unsorted"
@@ -29,7 +30,7 @@ def wanted_links(inv: list, topics: dict) -> dict:
         topic_dir = OUT / safe_name(topics.get(book["key"], {}).get("topic", UNSORTED) or UNSORTED_FOLDER)
         for rel in book["files"] + ([book["folder"]] if book["folder"] else []):
             link = topic_dir / safe_name(Path(rel).name)
-            links.setdefault(link, os.path.relpath(ROOT / rel, topic_dir))
+            links.setdefault(link, os.path.relpath(place(rel), topic_dir))
     return links
 
 

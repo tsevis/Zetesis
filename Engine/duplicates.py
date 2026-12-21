@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from citations import fold, words
+from places import place
 
 PHRASE = 5
 SAMPLE_ONE_IN = 23
@@ -99,11 +100,11 @@ def identical_files(books: list, root: Path) -> list:
     for book in books:
         for rel in book["files"]:
             try:
-                st = os.stat(root / rel)
+                st = os.stat(place(rel, root))
             except OSError:
                 continue
             if st.st_size and not getattr(st, "st_flags", 0) & NOT_DOWNLOADED:
-                by_size[st.st_size].append((book["id"], root / rel))
+                by_size[st.st_size].append((book["id"], place(rel, root)))
     pairs = set()
     for size, files in by_size.items():
         if len({book for book, _ in files}) < 2:

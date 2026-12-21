@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from config import LIBRARY_ID, LOG, ROOT
+from places import FOLDERS
 
 HERE = Path(__file__).resolve().parent
 LABEL = f"com.tsevis.zetesis.update.{LIBRARY_ID}"
@@ -31,7 +32,7 @@ def remove() -> None:
 
 def passed_on() -> dict:
     """The app's choices (topic folders, the OCR helper, search by meaning) as the app set them for this run."""
-    keys = ("ZETESIS_TOPIC_FOLDERS", "ZETESIS_OCR", "ZETESIS_SEMANTIC", "ZETESIS_LLAMA_SERVER", "ZETESIS_EMBED_MODEL")
+    keys = ("ZETESIS_FOLDERS", "ZETESIS_TOPIC_FOLDERS", "ZETESIS_OCR", "ZETESIS_SEMANTIC", "ZETESIS_LLAMA_SERVER", "ZETESIS_EMBED_MODEL")
     return {k: os.environ[k] for k in keys if os.environ.get(k)}
 
 
@@ -40,7 +41,7 @@ def install() -> int:
         "Label": LABEL,
         "ProgramArguments": [sys.executable, str(HERE / "update.py")],
         "WorkingDirectory": str(HERE),
-        "WatchPaths": [str(ROOT)],
+        "WatchPaths": [str(ROOT), *map(str, FOLDERS.values())],
         "StartInterval": HOURLY_S,
         "ThrottleInterval": THROTTLE_S,
         "EnvironmentVariables": {"PATH": TOOL_PATH, "ZETESIS_LIBRARY": str(ROOT), **passed_on()},

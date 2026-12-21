@@ -26,6 +26,7 @@ import extract
 import inventory
 import make_topic_folders
 import ocr
+import places
 import report
 from config import (
     APP_SUPPORT,
@@ -61,7 +62,7 @@ log = logging.getLogger("library-update")
 def last_change() -> float:
     """Newest change anywhere in the library: every folder's times, and the files of folders that
     changed within RECENT_S (a file being copied into an existing folder changes only itself)."""
-    newest, stack, recent = 0.0, [str(ROOT)], time.time() - RECENT_S
+    newest, stack, recent = 0.0, [str(ROOT), *map(str, places.FOLDERS.values())], time.time() - RECENT_S
     while stack:
         path = stack.pop()
         try:
