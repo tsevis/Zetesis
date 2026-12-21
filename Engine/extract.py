@@ -15,9 +15,12 @@ import re
 import subprocess
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import metadata
-from config import CACHE, DATA, INVENTORY, METADATA, ROOT
+import pdftools
+from config import CACHE, DATA, INVENTORY, METADATA
+from places import away, place, relative
 
 PDF_TIMEOUT_S = 600
 WORKERS = 4
@@ -51,9 +54,7 @@ def paged(src, text):
 
 
 def pdf_text(path):
-    out = subprocess.run(["pdftotext", "-q", "-enc", "UTF-8", str(path), "-"],
-                         capture_output=True, timeout=PDF_TIMEOUT_S, check=False)
-    return out.stdout.decode("utf-8", errors="replace")
+    return pdftools.text(path, PDF_TIMEOUT_S)
 
 
 def pdf_pages(path):
@@ -90,7 +91,7 @@ def chunked(src, text):
 def md_pages(path):
     """Split marker output into chunks, inferring the page from image refs and page spans."""
     raw = path.read_text(encoding="utf-8", errors="replace")
-    folder = path.parent.relative_to(ROOT)
+    folder = Path(relative(path.parent))
     chunks, buf, imgs, page = [], [], [], 1
 
     def flush():
@@ -136,7 +137,7 @@ HANDLERS = {".pdf": pdf_pages, ".md": md_pages, ".epub": epub_pages, ".txt": txt
 
 
 def sources(book):
-    return [ROOT / f for f in book["files"]] + [ROOT / m for m in book["md"]]
+    return [place(rel) for rel in book["files"] + book["md"]]
 
 
 def cache_path(book):
@@ -146,7 +147,7 @@ def cache_path(book):
 def signature(srcs):
     """Which files, at which size, a cache was built from. Finder keeps old mtimes on copy, so
     a newly added md folder can be older than the cache; the file list catches that."""
-    return [[str(s.relative_to(ROOT)), s.stat().st_size] for s in srcs if s.exists()]
+    return [[relative(s), s.stat().st_size] for s in srcs if s.exists()]
 
 
 def is_fresh(out, srcs):
@@ -186,13 +187,14 @@ def ocr_plan(srcs, page_counts: dict) -> dict:
         return {"state": "none"}
     pages = sum(page_counts[str(s)][0] for s in scanned)
     share = sum(page_counts[str(s)][1] for s in scanned) / max(pages, 1)
-    return {"state": "pending", "files": [str(s.relative_to(ROOT)) for s in scanned], "share": round(share, 3)}
+    return {"state": "pending", "files": [relative(s) for s in scanned], "share": round(share, 3)}
 
 
 def extract_book(book):
     out = cache_path(book)
     srcs = sources(book)
-    if is_fresh(out, srcs):
+    is_away = any(away(rel) for rel in book["files"] + book["md"])
+    if is_fresh(out, srcs) or (is_away and out.exists()):
         return book["id"], "cached", None
     rows, errors, counts = [], [], {}
     transient = False
@@ -209,7 +211,7 @@ def extract_book(book):
                 rows.extend(handler(s))
         except Exception as e:  # noqa: BLE001 — keep going; record which file failed and why
             transient |= isinstance(e, (OSError, subprocess.TimeoutExpired))
-            errors.append(f"{s.relative_to(ROOT)}: {type(e).__name__}: {e}")
+            errors.append(f"{relative(s)}: {type(e).__name__}: {e}")
     # A timeout, a missing tool or a read error may pass: a signature that matches nothing retries the book,
     # MAX_ATTEMPTS times in all. A damaged file fails the same way every time, so it stays cached.
     previous = read_signature(out.with_suffix(".sig"))
@@ -268,7 +270,7 @@ def refresh_metadata(inv, pool) -> None:
     wanted = [b for b in inv if not b["author"] and b["files"]]
     stale = [b for b in wanted if known.get(b["key"], {}).get("files") != b["files"]]
     found = dict(zip((b["key"] for b in stale),
-                     pool.map(lambda b: dict(metadata.read([ROOT / f for f in b["files"]]), files=b["files"]), stale)))
+                     pool.map(lambda b: dict(metadata.read([place(f) for f in b["files"]]), files=b["files"]), stale)))
     keep = {b["key"] for b in wanted}
     current = {k: v for k, v in {**known, **found}.items() if k in keep}
     if current != known:

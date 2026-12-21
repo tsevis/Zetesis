@@ -60,7 +60,13 @@ struct SidebarView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 IndexStatus()
-                TsevisMark()
+                HStack {
+                    TsevisMark()
+                    Spacer()
+                    Button("Settings", systemImage: "gearshape") { model.settingsPage = .library }
+                        .buttonStyle(.bordered)
+                        .help("Folders, updates, search by meaning and language")
+                }
             }
             .padding(10)
             // Opaque, so topics scrolled under the status do not show through its text.

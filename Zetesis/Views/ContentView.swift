@@ -11,7 +11,11 @@ struct ContentView: View {
     var body: some View {
         @Bindable var model = model
         Group {
-            if model.library == nil {
+            if let page = model.settingsPage {
+                SettingsView(page: page)
+            } else if model.guide.isShown {
+                GuideView()
+            } else if model.library == nil {
                 Onboarding()
             } else {
                 Group {
@@ -145,7 +149,7 @@ struct ContentView: View {
     }
 }
 
-/// First launch: choose the library folder.
+/// No library yet, and the guide was put off.
 struct Onboarding: View {
     @Environment(LibraryModel.self) private var model
 
@@ -153,22 +157,30 @@ struct Onboarding: View {
         ContentUnavailableView {
             Label("Zetesis", systemImage: "books.vertical")
         } description: {
-            Text("Choose the folder that holds your books: PDF, EPUB, DjVu, Word, text, Markdown folders. Nothing is moved or written there: Zetesis reads, sorts and searches inside them all.")
+            Text("Your library has no books yet.")
         } actions: {
+            Button("Get Started") { model.guide.begin(library: nil) }.buttonStyle(.borderedProminent)
             Button("Choose Folder…") { FolderPicker.chooseLibrary(for: model) }
-                .buttonStyle(.borderedProminent)
         }
     }
 }
 
+@MainActor
 enum FolderPicker {
-    @MainActor
     static func chooseLibrary(for model: LibraryModel) {
+        if let url = choose(several: false).first { model.open(url) }
+    }
+
+    /// Folders to add to a library.
+    static func chooseFolders() -> [URL] { choose(several: true) }
+
+    private static func choose(several: Bool) -> [URL] {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
+        panel.allowsMultipleSelection = several
         panel.prompt = String(localized: "Choose")
-        panel.message = String(localized: "The library folder")
-        if panel.runModal() == .OK, let url = panel.url { model.open(url) }
+        panel.message = several ? String(localized: "Folders with books") : String(localized: "The library folder")
+        return panel.runModal() == .OK ? panel.urls : []
     }
 }

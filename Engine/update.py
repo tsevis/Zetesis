@@ -26,6 +26,7 @@ import extract
 import inventory
 import make_topic_folders
 import ocr
+import places
 import report
 from config import (
     APP_SUPPORT,
@@ -61,7 +62,7 @@ log = logging.getLogger("library-update")
 def last_change() -> float:
     """Newest change anywhere in the library: every folder's times, and the files of folders that
     changed within RECENT_S (a file being copied into an existing folder changes only itself)."""
-    newest, stack, recent = 0.0, [str(ROOT)], time.time() - RECENT_S
+    newest, stack, recent = 0.0, [str(ROOT), *map(str, places.FOLDERS.values())], time.time() - RECENT_S
     while stack:
         path = stack.pop()
         try:
@@ -110,12 +111,19 @@ def refresh_inventory(full: bool = False) -> bool:
     that is not mounted."""
     old = json.loads(INVENTORY.read_text()) if INVENTORY.exists() else []
     new = inventory.scan()
-    lost = len(old) - len(new)
-    if old and not full and (not new or (lost > MAX_LOSS_UNCHECKED and lost > len(old) * MAX_LOSS_SHARE)):
+    # Books of a folder the person took out of the library are not lost.
+    names = INVENTORY.with_name("folders.json")
+    taken_out = set(json.loads(names.read_text()) if names.exists() else []) - places.FOLDERS.keys()
+    expected = [b for b in old if b["key"].partition("/")[0] not in taken_out]
+    lost = len(expected) - len(new)
+    if expected and not full and (not new or (lost > MAX_LOSS_UNCHECKED and lost > len(expected) * MAX_LOSS_SHARE)):
         raise LibraryUnreachable(f"{len(new)} books found where there were {len(old)}; the index is left as it was")
     tmp = INVENTORY.with_suffix(".tmp")
     tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
     tmp.replace(INVENTORY)
+    if places.FOLDERS or names.exists():
+        tmp.write_text(json.dumps(sorted(places.FOLDERS), ensure_ascii=False))
+        tmp.replace(names)
     strip = [{k: v for k, v in b.items() if k != "id"} for b in old]
     return strip != [{k: v for k, v in b.items() if k != "id"} for b in new]
 
@@ -222,6 +230,7 @@ def main() -> int:
     DATA.mkdir(parents=True, exist_ok=True)
     full = "--full" in sys.argv
     settle = 0 if "--now" in sys.argv else SETTLE_S
+    LOG.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=LOG, level=logging.INFO, format="%(asctime)s %(message)s")
     log.addHandler(logging.StreamHandler(sys.stderr))
     if not ROOT.exists():

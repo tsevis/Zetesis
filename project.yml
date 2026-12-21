@@ -32,6 +32,18 @@ targets:
         embed: true
         copy:
           destination: executables
+    postBuildScripts:
+      - name: Copy Python
+        basedOnDependencyAnalysis: false
+        # A release without it would need Python installed; other builds make do with the Mac's.
+        script: |
+          to="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Python"
+          if [ -d "$SRCROOT/Vendor/Python" ]; then
+            rsync -a --delete "$SRCROOT/Vendor/Python/" "$to/"
+          elif [ "$CONFIGURATION" = Release ]; then
+            echo "error: run Scripts/fetch-python.sh first"
+            exit 1
+          fi
     settings:
       base:
         PRODUCT_NAME: Zetesis
@@ -42,8 +54,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.reference
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Charis Tsevis"
         INFOPLIST_KEY_NSRemovableVolumesUsageDescription: "Zetesis reads the books of your library from the external disk."
-        MARKETING_VERSION: "0.9.1"
-        CURRENT_PROJECT_VERSION: "18"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "19"
         DEVELOPMENT_LANGUAGE: en
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES

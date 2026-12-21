@@ -19,6 +19,7 @@ os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
 import classify_new
+import config
 import extract
 import inventory
 import metadata
@@ -245,7 +246,7 @@ def test_a_line_separator_inside_a_page_does_not_lose_the_page():
 def _book_in_temp_cache(name: str) -> dict:
     """A one-file .txt book in the library, its cache in a fresh folder (restore extract.CACHE after)."""
     extract.CACHE = Path(tempfile.mkdtemp())
-    (extract.ROOT / f"{name}.txt").write_text("words on a page", encoding="utf-8")
+    (config.ROOT / f"{name}.txt").write_text("words on a page", encoding="utf-8")
     return {"id": 1, "key": name, "files": [f"{name}.txt"], "md": []}
 
 
@@ -544,7 +545,7 @@ def test_trying_a_book_again_keeps_its_recognised_pages():
     saved = extract.CACHE, dict(extract.HANDLERS)
     try:
         book = _book_in_temp_cache("scanned")
-        (extract.ROOT / "scanned.djvu").write_text("")
+        (config.ROOT / "scanned.djvu").write_text("")
         book = dict(book, files=["scanned.txt", "scanned.djvu"])
         extract.HANDLERS[".txt"] = lambda s: [{"src": "pdf", "page": 1, "text": ""}]
         extract.HANDLERS[".djvu"] = lambda s: (_ for _ in ()).throw(FileNotFoundError("djvutxt"))

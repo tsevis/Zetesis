@@ -63,6 +63,7 @@ extension LibraryModel {
             return switch reportDesk.tab {
             case .missing: String(localized: "Missing: \(shown.missing.count)")
             case .duplicates: String(localized: "Duplicates: \(shown.duplicates.count)")
+            case .convert: String(localized: "\(reportDesk.toConvert.convertible.count) books in other formats")
             }
         }
         if shelf == .suggestions { return String(localized: "\(suggestions.count) books") }

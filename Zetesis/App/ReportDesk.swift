@@ -5,11 +5,13 @@ import os
 /// My Library: the engine's report, what is shown of it, and what is chosen in it.
 @MainActor @Observable
 final class ReportDesk {
-    enum Tab: Hashable { case missing, duplicates }
+    enum Tab: Hashable { case missing, duplicates, convert }
 
     private(set) var report = LibraryReport.empty
     /// The engine has written a report for this library.
     private(set) var isReady = false
+    /// Books of the library's folders in formats that must become PDF first.
+    private(set) var toConvert = FolderSurvey()
     var hidden: Set<String> = []
     var tab: Tab = .missing
     var chosenMissing: LibraryReport.MissingBook.ID?
@@ -18,6 +20,16 @@ final class ReportDesk {
 
     func clear() {
         (report, isReady, hidden, chosenMissing, chosenDuplicates) = (.empty, false, [], nil, nil)
+        (toConvert, tab) = (FolderSurvey(), .missing)
+    }
+
+    /// Looks for books of other formats; the engine does not list them.
+    func findOtherFormats(library: URL) async {
+        var found = FolderSurvey()
+        for folder in [library] + LibraryFolders.urls(for: library) { found = found + (await GuideDesk.survey(folder)) }
+        guard !Task.isCancelled else { return }
+        toConvert = found
+        if found.convertible.isEmpty && tab == .convert { tab = .missing }
     }
 
     /// Reads the report the engine left beside the index, off the main thread.

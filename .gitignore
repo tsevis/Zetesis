@@ -5,3 +5,5 @@ __pycache__/
 # Generated from project.yml by `xcodegen generate`
 Zetesis.xcodeproj/
 .ruff_cache/
+# The app's own Python, from Scripts/fetch-python.sh
+Vendor/

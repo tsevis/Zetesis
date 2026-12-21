@@ -1,10 +1,18 @@
 import SwiftUI
 
 @main
+enum Launch {
+    static func main() {
+        AppLanguage.applyDefault()
+        ZetesisApp.main()
+    }
+}
+
 struct ZetesisApp: App {
     @State private var model = LibraryModel()
     /// The splash screen, shown at every launch and again from About Zetesis.
-    @State private var isAboutPresented = true
+    /// Not at the first one, which opens the guide.
+    @State private var isAboutPresented = LibraryLocation.library != nil
 
     var body: some Scene {
         Window("Zetesis", id: "main") {
@@ -18,6 +26,14 @@ struct ZetesisApp: App {
             // Replaces the standard About panel with the splash screen.
             CommandGroup(replacing: .appInfo) {
                 Button("About Zetesis") { isAboutPresented = true }
+            }
+            SettingsCommands(model: model, isAboutPresented: $isAboutPresented)
+            CommandGroup(replacing: .help) {
+                Button("Zetesis Guide") {
+                    isAboutPresented = false
+                    model.settingsPage = nil
+                    model.guide.begin(library: model.library)
+                }
             }
             CommandGroup(after: .newItem) {
                 Button("Update Index") { model.updater.run(now: true) }
@@ -34,10 +50,24 @@ struct ZetesisApp: App {
             }
         }
         .defaultSize(width: 1100, height: 820)
+    }
+}
 
-        Settings {
-            SettingsView()
-                .environment(model)
+/// Settings open in the main window, which may be closed while a reader is open.
+struct SettingsCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+    let model: LibraryModel
+    /// The splash screen would hide them.
+    @Binding var isAboutPresented: Bool
+
+    var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") {
+                openWindow(id: "main")
+                isAboutPresented = false
+                model.settingsPage = .library
+            }
+            .keyboardShortcut(",")
         }
     }
 }

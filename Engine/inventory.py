@@ -8,6 +8,7 @@ import time
 import unicodedata
 from pathlib import Path
 
+import places
 from config import DATA, INVENTORY, ROOT, SKIP_DIRS
 from textfold import fold
 
@@ -127,13 +128,17 @@ def walk(cache: dict) -> dict:
     entry inside it is added, removed or renamed); otherwise the cached listing is reused. At tens
     of thousands of books this turns a scan of every file name into a stat of every folder.
     """
-    found, stack = {}, [""]
+    found, stack = {}, [*places.FOLDERS, ""]
     while stack:
         rel = stack.pop()
-        path = os.path.join(ROOT, rel) if rel else str(ROOT)
+        path = str(places.place(rel, ROOT)) if rel else str(ROOT)
         try:
             mtime = os.stat(path).st_mtime_ns
         except OSError:
+            # A folder whose disk is away keeps the books it had: they are not gone.
+            if places.away(rel) and rel in cache:
+                found[rel] = cache[rel]
+                stack.extend(os.path.join(rel, d) for d in cache[rel]["d"])
             continue
         entry = cache.get(rel)
         if entry is None or entry["m"] != mtime:
@@ -141,13 +146,19 @@ def walk(cache: dict) -> dict:
         found[rel] = entry
         # Reverse-sorted onto the stack, so folders are visited in sorted pre-order like os.walk.
         stack.extend(os.path.join(rel, d) if rel else d for d in sorted(entry["d"], reverse=True)
-                     if d not in SKIP_DIRS and not d.endswith("_jp2"))
+                     if d not in SKIP_DIRS and not d.endswith("_jp2")
+                     and (rel or d not in places.FOLDERS))
     return found
 
 
+def is_top(rel: str) -> bool:
+    """The library's folder itself, or one added to it."""
+    return not rel or rel in places.FOLDERS
+
+
 def txt_books_here(rel: str, names: list) -> bool:
-    """Text files are books at the top, and in folders that hold a few of them and no Markdown."""
-    if not rel:
+    """Text files are books at the top of the library's folders, and in folders that hold a few of them and no Markdown."""
+    if is_top(rel):
         return True
     exts = [os.path.splitext(n)[1].lower() for n in names]
     return ".md" not in exts and exts.count(".txt") <= MAX_TXT_BOOKS_PER_FOLDER
@@ -175,7 +186,7 @@ def scan():
                 key = str(rel_dir / os.path.splitext(name)[0])
                 books.setdefault(key, {"files": [], "md": [], "folder": None})
                 books[key]["files"].append(path)
-            elif ext == ".md" and rel and is_main_md(rel_dir, name):
+            elif ext == ".md" and not is_top(rel) and is_main_md(rel_dir, name):
                 md_files.append((rel_dir, path))
     file_index = {}
     for key in books:

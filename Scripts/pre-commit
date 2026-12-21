@@ -4,4 +4,4 @@ git diff --cached --name-only | grep -qE '^(Engine|EngineTests|Scripts)/.*\.py$'
 if command -v ruff >/dev/null 2>&1; then
     ruff check Engine EngineTests Scripts || exit 1
 fi
-out=$( { python3 EngineTests/test_engine.py && python3 EngineTests/test_report.py; } 2>&1) || { printf '%s\n' "$out" | grep -v '^ok'; exit 1; }
+out=$( { python3 EngineTests/test_engine.py && python3 EngineTests/test_report.py && python3 EngineTests/test_folders.py; } 2>&1) || { printf '%s\n' "$out" | grep -v '^ok'; exit 1; }

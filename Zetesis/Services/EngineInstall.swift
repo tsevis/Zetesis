@@ -9,8 +9,15 @@ enum EngineInstall {
     }
 
     static let folder = LibraryLocation.supportFolder.appending(path: "Engine", directoryHint: .isDirectory)
-    private static let pythonCandidates = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+    /// The Python inside the app comes first, so a Mac with nothing installed can read books.
+    private static let bundledPython = Bundle.main.resourceURL?.appending(path: "Python/bin/python3").path(percentEncoded: false)
+    private static let pythonCandidates = [bundledPython].compactMap(\.self) + ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
     private static let toolPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+    /// A program the engine would find (poppler, djvulibre, Tesseract).
+    static func hasTool(_ name: String) -> Bool {
+        toolPath.split(separator: ":").contains { FileManager.default.isExecutableFile(atPath: "\($0)/\(name)") }
+    }
 
     /// The installed engine, once copied in this launch.
     private static let installed = Mutex<URL?>(nil)
@@ -88,6 +95,9 @@ enum EngineInstall {
         var env = ["PATH": toolPath, "HOME": NSHomeDirectory(), "ZETESIS_LIBRARY": library.path(percentEncoded: false),
                    "PYTHONDONTWRITEBYTECODE": "1", "LANG": "en_US.UTF-8",
                    "ZETESIS_TOPIC_FOLDERS": LibraryLocation.keepsTopicFolders(in: library) ? "1" : "0"]
+        if let folders = try? JSONEncoder().encode(LibraryFolders.load(for: library)) {
+            env["ZETESIS_FOLDERS"] = String(decoding: folders, as: UTF8.self)
+        }
         // The text-recognition helper built into the app (OCRTool), for scanned books.
         if let ocr = Bundle.main.url(forAuxiliaryExecutable: "zetesis-ocr") {
             env["ZETESIS_OCR"] = ocr.path(percentEncoded: false)

@@ -12,6 +12,16 @@ struct ReportDetailView: View {
             MissingBookView(book: book).id(book.id)
         } else if desk.tab == .duplicates, let group = desk.chosenDuplicates, shown.duplicates.contains(group) {
             DuplicatesView(group: group).id(group)
+        } else if desk.tab == .convert {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("\(desk.toConvert.convertible.count) books in other formats").font(.title2.bold())
+                    Text(ConvertCard.explanation(desk.toConvert.convertibleFormats)).foregroundStyle(.secondary)
+                    ConvertButton(books: desk.toConvert.convertible)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+            }
         } else {
             ContentUnavailableView("My Library", systemImage: "books.vertical",
                                    description: Text(desk.tab == .missing

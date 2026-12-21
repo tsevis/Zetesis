@@ -7,11 +7,12 @@ draft.docx", "untitled"), so those are ignored.
 """
 import html
 import re
-import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 from pathlib import Path
+
+import pdftools
 
 PDFINFO_TIMEOUT_S = 30
 # An OPF this large is a zip bomb, not a package document (the largest in a 36-EPUB library: 0.17 MB).
@@ -97,9 +98,7 @@ def from_pdfinfo(output: str) -> dict:
 
 
 def pdf_info(path: Path) -> dict:
-    out = subprocess.run(["pdfinfo", "-enc", "UTF-8", str(path)], capture_output=True,
-                         timeout=PDFINFO_TIMEOUT_S, check=False)
-    return from_pdfinfo(out.stdout.decode("utf-8", errors="replace"))
+    return from_pdfinfo(pdftools.info(path, PDFINFO_TIMEOUT_S))
 
 
 def read(files: list[Path]) -> dict:

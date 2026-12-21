@@ -24,6 +24,7 @@ from collections import Counter
 from operator import mul
 
 import book_vectors
+import places
 from config import (
     APP_SUPPORT,
     INVENTORY,
@@ -114,7 +115,10 @@ def unsorted() -> dict:
 
 
 def top_folder(key: str) -> str | None:
+    """The first folder a book is in; in a folder added to the library, the first one inside that."""
     parts = key.split("/")
+    if parts[0] in places.FOLDERS and len(parts) > 2:
+        return parts[1]
     return parts[0] if len(parts) > 1 else None
 
 

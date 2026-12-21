@@ -193,6 +193,37 @@ final class Watchdog: @unchecked Sendable {
     }
 }
 
+/// zetesis-ocr --text <file.pdf> prints the text of every page, a form feed after each, and
+/// zetesis-ocr --info <file.pdf> its title, author and number of pages: what poppler's pdftotext and
+/// pdfinfo print, for a Mac without them (Engine/pdftools.py).
+func describe(_ flag: String, _ path: String) -> Never {
+    guard let document = PDFDocument(url: URL(filePath: path)) else { fail("cannot open \(path)") }
+    if document.isLocked { fail("encrypted: \(path)") }
+    if flag == "--info" {
+        let named: [(String, PDFDocumentAttribute)] = [("Title", .titleAttribute), ("Author", .authorAttribute)]
+        for (name, key) in named {
+            guard let value = document.documentAttributes?[key] as? String else { continue }
+            print("\(name): \(value.split(whereSeparator: \.isNewline).joined(separator: " "))")
+        }
+        print("Pages: \(document.pageCount)")
+        exit(0)
+    }
+    for index in 0..<document.pageCount {
+        autoreleasepool {
+            // A form feed inside a page would count as the end of it.
+            let text = (document.page(at: index)?.string ?? "").replacingOccurrences(of: "\u{0C}", with: "\n")
+            FileHandle.standardOutput.write(Data((text + "\u{0C}").utf8))
+        }
+    }
+    exit(0)
+}
+
+// Inside the app's bundle macOS takes this tool for the app itself, and shows it in the Dock a second time.
+NSApplication.shared.setActivationPolicy(.prohibited)
+
+if CommandLine.arguments.count == 3, ["--text", "--info"].contains(CommandLine.arguments[1]) {
+    describe(CommandLine.arguments[1], CommandLine.arguments[2])
+}
 let options = arguments()
 guard let document = PDFDocument(url: options.url) else { fail("cannot open \(options.url.path)") }
 if document.isLocked { fail("encrypted: \(options.url.path)") }

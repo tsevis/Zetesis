@@ -61,7 +61,7 @@ enum LibraryLocation {
     }
 
     static func url(_ relative: String, in library: URL) -> URL {
-        library.appending(path: relative)
+        FolderNames.url(relative, in: library, folders: LibraryFolders.load(for: library))
     }
 
     private static func normalized(_ url: URL) -> String {
