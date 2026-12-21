@@ -1,6 +1,6 @@
 # Zetesis Manual
 
-Version 0.9, macOS 15 or later.
+Version 0.9.1, macOS 15 or later.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading, the shelves, topics, and the settings. What the app is
