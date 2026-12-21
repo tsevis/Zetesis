@@ -811,6 +811,9 @@ def test_books_that_share_a_title_keep_their_own_markdown():
     # The same author, written the other way round, is still the same book.
     turned = "Chinese Calligraphy (Yee, Chiang)/book.md"
     assert books_of([f"{chiang}.pdf", turned]) == {chiang: [turned]}
+    # So is one whose name lost its accents.
+    plain = "Raster Systems (Josef Muller)/book.md"
+    assert books_of(["Raster Systems (Müller).pdf", plain]) == {"Raster Systems (Müller)": [plain]}
 
 
 if __name__ == "__main__":

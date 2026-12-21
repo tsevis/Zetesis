@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 
 from config import DATA, INVENTORY, ROOT, SKIP_DIRS
+from textfold import fold
 
 DIR_CACHE = DATA / "dirs.json"
 BOOK_EXT = {".pdf", ".epub", ".djvu", ".txt", ".docx", ".doc", ".rtf", ".odt"}
@@ -40,7 +41,7 @@ def is_main_md(rel_dir, name):
 
 
 def author_words(author: str) -> set:
-    return {w for w in re.findall(r"[^\W\d_]{3,}", unicodedata.normalize("NFC", author).lower())}
+    return set(re.findall(r"[^\W\d_]{3,}", fold(author).lower()))
 
 
 def same_author(a: str, b: str) -> bool:

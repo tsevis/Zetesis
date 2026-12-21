@@ -7,6 +7,7 @@ and different text recognition; two books that only share a title share none.
 import os
 import re
 import zlib
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -25,6 +26,8 @@ SAME_LENGTH = 0.8
 TITLE_LIKE = 0.7
 TITLE_BEGINS = 3  # words
 FILE_PROBE = 1 << 20
+HASH_SLICE = 1 << 28
+NOT_DOWNLOADED = 0x40000000  # SF_DATALESS: reading such a file would fetch it from iCloud
 _WORD = re.compile(r"[^\W\d_]+")
 _NUMBER = re.compile(r"(?i)\b(?:vol(?:ume)?|part|book|tome?|band|teil|no|issue|τόμος|том|книга)\b\.?\s*(\w+)")
 
@@ -55,15 +58,17 @@ def same_title(a: str, b: str) -> bool:
 
 def shared_phrases(sketches: dict) -> dict:
     """{(book, book): share of the shorter sketch, count} for the pairs that have phrases in common."""
-    holders = defaultdict(list)
-    for book, sketch in sketches.items():
-        for phrase in sketch:
-            holders[phrase].append(book)
     pairs = Counter()
-    for books in holders.values():
-        if 1 < len(books) <= MAX_BOOKS_PER_PHRASE:
-            books = sorted(books)
-            pairs.update((a, b) for i, a in enumerate(books) for b in books[i + 1:])
+    # A slice of the hashes at a time, so that a large library fits in memory. Sketches are sorted.
+    for start in range(0, 1 << 32, HASH_SLICE):
+        holders = defaultdict(list)
+        for book, sketch in sketches.items():
+            for phrase in sketch[bisect_left(sketch, start):bisect_left(sketch, start + HASH_SLICE)]:
+                holders[phrase].append(book)
+        for books in holders.values():
+            if 1 < len(books) <= MAX_BOOKS_PER_PHRASE:
+                books = sorted(books)
+                pairs.update((a, b) for i, a in enumerate(books) for b in books[i + 1:])
     return {(a, b): (n / min(len(sketches[a]), len(sketches[b])), n) for (a, b), n in pairs.items() if n >= MIN_SHARED}
 
 
@@ -94,11 +99,11 @@ def identical_files(books: list, root: Path) -> list:
     for book in books:
         for rel in book["files"]:
             try:
-                size = os.stat(root / rel).st_size
+                st = os.stat(root / rel)
             except OSError:
                 continue
-            if size:
-                by_size[size].append((book["id"], root / rel))
+            if st.st_size and not getattr(st, "st_flags", 0) & NOT_DOWNLOADED:
+                by_size[st.st_size].append((book["id"], root / rel))
     pairs = set()
     for size, files in by_size.items():
         if len({book for book, _ in files}) < 2:

@@ -53,7 +53,7 @@ _YEARS = re.compile(YEAR)
 
 @dataclass(frozen=True)
 class Citation:
-    surname: str  # folded, for matching
+    surname: str  # folded, its words as the index holds them: "o brien"
     author: str
     title: str
     place: str
@@ -122,10 +122,10 @@ def _parse(before: str, place: str, publisher: str, year: str) -> Citation | Non
     title = clean_title(title)
     if NOT_A_BOOK.match(title) or title in PLACES or "*" in title + author or len("".join(words(main_title(title)))) < MIN_NAME:
         return None
-    folded = re.sub(r"\W", "", fold(surname))
-    if len(folded) < MIN_NAME or folded in _PLACE_WORDS:
+    parts = re.findall(r"[^\W_]+", fold(surname))
+    if len("".join(parts)) < MIN_NAME or _PLACE_WORDS.issuperset(parts):
         return None
-    return Citation(folded, author.strip(" ,"), title, place.strip(), publisher.strip(" ,"), year or year_before)
+    return Citation(" ".join(parts), author.strip(" ,"), title, place.strip(), publisher.strip(" ,"), year or year_before)
 
 
 def find(text: str) -> list:

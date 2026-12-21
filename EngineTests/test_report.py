@@ -124,6 +124,45 @@ def test_an_ordinary_phrase_is_not_a_mention_of_the_book_it_names():
     assert koza["count"] == 3
 
 
+def test_a_surname_of_several_words_is_found_in_the_index():
+    # The index holds "O'Brien" as two words; joined into one, it was never found and the title was lost.
+    cite = "O'Brien, Flann. The Third Policeman Returns. London: Picador, 1974."
+    books = {n: (_prose(n, 2), "", [_prose(n), f"1999 {cite} 2001"]) for n in range(1, 5)}
+    assert [m["count"] for m in _library(books)[1]["missing"]] == [4]
+    owned = {**books, 5: ("The Third Policeman Returns", "Flann O'Brien", [_prose(5)])}
+    assert _library(owned)[1]["missing"] == []
+
+
+def test_a_passage_is_found_whatever_accents_it_is_printed_with():
+    assert "\x02ΙΣΤΟΡΙΑ ΤΗΣ ΤΕΧΝΗΣ\x03" in (report.passage("Γκόμπριχ, ΙΣΤΟΡΙΑ ΤΗΣ ΤΕΧΝΗΣ, Αθήνα 1998", "Ιστορία της τέχνης") or "")
+
+
+def test_an_interrupted_first_reading_goes_on_where_it_stopped():
+    folder, _ = _library({n: (f"Book {_prose(n, 2)}", "", [_prose(n)]) for n in range(1, 5)})
+    scan, read, original = folder / "again.db", [], report.read_book
+
+    def stopping(con, book):
+        if len(read) == 3:
+            raise SystemExit
+        read.append(book)
+        return original(con, book)
+
+    report.read_book, report.COMMIT_EVERY = stopping, 1
+    try:
+        report.make(folder / "index.db", scan, folder / "again.json")
+    except SystemExit:
+        pass
+    finally:
+        report.read_book = original
+    before = list(read)
+    report.read_book = lambda con, book: read.append(book) or original(con, book)
+    try:
+        report.make(folder / "index.db", scan, folder / "again.json")
+    finally:
+        report.read_book = original
+    assert (before, read[3:]) == ([1, 2, 3], [4])
+
+
 def test_volumes_of_one_work_are_not_editions_of_each_other():
     assert not duplicates.same_title("Shapes. Nature's Patterns, vol. 1", "Shapes. Nature's Patterns, vol. 2")
     # A part of a larger book is not an edition of it.

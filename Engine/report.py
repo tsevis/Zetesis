@@ -10,11 +10,14 @@ it, and every book that names it near its author counts. Copies of one book coun
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import sqlite3
 import time
+import unicodedata
 import zlib
+from array import array
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing
@@ -34,6 +37,7 @@ VERSION = 1  # raise it when books must be read again, or the report made again
 WORKERS = 4
 MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
 CHUNK = 8
+COMMIT_EVERY = 50  # books; an interrupted first reading goes on from there
 # How many books must cite a title before it is reported: fewer in a small library.
 MIN_BOOKS, MIN_BOOKS_SMALL, SMALL_LIBRARY = 5, 3, 500
 FIRST_FOUND_BY = 2  # bibliographies that must agree on a title
@@ -43,6 +47,7 @@ SHORT_TITLE = 2  # words; such a title is also an ordinary phrase, so its mentio
 CITED_WITHIN = 120  # characters after a short title in which its year must come
 AROUND = 90  # characters of a passage on each side of the title
 MAX_PHRASE = 8
+MOST_WORDS = 0.75  # of a title's words, for a book to be that title
 SAME_PAGES = 0.5  # one title under two authors is one book when they share this much of their pages
 
 log = logging.getLogger("library-update")
@@ -103,13 +108,16 @@ def scan(db: str, books: list, path: Path) -> tuple[dict, dict]:
         kept.executemany("DELETE FROM books WHERE id = ?", [(i,) for i in known.keys() - {b["id"] for b in books}])
         stamps = {b["id"]: b["stamp"] for b in books}
         todo = [i for i, stamp in stamps.items() if known.get(i) != stamp]
-        for book, cited, sketch in _read_all(db, todo):
+        for n, (book, cited, sketch) in enumerate(_read_all(db, todo), 1):
             found = zlib.compress(json.dumps([cited, sketch], ensure_ascii=False).encode())
             kept.execute("INSERT OR REPLACE INTO books VALUES(?, ?, ?)", (book, stamps[book], found))
+            if n % COMMIT_EVERY == 0:
+                kept.commit()
         kept.commit()
         cited, sketches = {}, {}
         for book, blob in kept.execute("SELECT id, found FROM books"):
-            rows, sketches[book] = json.loads(zlib.decompress(blob))
+            rows, sketch = json.loads(zlib.decompress(blob))
+            sketches[book] = array("I", sketch)  # a list of numbers takes many times the memory
             cited[book] = [(row[0], Citation(*row[1:])) for row in rows]
     return cited, sketches
 
@@ -147,16 +155,33 @@ def is_person(c: Citation, title_words: Counter, names: set) -> bool:
     return first in names or (title_words[c.surname] < 2 and not title_words[first])
 
 
+def by_word(books: list) -> dict:
+    """{word: the books with it in their title or file name}."""
+    holders = defaultdict(list)
+    for book in books:
+        for word in book["words"]:
+            holders[word].append(book)
+    return holders
+
+
+def may_be(holders: dict, title: str) -> list:
+    """The books worth comparing with a title: a book with MOST_WORDS of its words has one of its rarest."""
+    rarest = sorted(set(words(main_title(title))), key=lambda w: len(holders.get(w, ())))
+    enough = len(rarest) - math.ceil(MOST_WORDS * len(rarest)) + 1
+    return list({b["id"]: b for w in rarest[:enough] for b in holders.get(w, ())}.values())
+
+
 def owned(books: list, surname: str, title: str) -> bool:
     """The library has it, by title and author, or by title where either has no author."""
     wanted = words(main_title(title))
     full = set(words(title))
+    name = set(words(surname)) or {surname}
     for book in books:
         shared = len(set(wanted) & book["words"])
-        most = shared == len(set(wanted)) or (len(full & book["words"]) >= 3 and shared >= 0.75 * len(set(wanted)))
+        most = shared == len(set(wanted)) or (len(full & book["words"]) >= 3 and shared >= MOST_WORDS * len(set(wanted)))
         if not most:
             continue
-        if surname in book["names"]:
+        if name <= book["names"]:
             return True
         starts = book["title_words"][:len(wanted)] == wanted
         if len(wanted) >= 3 and starts:
@@ -170,14 +195,19 @@ def passage(text: str, title: str) -> str | None:
     """The words around the title, with it marked as the index marks matches; None when it is only a phrase."""
     line = citations.one_line(text)
     parts = re.findall(r"[^\W_]+", main_title(title))[:MAX_PHRASE]
-    m = re.search(r"[\W_]+".join(map(re.escape, parts)), line, re.IGNORECASE)
+    # Without accents where that keeps every letter in its place, which is nearly always.
+    line = unicodedata.normalize("NFC", line)
+    plain = fold(line)
+    searched, parts = (plain, [fold(p) for p in parts]) if len(plain) == len(line) else (line, parts)
+    m = re.search(r"[\W_]+".join(map(re.escape, parts)), searched, re.IGNORECASE)
     if not m:
         return None
-    is_cited = m[0][0].isupper() and re.search(citations.YEAR, line[m.end():m.end() + CITED_WITHIN])
+    named = line[m.start():m.end()]
+    is_cited = named[0].isupper() and re.search(citations.YEAR, line[m.end():m.end() + CITED_WITHIN])
     if len(words(main_title(title))) <= SHORT_TITLE and not is_cited:
         return None
     before, after = line[max(0, m.start() - AROUND):m.start()], line[m.end():m.end() + AROUND]
-    return f"…{before}\x02{m[0]}\x03{after}…"
+    return f"…{before}\x02{named}\x03{after}…"
 
 
 def mentions(con: sqlite3.Connection, surname: str, title: str) -> dict:
@@ -213,12 +243,12 @@ def one_entry_per_book(titles: list) -> list:
 def missing(con: sqlite3.Connection, books: list, cited: dict, copies: duplicates.Groups) -> list:
     """The titles most of the library's books cite and the library does not have, most cited first."""
     enough = MIN_BOOKS if len(books) >= SMALL_LIBRARY else MIN_BOOKS_SMALL
-    titles = []
+    titles, holders = [], by_word(books)
     for group in candidates(books, cited, copies):
         surname = group[0][1].surname
         title = most_common(c.title for _, c in group)
         author = most_common(c.author for _, c in group)
-        if owned(books, surname, title):
+        if owned(may_be(holders, title), surname, title):
             continue
         found = mentions(con, surname, title)
         by_copy = {}
