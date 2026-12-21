@@ -7,6 +7,12 @@ final class ShelfPointer {
     var book: Int64?
 }
 
+/// Where a shelf is, kept without drawing anything again while it scrolls.
+@MainActor
+final class ShelfPlace {
+    var frame = CGRect.zero
+}
+
 /// One shelf, drawn as a single picture: hundreds of separate views would make scrolling stutter.
 struct ShelfRowView: View {
     @Environment(LibraryModel.self) private var model
@@ -19,7 +25,7 @@ struct ShelfRowView: View {
     let open: (Book) -> Void
     @State private var hovered: Int64?
     @State private var pictures: [Int64: CGImage] = [:]
-    @State private var place = LeafPlace()
+    @State private var place = ShelfPlace()
 
     /// Room above the books for a raised one and for the number on a match.
     static func headroom(_ level: ShelfZoom.Level) -> Double { level == .wall ? 0 : 20 }
@@ -39,12 +45,14 @@ struct ShelfRowView: View {
         let pictures: [Int64: CGImage]
         let selected: Set<Int64>
         let hovered: Int64?
+        /// Off the shelf, being leafed through.
+        let taken: Int64?
     }
 
     private var scene: Scene {
         let books = row.slots.compactMap { model.booksByID[$0.item.id] }
         return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
-                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered)
+                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id)
     }
 
     var body: some View {
@@ -53,6 +61,8 @@ struct ShelfRowView: View {
             .frame(height: floor + Self.footroom(level))
             .contentShape(Rectangle())
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(LeafDesk.space)) } action: { place.frame = $0 }
+            .gesture(DragGesture(minimumDistance: LeafDesk.slack).onChanged(leaf).onEnded { _ in leaves.letGo() })
+            .overlay { if leaves.isFiling { BookHandle(ids: acted.map(\.id)) } }
             .onContinuousHover { phase in
                 if case .active(let point) = phase { hover(item(at: point)?.id) } else { hover(nil) }
             }
@@ -60,7 +70,6 @@ struct ShelfRowView: View {
                 if let book = book(at: tap.location) { open(book) }
             })
             .simultaneousGesture(SpatialTapGesture().onEnded { select(at: $0.location) })
-            .onDrag { NSItemProvider(object: dragged as NSString) }
             .contextMenu { menu }
             .task(id: PictureRequest(row: row, level: level, made: madeCount)) { await loadPictures() }
             .accessibilityChildren {
@@ -75,15 +84,19 @@ struct ShelfRowView: View {
     // MARK: - Pointer
 
     private func hover(_ id: Int64?) {
-        guard hovered != id else { return }
+        guard hovered != id, !leaves.isHeld else { return }
         // The shelf being left is told after the one being entered: it may clear only its own book.
         if id != nil || pointer.book == hovered { pointer.book = id }
-        if let slot = row.slots.first(where: { $0.item.id == id }), let book = model.booksByID[slot.item.id] {
-            leaves.enter(book, at: standing(slot), model: model)
-        } else if let hovered {
-            leaves.leave(hovered)
-        }
         hovered = id
+    }
+
+    /// A book dragged across is leafed through where it stands.
+    private func leaf(_ drag: DragGesture.Value) {
+        guard let id = item(at: drag.startLocation)?.id, let slot = row.slots.first(where: { $0.item.id == id }),
+              let book = model.booksByID[id] else { return }
+        hovered = nil
+        leaves.drag(from: drag.startLocation, by: drag.translation.width, over: book,
+                    at: LeafDesk.Place(frame: standing(slot), isSpine: slot.item.pose == .spine, isOnLedge: level != .wall), model: model)
     }
 
     /// Where a book stands among all the shelves.
@@ -112,8 +125,6 @@ struct ShelfRowView: View {
         return model.selectedBookIDs.contains(hovered) ? model.selectedBooks : [book]
     }
 
-    private var dragged: String { BookDrag.payload(acted.map(\.id)) }
-
     @ViewBuilder
     private var menu: some View {
         let books = acted
@@ -121,13 +132,7 @@ struct ShelfRowView: View {
             OpenBookButtons(book: book, read: { open(book) })
             Divider()
         }
-        if !books.isEmpty {
-            Menu("Move to Topic") {
-                ForEach(model.topics, id: \.name) { topic in
-                    Button(Topic.displayName(topic.name)) { model.setTopic(topic.name, for: books) }
-                }
-            }
-        }
+        MoveToTopicMenu(books: books)
     }
 
     // MARK: - Pictures
@@ -162,7 +167,7 @@ struct ShelfRowView: View {
         var context = context
         context.translateBy(x: ShelfView.margin, y: 0)
         for label in row.labels { drawLabel(context, look, label) }
-        for slot in row.slots {
+        for slot in row.slots where slot.item.id != scene.taken {
             draw(slot, scene, in: context)
         }
     }

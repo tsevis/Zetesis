@@ -34,7 +34,12 @@ struct ShelfView: View {
             .focusable()
             .focused($isFocused)
             .focusEffectDisabled()
-            .simultaneousGesture(TapGesture().onEnded { isFocused = true })
+            // The empty wall under the last shelf counts as well: a click there puts back the book in hand.
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture().onEnded {
+                isFocused = true
+                leaves.close()
+            })
             .onChange(of: model.searchGeneration) { scroll(scroller, rows, to: bestMatch(in: rows)) }
             // A book that opens beside the shelves makes them narrower and moves every book, itself too.
             .onChange(of: width) { scroll(scroller, rows, to: model.selectedBook?.id, isAnimated: false) }
@@ -50,7 +55,7 @@ struct ShelfView: View {
         .leafsThrough(leaves)
         .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
         .gesture(pinch)
-        .safeAreaInset(edge: .bottom, spacing: 0) { ShelfBar(pointer: pointer, zoom: $zoomValue) }
+        .safeAreaInset(edge: .bottom, spacing: 0) { ShelfBar(pointer: pointer, leaves: leaves, zoom: $zoomValue) }
         .task(id: model.booksRevision) {
             if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
         }
@@ -117,15 +122,21 @@ struct ShelfView: View {
 struct ShelfBar: View {
     @Environment(LibraryModel.self) private var model
     let pointer: ShelfPointer
+    let leaves: LeafDesk
     @Binding var zoom: Double
 
     var body: some View {
         HStack(spacing: 12) {
-            if let book = pointer.book.flatMap({ model.booksByID[$0] }) {
+            if let book = leaves.book ?? pointer.book.flatMap({ model.booksByID[$0] }) {
                 Text(book.title).fontWeight(.semibold).lineLimit(1)
                 if !book.author.isEmpty { Text(book.author).foregroundStyle(.secondary).lineLimit(1) }
                 TopicChip(book: book).fixedSize()
                 Text("\(book.pages) pages").foregroundStyle(.secondary).fixedSize()
+                if let page = leaves.page {
+                    Text("p. \(page)").monospacedDigit().fontWeight(.semibold).fixedSize()
+                } else {
+                    Text("Drag to leaf through").foregroundStyle(.tertiary).lineLimit(1).layoutPriority(-1)
+                }
             } else if let progress = model.covers.progress {
                 ProgressView().controlSize(.small)
                 Text("Preparing covers: \(progress.done) of \(progress.total)").foregroundStyle(.secondary)

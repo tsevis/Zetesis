@@ -4162,54 +4162,54 @@
         }
       }
     },
-    "Leaf Through Books Under the Pointer": {
+    "Drag to leaf through": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bücher unter dem Zeiger durchblättern"
+            "value": "Zum Durchblättern ziehen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ξεφύλλισμα βιβλίων με τον δείκτη"
+            "value": "Σύρε για ξεφύλλισμα"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hojear los libros bajo el puntero"
+            "value": "Arrastra para hojear"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feuilleter les livres sous le pointeur"
+            "value": "Glisser pour feuilleter"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sfoglia i libri sotto il puntatore"
+            "value": "Trascina per sfogliare"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door boeken onder de aanwijzer bladeren"
+            "value": "Sleep om te bladeren"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folhear os livros sob o ponteiro"
+            "value": "Arraste para folhear"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Гортати книжки під вказівником"
+            "value": "Тягніть, щоб гортати"
           }
         }
       }

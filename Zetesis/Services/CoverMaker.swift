@@ -58,7 +58,7 @@ enum CoverMaker {
         return page.rotation % 180 == 0 ? box : CGSize(width: box.height, height: box.width)
     }
 
-    static func picture(of page: PDFPage) -> CGImage? {
+    static func picture(of page: PDFPage, side: Int = side) -> CGImage? {
         let box = size(of: page)
         guard box.width > 1, box.height > 1 else { return nil }
         let scale = CGFloat(side) / max(box.width, box.height)
