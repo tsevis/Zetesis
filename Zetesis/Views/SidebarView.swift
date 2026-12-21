@@ -55,7 +55,7 @@ struct SidebarView: View {
             Button("Create") { model.addTopic(newTopic) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("To file books under it, ⌥-drag them onto it.")
+            Text("To file books under it, drag them onto it from the list of books.")
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {

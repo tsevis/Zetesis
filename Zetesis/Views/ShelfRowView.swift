@@ -7,6 +7,12 @@ final class ShelfPointer {
     var book: Int64?
 }
 
+/// Where a shelf is, kept without drawing anything again while it scrolls.
+@MainActor
+final class ShelfPlace {
+    var frame = CGRect.zero
+}
+
 /// One shelf, drawn as a single picture: hundreds of separate views would make scrolling stutter.
 struct ShelfRowView: View {
     @Environment(LibraryModel.self) private var model
@@ -19,7 +25,7 @@ struct ShelfRowView: View {
     let open: (Book) -> Void
     @State private var hovered: Int64?
     @State private var pictures: [Int64: CGImage] = [:]
-    @State private var place = LeafPlace()
+    @State private var place = ShelfPlace()
 
     /// Room above the books for a raised one and for the number on a match.
     static func headroom(_ level: ShelfZoom.Level) -> Double { level == .wall ? 0 : 20 }
@@ -39,12 +45,14 @@ struct ShelfRowView: View {
         let pictures: [Int64: CGImage]
         let selected: Set<Int64>
         let hovered: Int64?
+        /// Off the shelf, being leafed through.
+        let taken: Int64?
     }
 
     private var scene: Scene {
         let books = row.slots.compactMap { model.booksByID[$0.item.id] }
         return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
-                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered)
+                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id)
     }
 
     var body: some View {
@@ -76,7 +84,7 @@ struct ShelfRowView: View {
     // MARK: - Pointer
 
     private func hover(_ id: Int64?) {
-        guard hovered != id else { return }
+        guard hovered != id, !leaves.isHeld else { return }
         // The shelf being left is told after the one being entered: it may clear only its own book.
         if id != nil || pointer.book == hovered { pointer.book = id }
         hovered = id
@@ -86,7 +94,9 @@ struct ShelfRowView: View {
     private func leaf(_ drag: DragGesture.Value) {
         guard let id = item(at: drag.startLocation)?.id, let slot = row.slots.first(where: { $0.item.id == id }),
               let book = model.booksByID[id] else { return }
-        leaves.drag(from: drag.startLocation, by: drag.translation.width, over: book, at: standing(slot), model: model)
+        hovered = nil
+        leaves.drag(from: drag.startLocation, by: drag.translation.width, over: book,
+                    at: LeafDesk.Place(frame: standing(slot), isSpine: slot.item.pose == .spine, isOnLedge: level != .wall), model: model)
     }
 
     /// Where a book stands among all the shelves.
@@ -157,7 +167,7 @@ struct ShelfRowView: View {
         var context = context
         context.translateBy(x: ShelfView.margin, y: 0)
         for label in row.labels { drawLabel(context, look, label) }
-        for slot in row.slots {
+        for slot in row.slots where slot.item.id != scene.taken {
             draw(slot, scene, in: context)
         }
     }

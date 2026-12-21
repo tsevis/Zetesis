@@ -144,11 +144,11 @@ With the books:
 - **⌥-drag** it onto a topic in the sidebar to file it.
 - **Right-click** to read it, open it in Acrobat or move it to a topic.
 
-**Leafing through.** Press on a book, on the shelves or in the list, and drag sideways: a card opens beside it
-and its pages turn with the pointer. Drag back to turn them back. The pages are taken from the whole book, from
-the first to the last; during a search they are the pages that match. The card stays when you let go: drag
-across it to go on, click a page to read the book from there, or click **Acrobat** to open the PDF in Adobe
-Acrobat or the free Reader, if one is installed. Esc closes it.
+**Leafing through.** Press on a book on the shelf and drag sideways: it opens where it stands and its pages turn
+with the pointer. Drag back to turn them back. They are taken from the whole book, from beginning to end; during
+a search they are the pages that match. The bar below shows the page. The book stays open when you let go: drag
+across it to go on, or click a page to read from there. Esc, or a click elsewhere, puts it back. Bring the
+shelves nearer to see the pages larger.
 
 In **All Books** the books stand by topic. Order them by matches or by date added and they stand in one
 line instead.
@@ -166,7 +166,7 @@ automatically are marked ✨ until you confirm or change them.
 | To | Do this |
 |---|---|
 | Make a topic | Press **+** beside *Topics* |
-| File books | ⌥-drag them onto a topic, or right-click them; in the list, ⌘- or ⇧-click chooses several |
+| File books | Drag them from the list onto a topic, ⌥-drag them from the shelves, or right-click them; in the list, ⌘- or ⇧-click chooses several |
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
 | Rename, merge or remove a topic | Point at it and press **…**, or right-click it |

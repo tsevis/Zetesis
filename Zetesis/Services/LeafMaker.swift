@@ -20,8 +20,8 @@ struct Leaf: Identifiable, Sendable {
 /// Draws pages of a PDF away from the main thread, a few at a time: the pointer turns them faster than one
 /// after the other can be drawn.
 enum LeafMaker {
-    /// Longest side of a page, in pixels: the card's paper on a Retina screen.
-    private static let side = 1000
+    /// Longest side of a page, in pixels: an open book on a Retina screen.
+    private static let side = 800
     private static let lanes = 4
 
     private struct Drawn: Sendable {
@@ -29,14 +29,14 @@ enum LeafMaker {
         let image: CGImage?
     }
 
-    /// `pages` counted from 1; nil for pages spread over the whole book. In order, blank pages passed over.
+    /// `pages` counted from 1; nil for pages spread over the whole book after its cover. In order, blank pages passed over.
     static func leaves(of pdf: URL, pages: [Int]?) -> AsyncStream<Leaf> {
         AsyncStream { stream in
             let work = Task.detached(priority: .userInitiated) {
                 defer { stream.finish() }
                 guard let document = PDFDocument(url: pdf), !document.isLocked else { return }
                 let count = document.pageCount
-                let wanted = pages?.map { $0 - 1 }.filter { (0..<count).contains($0) } ?? LeafPlan.spread(count)
+                let wanted = pages?.map { $0 - 1 }.filter { (0..<count).contains($0) } ?? (count > 2 ? LeafPlan.spread(count - 1).map { $0 + 1 } : LeafPlan.spread(count))
                 await draw(wanted, of: pdf) { stream.yield($0) }
             }
             stream.onTermination = { _ in work.cancel() }

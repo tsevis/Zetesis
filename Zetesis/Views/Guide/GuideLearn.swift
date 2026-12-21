@@ -14,7 +14,7 @@ struct GuideTopics: View {
                 GuideNote(icon: "sparkles", title: "By itself",
                           text: "Folders that hold several books become topics, and books alike go together. This mark says Zetesis chose.")
                 GuideNote(icon: "hand.draw", title: "By hand",
-                          text: "⌥-drag a book onto a topic in the sidebar. What you set never changes by itself.")
+                          text: "Drag a book onto a topic in the sidebar. What you set never changes by itself.")
                 GuideNote(icon: "lightbulb", title: "Suggestions",
                           text: "Books it is not sure about wait there for your yes or no.")
             }
