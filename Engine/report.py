@@ -1,0 +1,276 @@
+"""What the library lacks and what it has twice, for the app's "My Library" (Zetesis/Model/LibraryReport).
+
+Every book's text is read once for the books it cites (citations.py) and for a sketch of its phrases
+(duplicates.py); both are kept in a small database beside the index, so later only new or changed books
+are read. The report itself is a JSON file beside the index. Nothing is written into the library.
+
+A cited title is counted again through the full-text index: the bibliographies of several books find
+it, and every book that names it near its author counts. Copies of one book count once.
+"""
+import hashlib
+import json
+import logging
+import os
+import re
+import sqlite3
+import time
+import zlib
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import closing
+from dataclasses import astuple
+from pathlib import Path
+
+import citations
+import duplicates
+from build_index import PAGE_BITS, page_range, unz
+from citations import Citation, fold, main_title, words
+from config import APP_SUPPORT, LIBRARY_ID, ROOT, current_db, read_only
+
+REPORT = APP_SUPPORT / f"{LIBRARY_ID}.report.json"
+# Its name must not match the index files' (LIBRARY_ID-*.db).
+SCAN = APP_SUPPORT / f"{LIBRARY_ID}.citations.db"
+VERSION = 1  # raise it when books must be read again, or the report made again
+WORKERS = 4
+MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
+CHUNK = 8
+# How many books must cite a title before it is reported: fewer in a small library.
+MIN_BOOKS, MIN_BOOKS_SMALL, SMALL_LIBRARY = 5, 3, 500
+FIRST_FOUND_BY = 2  # bibliographies that must agree on a title
+MIN_PHRASES = 20  # a book's own files must give this many before its Markdown is left out of its sketch
+NEAR = 25  # words between an author and a title that belong together
+SHORT_TITLE = 2  # words; such a title is also an ordinary phrase, so its mentions must look like citations
+CITED_WITHIN = 120  # characters after a short title in which its year must come
+AROUND = 90  # characters of a passage on each side of the title
+MAX_PHRASE = 8
+SAME_PAGES = 0.5  # one title under two authors is one book when they share this much of their pages
+
+log = logging.getLogger("library-update")
+
+
+def read_book(con: sqlite3.Connection, book: int) -> tuple:
+    """(citations by page, sketch) of a book."""
+    own, markdown, cited = set(), set(), []
+    for rowid, src, z in con.execute("SELECT id, src, z FROM pages WHERE id BETWEEN ? AND ?", page_range(book)):
+        text = unz(z) or ""
+        (markdown if src == "md" else own).update(duplicates.sketch_page(citations.one_line(text)))
+        cited += [(rowid, *astuple(c)) for c in citations.find(text)]
+    return cited, duplicates.trim(own if len(own) >= MIN_PHRASES else own | markdown)
+
+
+def _read_books(db: str, books: list) -> list:
+    with closing(sqlite3.connect(db, uri=True)) as con:
+        return [(b, *read_book(con, b)) for b in books]
+
+
+def _read_all(db: str, books: list):
+    if len(books) < MIN_FOR_WORKERS:
+        for book in books:
+            yield from _read_books(db, [book])
+        return
+    with ProcessPoolExecutor(min(WORKERS, os.cpu_count() or 1)) as pool:
+        try:
+            yield from (row for rows in pool.map(_read_books, *zip(*((db, books[i:i + CHUNK])
+                        for i in range(0, len(books), CHUNK)))) for row in rows)
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+
+
+def _open_scan(path: Path) -> sqlite3.Connection:
+    """What was read before; a damaged or older file is replaced by an empty one."""
+    for _ in range(2):
+        con = sqlite3.connect(path)
+        try:
+            if con.execute("PRAGMA user_version").fetchone()[0] != VERSION:
+                con.execute("DROP TABLE IF EXISTS books")
+                con.execute(f"PRAGMA user_version = {VERSION}")
+            con.execute("CREATE TABLE IF NOT EXISTS books(id INTEGER PRIMARY KEY, stamp TEXT, found BLOB)")
+            return con
+        except sqlite3.OperationalError:
+            con.close()
+            raise  # busy or unreadable, not damaged
+        except sqlite3.DatabaseError:
+            con.close()
+            path.unlink(missing_ok=True)
+    raise sqlite3.DatabaseError(f"{path} could not be made")
+
+
+def scan(db: str, books: list, path: Path) -> tuple[dict, dict]:
+    """({book: [(page rowid, Citation)]}, {book: sketch}), reading only what changed."""
+    with closing(_open_scan(path)) as kept:
+        known = dict(kept.execute("SELECT id, stamp FROM books"))
+        kept.executemany("DELETE FROM books WHERE id = ?", [(i,) for i in known.keys() - {b["id"] for b in books}])
+        stamps = {b["id"]: b["stamp"] for b in books}
+        todo = [i for i, stamp in stamps.items() if known.get(i) != stamp]
+        for book, cited, sketch in _read_all(db, todo):
+            found = zlib.compress(json.dumps([cited, sketch], ensure_ascii=False).encode())
+            kept.execute("INSERT OR REPLACE INTO books VALUES(?, ?, ?)", (book, stamps[book], found))
+        kept.commit()
+        cited, sketches = {}, {}
+        for book, blob in kept.execute("SELECT id, found FROM books"):
+            rows, sketches[book] = json.loads(zlib.decompress(blob))
+            cited[book] = [(row[0], Citation(*row[1:])) for row in rows]
+    return cited, sketches
+
+
+def candidates(books: list, cited: dict, copies: duplicates.Groups) -> list:
+    """Titles that the bibliographies of FIRST_FOUND_BY books or more agree on, each as its citations."""
+    cities = citations.known_cities(cited)
+    title_words = Counter(w for b in books for w in set(b["title_words"]))
+    names = {w for b in books for w in words(b["author"])}
+    printers = defaultdict(set)
+    for book, rows in cited.items():
+        for _, c in rows:
+            printers[fold(c.publisher)].add(book)
+    groups = defaultdict(list)
+    for book, rows in cited.items():
+        for _, c in rows:
+            is_publisher = len(printers.get(fold(c.title), ())) >= FIRST_FOUND_BY
+            if citations.city(c.place) in cities and not is_publisher and is_person(c, title_words, names):
+                groups[c.surname, " ".join(words(main_title(c.title))[:2])].append((copies.of(book), c))
+    return [group for group in groups.values() if len({book for book, _ in group}) >= FIRST_FOUND_BY]
+
+
+def most_common(values) -> str:
+    return next((v for v, _ in Counter(v for v in values if v).most_common(1)), "")
+
+
+def is_person(c: Citation, title_words: Counter, names: set) -> bool:
+    """Not the end of a title taken for a name: "Painter, Designer" is made of the words of titles."""
+    if re.search(r"(?<!\w)[^\W\d_]\.|\s[^\W\d_]$", c.author):  # an initial
+        return True
+    given = re.sub(r"^[^,]*, ?", "", c.author) if "," in c.author else c.author
+    first = fold(next(iter(re.findall(r"[^\W\d_]+", given)), ""))
+    if not first or first in citations.STOP_WORDS:
+        return False
+    return first in names or (title_words[c.surname] < 2 and not title_words[first])
+
+
+def owned(books: list, surname: str, title: str) -> bool:
+    """The library has it, by title and author, or by title where either has no author."""
+    wanted = words(main_title(title))
+    full = set(words(title))
+    for book in books:
+        shared = len(set(wanted) & book["words"])
+        most = shared == len(set(wanted)) or (len(full & book["words"]) >= 3 and shared >= 0.75 * len(set(wanted)))
+        if not most:
+            continue
+        if surname in book["names"]:
+            return True
+        starts = book["title_words"][:len(wanted)] == wanted
+        if len(wanted) >= 3 and starts:
+            return True
+        if not book["author"] and (len(wanted) >= 4 or (len(wanted) >= 2 and shared >= 0.8 * len(book["title_words"]))):
+            return True
+    return False
+
+
+def passage(text: str, title: str) -> str | None:
+    """The words around the title, with it marked as the index marks matches; None when it is only a phrase."""
+    line = citations.one_line(text)
+    parts = re.findall(r"[^\W_]+", main_title(title))[:MAX_PHRASE]
+    m = re.search(r"[\W_]+".join(map(re.escape, parts)), line, re.IGNORECASE)
+    if not m:
+        return None
+    is_cited = m[0][0].isupper() and re.search(citations.YEAR, line[m.end():m.end() + CITED_WITHIN])
+    if len(words(main_title(title))) <= SHORT_TITLE and not is_cited:
+        return None
+    before, after = line[max(0, m.start() - AROUND):m.start()], line[m.end():m.end() + AROUND]
+    return f"…{before}\x02{m[0]}\x03{after}…"
+
+
+def mentions(con: sqlite3.Connection, surname: str, title: str) -> dict:
+    """{book: [(page rowid, page, passage)]}: the pages that name the title near its author."""
+    phrase = " ".join(re.findall(r"[^\W_]+", fold(main_title(title)))[:MAX_PHRASE])
+    found = defaultdict(list)
+    query = f'NEAR("{surname}" "{phrase}", {NEAR})'
+    for rowid, in con.execute("SELECT rowid FROM pages_fts WHERE pages_fts MATCH ? ORDER BY rowid", (query,)).fetchall():
+        book = rowid >> PAGE_BITS
+        if found.get(book):
+            found[book].append((rowid, None, None))
+            continue
+        page, z = con.execute("SELECT page, z FROM pages WHERE id = ?", (rowid,)).fetchone()
+        around = passage(unz(z) or "", title)
+        if around:
+            found[book].append((rowid, page, around))
+    return {book: pages for book, pages in found.items() if pages}
+
+
+def one_entry_per_book(titles: list) -> list:
+    """Drops a title that a surer entry already has, under another author ("The End of Print")."""
+    kept = []
+    for title in sorted(titles, key=lambda t: (-t["count"], -t["cited"])):
+        name = words(main_title(title["title"]))
+        twin = any(words(main_title(k["title"])) == name
+                   and len(k["pages"] & title["pages"]) >= SAME_PAGES * min(len(k["pages"]), len(title["pages"]))
+                   for k in kept)
+        if not twin:
+            kept.append(title)
+    return kept
+
+
+def missing(con: sqlite3.Connection, books: list, cited: dict, copies: duplicates.Groups) -> list:
+    """The titles most of the library's books cite and the library does not have, most cited first."""
+    enough = MIN_BOOKS if len(books) >= SMALL_LIBRARY else MIN_BOOKS_SMALL
+    titles = []
+    for group in candidates(books, cited, copies):
+        surname = group[0][1].surname
+        title = most_common(c.title for _, c in group)
+        author = most_common(c.author for _, c in group)
+        if owned(books, surname, title):
+            continue
+        found = mentions(con, surname, title)
+        by_copy = {}
+        for book, pages in sorted(found.items(), key=lambda item: -len(item[1])):
+            by_copy.setdefault(copies.of(book), (book, pages))
+        if len(by_copy) < enough:
+            continue
+        titles.append({
+            "id": f"{surname}|{' '.join(words(main_title(title)))}", "title": title, "author": author,
+            "place": most_common(c.place for _, c in group), "publisher": most_common(c.publisher for _, c in group),
+            "year": most_common(c.year for _, c in group), "count": len(by_copy),
+            "cited": len({book for book, _ in group}), "pages": {row[0] for pages in found.values() for row in pages},
+            "books": [{"book": book, "rowid": pages[0][0], "page": pages[0][1], "passage": pages[0][2]}
+                      for book, pages in by_copy.values()],
+        })
+    return [{k: v for k, v in t.items() if k not in ("pages", "cited")} for t in one_entry_per_book(titles)]
+
+
+def load_books(con: sqlite3.Connection) -> list:
+    rows = con.execute("SELECT id, key, title, author, files, pages, text_stamp FROM books ORDER BY id")
+    return [{"id": i, "title": title or "", "author": author or "", "files": json.loads(files or "[]"),
+             "pages": pages or 0, "stamp": stamp or "", "title_words": words(title), "words": set(words(f"{title} {key}")),
+             "names": set(words(f"{author} {key}"))} for i, key, title, author, files, pages, stamp in rows]
+
+
+def stamp_of(books: list) -> str:
+    """Changes when a book is added, removed, renamed or read again."""
+    named = [VERSION, *((b["id"], b["stamp"], b["title"], b["author"], b["files"]) for b in books)]
+    return hashlib.sha1(json.dumps(named).encode()).hexdigest()
+
+
+def make(db: Path, scan_path: Path, out: Path) -> bool:
+    """Writes the report when the library changed since the last one; True if it did."""
+    uri = read_only(db)
+    with closing(sqlite3.connect(uri, uri=True)) as con:
+        books = load_books(con)
+        stamp = stamp_of(books)
+        try:
+            if json.loads(out.read_text()).get("stamp") == stamp:
+                return False
+        except (OSError, ValueError):
+            pass
+        cited, sketches = scan(uri, books, scan_path)
+        copies, groups = duplicates.find(books, sketches, ROOT)
+        result = {"version": VERSION, "stamp": stamp, "made": time.time(),
+                  "missing": missing(con, books, cited, groups), "duplicates": copies}
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result, ensure_ascii=False))
+    tmp.replace(out)
+    return True
+
+
+def main() -> bool:
+    db = current_db()
+    return bool(db and db.exists()) and make(db, SCAN, REPORT)
