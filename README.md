@@ -178,3 +178,8 @@ APPLE_TEAM_ID=<your Team ID> ../biblioteca/Scripts/sign-and-notarize.sh build/dd
 ```
 
 The signed app and a DMG are written to `build/dd/Build/Products/Release/signed/`.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The name Zetesis and its icon are not covered by it: a modified
+version should go by another name and icon.
