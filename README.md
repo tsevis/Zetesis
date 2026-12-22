@@ -11,6 +11,8 @@ philosophers' word for inquiry: the search that goes on until it finds.
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
+https://github.com/user-attachments/assets/54faef8a-c6c2-4372-ac39-aa525d938d62
+
 [![A 70-second tour of Zetesis: from the first launch to searching by meaning and the wall of covers. Click to play.](documents/screenshots/tour.jpg)](https://github.com/tsevis/Zetesis/releases/download/v1.2.1/Zetesis-Tour-1080p.mp4)
 
 *A 70-second tour, from the first launch to the wall of covers ([1080p video](https://github.com/tsevis/Zetesis/releases/download/v1.2.1/Zetesis-Tour-1080p.mp4)).
