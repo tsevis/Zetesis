@@ -21,6 +21,11 @@ struct ZetesisApp: App {
             }
             .environment(model)
             .frame(minWidth: 960, minHeight: 600)
+            .onOpenURL { address in
+                guard let request = Sibling.Asked(address) else { return }
+                isAboutPresented = false
+                model.show(request)
+            }
         }
         .commands {
             // Replaces the standard About panel with the splash screen.
@@ -50,6 +55,8 @@ struct ZetesisApp: App {
             }
         }
         .defaultSize(width: 1100, height: 820)
+        // An address from AnaZetesis belongs to the main window.
+        .handlesExternalEvents(matching: [])
     }
 }
 

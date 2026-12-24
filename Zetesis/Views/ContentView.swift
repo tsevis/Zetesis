@@ -1,11 +1,10 @@
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(LibraryModel.self) private var model
     @Environment(\.undoManager) private var undoManager
-    @State private var isExporting = false
+    @Environment(\.openWindow) private var openWindow
     @State private var exportError: String?
 
     var body: some View {
@@ -28,6 +27,11 @@ struct ContentView: View {
             }
         }
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
+        .onChange(of: model.reading, initial: true) { _, target in
+            guard let target else { return }
+            model.reading = nil
+            openWindow(id: ReaderTarget.windowID, value: target)
+        }
         .alert("The Export Failed", isPresented: .constant(exportError != nil)) {
             Button("OK") { exportError = nil }
         } message: {
@@ -106,18 +110,9 @@ struct ContentView: View {
             .pickerStyle(.menu)
             .help("Order of the books")
 
-            Button {
-                export()
-            } label: {
-                if isExporting {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Label("Export as Markdown", systemImage: "square.and.arrow.up")
-                }
-            }
-            .help("Every book of the search in one .md file")
-            .disabled(!model.isQuerying || isExporting)
-            .keyboardShortcut("e")
+            ExportMenu { exportError = $0 }
+
+            AskButton()
 
             Button {
                 model.updater.run(now: true)
@@ -126,25 +121,6 @@ struct ContentView: View {
             }
             .help("Check for new books now")
             .disabled(model.updater.isRunning)
-        }
-    }
-
-    private func export() {
-        isExporting = true
-        Task {
-            defer { isExporting = false }
-            do {
-                let markdown = try await model.exportMarkdown()
-                let panel = NSSavePanel()
-                panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
-                panel.nameFieldStringValue = MarkdownExport.suggestedName(for: model.outcome.text)
-                panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
-                guard panel.runModal() == .OK, let url = panel.url else { return }
-                try markdown.write(to: url, atomically: true, encoding: .utf8)
-                NSWorkspace.shared.activateFileViewerSelecting([url])
-            } catch {
-                exportError = error.localizedDescription
-            }
         }
     }
 }

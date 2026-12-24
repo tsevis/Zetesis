@@ -34,9 +34,9 @@ enum MarkdownExport {
         return out.joined(separator: "\n")
     }
 
-    static func suggestedName(for text: String) -> String {
+    static func suggestedName(for text: String, as format: String = "md") -> String {
         let safe = text.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
-        return String(localized: "Search - \(String(safe.prefix(60)))") + ".md"
+        return String(localized: "Search - \(String(safe.prefix(60)))") + ".\(format)"
     }
 
     private static func titleLine(_ book: Book, library: URL) -> String {

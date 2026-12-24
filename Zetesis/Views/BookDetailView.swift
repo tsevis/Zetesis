@@ -16,6 +16,7 @@ struct BookDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BookHeader(book: book, open: { open(page: 1, rowid: nil) })
+                QuotedIn(book: book)
                 Divider()
                 if model.isQuerying {
                     hitsList
