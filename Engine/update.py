@@ -28,6 +28,7 @@ import make_topic_folders
 import ocr
 import places
 import report
+import safewrite
 from config import (
     APP_SUPPORT,
     DATA,
@@ -118,12 +119,9 @@ def refresh_inventory(full: bool = False) -> bool:
     lost = len(expected) - len(new)
     if expected and not full and (not new or (lost > MAX_LOSS_UNCHECKED and lost > len(expected) * MAX_LOSS_SHARE)):
         raise LibraryUnreachable(f"{len(new)} books found where there were {len(old)}; the index is left as it was")
-    tmp = INVENTORY.with_suffix(".tmp")
-    tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1))
-    tmp.replace(INVENTORY)
+    safewrite.write_text(INVENTORY, json.dumps(new, ensure_ascii=False, indent=1))
     if places.FOLDERS or names.exists():
-        tmp.write_text(json.dumps(sorted(places.FOLDERS), ensure_ascii=False))
-        tmp.replace(names)
+        safewrite.write_text(names, json.dumps(sorted(places.FOLDERS), ensure_ascii=False))
     strip = [{k: v for k, v in b.items() if k != "id"} for b in old]
     return strip != [{k: v for k, v in b.items() if k != "id"} for b in new]
 
@@ -227,7 +225,7 @@ def stop_on_sigterm() -> None:
 def main() -> int:
     stop_on_sigterm()
     make_private(APP_SUPPORT)
-    DATA.mkdir(parents=True, exist_ok=True)
+    safewrite.own_folder(DATA)
     full = "--full" in sys.argv
     settle = 0 if "--now" in sys.argv else SETTLE_S
     LOG.parent.mkdir(parents=True, exist_ok=True)

@@ -1,11 +1,12 @@
 import Foundation
 
-/// A Markdown report of every book that matches a search, with its best passages and page links.
+/// A Markdown report of every book that matches a search, with its best passages and pages.
 enum MarkdownExport {
     static let passagesPerBook = 3
 
+    /// Files are linked only when `library` is given: a file to be given away should not say where the books are.
     static func build(outcome: SearchOutcome, hits: [BookHit], titleMatches: [Book], scope: String?,
-                      library: URL,
+                      library: URL?,
                       pages: @MainActor (Int64) async throws -> [PageHit]) async throws -> String {
         let date = Date().formatted(date: .numeric, time: .shortened)
         var out = ["# " + String(localized: "Search: \(escape(outcome.text))"), ""]
@@ -39,13 +40,14 @@ enum MarkdownExport {
         return String(localized: "Search - \(String(safe.prefix(60)))") + ".\(format)"
     }
 
-    private static func titleLine(_ book: Book, library: URL) -> String {
+    private static func titleLine(_ book: Book, library: URL?) -> String {
         let target = book.mainFile ?? book.folder ?? ""
         let author = book.author.isEmpty ? "" : " — \(escape(book.author))"
-        return "- [\(escape(book.title))](\(fileURL(target, library: library)))\(author) · *\(escape(Topic.displayName(book.topic)))*"
+        let title = library.map { "[\(escape(book.title))](\(fileURL(target, library: $0)))" } ?? escape(book.title)
+        return "- \(title)\(author) · *\(escape(Topic.displayName(book.topic)))*"
     }
 
-    private static func section(_ n: Int, hit: BookHit, pages: [PageHit], library: URL) -> [String] {
+    private static func section(_ n: Int, hit: BookHit, pages: [PageHit], library: URL?) -> [String] {
         let book = hit.book
         var lines = ["### \(n). \(escape(book.title))", ""]
         var meta: [String] = []
@@ -56,16 +58,23 @@ enum MarkdownExport {
         let counted = hit.matchesWords ? String(localized: "Pages with matches") : String(localized: "Nearest pages by meaning")
         meta.append("**\(counted):** \(hit.pages)")
         lines += [meta.joined(separator: " · "), ""]
-        var files = book.files.map { "[\(($0 as NSString).pathExtension.uppercased())](\(fileURL($0, library: library)))" }
-        if let folder = book.folder { files.append("[\(String(localized: "md/images folder"))](\(fileURL(folder, library: library)))") }
-        if !files.isEmpty { lines += [String(localized: "Files:") + " " + files.joined(separator: " · "), ""] }
+        if let library { lines += files(of: book, library: library) }
         for page in pages {
-            let pdf = page.isPDFPage ? book.mainPDF : nil
-            let place = pdf.map { "[\(String(localized: "p. \(page.page)"))](\(fileURL($0, library: library, page: page.page)))" }
-                ?? "§\(page.page)"
-            lines.append("- \(place): \(passage(page.snippet))")
+            lines.append("- \(place(of: page, in: book, library: library)): \(passage(page.snippet))")
         }
         return lines + [""]
+    }
+
+    private static func files(of book: Book, library: URL) -> [String] {
+        var files = book.files.map { "[\(($0 as NSString).pathExtension.uppercased())](\(fileURL($0, library: library)))" }
+        if let folder = book.folder { files.append("[\(String(localized: "md/images folder"))](\(fileURL(folder, library: library)))") }
+        return files.isEmpty ? [] : [String(localized: "Files:") + " " + files.joined(separator: " · "), ""]
+    }
+
+    private static func place(of page: PageHit, in book: Book, library: URL?) -> String {
+        guard page.isPDFPage, let pdf = book.mainPDF else { return "§\(page.page)" }
+        let name = String(localized: "p. \(page.page)")
+        return library.map { "[\(name)](\(fileURL(pdf, library: $0, page: page.page)))" } ?? name
     }
 
     private static func passage(_ snippet: Snippet) -> String {

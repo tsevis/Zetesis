@@ -513,17 +513,93 @@ def test_llama_server_is_stopped_when_its_start_is_interrupted():
     server = embed.Server("llama-server", "model.gguf")
     saved = embed.subprocess.Popen
     embed.subprocess.Popen = lambda *a, **k: saved(["/bin/sleep", "30"])
-    saved_open = embed.urllib.request.urlopen
-    embed.urllib.request.urlopen = lambda *a, **k: (_ for _ in ()).throw(SystemExit(143))
+    saved_open = embed.DIRECT.open
+    embed.DIRECT.open = lambda *a, **k: (_ for _ in ()).throw(SystemExit(143))
     try:
         server.__enter__()
         raise AssertionError("the stop was lost")
     except SystemExit:
         assert server.process.poll() is not None
     finally:
-        embed.subprocess.Popen, embed.urllib.request.urlopen = saved, saved_open
+        embed.subprocess.Popen, embed.DIRECT.open = saved, saved_open
         if server.process and server.process.poll() is None:
             server.process.kill()
+
+
+def test_a_stranger_that_answers_on_the_port_of_llama_server_is_not_llama_server():
+    # The port is chosen free and then given to llama-server: another program of the Mac can take it in
+    # between and say that it is ready. The key and the pages must not go to it.
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    import embed
+
+    class Ready(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    server = embed.Server("llama-server", "model.gguf")
+    stranger = HTTPServer(("127.0.0.1", server.port), Ready)
+    threading.Thread(target=stranger.serve_forever, daemon=True).start()
+    saved = embed.subprocess.Popen
+    embed.subprocess.Popen = lambda command, **k: saved(["/bin/sleep", "30"] if command[0] == "llama-server" else command, **k)
+    try:
+        server.__enter__()
+        raise AssertionError("a stranger was taken for llama-server")
+    except embed.ServerError:
+        assert server.process.poll() is not None
+    finally:
+        embed.subprocess.Popen = saved
+        stranger.shutdown()
+        stranger.server_close()
+        if server.process and server.process.poll() is None:
+            server.process.kill()
+
+
+def test_the_key_and_the_pages_do_not_go_through_a_proxy():
+    # A Mac can be set to send its web traffic through a proxy. What goes to llama-server is for this Mac only.
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    import embed
+
+    seen = []
+
+    class Proxy(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            seen.append(self.headers.get("Authorization"))
+            self.send_response(502)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    proxy = HTTPServer(("127.0.0.1", 0), Proxy)
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    saved = {name: os.environ.get(name) for name in ("http_proxy", "no_proxy")}
+    os.environ["http_proxy"] = f"http://127.0.0.1:{proxy.server_address[1]}"
+    os.environ.pop("no_proxy", None)
+    saved_opener, embed.urllib.request._opener = embed.urllib.request._opener, None  # as in an engine just started
+    server = embed.Server("llama-server", "model.gguf")
+    server.process = subprocess.Popen(["/bin/sleep", "30"])
+    try:
+        server.embed(["a page"])
+    except (OSError, embed.ServerError):
+        pass
+    finally:
+        server.process.kill()
+        proxy.shutdown()
+        proxy.server_close()
+        embed.urllib.request._opener = saved_opener
+        for name, value in saved.items():
+            os.environ.pop(name, None) if value is None else os.environ.__setitem__(name, value)
+    assert not seen, "the key went to the proxy"
 
 
 def test_a_book_that_keeps_failing_is_tried_only_a_few_times():

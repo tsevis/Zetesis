@@ -21,6 +21,7 @@ from functools import cache
 from pathlib import Path
 
 import pdftools
+import safewrite
 from config import INVENTORY, OCR_TOOL
 from extract import (
     MIN_PAGE_CHARS,
@@ -30,7 +31,7 @@ from extract import (
     ocr_status,
     write_ocr_status,
 )
-from places import away, place
+from places import away, in_library, place
 
 BOOK_TIMEOUT_S = 3 * 3600
 # Long books get more: the helper read a page in 0.4–1.7 s in the tests, so this is far above that.
@@ -93,7 +94,7 @@ def cached_rows(book: dict) -> list:
 
 def assess(book: dict) -> dict:
     """The OCR state of a book whose text cache predates the mark."""
-    pdfs = [place(f) for f in book["files"] if f.lower().endswith(".pdf")]
+    pdfs = [p for p in (place(f) for f in book["files"] if f.lower().endswith(".pdf")) if in_library(p)]
     if not pdfs or book["md"] or not cache_path(book).exists():
         return {"state": "none"}
     # The cache does not say which PDF a page came from; with several, the text is counted for each.
@@ -144,7 +145,7 @@ def recognise(pdf: Path, args: list) -> dict:
 def read_book(files: list, args: list) -> tuple[dict, str | None]:
     """({page: text} of the book's files, what cut the reading short if anything did)."""
     found: dict = {}
-    for f in files:
+    for f in (f for f in files if in_library(place(f))):
         try:
             found = {**found, **recognise(place(f), args)}
         except CutShort as e:
@@ -162,10 +163,7 @@ def merged(rows: list, found: dict) -> list:
 
 
 def write_rows(book: dict, rows: list) -> None:
-    out = cache_path(book)
-    tmp = out.with_suffix(".tmp")
-    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    tmp.replace(out)
+    safewrite.write_text(cache_path(book), "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
 
 def pending(inventory: list, should_stop: Callable[[], bool]) -> list:

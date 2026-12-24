@@ -21,4 +21,22 @@ final class MarkdownExportTests: XCTestCase {
         XCTAssertTrue(text.contains("**Pages with matches:** 5"), text)
         XCTAssertTrue(text.contains("**Nearest pages by meaning:** 3"), text)
     }
+
+    /// A Markdown file is made to be passed on: unless asked, it must not say where the books are on this Mac.
+    func testFilesAreNamedOnlyWhenAsked() async throws {
+        let found = Book(id: 1, key: "1", title: "Book 1", author: "", topic: "", tags: [], autoTopic: false,
+                         files: ["Book 1.pdf"], markdown: [], folder: nil, images: 0, pages: 100, added: .distantPast)
+        let hits = [BookHit(book: found, pages: 5, score: 2, matchesWords: true)]
+        let outcome = SearchOutcome(text: "q", query: "q", titleMatches: [found], hits: hits, elapsed: 0, meaningPages: [:])
+        func export(_ library: URL?) async throws -> String {
+            try await MarkdownExport.build(outcome: outcome, hits: hits, titleMatches: [found], scope: nil,
+                                           library: library) { _ in [] }
+        }
+        let passedOn = try await export(nil)
+        XCTAssertFalse(passedOn.contains("file:"), passedOn)
+        XCTAssertFalse(passedOn.contains("Files:"), passedOn)
+        XCTAssertTrue(passedOn.contains("- Book 1 ·"), passedOn)
+        let kept = try await export(URL(filePath: "/Users/someone/Books"))
+        XCTAssertTrue(kept.contains("](file:///Users/someone/Books/Book%201.pdf)"), kept)
+    }
 }

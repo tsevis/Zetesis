@@ -343,11 +343,12 @@ final class LibraryModel {
         }
     }
 
-    func exportMarkdown() async throws -> String {
+    /// `keepsFiles` links every book and page to its file on this Mac; without it the file can be given away.
+    func exportMarkdown(keepsFiles: Bool) async throws -> String {
         guard let engine, let library else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
         let scope = shelf == .all ? nil : shelfTitle
         return try await MarkdownExport.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
-                                              scope: scope, library: library) { book in
+                                              scope: scope, library: keepsFiles ? library : nil) { book in
             try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine)
         }
     }

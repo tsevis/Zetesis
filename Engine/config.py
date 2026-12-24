@@ -2,8 +2,8 @@
 
 The library folder comes from ZETESIS_LIBRARY (the app sets it). Nothing is written into the library:
 its working data (inventory, topics, text cache) and its index live on the internal disk, one folder
-and one index file per library, so read-only folders and network shares work too. A library that
-already keeps its data in a _SEARCH folder inside it goes on using that folder.
+and one index file per library, so read-only folders and network shares work too. A library whose data
+an earlier version on this Mac kept in a _SEARCH folder inside it goes on using that folder (data_folder).
 
 Optional, from the app: ZETESIS_FOLDERS names more folders of the same library (places.py),
 ZETESIS_TOPIC_FOLDERS=1 keeps a folder of topic symlinks inside the library,
@@ -34,10 +34,22 @@ def _library() -> Path:
     return Path(raw).expanduser().resolve()
 
 
+def data_folder(root: Path, support: Path, library_id: str) -> Path:
+    """Where a library's working data lives: in the person's own folder, unless an earlier version on
+    this Mac kept it in the library (_SEARCH) and still does.
+
+    A _SEARCH folder is used only when this Mac has indexed the library and holds no data folder for it.
+    One that arrives with a library was made by somebody else, and what is in it would decide which files
+    the engine reads and writes: it is left alone, like a link standing in its place."""
+    own, legacy = support / library_id, root / LEGACY_DATA_DIRNAME
+    indexed_here = (support / f"{library_id}.json").exists() or any(support.glob(f"{library_id}-*.db"))
+    made_here = indexed_here and not own.exists() and legacy.is_dir() and not legacy.is_symlink()
+    return legacy if made_here else own
+
+
 ROOT = _library()
 LIBRARY_ID = hashlib.sha1(str(ROOT).encode()).hexdigest()[:12]
-_legacy_data = ROOT / LEGACY_DATA_DIRNAME
-DATA = _legacy_data if _legacy_data.is_dir() else APP_SUPPORT / LIBRARY_ID
+DATA = data_folder(ROOT, APP_SUPPORT, LIBRARY_ID)
 CACHE = DATA / "text"
 INVENTORY = DATA / "inventory.json"
 TOPICS = DATA / "topics.json"

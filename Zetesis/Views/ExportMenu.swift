@@ -31,12 +31,15 @@ struct ExportMenu: View {
         panel.allowedContentTypes = [UTType(filenameExtension: format.rawValue) ?? .data]
         panel.nameFieldStringValue = MarkdownExport.suggestedName(for: model.outcome.text, as: format.rawValue)
         panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        let links = NSButton(checkboxWithTitle: String(localized: "Keep the links to the books on this Mac"), target: nil, action: nil)
+        if format == .md { panel.accessoryView = Self.padded(links) }
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        let keepsFiles = links.state == .on
         isExporting = true
         Task {
             defer { isExporting = false }
             do {
-                try await data(format).write(to: url, options: .atomic)
+                try await data(format, keepsFiles: keepsFiles).write(to: url, options: .atomic)
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             } catch {
                 failed(error.localizedDescription)
@@ -44,8 +47,14 @@ struct ExportMenu: View {
         }
     }
 
-    private func data(_ format: Format) async throws -> Data {
-        if format == .md { return Data(try await model.exportMarkdown().utf8) }
+    private static func padded(_ view: NSView) -> NSView {
+        let stack = NSStackView(views: [view])
+        stack.edgeInsets = NSEdgeInsets(top: 12, left: 20, bottom: 12, right: 20)
+        return stack
+    }
+
+    private func data(_ format: Format, keepsFiles: Bool) async throws -> Data {
+        if format == .md { return Data(try await model.exportMarkdown(keepsFiles: keepsFiles).utf8) }
         let record = try await model.exportRecord()
         return try await Task.detached {
             switch format {

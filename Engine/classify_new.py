@@ -25,6 +25,7 @@ from operator import mul
 
 import book_vectors
 import places
+import safewrite
 from config import (
     APP_SUPPORT,
     INVENTORY,
@@ -231,9 +232,7 @@ def main() -> int:
             # Re-read: a topic may have been set by hand while the classifier was working.
             current = json.loads(TOPICS.read_text()) if TOPICS.exists() else {}
             merged = {**{k: v for k, v in added.items() if k not in current}, **current}
-            tmp = TOPICS.with_suffix(".tmp")
-            tmp.write_text(json.dumps(merged, ensure_ascii=False, indent=1))
-            tmp.replace(TOPICS)
+            safewrite.write_text(TOPICS, json.dumps(merged, ensure_ascii=False, indent=1))
     for key, t in added.items():
         print(f"new: {key} → {t['topic'] or 'unsorted'}", file=sys.stderr)
     return 0

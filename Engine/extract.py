@@ -15,12 +15,14 @@ import re
 import subprocess
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import accumulate
 from pathlib import Path
 
 import metadata
 import pdftools
+import safewrite
 from config import CACHE, DATA, INVENTORY, METADATA
-from places import away, place, relative
+from places import away, in_library, place, relative
 
 PDF_TIMEOUT_S = 600
 WORKERS = 4
@@ -33,12 +35,20 @@ TOOL_TIMEOUT_S = 300
 OCR_MIN_CHARS = 20
 # An EPUB entry inflating past this is a zip bomb, not a chapter (the largest in a 36-EPUB library: 0.4 MB).
 MAX_ENTRY_BYTES = 20_000_000
+# All the chapters of one EPUB together, and one text or Markdown file: what is past this is not read.
+MAX_EPUB_BYTES = 100_000_000
+MAX_TEXT_BYTES = 100_000_000
 OCR_MIN_MISSING = 3
 OCR_MISSING_SHARE = 0.1
 
 PAGE_MARK = re.compile(r'_page_(\d+)_|<span id="page-(\d+)-')
-IMG_REF = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
-TAG = re.compile(r"<[^>]+>")
+# None of these looks past the next sign that could start the same thing again: a file of nothing but
+# such signs is read once, not once for each of them.
+IMG_REF = re.compile(r"!\[[^\[\]]*\]\(([^()]+)\)")
+TAG = re.compile(r"<[^<>]+>")
+UNSHOWN = ("script", "style")
+UNSHOWN_OPENS = re.compile(r"(?i)<(script|style)\b")
+UNSHOWN_CLOSES = {kind: re.compile(f"(?i)</{kind}>") for kind in UNSHOWN}
 
 
 def needs_ocr(pages: int, with_text: int) -> bool:
@@ -88,11 +98,41 @@ def chunked(src, text):
             for i, j in enumerate(range(0, len(text), MD_CHUNK_CHARS)) if text[j:j + MD_CHUNK_CHARS].strip()]
 
 
+def read_capped(path) -> bytes:
+    """The file, or its first MAX_TEXT_BYTES: no book is that long, and a file that is must not fill memory."""
+    with open(path, "rb") as f:
+        return f.read(MAX_TEXT_BYTES)
+
+
+def without_unshown(body: str) -> str:
+    """body without its script and style elements, which hold no text of the book.
+
+    One that is never closed stays as it is, and no later one of its kind is looked for: what did not
+    close the first cannot close the next."""
+    return "".join(shown_parts(body))
+
+
+def shown_parts(body: str):
+    at, closable = 0, frozenset(UNSHOWN)
+    for opening in UNSHOWN_OPENS.finditer(body):
+        kind = opening.group(1).lower()
+        if opening.start() < at or kind not in closable:
+            continue
+        closing = UNSHOWN_CLOSES[kind].search(body, opening.end())
+        if closing is None:
+            closable = closable - {kind}
+            continue
+        yield body[at:opening.start()]
+        yield " "
+        at = closing.end()
+    yield body[at:]
+
+
 def md_pages(path):
     """Split marker output into chunks, inferring the page from image refs and page spans."""
-    raw = path.read_text(encoding="utf-8", errors="replace")
+    raw = read_capped(path).decode("utf-8", errors="replace")
     folder = Path(relative(path.parent))
-    chunks, buf, imgs, page = [], [], [], 1
+    chunks, buf, imgs, page, size = [], [], [], 1, 0
 
     def flush():
         text = TAG.sub(" ", IMG_REF.sub(" ", "".join(buf))).strip()
@@ -102,12 +142,12 @@ def md_pages(path):
     for line in raw.splitlines(keepends=True):
         m = PAGE_MARK.search(line)
         new_page = int(m.group(1) or m.group(2)) + 1 if m else page
-        size = sum(len(b) for b in buf)
         if (new_page != page and buf) or size > MD_CHUNK_CHARS:
             flush()
-            buf, imgs = [], []
+            buf, imgs, size = [], [], 0
         page = new_page
         buf.append(line)
+        size += len(line)
         imgs.extend(str(folder / ref) for ref in IMG_REF.findall(line) if "://" not in ref)
     if buf:
         flush()
@@ -117,19 +157,27 @@ def md_pages(path):
 def epub_pages(path):
     pages = []
     with zipfile.ZipFile(path) as z:
-        names = sorted(i.filename for i in z.infolist()
-                       if i.filename.lower().endswith((".xhtml", ".html", ".htm")) and i.file_size <= MAX_ENTRY_BYTES)
-        for i, n in enumerate(names):
-            body = z.read(n).decode("utf-8", errors="replace")
-            text = html.unescape(TAG.sub(" ", re.sub(r"(?is)<(script|style).*?</\1>", " ", body)))
+        for i, chapter in enumerate(chapters(z.infolist())):
+            body = z.read(chapter).decode("utf-8", errors="replace")
+            text = html.unescape(TAG.sub(" ", without_unshown(body)))
             text = re.sub(r"\s+", " ", text).strip()
             if len(text) >= MIN_PAGE_CHARS:
                 pages.append({"src": "epub", "page": i + 1, "text": text, "images": []})
     return pages
 
 
+def chapters(entries) -> list:
+    """An EPUB's chapters in reading order, as far as MAX_EPUB_BYTES of them go.
+
+    The entries themselves, not their names: two of one name are read each as itself, at its own size."""
+    found = sorted((e for e in entries if e.filename.lower().endswith((".xhtml", ".html", ".htm"))
+                    and e.file_size <= MAX_ENTRY_BYTES), key=lambda e: e.filename)
+    totals = accumulate(e.file_size for e in found)
+    return [e for e, total in zip(found, totals) if total <= MAX_EPUB_BYTES]
+
+
 def txt_pages(path):
-    return chunked("txt", decode(path.read_bytes()))
+    return chunked("txt", decode(read_capped(path)))
 
 
 HANDLERS = {".pdf": pdf_pages, ".md": md_pages, ".epub": epub_pages, ".txt": txt_pages, ".djvu": djvu_pages,
@@ -137,7 +185,8 @@ HANDLERS = {".pdf": pdf_pages, ".md": md_pages, ".epub": epub_pages, ".txt": txt
 
 
 def sources(book):
-    return [place(rel) for rel in book["files"] + book["md"]]
+    """The book's files, as far as they are the library's: a link listed earlier may lead elsewhere now."""
+    return [f for f in (place(rel) for rel in book["files"] + book["md"]) if in_library(f)]
 
 
 def cache_path(book):
@@ -161,9 +210,7 @@ def is_fresh(out, srcs):
 
 
 def write_signature(sig, value) -> None:
-    tmp = sig.with_suffix(".sigtmp")
-    tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(sig)
+    safewrite.write_text(sig, json.dumps(value, ensure_ascii=False))
 
 
 def ocr_status(out) -> dict:
@@ -174,7 +221,7 @@ def ocr_status(out) -> dict:
 
 
 def write_ocr_status(out, status: dict) -> None:
-    out.with_suffix(".ocr").write_text(json.dumps(status, ensure_ascii=False))
+    safewrite.write_text(out.with_suffix(".ocr"), json.dumps(status, ensure_ascii=False))
 
 
 def ocr_plan(srcs, page_counts: dict) -> dict:
@@ -222,9 +269,7 @@ def extract_book(book):
     if retrying and ocr_status(out).get("state") == "done":
         # The same files as last time: the pages recognised since then still hold.
         rows, status = with_recognised_pages(rows, cached(out)), {"state": "done"}
-    tmp = out.with_suffix(".tmp")
-    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    tmp.replace(out)
+    safewrite.write_text(out, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     again = transient and attempts < MAX_ATTEMPTS
     write_signature(out.with_suffix(".sig"),
                     {"retry": errors, "attempts": attempts, "of": signature(srcs)} if again else signature(srcs))
@@ -270,21 +315,20 @@ def refresh_metadata(inv, pool) -> None:
     wanted = [b for b in inv if not b["author"] and b["files"]]
     stale = [b for b in wanted if known.get(b["key"], {}).get("files") != b["files"]]
     found = dict(zip((b["key"] for b in stale),
-                     pool.map(lambda b: dict(metadata.read([place(f) for f in b["files"]]), files=b["files"]), stale)))
+                     pool.map(lambda b: dict(metadata.read([f for f in map(place, b["files"]) if in_library(f)]),
+                                             files=b["files"]), stale)))
     keep = {b["key"] for b in wanted}
     current = {k: v for k, v in {**known, **found}.items() if k in keep}
     if current != known:
-        tmp = METADATA.with_suffix(".tmp")
-        tmp.write_text(json.dumps(current, ensure_ascii=False, indent=1))
-        tmp.replace(METADATA)
+        safewrite.write_text(METADATA, json.dumps(current, ensure_ascii=False, indent=1))
 
 
 def main():
     """Extract every stale book; returns how many were (re)extracted."""
-    CACHE.mkdir(parents=True, exist_ok=True)
+    safewrite.own_folder(CACHE)
     inv = json.loads(INVENTORY.read_text())
     prune(inv)
-    with open(DATA / "extract.log", "a", encoding="utf-8") as log, ThreadPoolExecutor(WORKERS) as pool:
+    with safewrite.append(DATA / "extract.log") as log, ThreadPoolExecutor(WORKERS) as pool:
         futures = [pool.submit(extract_book, b) for b in inv]
         try:
             changed = collect(futures, inv, log)
