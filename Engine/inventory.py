@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 
 import places
+import safewrite
 from config import DATA, INVENTORY, ROOT, SKIP_DIRS
 from textfold import fold
 
@@ -114,7 +115,7 @@ def list_dir(path: str) -> dict:
                 continue
             if e.is_dir(follow_symlinks=False):
                 subdirs.append(e.name)
-            elif wanted(e.name):
+            elif wanted(e.name) and (not e.is_symlink() or places.in_library(Path(e.path))):
                 files.append(e.name)
             elif os.path.splitext(e.name)[1].lower() in IMG_EXT:
                 images += 1
@@ -217,16 +218,14 @@ def scan():
 def save_dir_cache(dirs: dict) -> None:
     """Folders changed in the last FRESH_S are stored without their time, so they are listed again:
     HFS+ keeps whole seconds, so a file added later in the same second would leave the time as is."""
-    DATA.mkdir(parents=True, exist_ok=True)
+    safewrite.own_folder(DATA)
     fresh = time.time_ns() - FRESH_S * 1_000_000_000
     stored = {rel: e if e["m"] < fresh else dict(e, m=-1) for rel, e in dirs.items()}
-    tmp = DIR_CACHE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(stored, ensure_ascii=False))
-    tmp.replace(DIR_CACHE)
+    safewrite.write_text(DIR_CACHE, json.dumps(stored, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     inv = scan()
-    INVENTORY.write_text(json.dumps(inv, ensure_ascii=False, indent=1))
+    safewrite.write_text(INVENTORY, json.dumps(inv, ensure_ascii=False, indent=1))
     print(len(inv), "books;", sum(1 for b in inv if b["md"]), "with md;",
           sum(1 for b in inv if not b["files"]), "md-only", file=sys.stderr)

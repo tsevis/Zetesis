@@ -97,7 +97,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   them in [Biblioteca](https://github.com/tsevis/biblioteca), which turns them into PDF; without it, the button
   leads to its page.
 - **Export.** Every book that matches a search can be saved as one Markdown file, with its best
-  passages and `file://` links to the exact PDF pages.
+  passages. Tick the box in the save panel and it also carries `file://` links to the exact PDF pages;
+  without them the file does not say where your books are, so it can be passed on.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
   has finished. A LaunchAgent, switched on in Settings, does the same while the app is closed. Only
   new or changed books are processed.
@@ -142,8 +143,10 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
     being replaced.
 
 Working data (the inventory, `topics.json`, `metadata.json` and the text cache) and the index are in
-`~/Library/Application Support/Zetesis/`, one folder and one index file per library. A library that
-already keeps a `_SEARCH/` folder goes on using it.
+`~/Library/Application Support/Zetesis/`, one folder and one index file per library. A library whose
+data an earlier version on this Mac kept in a `_SEARCH/` folder goes on using it; a `_SEARCH/` folder that
+arrives with a library from somewhere else is left alone, and so is a link in the library that leads to a
+file outside it.
 
 ## Build
 
@@ -185,6 +188,18 @@ APPLE_TEAM_ID=<your Team ID> ../biblioteca/Scripts/sign-and-notarize.sh build/dd
 ```
 
 The signed app and a DMG are written to `build/dd/Build/Products/Release/signed/`.
+
+## The programs it runs
+
+Zetesis reads books with programs that are not part of it: `pdftotext` and `pdfinfo` (poppler), `djvutxt`
+(djvulibre), `tesseract`, and `llama-server` (llama.cpp). It takes them from `/opt/homebrew/bin` and
+`/usr/local/bin`, and `llama-server` from `~/.local/bin` first. They run as you, on files that came from
+somewhere else, so two things are yours to keep:
+
+- Whoever can write to those folders can run a program as you. On a Mac with more than one administrator
+  that is every administrator.
+- Keep them up to date (`brew upgrade`). A book is input to them, and they have had memory errors in reading
+  their input: llama.cpp before b5721 has known ones (CVE-2025-49847, CVE-2025-52566).
 
 ## Licence
 

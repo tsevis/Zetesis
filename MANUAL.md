@@ -40,7 +40,8 @@ djvulibre, from [Homebrew](https://brew.sh): `brew install djvulibre`. For other
 [Adding books](#10-adding-books).
 
 Zetesis does not move, rename or change your books. It writes inside the folder only if you ask for topic
-folders ([Settings](#12-settings)), or if the library already keeps a `_SEARCH` folder, which it goes on using.
+folders ([Settings](#12-settings)), or if an earlier version on this Mac kept the library's data in a `_SEARCH` folder inside it, which it goes
+on using. A `_SEARCH` folder that came with a library from somewhere else is left alone.
 
 The first indexing of a large library takes a while. After that only new and changed books are read.
 

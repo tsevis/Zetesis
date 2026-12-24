@@ -41,6 +41,10 @@ REQUEST_TIMEOUT_S = 300
 STOP_CHECK_S = 60
 # Names the server so one left behind by a killed engine (its parent is then launchd) can be stopped.
 ALIAS = "zetesis-engine"
+LSOF = "/usr/sbin/lsof"
+# llama-server is on this Mac: nothing for it goes through the proxy the Mac may be set to use.
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+LSOF_TIMEOUT_S = 10
 
 log = logging.getLogger("library-update")
 
@@ -89,10 +93,15 @@ class Server:
             if self.process.poll() is not None:
                 raise ServerError(f"llama-server exited with code {self.process.returncode}")
             try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/health", timeout=2):
-                    return
+                with DIRECT.open(f"http://127.0.0.1:{self.port}/health", timeout=2):
+                    pass
             except (urllib.error.URLError, OSError):
                 time.sleep(0.5)
+                continue
+            # Whatever said it is ready must be the server started here: the port was free, not ours.
+            if not listens(self.process.pid, self.port):
+                raise ServerError("another program answered on the port of llama-server")
+            return
         raise ServerError(f"llama-server did not start within {START_TIMEOUT_S}s")
 
     def __exit__(self, *_: object) -> None:
@@ -107,15 +116,28 @@ class Server:
         return self.process is not None and self.process.poll() is None
 
     def embed(self, texts: list[str]) -> list[list[float]]:
+        # Once the server has ended its port is anyone's: the key and the pages are not sent there.
+        if not self.alive():
+            raise ServerError("llama-server has stopped")
         request = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/v1/embeddings", data=json.dumps({"input": texts}).encode(),
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"})
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as response:
+        with DIRECT.open(request, timeout=REQUEST_TIMEOUT_S) as response:
             data = json.load(response)["data"]
         vectors = [d["embedding"] for d in sorted(data, key=lambda d: d["index"])]
         if len(vectors) != len(texts) or any(len(v) != DIMS for v in vectors):
             raise ServerError("llama-server returned vectors of the wrong number or size")
         return vectors
+
+
+def listens(pid: int, port: int) -> bool:
+    """Whether the process listens on the port. When that cannot be learned the server is not used either."""
+    try:
+        found = subprocess.run([LSOF, "-nP", "-a", "-p", str(pid), f"-iTCP:{port}", "-sTCP:LISTEN", "-Fn"],
+                               capture_output=True, text=True, timeout=LSOF_TIMEOUT_S, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise ServerError(f"could not learn who listens on the port of llama-server: {error}") from error
+    return found.returncode == 0 and f":{port}\n" in found.stdout
 
 
 def stop_orphans() -> None:

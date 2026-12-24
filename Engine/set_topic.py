@@ -11,6 +11,7 @@ import fcntl
 import json
 import sys
 
+import safewrite
 from config import APP_SUPPORT, TOPICS, TOPICS_LOCK
 
 
@@ -29,9 +30,7 @@ def main() -> int:
     with open(TOPICS_LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         topics = json.loads(TOPICS.read_text()) if TOPICS.exists() else {}
-        tmp = TOPICS.with_suffix(".tmp")
-        tmp.write_text(json.dumps(moved(topics, moves), ensure_ascii=False, indent=1))
-        tmp.replace(TOPICS)
+        safewrite.write_text(TOPICS, json.dumps(moved(topics, moves), ensure_ascii=False, indent=1))
     return 0
 
 

@@ -35,6 +35,18 @@ def relative(path: Path) -> str:
     return str(path.relative_to(ROOT))
 
 
+def in_library(path: Path) -> bool:
+    """False for a link that leads out of the library's folders, or nowhere: it could name any file the
+    person can read, whose text would then be indexed, shown and quoted as a book's."""
+    if not path.is_symlink():
+        return True
+    try:
+        target = path.resolve()
+    except (OSError, RuntimeError):  # a link to itself: RuntimeError before Python 3.13
+        return False
+    return any(target.is_relative_to(folder.resolve()) for folder in (ROOT, *FOLDERS.values()))
+
+
 def away(rel: str | Path) -> bool:
     """The path is in an added folder that cannot be reached now (its disk is not connected)."""
     folder = FOLDERS.get(str(rel).partition("/")[0])

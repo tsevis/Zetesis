@@ -88,6 +88,7 @@ targets:
       - Zetesis/Services/SQLite.swift
       - Zetesis/Services/VectorStore.swift
       - Zetesis/Services/BookVectorStore.swift
+      - Zetesis/Services/Listener.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

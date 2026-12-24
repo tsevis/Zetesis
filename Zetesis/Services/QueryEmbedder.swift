@@ -25,6 +25,10 @@ actor QueryEmbedder {
     func embed(_ text: String, with tools: EmbeddingTools.Found) async throws -> [Float] {
         let server = try await start(tools)
         armIdleStop()
+        // Once the server has ended its port is anyone's: the key and the question are not sent there.
+        guard server.process.isRunning, Listener.isListening(server.process.processIdentifier, on: server.port) else {
+            throw Failure(errorDescription: String(localized: "Search by meaning got no answer from llama-server."))
+        }
         var request = URLRequest(url: server.url(path: "v1/embeddings"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -94,6 +98,8 @@ actor QueryEmbedder {
         while clock.now < deadline, process.isRunning {
             if let (_, response) = try? await URLSession.shared.data(from: server.url(path: "health")),
                (response as? HTTPURLResponse)?.statusCode == 200 {
+                // Whatever said it is ready must be the server started here: the port was free, not ours.
+                guard Listener.isListening(process.processIdentifier, on: port) else { break }
                 running.set(server)
                 return server
             }
