@@ -1,0 +1,47 @@
+import XCTest
+
+/// AnaZetesis names a book by its file, title and author; the book may have moved, and the address may come from anyone.
+final class SiblingTests: XCTestCase {
+    private let library = URL(filePath: "/Volumes/Books", directoryHint: .isDirectory)
+
+    private func book(_ id: Int64, _ title: String, by author: String = "Lee", file: String) -> Book {
+        Book(id: id, key: "\(id)", title: title, author: author, topic: "", tags: [], autoTopic: false, files: [file],
+             markdown: [], folder: nil, images: 0, pages: 100, added: .distantPast)
+    }
+
+    private func asked(_ query: String) -> Sibling.Asked? { URL(string: "zetesis://book?\(query)").flatMap(Sibling.Asked.init) }
+
+    func testTheFileDecidesAndThenTheTitle() {
+        let books = [book(1, "Lace", file: "a/Lace.pdf"), book(2, "Lace", file: "b/Lace (2).pdf"), book(3, "Lace", by: "May", file: "c.pdf")]
+        XCTAssertEqual(asked("title=Lace&author=Lee&file=/Volumes/Books/b/Lace%20(2).pdf&page=7")?.find(in: books, library: library)?.id, 2)
+        XCTAssertEqual(asked("title=Lace&author=May&file=/gone.pdf")?.find(in: books, library: library)?.id, 3)
+        XCTAssertNil(asked("title=Gold&author=Lee")?.find(in: books, library: library))
+    }
+
+    func testOnlyAWholeRequestIsTaken() {
+        XCTAssertEqual(asked("title=A&page=7")?.page, 7)
+        XCTAssertNil(asked("title=A&page=-3")?.page)
+        XCTAssertNil(asked("page=7"))
+        XCTAssertNil(URL(string: "https://book?title=A").flatMap(Sibling.Asked.init))
+    }
+
+    func testAQuestionIsSentWhole() {
+        let address = Sibling.ask(" Why & how, gold? \n")
+        XCTAssertEqual(address.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems?.first?.value }, "Why & how, gold?")
+        XCTAssertEqual(address?.scheme, "anazetesis")
+    }
+
+    func testABookKnowsTheResearchesThatQuoteIt() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        func write(version: Int) throws {
+            let text = #"{"version":\#(version),"researches":[{"folder":"one","title":"Why gold?","books":[{"title":"Old name","author":"","file":"/Volumes/Books/a.pdf"}]},{"folder":"two","title":"Lace?","books":[{"title":"Lace","author":"Lee"}]}]}"#
+            try Data(text.utf8).write(to: file)
+        }
+        try write(version: 1)
+        let all = Sibling.researches(in: file)
+        XCTAssertEqual(Sibling.researches(all, quoting: book(1, "Gold", file: "a.pdf"), library: library).map(\.folder), ["one"])
+        XCTAssertEqual(Sibling.researches(all, quoting: book(2, "Lace", file: "b.pdf"), library: library).map(\.folder), ["two"])
+        try write(version: 2)
+        XCTAssertEqual(Sibling.researches(in: file), [])
+    }
+}

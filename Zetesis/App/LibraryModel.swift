@@ -84,6 +84,10 @@ final class LibraryModel {
     let guide = GuideDesk()
     /// The page of Settings on screen; nil while the books are.
     var settingsPage: SettingsPage?
+    /// A book AnaZetesis asked for, until the books are read.
+    @ObservationIgnored var asked: Sibling.Asked?
+    /// A reader window to open.
+    var reading: ReaderTarget?
     /// Counts the times the books were loaded or changed.
     private(set) var booksRevision = 0
     /// The books stand on shelves instead of in a list.
@@ -323,10 +327,20 @@ final class LibraryModel {
         if stillThere != selectedBookIDs { selectedBookIDs = stillThere }
         outcome = outcome.with(books: booksByID)
         if let library, !books.isEmpty { desk.refresh(library: library, books: booksByID) }
+        openAsked()
     }
 
     func listTopics() {
         topics = TopicList.entries(bookTopics: booksByID.values.map(\.topic), declared: declaredTopics)
+    }
+
+    /// What the search found, without the places of the files.
+    func exportRecord() async throws -> SearchRecord {
+        guard let engine else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
+        return try await SearchRecord.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
+                                            scope: shelf == .all ? nil : shelfTitle, library: nil) { book in
+            try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine)
+        }
     }
 
     func exportMarkdown() async throws -> String {
