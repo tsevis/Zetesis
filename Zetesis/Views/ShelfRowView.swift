@@ -18,6 +18,7 @@ struct ShelfRowView: View {
     @Environment(LibraryModel.self) private var model
     @Environment(\.colorScheme) private var colorScheme
     @Environment(LeafDesk.self) private var leaves
+    @Environment(BookFlights.self) private var flights: BookFlights?
     let row: ShelfRow
     let level: ShelfZoom.Level
     let rowHeight: Double
@@ -47,12 +48,15 @@ struct ShelfRowView: View {
         let hovered: Int64?
         /// Off the shelf, being leafed through.
         let taken: Int64?
+        /// Still on their way here from a cart: their places stay empty.
+        let inAir: Set<Int64>
     }
 
     private var scene: Scene {
         let books = row.slots.compactMap { model.booksByID[$0.item.id] }
         return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
-                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id)
+                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id,
+                     inAir: flights?.inAir ?? [])
     }
 
     var body: some View {
@@ -167,7 +171,7 @@ struct ShelfRowView: View {
         var context = context
         context.translateBy(x: ShelfView.margin, y: 0)
         for label in row.labels { drawLabel(context, look, label) }
-        for slot in row.slots where slot.item.id != scene.taken {
+        for slot in row.slots where slot.item.id != scene.taken && !scene.inAir.contains(slot.item.id) {
             draw(slot, scene, in: context)
         }
     }

@@ -188,10 +188,29 @@ automatically are marked ✨ until you confirm or change them.
 Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
 books would go. **⌘Z** undoes any of these. Your files stay where they are.
 
+**The cart.** Under a topic's books stands a cart, as a librarian leaves one by a shelf: on it wait the books
+of other topics that are like this one's. Point at a book and press **+** to put it on the shelf, or **↩** when
+it is not for this shelf; it is not brought again. The cart is as long as its books need. Point at its
+handle, at the right end, and **Put All on the Shelf** comes out: it takes the whole cart, and those books
+stay marked ✨. The same is in the cart's **…** menu. A click on a book shows it, and it can be dragged onto
+any topic. The number beside a topic in the sidebar says how many books wait on its cart.
+
+A topic is known by the books you filed under it yourself: the more of them, the better its cart. Only
+unsorted books and books marked ✨ are brought. To see books you filed elsewhere as well, press **…** on the
+cart and choose **Also Books I Filed Myself**; they carry a pin and are never moved with the rest. A cart
+left empty rolls away; the same choice, and **Bring Back the Books I Sent Away**, are then in the topic's
+menu in the sidebar.
+
+**Books like these.** Choose two or three books and a cart appears under them with the books most like them.
+Press **+** on those that belong, or point at the cart's handle for **Select All**, then **Move to Topic**
+and **New Topic…**: a topic gathered from a handful of books.
+
 ## 8. Suggestions
 
 Suggestions gathers what Zetesis would change. Nothing happens until you say so.
 
+- **On the Carts**: every topic's [cart](#7-topics) that holds books, with the first of them. **Show the
+  Shelf** goes to the topic, **Put All on the Shelf** empties the cart onto it.
 - **Could Be Topics**: books of one topic that belong together, with the words their titles share. Give them
   a **New Topic…**, or **Move to Topic**. The **…** button chooses the books, or drops the idea with
   **Not a Topic**.

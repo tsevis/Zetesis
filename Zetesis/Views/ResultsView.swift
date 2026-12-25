@@ -21,6 +21,9 @@ struct ResultsView: View {
                     BookRow(book: book).tag(book.id).draggable(BookDrag.payload(book.id))
                 }
                 .contextMenu(forSelectionType: Int64.self) { menu($0) } primaryAction: { read($0) }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if let topic = model.cartTopic { TopicCart(topic: topic).id(topic) }
+                }
             }
         }
         .navigationTitle(model.shelfTitle)

@@ -30,7 +30,7 @@ extension LibraryModel {
     /// Books compared so far and in all, while the engine compares the library's books.
     var comparing: (done: Int, total: Int)? { updater.phase == .books ? updater.describing : nil }
 
-    var suggestionCount: Int { suggestions.count + proposedGroups.count }
+    var suggestionCount: Int { suggestions.count + proposedGroups.count + carts.count }
 
     /// Moves many books on the advice alone: they stay marked as sorted automatically.
     func acceptAll(_ advice: [TopicAdvice]) {
@@ -38,6 +38,12 @@ extension LibraryModel {
             guard let book = booksByID[advice.book], let topic = advice.choices.first?.topic else { return nil }
             return TopicMove(key: book.key, topic: topic, auto: true)
         })
+    }
+
+    /// Puts everything that waits on a topic's cart on its shelf. Nobody looked at each book, so they
+    /// stay marked as sorted automatically.
+    func shelveCart(of topic: String) {
+        move(cart(for: topic).map { TopicMove(key: $0.key, topic: topic, auto: true) })
     }
 
     /// The book's topic is right as it is, even when that is none.
@@ -77,6 +83,10 @@ extension LibraryModel {
         let target = TopicList.existing(cleaned, in: topics.map(\.name).filter { $0 != name }) ?? cleaned
         guard target != name else { return }
         let wasShown = shelf == .topic(name)
+        if let library {
+            SentBack.rename(name, to: target, for: library)
+            sentBack = SentBack.load(for: library)
+        }
         let declared = declaredTopics.filter { $0 != name } + (declaredTopics.contains(name) ? [target] : [])
         move(TopicMove.renaming(name, to: target, books: Array(booksByID.values)), declared: declared)
         if wasShown { shelf = .topic(target) }
@@ -120,8 +130,11 @@ extension LibraryModel {
     }
 
     /// Shows the moves at once, has the engine write them, and registers the way back.
-    private func move(_ moves: [TopicMove], declared: [String]? = nil) {
-        guard let library, !moves.isEmpty || declared != nil else { return }
+    private func move(_ asked: [TopicMove], declared: [String]? = nil) {
+        guard let library, !asked.isEmpty || declared != nil else { return }
+        // A topic is written as its books already spell it (TopicList.spellings).
+        let spelled = TopicList.spellings(of: booksByID.values.map(\.topic))
+        let moves = asked.map { TopicMove(key: $0.key, topic: spelled[$0.topic] ?? $0.topic, auto: $0.auto) }
         let keys = Set(moves.map(\.key))
         let back = TopicMove.restoring(booksByID.values.filter { keys.contains($0.key) })
         let declaredBefore = declaredTopics
