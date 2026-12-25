@@ -81,6 +81,62 @@ def test_a_book_cited_by_several_is_missing_until_it_is_in_the_library():
     assert _library(owned)[1]["missing"] == []
 
 
+def test_a_book_the_library_has_is_tied_to_the_books_that_cite_it():
+    # One citation is enough here: the library holding that very title and author confirms it.
+    books = {1: ("Seeing", "Ann Lee", [_prose(1), f"Notes 1999 {BIBLIOGRAPHY} 2001"]),
+             2: ("Drawing", "Bo Orr", [_prose(2)]),
+             # A book that lists itself among its author's works does not cite itself.
+             5: ("The visual display of quantitative information", "Edward Tufte",
+                 [_prose(5), f"Also 1999 {HARVARD} 2001"])}
+    assert _library(books)[1]["cited"] == [{"book": 5, "by": [1], "publisher": "Graphics Press", "year": "1983"}]
+
+
+def _citing(n: int, cited: str) -> tuple:
+    return (f"Book {_prose(n, 2)}", f"Writer{n}", [_prose(n), f"Notes 1999 {cited} 2001"])
+
+
+THINKING = "Lupton, Ellen. Graphic Design Thinking. New York: Princeton Architectural Press, 2011."
+THEORY = "Lupton, Ellen. Graphic Design Theory. New York: Princeton Architectural Press, 2009."
+BASICS = "Lupton, Ellen. Graphic Design: The New Basics. New York: Princeton Architectural Press, 2008."
+
+
+def test_a_book_is_not_cited_by_those_that_cite_another_title_that_begins_like_it():
+    # The two titles share an author and their first two words, which is how citations are gathered.
+    books = {1: _citing(1, THINKING), 2: _citing(2, THEORY), 3: _citing(3, THEORY),
+             8: ("Graphic Design Thinking", "Ellen Lupton", [_prose(8)])}
+    assert [(c["book"], c["by"]) for c in _library(books)[1]["cited"]] == [(8, [1])]
+
+
+def test_of_two_books_that_begin_alike_the_one_cited_is_the_one_whose_whole_title_it_is():
+    books = {1: _citing(1, BASICS), 8: ("Graphic Design Thinking", "Ellen Lupton", [_prose(8)]),
+             9: ("Graphic Design The New Basics", "Ellen Lupton", [_prose(9)])}
+    assert [(c["book"], c["by"]) for c in _library(books)[1]["cited"]] == [(9, [1])]
+    # With only the other book in the library, nothing of it is cited.
+    del books[9]
+    assert _library(books)[1]["cited"] == []
+
+
+def _ties(books: dict) -> list:
+    return [(c["book"], c["by"]) for c in _library(books)[1]["cited"]]
+
+
+def test_a_citation_of_another_work_with_nearly_the_same_title_is_not_of_this_book():
+    graphic = "Heskett, John. A History of Modern Graphic Design. London: Thames and Hudson, 1980."
+    second = "Kostof, Spiro. History of Western Architecture Volume 2. Oxford: Oxford University Press, 1985."
+    assert _ties({1: _citing(1, graphic), 8: ("A History of Modern Industrial Design", "John Heskett", [_prose(8)])}) == []
+    assert _ties({1: _citing(1, second), 8: ("History of Western Architecture Volume 1", "Spiro Kostof", [_prose(8)])}) == []
+    # A title of two words is not a longer one that begins with it.
+    assert _ties({1: _citing(1, BASICS), 8: ("Graphic Design", "Ellen Lupton", [_prose(8)])}) == []
+
+
+def test_a_citation_names_the_book_of_its_author_and_not_one_of_the_same_title_by_another():
+    jones = "Jones, Amy. A Short History of Modern Art. London: Phaidon, 1990."
+    books = {1: _citing(1, jones), 8: ("A Short History of Modern Art", "Bob Smith", [_prose(8)])}
+    assert _ties(books) == []
+    books[9] = ("A Short History of Modern Art", "Amy Jones", [_prose(9)])
+    assert _ties(books) == [(9, [1])]
+
+
 def test_copies_of_one_book_count_once_among_the_books_that_cite():
     copy = [_prose(1), _prose(11), f"Notes 1999 {BIBLIOGRAPHY} 2001"]
     books = {1: ("Seeing", "Ann Lee", copy), 2: ("Seeing", "Ann Lee", copy),

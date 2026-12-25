@@ -9,6 +9,9 @@ extension LibraryModel {
         showsShelves && engine != nil && (isQuerying || (shelf != .suggestions && shelf != .report && shelf != .duplicates))
     }
 
+    /// The galaxy stays while searching: the books found light up in it.
+    var isShowingGalaxy: Bool { shelf == .galaxy && engine != nil }
+
     var isShowingReport: Bool { shelf == .report && !isQuerying && engine != nil }
 
     /// The chosen order runs across topics, so the books are not kept together by topic.

@@ -287,6 +287,37 @@ Bibliographies are printed in many ways and scans are read with mistakes, so som
 It**, **Not Interested** and **Not Duplicates** hide an entry; ⌘Z or **Show Again** brings it back. The lists are made
 again after each update that changed something.
 
+**The galaxy.** **Galaxy** in the sidebar shows the whole library as a night sky. Every book is a star, and it
+stands by what it says: books that say nearly the same are neighbours, whatever their topic. A longer book is a
+larger star, and a book that your other books cite has four rays, longer the more of them cite it. Each topic
+lights the sky round its books in a colour of its own and is named there, so a topic is a cloud, and a book
+filed far from its cloud is easy to see.
+
+The lines are what ties one book to another. The panel at the bottom left names each kind, counts it, and
+turns it on or off with a click:
+
+- **Alike in meaning**: a faint thread from each book to the books most like it.
+- **Same author**: a gold constellation through the books of an author who has two or more.
+- **One cites the other**: an amber streak that grows brighter towards the book cited.
+- **Shared sources**: a teal arc between books that cite the same works your library does not have.
+- **Rare tags in common**: a dashed green thread through the few books that share a tag.
+- **Same publisher**: a dashed violet thread, where the books that cite them name the publisher.
+- **Copies and editions**: an orbit round two files of one book, as round a double star.
+
+Point at a star to see its book and everything that ties it, each tie in its colour and the tied books by
+name. Click chooses the book and opens it at the side; a double click opens it in the reading room. While you
+search, the books found stay bright and the rest fade.
+
+Two fingers on the trackpad move the sky and a pinch brings it nearer; with a mouse, drag to move it and turn
+the wheel to come nearer. The buttons at the bottom right do the same, and the one between them shows the whole
+sky again. **2D** and **3D** beside them lay the sky flat or give it depth: in 3D the sky leans back, books tied
+to each other keep near in depth too, and a drag turns it (hold Option and drag to move it; two fingers turning
+on the trackpad turn it as well). Come near enough and the stars become the books' covers.
+
+Where books stand comes from search by meaning ([Searching by meaning](#4-searching-by-meaning)); a library
+without it is laid out by topic and by its other ties. The citations and publishers come from the same reading
+as **My Library**, so they appear after the first update that follows the first launch of this version.
+
 ## 10. AnaZetesis
 
 [AnaZetesis](https://github.com/tsevis/AnaZetesis) is a second app, for questions that one search does not

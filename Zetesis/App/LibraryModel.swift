@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 final class LibraryModel {
     enum Shelf: Hashable {
-        case all, recent, unchecked, duplicates, suggestions, report
+        case all, recent, unchecked, duplicates, galaxy, suggestions, report
         case topic(String)
     }
 
@@ -56,6 +56,7 @@ final class LibraryModel {
     let copyDesk = CopyDesk()
     /// Which books carry notes.
     let noteDesk = NoteDesk()
+    let galaxy = GalaxyDesk()
     /// Books sent back from a topic's cart, by topic, as their keys.
     var sentBack: [String: Set<String>] = [:]
     private var searchTask: Task<Void, Never>?
@@ -144,6 +145,7 @@ final class LibraryModel {
             covers.clear()
             reportDesk.clear()
             copyDesk.clear()
+            galaxy.clear()
             noteDesk.open(folder)
             setAside = []
             undoManager?.removeAllActions(withTarget: self)
@@ -200,7 +202,7 @@ final class LibraryModel {
 
     private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
         switch shelf {
-        case .all: true
+        case .all, .galaxy: true
         case .recent: recentIDs.contains(book.id)
         case .unchecked: book.autoTopic
         case .duplicates: twins.groupOf[book.id] != nil
@@ -216,6 +218,7 @@ final class LibraryModel {
         case .recent: String(localized: "Recent")
         case .unchecked: String(localized: "Sorted Automatically")
         case .duplicates: String(localized: "Duplicates")
+        case .galaxy: String(localized: "Galaxy")
         case .suggestions: String(localized: "Suggestions")
         case .report: String(localized: "My Library")
         case .topic(let name): Topic.displayName(name)
