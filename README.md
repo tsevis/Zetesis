@@ -55,6 +55,10 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **A reader that opens at the page.** It opens the PDF at the page that matched, with the words
   highlighted, and lists every other matching page beside it. Books without a PDF show the indexed
   text of the page instead.
+- **A reading room.** The reader is a room with nothing in it but the book: one page, two facing
+  pages or a scrolling column take nearly the whole window, and round them stands a place seen out
+  of focus: a library, a beach, a room, an evening by lamplight, a garden, or a picture of your own.
+  A click on the margin brings up the room's choices.
 - **Titles from the books.** A file named `Title (Author)` is read as such. Otherwise the title and
   author come from the book itself: Calibre's `metadata.opf`, the EPUB's package or the PDF's info.
 - **Topics.** The sidebar groups books by topic. A new book takes the topic of the other books in its

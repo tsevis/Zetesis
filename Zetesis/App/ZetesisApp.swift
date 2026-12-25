@@ -54,7 +54,9 @@ struct ZetesisApp: App {
                     .frame(minWidth: 760, minHeight: 560)
             }
         }
-        .defaultSize(width: 1100, height: 820)
+        // Nothing of the window stands between the reader and the room.
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(ReaderTarget.roomSize)
         // An address from AnaZetesis belongs to the main window.
         .handlesExternalEvents(matching: [])
     }
@@ -82,6 +84,11 @@ struct SettingsCommands: Commands {
 /// What a reader window shows: a book, the search whose hits it lists, and the page to open at.
 struct ReaderTarget: Codable, Hashable {
     static let windowID = "reader"
+    /// The room takes nearly the whole screen.
+    @MainActor static var roomSize: CGSize {
+        let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1440, height: 900)
+        return CGSize(width: screen.width * 0.94, height: screen.height * 0.96)
+    }
     let bookID: Int64
     let query: String
     let terms: [String]
