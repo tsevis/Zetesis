@@ -92,7 +92,8 @@ private struct CopyColumn: View {
                 }
             }
             .font(.caption).foregroundStyle(.secondary)
-            TopicChip(book: book).font(.caption2)
+            // One line: a topic that wraps would push this copy's buttons below its neighbours'.
+            TopicChip(book: book).font(.caption2).lineLimit(1)
             HStack(spacing: 6) {
                 Button("Keep", action: keep).buttonStyle(KeepButtonStyle(isSuggested: isSuggested))
                     .help("Keep this copy; the others leave the shelves")

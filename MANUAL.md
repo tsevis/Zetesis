@@ -127,6 +127,22 @@ of [AnaZetesis](#10-anazetesis) quote lists them under **Quoted in … researche
 In the reader the words are highlighted, and all the other matching pages are listed at the left. A book
 without a PDF shows the text of the page.
 
+**The reading room.** The reader is a room with nothing in it but the book: the pages take nearly the whole
+window, and round them stands a place seen out of focus. The slip at the foot names the book and the page, and
+its arrows turn the pages; so do the left and right arrow keys and the space bar.
+
+Click the margin, anywhere beside the pages, for the room's choices:
+
+- **Pages**: one page at a time, two facing pages as the open book shows them (the cover stands alone), or
+  all the pages scrolling in one column, as wide as the room.
+- **Round the Book**: a library, a beach, a room by a window, an evening by lamplight, a garden, plain
+  linen, or a picture of your own, which Zetesis only reads and shows out of focus.
+- **Margin**: how much of the place shows round the pages.
+- **Full Screen**, **Pages Found** to show or put away the list of matching pages, **Open in Acrobat** and
+  **Show in Finder**.
+
+The choices are kept for the next book. Click the margin again, or press Esc, to put the card away.
+
 ## 6. The shelves
 
 Choose **Shelves** in the toolbar. One slider, at the bottom right, sets how far you stand from the books.
