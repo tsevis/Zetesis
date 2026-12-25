@@ -15,7 +15,7 @@ struct GuideWelcome: View {
                 Text("Let’s build your library").font(.system(size: 34, weight: .semibold, design: .serif))
                 Text("Choose the folders that hold your books, see what was found, and Zetesis reads them and puts them on the shelves.")
                     .font(.title3).foregroundStyle(.secondary)
-                Text("Your books are never moved or changed.").font(.title3.bold())
+                Text("Your books are never moved, and only your own notes are written in them.").font(.title3.bold())
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: 620)

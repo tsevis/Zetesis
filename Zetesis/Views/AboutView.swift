@@ -81,7 +81,8 @@ struct AboutView: View {
             recognition, and Greek ones with Tesseract. The reader opens at the page that matched, \
             with the words highlighted.
 
-            Nothing leaves this Mac. Your books are never moved or changed; the index is kept apart \
+            Nothing leaves this Mac. Your books are never moved, and nothing is written in them but \
+            the notes you make; the index is kept apart \
             from them and follows the library as it grows.
             """)
     }

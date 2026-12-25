@@ -9674,58 +9674,6 @@
         }
       }
     },
-    "Type a word and Zetesis finds it on every page of every book in your library: PDF, EPUB, DjVu, Word, plain text and Markdown. Scanned books too, read with the Mac's own text recognition, and Greek ones with Tesseract. The reader opens at the page that matched, with the words highlighted.\n\nNothing leaves this Mac. Your books are never moved or changed; the index is kept apart from them and follows the library as it grows.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geben Sie ein Wort ein, und Zetesis findet es auf jeder Seite jedes Buches Ihrer Bibliothek: PDF, EPUB, DjVu, Word, reiner Text und Markdown. Auch in gescannten Büchern, gelesen mit der Texterkennung des Mac, und in griechischen mit Tesseract. Der Leser öffnet sich auf der gefundenen Seite, mit hervorgehobenen Wörtern.\n\nNichts verlässt diesen Mac. Ihre Bücher werden nie verschoben oder verändert; der Index wird getrennt aufbewahrt und wächst mit der Bibliothek."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Γράψε μια λέξη και το Zetesis τη βρίσκει σε κάθε σελίδα κάθε βιβλίου της βιβλιοθήκης σου: PDF, EPUB, DjVu, Word, απλό κείμενο και Markdown. Και σε σαρωμένα βιβλία, που τα διαβάζει με την αναγνώριση κειμένου του Mac, και τα ελληνικά με το Tesseract. Ο αναγνώστης ανοίγει στη σελίδα που ταίριαξε, με τις λέξεις επισημασμένες.\n\nΤίποτα δεν φεύγει από αυτό το Mac. Τα βιβλία σου δεν μετακινούνται ούτε αλλάζουν ποτέ· το ευρετήριο κρατιέται χωριστά και ακολουθεί τη βιβλιοθήκη καθώς μεγαλώνει."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribe una palabra y Zetesis la encuentra en cada página de cada libro de tu biblioteca: PDF, EPUB, DjVu, Word, texto simple y Markdown. También en libros escaneados, que lee con el reconocimiento de texto del Mac, y los griegos con Tesseract. El lector se abre en la página que coincide, con las palabras resaltadas.\n\nNada sale de este Mac. Tus libros nunca se mueven ni se modifican; el índice se guarda aparte y sigue a la biblioteca a medida que crece."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tapez un mot et Zetesis le trouve sur chaque page de chaque livre de votre bibliothèque : PDF, EPUB, DjVu, Word, texte brut et Markdown. Les livres numérisés aussi, lus avec la reconnaissance de texte du Mac, et les livres grecs avec Tesseract. Le lecteur s'ouvre à la page trouvée, les mots surlignés.\n\nRien ne quitte ce Mac. Vos livres ne sont jamais déplacés ni modifiés ; l'index est conservé à part et suit la bibliothèque à mesure qu'elle grandit."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scrivi una parola e Zetesis la trova in ogni pagina di ogni libro della tua biblioteca: PDF, EPUB, DjVu, Word, testo semplice e Markdown. Anche nei libri scansionati, letti con il riconoscimento del testo del Mac, e in quelli greci con Tesseract. Il lettore si apre alla pagina trovata, con le parole evidenziate.\n\nNulla lascia questo Mac. I tuoi libri non vengono mai spostati né modificati; l'indice è tenuto a parte e segue la biblioteca man mano che cresce."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Typ een woord en Zetesis vindt het op elke pagina van elk boek in je bibliotheek: PDF, EPUB, DjVu, Word, platte tekst en Markdown. Ook in gescande boeken, gelezen met de tekstherkenning van de Mac, en Griekse met Tesseract. De lezer opent op de gevonden pagina, met de woorden gemarkeerd.\n\nNiets verlaat deze Mac. Je boeken worden nooit verplaatst of gewijzigd; de index staat er los van en groeit mee met de bibliotheek."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escreva uma palavra e o Zetesis encontra-a em cada página de cada livro da sua biblioteca: PDF, EPUB, DjVu, Word, texto simples e Markdown. Também em livros digitalizados, lidos com o reconhecimento de texto do Mac, e os gregos com o Tesseract. O leitor abre na página encontrada, com as palavras realçadas.\n\nNada sai deste Mac. Os seus livros nunca são movidos nem alterados; o índice é guardado à parte e acompanha a biblioteca à medida que cresce."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введіть слово, і Zetesis знайде його на кожній сторінці кожної книжки вашої бібліотеки: PDF, EPUB, DjVu, Word, простий текст і Markdown. Також у сканованих книжках, які він читає за допомогою розпізнавання тексту Mac, а грецькі — за допомогою Tesseract. Читач відкривається на знайденій сторінці з виділеними словами.\n\nНіщо не залишає цей Mac. Ваші книжки ніколи не переміщуються й не змінюються; індекс зберігається окремо і росте разом із бібліотекою."
-          }
-        }
-      }
-    },
     "Type a word in the search field to see on which pages of this book it appears.": {
       "localizations": {
         "de": {
@@ -13923,58 +13871,6 @@
         }
       }
     },
-    "Your books are never moved or changed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ihre Bücher werden nie verschoben oder verändert."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τα βιβλία σου δεν μετακινούνται και δεν αλλάζουν ποτέ."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus libros nunca se mueven ni se modifican."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos livres ne sont jamais déplacés ni modifiés."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tuoi libri non vengono mai spostati né modificati."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je boeken worden nooit verplaatst of gewijzigd."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os seus livros nunca são movidos nem alterados."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваші книжки ніколи не переміщуються й не змінюються."
-          }
-        }
-      }
-    },
     "Your library has no books yet.": {
       "localizations": {
         "de": {
@@ -15531,58 +15427,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перші кроки, теми й усе, що ви можете робити."
-          }
-        }
-      }
-    },
-    "The folders Zetesis reads. It never moves or changes your books.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Ordner, die Zetesis liest. Ihre Bücher werden nie verschoben oder verändert."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Οι φάκελοι που διαβάζει το Zetesis. Δεν μετακινεί και δεν αλλάζει ποτέ τα βιβλία σου."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las carpetas que lee Zetesis. Nunca mueve ni modifica tus libros."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les dossiers que Zetesis lit. Il ne déplace ni ne modifie jamais vos livres."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le cartelle che Zetesis legge. Non sposta né modifica mai i tuoi libri."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De mappen die Zetesis leest. Je boeken worden nooit verplaatst of gewijzigd."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As pastas que o Zetesis lê. Nunca move nem altera os seus livros."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Теки, які читає Zetesis. Він ніколи не переміщує й не змінює ваші книжки."
           }
         }
       }
@@ -20853,6 +20697,1254 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сторінок зі збігами: %lld · найближчих за змістом: %lld"
+          }
+        }
+      }
+    },
+    "Yellow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelb"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κίτρινο"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amarillo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaune"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giallo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geel"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amarelo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жовтий"
+          }
+        }
+      }
+    },
+    "Green": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grün"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πράσινο"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зелений"
+          }
+        }
+      }
+    },
+    "Pink": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pink"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ροζ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roze"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosa"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рожевий"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blau"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μπλε"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blu"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blauw"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синій"
+          }
+        }
+      }
+    },
+    "Mark in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ markieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μάρκαρε: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer en %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidenzia in %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markeren in %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Realçar em %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначити: %@"
+          }
+        }
+      }
+    },
+    "Underline": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterstreichen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Υπογράμμιση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subrayar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souligner"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sottolinea"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onderstrepen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sublinhar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підкреслити"
+          }
+        }
+      }
+    },
+    "Mark, and write a note about it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markieren und eine Notiz dazu schreiben"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μάρκαρε και γράψε μια σημείωση γι' αυτό"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar y escribir una nota sobre ello"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer et écrire une note à ce sujet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidenzia e scrivi una nota in merito"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markeren en er een notitie over schrijven"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Realçar e escrever uma nota sobre isso"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначити й написати нотатку до цього"
+          }
+        }
+      }
+    },
+    "Write a note…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz schreiben…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψε μια σημείωση…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir una nota…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire une note…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi una nota…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notitie schrijven…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever uma nota…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати нотатку…"
+          }
+        }
+      }
+    },
+    "Nothing is written on this note.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dieser Notiz steht nichts."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η σημείωση είναι κενή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta nota está vacía."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette note est vide."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa nota è vuota."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze notitie is leeg."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta nota está vazia."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотатка порожня."
+          }
+        }
+      }
+    },
+    "This file cannot be changed, so its notes can only be read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei kann nicht geändert werden, daher können ihre Notizen nur gelesen werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το αρχείο δεν μπορεί να αλλάξει, οπότε οι σημειώσεις του μπορούν μόνο να διαβαστούν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no se puede modificar, así que sus notas solo se pueden leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne peut pas être modifié : ses notes ne peuvent donc être que lues."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file non può essere modificato, quindi le sue note possono solo essere lette."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bestand kan niet worden gewijzigd, dus de notities ervan kunnen alleen worden gelezen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ficheiro não pode ser alterado, por isso as suas notas só podem ser lidas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл не можна змінити, тож його нотатки можна лише читати."
+          }
+        }
+      }
+    },
+    "Take this note off the page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Notiz von der Seite entfernen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αφαίρεσε αυτή τη σημείωση από τη σελίδα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar esta nota de la página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer cette note de la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Togli questa nota dalla pagina"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze notitie van de pagina halen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirar esta nota da página"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати цю нотатку зі сторінки"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τέλος"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gereed"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluído"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "Notes in this book: %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen in diesem Buch: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σημειώσεις σε αυτό το βιβλίο: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas en este libro: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes dans ce livre : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note in questo libro: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notities in dit boek: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas neste livro: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотаток у цій книжці: %lld"
+          }
+        }
+      }
+    },
+    "Choose some words to mark them, or stick a note on the page.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie Wörter zum Markieren aus oder kleben Sie eine Notiz auf die Seite."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάλεξε λέξεις για να τις μαρκάρεις, ή κόλλησε μια σημείωση στη σελίδα."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige algunas palabras para marcarlas o pega una nota en la página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez des mots à marquer, ou collez une note sur la page."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli alcune parole da evidenziare, oppure attacca una nota alla pagina."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies woorden om te markeren, of plak een notitie op de pagina."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha algumas palavras para realçar, ou cole uma nota na página."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть слова, щоб позначити їх, або прикріпіть нотатку на сторінку."
+          }
+        }
+      }
+    },
+    "Stick a note on the page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz auf die Seite kleben"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κόλλησε μια σημείωση στη σελίδα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar una nota en la página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller une note sur la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attacca una nota alla pagina"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een notitie op de pagina plakken"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colar uma nota na página"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прикріпити нотатку на сторінку"
+          }
+        }
+      }
+    },
+    "This file cannot be changed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei kann nicht geändert werden"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το αρχείο δεν μπορεί να αλλάξει"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no se puede modificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne peut pas être modifié"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file non può essere modificato"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bestand kan niet worden gewijzigd"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ficheiro não pode ser alterado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл не можна змінити"
+          }
+        }
+      }
+    },
+    "The notes in this book": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Notizen in diesem Buch"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι σημειώσεις σε αυτό το βιβλίο"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notas de este libro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notes de ce livre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le note di questo libro"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De notities in dit boek"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As notas deste livro"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотатки в цій книжці"
+          }
+        }
+      }
+    },
+    "Writing the notes into the book’s file…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen werden in die Datei des Buchs geschrieben…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράφονται οι σημειώσεις στο αρχείο του βιβλίου…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribiendo las notas en el archivo del libro…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écriture des notes dans le fichier du livre…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrittura delle note nel file del libro…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De notities worden in het bestand van het boek geschreven…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A escrever as notas no ficheiro do livro…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотатки записуються у файл книжки…"
+          }
+        }
+      }
+    },
+    "The notes could not be written into the book’s file. They are kept until this window closes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Notizen konnten nicht in die Datei des Buchs geschrieben werden. Sie werden aufbewahrt, bis dieses Fenster geschlossen wird."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι σημειώσεις δεν μπόρεσαν να γραφτούν στο αρχείο του βιβλίου. Κρατιούνται μέχρι να κλείσει αυτό το παράθυρο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron escribir las notas en el archivo del libro. Se conservan hasta que se cierre esta ventana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notes n'ont pas pu être écrites dans le fichier du livre. Elles sont conservées jusqu'à la fermeture de cette fenêtre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile scrivere le note nel file del libro. Restano disponibili finché questa finestra non viene chiusa."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De notities konden niet in het bestand van het boek worden geschreven. Ze worden bewaard tot dit venster wordt gesloten."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível escrever as notas no ficheiro do livro. Ficam guardadas até esta janela ser fechada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотатки не вдалося записати у файл книжки. Вони зберігаються, доки це вікно не буде закрито."
+          }
+        }
+      }
+    },
+    "Click the page where the note belongs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie auf die Seite, zu der die Notiz gehört."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάνε κλικ στη σελίδα όπου ανήκει η σημείωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en la página a la que pertenece la nota."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur la page où la note doit se trouver."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clicca sulla pagina a cui appartiene la nota."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik op de pagina waar de notitie hoort."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique na página a que a nota pertence."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клацніть сторінку, до якої належить нотатка."
+          }
+        }
+      }
+    },
+    "The index was not told of the notes (code %lld).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Index wurde über die Notizen nicht informiert (Code %lld)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το ευρετήριο δεν ενημερώθηκε για τις σημειώσεις (κωδικός %lld)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se informó al índice de las notas (código %lld)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'index n'a pas été informé des notes (code %lld)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'indice non è stato informato delle note (codice %lld)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De index is niet op de hoogte gebracht van de notities (code %lld)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O índice não foi informado das notas (código %lld)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Індекс не було повідомлено про нотатки (код %lld)."
+          }
+        }
+      }
+    },
+    "Type a word and Zetesis finds it on every page of every book in your library: PDF, EPUB, DjVu, Word, plain text and Markdown. Scanned books too, read with the Mac's own text recognition, and Greek ones with Tesseract. The reader opens at the page that matched, with the words highlighted.\n\nNothing leaves this Mac. Your books are never moved, and nothing is written in them but the notes you make; the index is kept apart from them and follows the library as it grows.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie ein Wort ein, und Zetesis findet es auf jeder Seite jedes Buches Ihrer Bibliothek: PDF, EPUB, DjVu, Word, reiner Text und Markdown. Auch in gescannten Büchern, gelesen mit der Texterkennung des Mac, und in griechischen mit Tesseract. Der Leser öffnet sich auf der gefundenen Seite, mit hervorgehobenen Wörtern.\n\nNichts verlässt diesen Mac. Ihre Bücher werden nie verschoben, und in sie wird nichts geschrieben außer Ihren Notizen; der Index wird getrennt aufbewahrt und wächst mit der Bibliothek."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψε μια λέξη και το Zetesis τη βρίσκει σε κάθε σελίδα κάθε βιβλίου της βιβλιοθήκης σου: PDF, EPUB, DjVu, Word, απλό κείμενο και Markdown. Και σε σαρωμένα βιβλία, που τα διαβάζει με την αναγνώριση κειμένου του Mac, και τα ελληνικά με το Tesseract. Ο αναγνώστης ανοίγει στη σελίδα που ταίριαξε, με τις λέξεις επισημασμένες.\n\nΤίποτα δεν φεύγει από αυτό το Mac. Τα βιβλία σου δεν μετακινούνται ποτέ, και σε αυτά δεν γράφεται τίποτα εκτός από τις σημειώσεις σου· το ευρετήριο κρατιέται χωριστά και ακολουθεί τη βιβλιοθήκη καθώς μεγαλώνει."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe una palabra y Zetesis la encuentra en cada página de cada libro de tu biblioteca: PDF, EPUB, DjVu, Word, texto simple y Markdown. También en libros escaneados, que lee con el reconocimiento de texto del Mac, y los griegos con Tesseract. El lector se abre en la página que coincide, con las palabras resaltadas.\n\nNada sale de este Mac. Tus libros nunca se mueven, y en ellos solo se escriben tus notas; el índice se guarda aparte y sigue a la biblioteca a medida que crece."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapez un mot et Zetesis le trouve sur chaque page de chaque livre de votre bibliothèque : PDF, EPUB, DjVu, Word, texte brut et Markdown. Les livres numérisés aussi, lus avec la reconnaissance de texte du Mac, et les livres grecs avec Tesseract. Le lecteur s'ouvre à la page trouvée, les mots surlignés.\n\nRien ne quitte ce Mac. Vos livres ne sont jamais déplacés, et seules vos notes y sont écrites ; l'index est conservé à part et suit la bibliothèque à mesure qu'elle grandit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi una parola e Zetesis la trova in ogni pagina di ogni libro della tua biblioteca: PDF, EPUB, DjVu, Word, testo semplice e Markdown. Anche nei libri scansionati, letti con il riconoscimento del testo del Mac, e in quelli greci con Tesseract. Il lettore si apre alla pagina trovata, con le parole evidenziate.\n\nNulla lascia questo Mac. I tuoi libri non vengono mai spostati, e vi si scrivono solo le tue note; l'indice è tenuto a parte e segue la biblioteca man mano che cresce."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ een woord en Zetesis vindt het op elke pagina van elk boek in je bibliotheek: PDF, EPUB, DjVu, Word, platte tekst en Markdown. Ook in gescande boeken, gelezen met de tekstherkenning van de Mac, en Griekse met Tesseract. De lezer opent op de gevonden pagina, met de woorden gemarkeerd.\n\nNiets verlaat deze Mac. Je boeken worden nooit verplaatst, en er wordt alleen in geschreven wat je zelf noteert; de index staat er los van en groeit mee met de bibliotheek."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreva uma palavra e o Zetesis encontra-a em cada página de cada livro da sua biblioteca: PDF, EPUB, DjVu, Word, texto simples e Markdown. Também em livros digitalizados, lidos com o reconhecimento de texto do Mac, e os gregos com o Tesseract. O leitor abre na página encontrada, com as palavras realçadas.\n\nNada sai deste Mac. Os seus livros nunca são movidos, e neles só são escritas as suas notas; o índice é guardado à parte e acompanha a biblioteca à medida que cresce."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть слово, і Zetesis знайде його на кожній сторінці кожної книжки вашої бібліотеки: PDF, EPUB, DjVu, Word, простий текст і Markdown. Також у сканованих книжках, які він читає за допомогою розпізнавання тексту Mac, а грецькі — за допомогою Tesseract. Читач відкривається на знайденій сторінці з виділеними словами.\n\nНіщо не залишає цей Mac. Ваші книжки ніколи не переміщуються, і в них пишуться лише ваші нотатки; індекс зберігається окремо і росте разом із бібліотекою."
+          }
+        }
+      }
+    },
+    "Your books are never moved, and only your own notes are written in them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Bücher werden nie verschoben, und in sie werden nur Ihre eigenen Notizen geschrieben."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα βιβλία σου δεν μετακινούνται ποτέ, και σε αυτά γράφονται μόνο οι δικές σου σημειώσεις."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus libros nunca se mueven, y en ellos solo se escriben tus propias notas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos livres ne sont jamais déplacés, et seules vos propres notes y sont écrites."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi libri non vengono mai spostati, e vi vengono scritte solo le tue note."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je boeken worden nooit verplaatst, en er worden alleen je eigen notities in geschreven."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus livros nunca são movidos, e neles só são escritas as suas próprias notas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші книжки ніколи не переміщуються, і в них пишуться лише ваші власні нотатки."
+          }
+        }
+      }
+    },
+    "The folders Zetesis reads. It never moves your books, and writes nothing in them but your notes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Ordner, die Zetesis liest. Zetesis verschiebt Ihre Bücher nie und schreibt nichts in sie außer Ihren Notizen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι φάκελοι που διαβάζει το Zetesis. Δεν μετακινεί ποτέ τα βιβλία σου και δεν γράφει τίποτα σε αυτά εκτός από τις σημειώσεις σου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las carpetas que lee Zetesis. Nunca mueve tus libros y no escribe nada en ellos salvo tus notas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dossiers que Zetesis lit. Il ne déplace jamais vos livres et n'y écrit rien d'autre que vos notes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cartelle che Zetesis legge. Non sposta mai i tuoi libri e non vi scrive nulla oltre alle tue note."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De mappen die Zetesis leest. Het verplaatst je boeken nooit en schrijft er niets in behalve je notities."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As pastas que o Zetesis lê. Nunca move os seus livros e não escreve neles nada além das suas notas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Теки, які читає Zetesis. Він ніколи не переміщує ваші книжки і не пише в них нічого, крім ваших нотаток."
           }
         }
       }

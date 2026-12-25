@@ -53,13 +53,16 @@ struct ShelfRowView: View {
         let inAir: Set<Int64>
         /// Copies of one book that stand together here, held by a band.
         let bands: [CopyBand]
+        /// Books with notes in them: they wear a slip of yellow paper.
+        let noted: Set<Int64>
     }
 
     private var scene: Scene {
         let books = row.slots.compactMap { model.booksByID[$0.item.id] }
         return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
                      pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id,
-                     inAir: flights?.inAir ?? [], bands: bands)
+                     inAir: flights?.inAir ?? [], bands: bands,
+                     noted: Set(books.filter { model.noteDesk.notes[$0.key] != nil }.map(\.id)))
     }
 
     /// No bands on the wall, where a book is a tile, nor while a search picks books out.
@@ -176,6 +179,7 @@ struct ShelfRowView: View {
     }
 
     private func loadPictures() async {
+        if let library = model.library { model.noteDesk.read(row.slots.compactMap { model.booksByID[$0.item.id] }, in: library) }
         var found = pictures
         for slot in row.slots {
             guard let book = model.booksByID[slot.item.id] else { continue }
@@ -218,6 +222,12 @@ struct ShelfRowView: View {
                            with: .color(.accentColor), lineWidth: 3)
         }
         if item.pose == .cover, level != .wall, case .match(let pages) = item.standing, pages > 0 { drawBadge(context, pages, on: rect) }
+        guard scene.noted.contains(item.id) else { return }
+        switch (level, item.pose) {
+        case (.wall, _): NoteFlag.drawCorner(context, on: rect)
+        case (_, .cover): NoteFlag.drawNote(context, on: rect)
+        case (_, .spine): NoteFlag.drawTab(context, on: rect)
+        }
     }
 
     private func drawBadge(_ context: GraphicsContext, _ pages: Int, on rect: CGRect) {

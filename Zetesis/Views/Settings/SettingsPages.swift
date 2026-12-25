@@ -6,7 +6,7 @@ struct LibrarySettings: View {
     @State private var refusal: String?
 
     var body: some View {
-        GuideTitle(title: "Your library", text: "The folders Zetesis reads. It never moves or changes your books.")
+        GuideTitle(title: "Your library", text: "The folders Zetesis reads. It never moves your books, and writes nothing in them but your notes.")
         if let library = model.library {
             HStack(spacing: 10) {
                 SettingsFigure(value: model.bookCount.formatted(), name: "Books")

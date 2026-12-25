@@ -1,3 +1,4 @@
+import OSLog
 import PDFKit
 import SwiftUI
 
@@ -22,6 +23,8 @@ struct ReaderView: View {
     @State private var menuAt: CGPoint?
     @State private var menuSize = CGSize(width: RoomMenu.width, height: 360)
     @State private var picture: CGImage?
+    @State private var notes = NoteBook()
+    @State private var showsNotes = false
     @AppStorage(RoomChoice.layout) private var layout = PageLayout.two
     @AppStorage(RoomChoice.scene) private var scene = RoomScene.library
     @AppStorage(RoomChoice.margin) private var margin = RoomChoice.usualMargin
@@ -54,11 +57,23 @@ struct ReaderView: View {
                     .transition(.move(edge: .leading))
             }
             room
+            if showsNotes, pdf != nil {
+                NotesSlip(notes: notes)
+                    .padding(.top, Self.headRoom)
+                    .frame(width: NotesSlip.width)
+                    .background(.regularMaterial)
+                    .transition(.move(edge: .trailing))
+            }
         }
         .background { RoomBackdrop(scene: scene, picture: picture) }
         .ignoresSafeArea()
         .navigationTitle(book?.title ?? "Zetesis")
-        .onExitCommand { menuAt = nil }
+        .onExitCommand {
+            menuAt = nil
+            notes.isPlacing = false
+            notes.close()
+        }
+        .onDisappear { notes.leave() }
         .onChange(of: current) { _, id in
             if let hit = hits.first(where: { $0.id == id }) { page = hit.page }
         }
@@ -75,9 +90,17 @@ struct ReaderView: View {
                 .padding(.horizontal, margin)
                 .padding(.top, max(margin, Self.headRoom))
                 .padding(.bottom, margin + Self.footRoom)
-            RoomFoot(title: book?.title ?? "", place: place, step: pdf != nil && layout != .scroll ? { turn($0) } : nil)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, 9)
+            VStack(spacing: 6) {
+                if notes.isPlacing {
+                    Text("Click the page where the note belongs.").font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(.regularMaterial, in: Capsule())
+                }
+                RoomFoot(title: book?.title ?? "", place: place, step: pdf != nil && layout != .scroll ? { turn($0) } : nil) {
+                    if pdf != nil { NoteFoot(notes: notes, showsNotes: $showsNotes) }
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 9)
             if let menuAt {
                 GeometryReader { geometry in
                     menu.onGeometryChange(for: CGSize.self, of: \.size) { menuSize = $0 }
@@ -91,12 +114,14 @@ struct ReaderView: View {
     @ViewBuilder private var pages: some View {
         if let book, model.library != nil {
             if let pdf {
-                PDFReader(url: pdf, page: page, terms: target.terms, layout: layout,
+                PDFReader(url: pdf, page: page, terms: target.terms, layout: layout, notes: notes,
                           onPage: { shown, pages in page = shown; count = pages },
                           onStep: { turn($0) },
                           onMargin: { point in
                               toggleMenu(at: CGPoint(x: point.x + margin, y: point.y + max(margin, Self.headRoom)))
                           })
+                    .overlay { NoteLayer(notes: notes) }
+                    .onAppear { notes.onSaved = { count, before in wrote(count, in: pdf, of: book, sizedBefore: before) } }
             } else if let rowid = current ?? hits.first?.id {
                 Sheet { TextPage(rowid: rowid, terms: target.terms) }
             } else if book.pages > 0 {
@@ -132,6 +157,21 @@ struct ReaderView: View {
         if nearest == 0 { return String(localized: "Pages with matches: \(wordHits)") }
         if wordHits == 0 { return String(localized: "Nearest pages by meaning: \(nearest)") }
         return String(localized: "Pages with matches: \(wordHits) · nearest by meaning: \(nearest)")
+    }
+
+    /// The book's file has been written with its notes: the shelves show it, and the index is told that
+    /// nothing else of the book has changed.
+    private func wrote(_ count: Int, in file: URL, of book: Book, sizedBefore before: Int64) {
+        model.noteDesk.noted(book.key, file: file, notes: count)
+        guard let library = model.library else { return }
+        Task {
+            do {
+                try await EngineNotes.accept([EngineNotes.Noted(key: book.key, before: before)], library: library)
+            } catch {
+                // The book is read again at the next update: slower, and nothing is lost.
+                Logger(subsystem: "com.tsevis.zetesis", category: "notes").error("\(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     private func turn(_ direction: Int) {

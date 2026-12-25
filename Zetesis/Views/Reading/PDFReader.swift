@@ -8,6 +8,8 @@ struct PDFReader: NSViewRepresentable {
     let page: Int
     let terms: [String]
     let layout: PageLayout
+    /// The reader's pencil case for this book.
+    let notes: NoteBook
     /// The page the view has come to by itself, and how many the file has.
     let onPage: (Int, Int) -> Void
     /// A step asked for from the keyboard: forward or back.
@@ -21,9 +23,12 @@ struct PDFReader: NSViewRepresentable {
         var layout: PageLayout?
         var onPage: ((Int, Int) -> Void)?
         var onMargin: ((CGPoint) -> Void)?
+        var notes: NoteBook?
+        weak var view: PDFView?
 
         /// Scrolling and PDFKit's own keys move the page too: the room is told, once the view has settled.
         @objc func pageChanged(_ note: Notification) {
+            notes?.dismiss()
             guard let view = note.object as? PDFView, let document = view.document, let layout,
                   let current = view.currentPage else { return }
             let shown = document.index(for: current) + 1
@@ -34,16 +39,28 @@ struct PDFReader: NSViewRepresentable {
             Task { @MainActor in self.onPage?(shown, count) }
         }
 
+        @objc func selectionChanged(_ note: Notification) { notes?.selectionChanged() }
+
+        /// The pages have moved under what the pencil case laid over them.
+        @objc func moved(_ note: Notification) {
+            // Scrolling is told of every scroll view in the app: only this book's own counts.
+            guard let moved = note.object as? NSView, let view, moved === view || moved.isDescendant(of: view) else { return }
+            notes?.dismiss()
+        }
+
         @objc func clicked(_ click: NSClickGestureRecognizer) {
-            guard let view = click.view else { return }
+            guard let view = click.view as? PDFView else { return }
             let point = click.location(in: view)
+            guard view.page(for: point, nearest: false) == nil else { notes?.click(point); return }
             onMargin?(CGPoint(x: point.x, y: view.isFlipped ? point.y : view.bounds.height - point.y))
         }
 
-        /// Only a click beside the pages is the room's; one on a page selects text as ever.
+        /// A click beside the pages is the room's, and one on a note or for a note the pencil case's;
+        /// any other click on a page selects text as ever.
         func gestureRecognizerShouldBegin(_ gesture: NSGestureRecognizer) -> Bool {
             guard let view = gesture.view as? PDFView else { return false }
-            return view.page(for: gesture.location(in: view), nearest: false) == nil
+            let point = gesture.location(in: view)
+            return view.page(for: point, nearest: false) == nil || (notes?.wants(point) ?? false)
         }
     }
 
@@ -59,8 +76,12 @@ struct PDFReader: NSViewRepresentable {
         click.delegate = context.coordinator
         click.delaysPrimaryMouseButtonEvents = false
         view.addGestureRecognizer(click)
-        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.pageChanged),
-                                               name: .PDFViewPageChanged, object: view)
+        context.coordinator.view = view
+        let centre = NotificationCenter.default
+        centre.addObserver(context.coordinator, selector: #selector(Coordinator.pageChanged), name: .PDFViewPageChanged, object: view)
+        centre.addObserver(context.coordinator, selector: #selector(Coordinator.selectionChanged), name: .PDFViewSelectionChanged, object: view)
+        centre.addObserver(context.coordinator, selector: #selector(Coordinator.moved), name: .PDFViewScaleChanged, object: view)
+        centre.addObserver(context.coordinator, selector: #selector(Coordinator.moved), name: NSScrollView.didLiveScrollNotification, object: nil)
         return view
     }
 
@@ -72,10 +93,12 @@ struct PDFReader: NSViewRepresentable {
         let state = context.coordinator
         state.onPage = onPage
         state.onMargin = onMargin
+        state.notes = notes
         view.onStep = layout == .scroll ? nil : onStep
         if state.url != url {
             view.document = PDFDocument(url: url)
             view.clearSurround()
+            notes.attach(view, file: url)
             state.url = url
             state.page = 0
             if let count = view.document?.pageCount { Task { @MainActor in onPage(page, count) } }
