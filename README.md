@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.3.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.3.1.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
@@ -96,9 +96,15 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **Other formats.** MOBI, FB2, CBZ, XPS and other books Zetesis does not read are listed, and a button opens
   them in [Biblioteca](https://github.com/tsevis/biblioteca), which turns them into PDF; without it, the button
   leads to its page.
-- **Export.** Every book that matches a search can be saved as one Markdown file, with its best
-  passages. Tick the box in the save panel and it also carries `file://` links to the exact PDF pages;
-  without them the file does not say where your books are, so it can be passed on.
+- **Export.** Every book that matches a search can be saved as one file, with its best passages: a PDF
+  or a web page to read, Markdown or JSON for other programs. The Markdown file does not say where your
+  books are, so it can be passed on; tick the box in the save panel and it also carries `file://` links
+  to the exact PDF pages. The JSON file names each book's files on this Mac.
+- **AnaZetesis.** [AnaZetesis](https://github.com/tsevis/AnaZetesis) is the app for questions that one
+  search does not answer: it reads the pages of the same library that speak about a question and writes
+  a report with the quotations, the books and the pages. A button in the toolbar opens it, and during a
+  search hands it the words as a question. A book that its reports quote lists them, and AnaZetesis opens
+  a book here at the page it quotes. It reads the index and never writes to it.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
   has finished. A LaunchAgent, switched on in Settings, does the same while the app is closed. Only
   new or changed books are processed.
@@ -132,6 +138,10 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   then the author and title before them) and for a sketch of its phrases (`duplicates.py`), and keeps both beside
   the index, so only new or changed books are read again. A title that two bibliographies agree on is counted through
   the full-text index, near its author's name.
+- Export and AnaZetesis. `SearchRecord` is what a search found; the PDF, the web page and the JSON
+  (`"format": "zetesis.search"`) are written from it. `Sibling` holds the addresses the two apps open
+  in each other (`anazetesis://ask`, `anazetesis://research`, `zetesis://book`). Any program can open
+  such an address, so one only shows a book that is in the index and never opens a file it names.
 - **Design for large libraries.**
   - A page's rowid encodes its book (`book << 17 | n`). Ranking books therefore only reads the FTS
     doclist and never looks a page up.
@@ -174,6 +184,8 @@ code (`EngineTests/fixture_index.py`), so they need Python 3.10 or later. The en
 ```bash
 python3 EngineTests/test_engine.py
 python3 EngineTests/test_report.py
+python3 EngineTests/test_folders.py
+python3 EngineTests/test_untrusted_library.py
 ```
 
 `Scripts/pre-commit` runs ruff and the engine's tests (a few seconds) when a commit touches the engine.
