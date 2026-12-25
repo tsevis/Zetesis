@@ -96,6 +96,10 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   scanned and how finely, pages, size, year) and marks the copy to keep with a green ribbon, with the reason.
   Keeping one sets the others aside: they leave the shelves and the search, and no file is moved or deleted.
   On the ordinary shelves copies stand together with a band of yellow tape round them.
+- **The galaxy.** The library as a night sky: every book a star that stands by what it says, every topic a cloud
+  of light in its own colour. Lines show what ties one book to another: meaning, an author's constellation,
+  one book citing another, sources two books share, rare tags, a publisher, copies circling each other like
+  double stars. Flat or in depth, turned with a drag; come near and the stars become the books' covers.
 - **My Library.** What the library lacks and what it has twice. *Missing* lists the books that several of yours
   cite in their notes and bibliographies but the library does not have, the most cited first, with every
   passage that names them. *Duplicates* finds the same book in several files by the text they share, whatever they

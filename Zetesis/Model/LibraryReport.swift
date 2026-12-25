@@ -34,10 +34,32 @@ struct LibraryReport: Codable, Sendable {
         let books: [Int64]
     }
 
+    /// A book of the library that others of its books cite, and the imprint they give it. Copies are
+    /// one book, named by the first of them.
+    struct Cited: Codable, Hashable, Sendable {
+        let book: Int64
+        let by: [Int64]
+        let publisher: String
+        let year: String
+    }
+
     let missing: [MissingBook]
+    let cited: [Cited]
     let duplicates: [DuplicateGroup]
 
     static let empty = LibraryReport(missing: [], duplicates: [])
+
+    init(missing: [MissingBook], cited: [Cited] = [], duplicates: [DuplicateGroup]) {
+        (self.missing, self.cited, self.duplicates) = (missing, cited, duplicates)
+    }
+
+    /// A report made before the engine listed the cited books has none.
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        missing = try values.decode([MissingBook].self, forKey: .missing)
+        cited = try values.decodeIfPresent([Cited].self, forKey: .cited) ?? []
+        duplicates = try values.decode([DuplicateGroup].self, forKey: .duplicates)
+    }
 }
 
 extension LibraryReport.MissingBook {
@@ -65,6 +87,7 @@ extension LibraryReport {
     func visible(books: [Int64: Book], hidden: Set<String>) -> LibraryReport {
         LibraryReport(
             missing: missing.filter { !hidden.contains($0.id) },
+            cited: cited.filter { books[$0.book] != nil },
             duplicates: duplicates.filter { group in
                 group.books.allSatisfy { books[$0] != nil } && !hidden.contains(Self.key(of: group, books: books))
             })

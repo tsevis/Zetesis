@@ -1,0 +1,163 @@
+import Foundation
+import simd
+
+/// One way two books belong together.
+enum Bond: String, CaseIterable, Codable, Sendable {
+    /// Their text says alike things.
+    case meaning
+    /// One person wrote both.
+    case author
+    /// One names the other in its notes or bibliography.
+    case cites
+    /// Both cite the same works that the library does not have.
+    case sources
+    /// They share a tag that few books have.
+    case tags
+    /// One house published both, by what the books that cite them say.
+    case publisher
+    /// They are copies or editions of one book.
+    case copies
+}
+
+/// Two books that belong together, and how much. For a citation the first cites the second.
+struct Tie: Hashable, Sendable {
+    let from: Int64
+    let to: Int64
+    let weight: Int
+}
+
+/// The books that something joins: an author, a tag, a publisher.
+struct Kin: Hashable, Sendable {
+    let name: String
+    let books: [Int64]
+}
+
+/// What ties books together, read from what the index and the report already hold.
+enum Bonds {
+    struct Person: Hashable, Sendable {
+        /// The words of the name in one order, so "Tufte, Edward R." and "Edward Tufte" are one person.
+        let key: String
+        let name: String
+    }
+
+    /// Words that stand where an author should and name nobody.
+    private static let nobody: Set<String> = [
+        "unknown", "author", "authors", "auth", "anonymous", "anon", "various", "etc", "editor", "editors",
+        "ed", "eds", "et", "al", "none", "null",
+    ]
+    private static let site = #"[\w-]+\.(sk|com|org|net|io|ru|cc|se|me|info)\b"#
+    /// A tag that more books than this share says too little to tie them.
+    static let rareTag = 12
+    private static let most = 4
+
+    /// The people an author field names; a site that stamped its downloads is nobody.
+    static func people(in author: String) -> [Person] {
+        guard author.range(of: site, options: [.regularExpression, .caseInsensitive]) == nil else { return [] }
+        let chunks = author.replacingOccurrences(of: " and ", with: ";", options: .caseInsensitive)
+            .split(whereSeparator: { ";&/".contains($0) }).map(String.init)
+        let found = chunks.flatMap { chunk -> [Person] in
+            let parts = chunk.split(separator: ",").map(String.init)
+            // "Steven Heller, Louise Fili" is two people; "Heller, Steven" is one.
+            let isList = parts.count > 1 && parts.allSatisfy { words(of: $0).count >= 2 }
+            return (isList ? parts : [chunk]).compactMap { part in
+                let key = words(of: part).sorted().joined(separator: " ")
+                return key.isEmpty ? nil : Person(key: key, name: part.trimmingCharacters(in: .whitespaces))
+            }
+        }
+        return found.reduce(into: [Person]()) { kept, person in
+            if !kept.contains(where: { $0.key == person.key }) { kept.append(person) }
+        }
+    }
+
+    /// A name's words, without initials, dates and what is not a name.
+    private static func words(of name: String) -> [String] {
+        fold(name).components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 1 && !nobody.contains($0) }
+    }
+
+    private static func fold(_ text: String) -> String {
+        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+    }
+
+    /// The people who wrote two books or more, each with those books.
+    static func byAuthor(_ books: [Book]) -> [Kin] {
+        kin(books.flatMap { book in people(in: book.author).map { ($0.key, $0.name, book.id) } }, atMost: .max)
+    }
+
+    /// The tags that tie a few books: one that a great many share is a topic, not a tie.
+    static func byTag(_ books: [Book], atMost: Int = rareTag) -> [Kin] {
+        kin(books.flatMap { book in book.tags.map { (fold($0), $0, book.id) } }, atMost: atMost)
+    }
+
+    /// The houses that published two or more of the cited books, however the citations spell them.
+    static func byPublisher(_ cited: [LibraryReport.Cited]) -> [Kin] {
+        kin(cited.filter { !$0.publisher.isEmpty }.map { entry in
+            let key = fold(entry.publisher).replacingOccurrences(of: "&", with: "and")
+                .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
+            return (key, entry.publisher, entry.book)
+        }, atMost: .max)
+    }
+
+    /// (key, name as first written, book) gathered by key: the keys of two books or more, by name.
+    private static func kin(_ entries: [(key: String, name: String, book: Int64)], atMost: Int) -> [Kin] {
+        var names: [String: String] = [:], books: [String: Set<Int64>] = [:]
+        for entry in entries where !entry.key.isEmpty {
+            if names[entry.key] == nil { names[entry.key] = entry.name }
+            books[entry.key, default: []].insert(entry.book)
+        }
+        return books.filter { (2...atMost).contains($0.value.count) }
+            .map { Kin(name: names[$0.key] ?? $0.key, books: $0.value.sorted()) }
+            .sorted { ($0.name, $0.books.first ?? 0) < ($1.name, $1.books.first ?? 0) }
+    }
+
+    /// Each book with the books that cite it.
+    static func citations(_ cited: [LibraryReport.Cited]) -> [Tie] {
+        cited.flatMap { entry in entry.by.filter { $0 != entry.book }.map { Tie(from: $0, to: entry.book, weight: 1) } }
+    }
+
+    /// Copies of one book, each tied to the next.
+    static func copies(_ groups: [LibraryReport.DuplicateGroup]) -> [Tie] {
+        groups.flatMap { group in zip(group.books, group.books.dropFirst()).map { Tie(from: $0, to: $1, weight: 1) } }
+    }
+
+    /// Books that cite `atLeast` of the same missing works, by how many; of a book's ties only its
+    /// `perBook` strongest are kept, or one much-cited work would tie everything to everything.
+    static func sharedSources(_ missing: [LibraryReport.MissingBook], atLeast: Int = 2, perBook: Int = most) -> [Tie] {
+        var shared: [Tie: Int] = [:]
+        for work in missing {
+            let books = Set(work.books.map(\.book)).sorted()
+            for (n, first) in books.enumerated() {
+                for second in books[(n + 1)...] { shared[Tie(from: first, to: second, weight: 0), default: 0] += 1 }
+            }
+        }
+        let ties = shared.filter { $0.value >= atLeast }.map { Tie(from: $0.key.from, to: $0.key.to, weight: $0.value) }
+            .sorted { ($1.weight, $0.from, $0.to) < ($0.weight, $1.from, $1.to) }
+        var kept: [Int64: Int] = [:]
+        return ties.filter { tie in
+            guard kept[tie.from, default: 0] < perBook || kept[tie.to, default: 0] < perBook else { return false }
+            kept[tie.from, default: 0] += 1
+            kept[tie.to, default: 0] += 1
+            return true
+        }
+    }
+
+    /// The shortest lines that join a kin's books where they stand: a figure, as stars are joined
+    /// into a constellation, not every book to every other.
+    static func figure(_ books: [Int64], at place: (Int64) -> SIMD2<Float>?) -> [Tie] {
+        let placed = books.sorted().compactMap { book in place(book).map { (book, $0) } }
+        guard placed.count > 1 else { return [] }
+        // The nearest book already in the figure, for each book still outside it.
+        var nearest = placed.map { (from: 0, distance: simd_distance_squared($0.1, placed[0].1)) }
+        var outside = Set(1..<placed.count)
+        var lines: [Tie] = []
+        while let next = outside.min(by: { (nearest[$0].distance, $0) < (nearest[$1].distance, $1) }) {
+            outside.remove(next)
+            let pair = [placed[nearest[next].from].0, placed[next].0].sorted()
+            lines.append(Tie(from: pair[0], to: pair[1], weight: 1))
+            for other in outside {
+                let distance = simd_distance_squared(placed[other].1, placed[next].1)
+                if distance < nearest[other].distance { nearest[other] = (next, distance) }
+            }
+        }
+        return lines
+    }
+}

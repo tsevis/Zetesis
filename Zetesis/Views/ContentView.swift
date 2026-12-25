@@ -18,7 +18,8 @@ struct ContentView: View {
                 Onboarding()
             } else {
                 Group {
-                    if model.isShowingRack { rack } else if model.isShowingShelves { shelves } else { list }
+                    if model.isShowingGalaxy { galaxy } else if model.isShowingRack { rack }
+                    else if model.isShowingShelves { shelves } else { list }
                 }
                 .searchable(text: $model.searchText, placement: .toolbar,
                             prompt: model.isSearchingByMeaning ? "Describe what you are looking for"
@@ -72,6 +73,20 @@ struct ContentView: View {
             DuplicateRack()
                 .navigationTitle(model.shelfTitle)
                 .navigationSubtitle(model.resultsSubtitle)
+        }
+    }
+
+    /// Every book a star; the one chosen opens beside the sky.
+    private var galaxy: some View {
+        NavigationSplitView {
+            sidebar
+        } detail: {
+            GalaxyView()
+                .navigationTitle(model.shelfTitle)
+                .navigationSubtitle(model.resultsSubtitle)
+                .inspector(isPresented: isBookOpen) {
+                    detail.inspectorColumnWidth(min: 320, ideal: 440, max: 620)
+                }
         }
     }
 

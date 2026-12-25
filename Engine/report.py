@@ -34,6 +34,7 @@ REPORT = APP_SUPPORT / f"{LIBRARY_ID}.report.json"
 # Its name must not match the index files' (LIBRARY_ID-*.db).
 SCAN = APP_SUPPORT / f"{LIBRARY_ID}.citations.db"
 VERSION = 2  # raise it when books must be read again, or the report made again
+REPORT_VERSION = 3  # raise it when only the report must be made again, from what was read
 WORKERS = 4
 MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
 CHUNK = 8
@@ -125,8 +126,8 @@ def scan(db: str, books: list, path: Path) -> tuple[dict, dict]:
     return cited, sketches
 
 
-def candidates(books: list, cited: dict, copies: duplicates.Groups) -> list:
-    """Titles that the bibliographies of FIRST_FOUND_BY books or more agree on, each as its citations."""
+def cited_titles(books: list, cited: dict, copies: duplicates.Groups) -> list:
+    """Every title the library's books cite, each as its citations: [(citing book, Citation)]."""
     cities = citations.known_cities(cited)
     title_words = Counter(w for b in books for w in set(b["title_words"]))
     names = {w for b in books for w in words(b["author"])}
@@ -140,7 +141,12 @@ def candidates(books: list, cited: dict, copies: duplicates.Groups) -> list:
             is_publisher = len(printers.get(fold(c.title), ())) >= FIRST_FOUND_BY
             if citations.city(c.place) in cities and not is_publisher and is_person(c, title_words, names):
                 groups[c.surname, " ".join(words(main_title(c.title))[:2])].append((copies.of(book), c))
-    return [group for group in groups.values() if len({book for book, _ in group}) >= FIRST_FOUND_BY]
+    return list(groups.values())
+
+
+def candidates(titles: list) -> list:
+    """The titles that the bibliographies of FIRST_FOUND_BY books or more agree on."""
+    return [group for group in titles if len({book for book, _ in group}) >= FIRST_FOUND_BY]
 
 
 def most_common(values) -> str:
@@ -176,6 +182,11 @@ def may_be(holders: dict, title: str) -> list:
 
 def owned(books: list, surname: str, title: str) -> bool:
     """The library has it, by title and author, or by title where either has no author."""
+    return next(holders(books, surname, title), None) is not None
+
+
+def holders(books: list, surname: str, title: str):
+    """The books that may be it: a title's first words and its author are enough to say the library has it."""
     wanted = words(main_title(title))
     full = set(words(title))
     name = set(words(surname)) or {surname}
@@ -184,14 +195,37 @@ def owned(books: list, surname: str, title: str) -> bool:
         most = shared == len(set(wanted)) or (len(full & book["words"]) >= 3 and shared >= MOST_WORDS * len(set(wanted)))
         if not most:
             continue
-        if name <= book["names"]:
-            return True
         starts = book["title_words"][:len(wanted)] == wanted
-        if len(wanted) >= 3 and starts:
-            return True
-        if not book["author"] and (len(wanted) >= 4 or (len(wanted) >= 2 and shared >= 0.8 * len(book["title_words"]))):
-            return True
-    return False
+        nameless = not book["author"] and (len(wanted) >= 4 or (len(wanted) >= 2 and shared >= 0.8 * len(book["title_words"])))
+        if name <= book["names"] or (len(wanted) >= 3 and starts) or nameless:
+            yield book
+
+
+def the_one(books: list, surname: str, title: str, copies: duplicates.Groups) -> int | None:
+    """The one book a citation names, as the first of its copies; None where the library cannot tell which.
+
+    To say which book is cited takes more than to say the library has it. Its author must be the one cited,
+    where it has one; one of the two whole titles must hold all the words of the other, since each having
+    a word of its own makes two works ("Modern Industrial Design", "Modern Graphic Design"); they must be
+    the same volume; and a title of a word or two is not a longer one that begins with it."""
+    full = set(words(title))
+    name = set(words(surname)) or {surname}
+    volume = duplicates.numbers(title)
+
+    def own(book: dict) -> set:
+        return set(book["title_words"]) or book["words"]
+
+    def is_it(book: dict) -> bool:
+        theirs = own(book)
+        by_author = name <= book["names"] or not book["author"]
+        one_title = full <= theirs or theirs <= full
+        too_short = len(theirs) <= SHORT_TITLE < len(full)
+        return by_author and one_title and not too_short and duplicates.numbers(book["title"]) == volume
+
+    sure = [book for book in holders(books, surname, title) if is_it(book)]
+    best = max((len(full & own(book)) for book in sure), default=0)
+    works = {copies.of(book["id"]) for book in sure if len(full & own(book)) == best}
+    return works.pop() if len(works) == 1 else None
 
 
 def passage(text: str, title: str) -> str | None:
@@ -248,15 +282,38 @@ def one_entry_per_book(titles: list) -> list:
     return kept
 
 
-def missing(con: sqlite3.Connection, books: list, cited: dict, copies: duplicates.Groups) -> list:
+def cited_books(books: list, cited_titles: list, copies: duplicates.Groups) -> list:
+    """The library's own books that other books of it cite, with the publisher and year those give.
+
+    One citation is enough: that the library holds that very title confirms it. Copies are one book,
+    named by the first of them."""
+    indexed, found = by_word(books), {}
+    for group in cited_titles:
+        # Titles are gathered by author and first words, so one group can hold several works.
+        works = defaultdict(list)
+        for citing, c in group:
+            works[tuple(words(c.title))].append((citing, c))
+        for same in works.values():
+            c = same[0][1]
+            book = the_one(may_be(indexed, c.title), c.surname, c.title, copies)
+            by = {citing for citing, _ in same} - {book} if book is not None else set()
+            if by:
+                entry = found.setdefault(book, (set(), []))
+                entry[0].update(by)
+                entry[1].extend(c for _, c in same)
+    return [{"book": book, "by": sorted(by), "publisher": most_common(c.publisher for c in group),
+             "year": most_common(c.year for c in group)} for book, (by, group) in sorted(found.items())]
+
+
+def missing(con: sqlite3.Connection, books: list, cited_titles: list, copies: duplicates.Groups) -> list:
     """The titles most of the library's books cite and the library does not have, most cited first."""
     enough = MIN_BOOKS if len(books) >= SMALL_LIBRARY else MIN_BOOKS_SMALL
-    titles, holders = [], by_word(books)
-    for group in candidates(books, cited, copies):
+    titles, indexed = [], by_word(books)
+    for group in candidates(cited_titles):
         surname = group[0][1].surname
         title = most_common(c.title for _, c in group)
         author = most_common(c.author for _, c in group)
-        if owned(may_be(holders, title), surname, title):
+        if owned(may_be(indexed, title), surname, title):
             continue
         found = mentions(con, surname, title)
         by_copy = {}
@@ -284,7 +341,7 @@ def load_books(con: sqlite3.Connection) -> list:
 
 def stamp_of(books: list) -> str:
     """Changes when a book is added, removed, renamed or read again."""
-    named = [VERSION, *((b["id"], b["stamp"], b["title"], b["author"], b["files"]) for b in books)]
+    named = [VERSION, REPORT_VERSION, *((b["id"], b["stamp"], b["title"], b["author"], b["files"]) for b in books)]
     return hashlib.sha1(json.dumps(named).encode()).hexdigest()
 
 
@@ -301,8 +358,10 @@ def make(db: Path, scan_path: Path, out: Path) -> bool:
             pass
         cited, sketches = scan(uri, books, scan_path)
         copies, groups = duplicates.find(books, sketches, ROOT)
+        titles = cited_titles(books, cited, groups)
         result = {"version": VERSION, "stamp": stamp, "made": time.time(),
-                  "missing": missing(con, books, cited, groups), "duplicates": copies}
+                  "missing": missing(con, books, titles, groups), "cited": cited_books(books, titles, groups),
+                  "duplicates": copies}
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False))
     tmp.replace(out)

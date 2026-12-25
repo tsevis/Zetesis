@@ -22,6 +22,8 @@ struct SidebarView: View {
                     row(String(localized: "Duplicates"), systemImage: "square.on.square", shelf: .duplicates)
                         .help("Books you have more than once, and which copy to keep")
                 }
+                row(String(localized: "Galaxy"), systemImage: "moon.stars", shelf: .galaxy)
+                    .help("Every book a star, standing by what it says, with what ties the books")
                 if model.desk.hasVectors || model.canCompareBooks { suggestionsRow }
                 Label("My Library", systemImage: "checklist")
                     .foregroundStyle(.primary)
