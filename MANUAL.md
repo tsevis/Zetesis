@@ -1,9 +1,9 @@
 # Zetesis Manual
 
-Version 1.3, macOS 15 or later. Free and open source under the MIT License.
+Version 1.3.1, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
-meet things: the first launch, searching, reading, the shelves, topics, and the settings. What the app is
+meet things: the first launch, searching, reading, the shelves, topics, AnaZetesis, and the settings. What the app is
 made of, and how to build it, is in the [README](README.md).
 
 ## Contents
@@ -17,12 +17,13 @@ made of, and how to build it, is in the [README](README.md).
 7. [Topics](#7-topics)
 8. [Suggestions](#8-suggestions)
 9. [My Library](#9-my-library)
-10. [Adding books](#10-adding-books)
-11. [Scanned books](#11-scanned-books)
-12. [Settings](#12-settings)
-13. [Keyboard and pointer](#13-keyboard-and-pointer)
-14. [When something is wrong](#14-when-something-is-wrong)
-15. [Where things are kept](#15-where-things-are-kept)
+10. [AnaZetesis](#10-anazetesis)
+11. [Adding books](#11-adding-books)
+12. [Scanned books](#12-scanned-books)
+13. [Settings](#13-settings)
+14. [Keyboard and pointer](#14-keyboard-and-pointer)
+15. [When something is wrong](#15-when-something-is-wrong)
+16. [Where things are kept](#16-where-things-are-kept)
 
 ## 1. First launch
 
@@ -37,10 +38,10 @@ You can close the guide at any time after that; reading goes on. **Help → Zete
 
 Zetesis reads PDF, EPUB, Word, RTF, OpenDocument, plain text, and folders of Markdown with images. DjVu books need
 djvulibre, from [Homebrew](https://brew.sh): `brew install djvulibre`. For other formats see
-[Adding books](#10-adding-books).
+[Adding books](#11-adding-books).
 
 Zetesis does not move, rename or change your books. It writes inside the folder only if you ask for topic
-folders ([Settings](#12-settings)), or if an earlier version on this Mac kept the library's data in a `_SEARCH` folder inside it, which it goes
+folders ([Settings](#13-settings)), or if an earlier version on this Mac kept the library's data in a `_SEARCH` folder inside it, which it goes
 on using. A `_SEARCH` folder that came with a library from somewhere else is left alone.
 
 The first indexing of a large library takes a while. After that only new and changed books are read.
@@ -60,7 +61,8 @@ In the toolbar:
 | **List / Shelves** | Shows the books as a list or on shelves |
 | **✨ magnifier** | Adds meaning to the search; there only when search by meaning is ready |
 | **Relevance, Matches, Title, Date added** | The order of the books |
-| **Share arrow** (⌘E) | Saves every book of the search, with its best passages, as one Markdown file |
+| **Export** | Saves every book of the search, with its best passages, as one file (see [Searching](#3-searching)) |
+| **AnaZetesis** | Opens [AnaZetesis](#10-anazetesis); during a search, asks it the words of the search |
 | **Round arrow** (⌘R) | Looks for new books now |
 
 ## 3. Searching
@@ -82,6 +84,16 @@ Accents and capitals make no difference: `μαιανδρος` finds *μαίαν�
 Books whose title, author, topic or tags match come first. Under them come the books that have the words
 inside, each with the number of matching pages and its two best passages. Choose a topic in the sidebar to
 see only its books; the search stays.
+
+**Saving a search.** The **Export** menu in the toolbar saves every book of the search, with its best passages,
+as one file, and Finder shows it when it is written.
+
+| Format | What it is for |
+|---|---|
+| **PDF…** (⌘E) | To read or print |
+| **Web Page…** | To read in a browser |
+| **Markdown…** | For other programs. It does not say where your books are, unless you tick **Keep the links to the books on this Mac** in the save panel |
+| **JSON…** | For other programs. It names each book's files on this Mac, so look before you pass it on |
 
 ## 4. Searching by meaning
 
@@ -107,7 +119,8 @@ Choose a book to see its cover, its topic and its files. **Read** opens it in Ze
 PDF app, **Finder** shows the file, and **md Folder** opens its Markdown folder when it has one.
 
 During a search, every matching page is listed with its passage. Click a page number, or double-click the
-passage, to open the reader there. Without a search you see **Similar Books** instead.
+passage, to open the reader there. Without a search you see **Similar Books** instead. A book that researches
+of [AnaZetesis](#10-anazetesis) quote lists them under **Quoted in … researches**.
 
 ![The reader, open at a matching page](documents/screenshots/reader.png)
 
@@ -205,7 +218,22 @@ Bibliographies are printed in many ways and scans are read with mistakes, so som
 It**, **Not Interested** and **Not Duplicates** hide an entry; ⌘Z or **Show Again** brings it back. The lists are made
 again after each update that changed something.
 
-## 10. Adding books
+## 10. AnaZetesis
+
+[AnaZetesis](https://github.com/tsevis/AnaZetesis) is a second app, for questions that one search does not
+answer. It reads the pages of this library that speak about a question and writes a report with the quotations,
+the books and the pages. It reads the index of Zetesis and never changes it, or your books.
+
+- The **AnaZetesis** button in the toolbar opens it. During a search the button reads **Ask AnaZetesis** and
+  takes the words of the search there as a question; nothing is read until you start the research there.
+- A book that its reports quote lists them on its page, under **Quoted in … researches**. Click one to open
+  the report in AnaZetesis.
+- In AnaZetesis, **Show in Zetesis** opens a book here, at the page that is quoted. A book that is not in this
+  library is not opened.
+
+When AnaZetesis is not on this Mac, the button opens its page on GitHub.
+
+## 11. Adding books
 
 Copy a book into the folder. While Zetesis is open, it is indexed as soon as the copy has finished. To have
 that while Zetesis is closed too, switch on **Settings → Updates → Also update while Zetesis is closed**.
@@ -221,7 +249,7 @@ GitHub. AZW3 and KFX files cannot be read or converted.
 Name files `Title (Author)` when you can: that is how they are shown. For other names, the title and author
 come from the book itself, where it carries them.
 
-## 11. Scanned books
+## 12. Scanned books
 
 Pages that are only pictures are read with the text recognition of macOS, in the background. A book can be
 searched as soon as it is done.
@@ -234,7 +262,7 @@ brew install tesseract tesseract-lang
 
 Until then, scanned books with Greek titles wait, and the sidebar says how many.
 
-## 12. Settings
+## 13. Settings
 
 Press **Settings** at the foot of the sidebar, or choose **Zetesis → Settings…** in the menu bar (⌘,). Settings take the main window; **Back to the Books** or
 Escape returns.
@@ -252,19 +280,19 @@ Escape returns.
 - **Language**: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
 - **Help** opens the guide and the log, which shows what the updates did.
 
-## 13. Keyboard and pointer
+## 14. Keyboard and pointer
 
 | Keys | Action |
 |---|---|
 | ⌘R | Look for new books now |
-| ⌘E | Export the search as Markdown |
+| ⌘E | Export the search as PDF |
 | ⌘Z | Undo the last change of topics |
 | ⌘+ / ⌘− | On the shelves: nearer, farther |
 | Pinch | On the shelves: nearer, farther |
 | Arrow keys | On the shelves, after clicking a book: the next one |
 | ⌘, | Settings |
 
-## 14. When something is wrong
+## 15. When something is wrong
 
 | You see | What to do |
 |---|---|
@@ -275,7 +303,7 @@ Escape returns.
 | A book on the shelves has a plain cloth cover | It has no PDF, or its first pages show no cover. |
 | Results look wrong or incomplete | **Settings → Updates → Rebuild the Index from Scratch**. |
 
-## 15. Where things are kept
+## 16. Where things are kept
 
 | Folder | What is in it |
 |---|---|
