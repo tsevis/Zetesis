@@ -19,6 +19,7 @@ struct ShelfRowView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(LeafDesk.self) private var leaves
     @Environment(BookFlights.self) private var flights: BookFlights?
+    @Environment(CopyBalloonDesk.self) private var balloon: CopyBalloonDesk?
     let row: ShelfRow
     let level: ShelfZoom.Level
     let rowHeight: Double
@@ -50,13 +51,20 @@ struct ShelfRowView: View {
         let taken: Int64?
         /// Still on their way here from a cart: their places stay empty.
         let inAir: Set<Int64>
+        /// Copies of one book that stand together here, held by a band.
+        let bands: [CopyBand]
     }
 
     private var scene: Scene {
         let books = row.slots.compactMap { model.booksByID[$0.item.id] }
         return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
                      pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id,
-                     inAir: flights?.inAir ?? [])
+                     inAir: flights?.inAir ?? [], bands: bands)
+    }
+
+    /// No bands on the wall, where a book is a tile, nor while a search picks books out.
+    private var bands: [CopyBand] {
+        level == .wall || model.isQuerying ? [] : CopyBand.all(in: row, twins: model.twins, floor: floor)
     }
 
     var body: some View {
@@ -69,6 +77,7 @@ struct ShelfRowView: View {
             .overlay { if leaves.isFiling { BookHandle(ids: acted.map(\.id)) } }
             .onContinuousHover { phase in
                 if case .active(let point) = phase { hover(item(at: point)?.id) } else { hover(nil) }
+                if case .active(let point) = phase { speak(at: point) } else { balloon?.leave() }
             }
             .gesture(SpatialTapGesture(count: 2).onEnded { tap in
                 if let book = book(at: tap.location) { open(book) }
@@ -94,6 +103,18 @@ struct ShelfRowView: View {
         hovered = id
     }
 
+    /// The pointer on a band brings up what tells its copies apart; it stays while the pointer is on them.
+    private func speak(at point: CGPoint) {
+        guard let balloon else { return }
+        let at = CGPoint(x: point.x - ShelfView.margin, y: point.y)
+        let isUp = { (band: CopyBand) in balloon.shown?.group == model.twins.groups[band.group] }
+        guard let band = bands.first(where: { $0.tape.contains(at) || ($0.books.contains(at) && isUp($0)) }),
+              model.twins.groups.indices.contains(band.group) else { return balloon.leave() }
+        let origin = CGPoint(x: place.frame.minX + ShelfView.margin, y: place.frame.minY)
+        balloon.point(at: model.twins.groups[band.group], anchor: band.books.offsetBy(dx: origin.x, dy: origin.y),
+                      tail: origin.x + at.x)
+    }
+
     /// A book dragged across is leafed through where it stands.
     private func leaf(_ drag: DragGesture.Value) {
         guard let id = item(at: drag.startLocation)?.id, let slot = row.slots.first(where: { $0.item.id == id }),
@@ -115,6 +136,8 @@ struct ShelfRowView: View {
 
     private func select(at point: CGPoint) {
         leaves.close()
+        // A click on a band says what the pointer says by resting on it.
+        if bands.contains(where: { $0.tape.contains(CGPoint(x: point.x - ShelfView.margin, y: point.y)) }) { speak(at: point) }
         guard let book = book(at: point) else { return model.selectedBookIDs = [] }
         if NSEvent.modifierFlags.contains(.command) {
             model.selectedBookIDs = model.selectedBookIDs.symmetricDifference([book.id])
@@ -174,6 +197,7 @@ struct ShelfRowView: View {
         for slot in row.slots where slot.item.id != scene.taken && !scene.inAir.contains(slot.item.id) {
             draw(slot, scene, in: context)
         }
+        for band in scene.bands { band.draw(in: context, tape: CartLook(colorScheme).rim) }
     }
 
     private func draw(_ slot: ShelfRow.Slot, _ scene: Scene, in context: GraphicsContext) {

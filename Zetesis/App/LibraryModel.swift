@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 final class LibraryModel {
     enum Shelf: Hashable {
-        case all, recent, unchecked, suggestions, report
+        case all, recent, unchecked, duplicates, suggestions, report
         case topic(String)
     }
 
@@ -49,6 +49,11 @@ final class LibraryModel {
     private var recentIDs: Set<Int64> = []
     var declaredTopics: [String] = []
     var dismissedGroups: [Set<String>] = []
+    /// Copies the person chose not to keep, as their keys: they leave the shelves and the search.
+    private(set) var setAside: Set<String> = []
+    /// The books of `setAside`, kept so that they can be brought back.
+    private var asideBooks: [Book] = []
+    let copyDesk = CopyDesk()
     /// Books sent back from a topic's cart, by topic, as their keys.
     var sentBack: [String: Set<String>] = [:]
     private var searchTask: Task<Void, Never>?
@@ -136,6 +141,8 @@ final class LibraryModel {
             desk.clear()
             covers.clear()
             reportDesk.clear()
+            copyDesk.clear()
+            setAside = []
             undoManager?.removeAllActions(withTarget: self)
             install([])
         }
@@ -144,6 +151,7 @@ final class LibraryModel {
         declaredTopics = DeclaredTopics.load(for: folder)
         dismissedGroups = DismissedGroups.load(for: folder)
         sentBack = SentBack.load(for: folder)
+        setAside = SetAside.load(for: folder)
         listTopics()
         Task { await reopen(force: true) }
         updater.start(library: folder)
@@ -180,6 +188,8 @@ final class LibraryModel {
     func count(on shelf: Shelf) -> Int {
         if isQuerying { return outcome.hits.count { isOn(shelf, $0.book) } }
         if case .all = shelf { return booksByID.count }
+        // Copies are counted as the books they are copies of.
+        if case .duplicates = shelf { return twins.groups.count }
         return booksByID.values.count { isOn(shelf, $0) }
     }
 
@@ -190,6 +200,7 @@ final class LibraryModel {
         case .all: true
         case .recent: recentIDs.contains(book.id)
         case .unchecked: book.autoTopic
+        case .duplicates: twins.groupOf[book.id] != nil
         case .suggestions: desk.adviceByBook[book.id].map(stillHolds) ?? false
         case .report: false
         case .topic(let name): book.topic == name
@@ -201,6 +212,7 @@ final class LibraryModel {
         case .all: String(localized: "All Books")
         case .recent: String(localized: "Recent")
         case .unchecked: String(localized: "Sorted Automatically")
+        case .duplicates: String(localized: "Duplicates")
         case .suggestions: String(localized: "Suggestions")
         case .report: String(localized: "My Library")
         case .topic(let name): Topic.displayName(name)
@@ -316,10 +328,21 @@ final class LibraryModel {
     private func install(_ indexed: [Book]) {
         let reloaded = pendingTopics.applied(to: indexed)
         pendingTopics = reloaded.pending
+        asideBooks = []
         show(reloaded.books)
     }
 
-    func show(_ books: [Book]) {
+    /// Sets copies aside, or brings them back.
+    func leaveAside(_ keys: Set<String>) {
+        setAside = keys
+        show(Array(booksByID.values))
+    }
+
+    func show(_ shown: [Book]) {
+        // Copies that were set aside are kept apart, and come back when they are no longer set aside.
+        let all = Dictionary((asideBooks + shown).map { ($0.id, $0) }) { _, latest in latest }.values
+        asideBooks = all.filter { setAside.contains($0.key) }
+        let books = all.filter { !setAside.contains($0.key) }
         booksByID = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0) })
         booksByTitle = books.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)

@@ -18,7 +18,7 @@ struct ContentView: View {
                 Onboarding()
             } else {
                 Group {
-                    if model.isShowingShelves { shelves } else { list }
+                    if model.isShowingRack { rack } else if model.isShowingShelves { shelves } else { list }
                 }
                 .searchable(text: $model.searchText, placement: .toolbar,
                             prompt: model.isSearchingByMeaning ? "Describe what you are looking for"
@@ -61,6 +61,17 @@ struct ContentView: View {
                 .inspector(isPresented: isBookOpen) {
                     detail.inspectorColumnWidth(min: 320, ideal: 440, max: 620)
                 }
+        }
+    }
+
+    /// The duplicates stand on a rack of their own, whichever way the books are shown elsewhere.
+    private var rack: some View {
+        NavigationSplitView {
+            sidebar
+        } detail: {
+            DuplicateRack()
+                .navigationTitle(model.shelfTitle)
+                .navigationSubtitle(model.resultsSubtitle)
         }
     }
 

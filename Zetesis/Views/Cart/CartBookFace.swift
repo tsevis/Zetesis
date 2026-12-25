@@ -14,9 +14,12 @@ struct CartBookFace: View {
     /// Small books are not drawn smaller than this share of the tallest.
     private static let shortest = 0.74
 
-    private var size: CGSize {
+    private var size: CGSize { Self.size(of: traits, height: height) }
+
+    /// The cover's size where the tallest book is `height` tall.
+    static func size(of traits: CoverTraits, height: Double) -> CGSize {
         let share = min(traits.height ?? CoverTraits.defaultHeight, ShelfPlan.tallest) / ShelfPlan.tallest
-        let tall = height * max(share, Self.shortest)
+        let tall = height * max(share, shortest)
         return CGSize(width: tall * min(max(traits.aspect, 0.5), 1.6), height: tall)
     }
 

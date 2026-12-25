@@ -6,7 +6,7 @@ extension LibraryModel {
 
     /// Suggestions and My Library are lists of findings, not of books, so they keep their own views.
     var isShowingShelves: Bool {
-        showsShelves && engine != nil && (isQuerying || (shelf != .suggestions && shelf != .report))
+        showsShelves && engine != nil && (isQuerying || (shelf != .suggestions && shelf != .report && shelf != .duplicates))
     }
 
     var isShowingReport: Bool { shelf == .report && !isQuerying && engine != nil }
@@ -32,7 +32,9 @@ extension LibraryModel {
 
     /// All the books stand by topic, unless an order was asked for that runs across topics.
     private func shelfGroups(_ level: ShelfZoom.Level) -> [(name: String?, books: [Book])] {
-        let books = shelfBooks
+        // Copies of one book stand together, unless an order was asked for that parts them.
+        let books = isQuerying || isSortedAcrossTopics ? shelfBooks
+            : DuplicateShelving.together(shelfBooks, groups: twins.groups.map(\.books))
         func ordered(_ books: [Book]) -> [Book] {
             level == .wall && !isSortedAcrossTopics ? ShelfPlan.byColour(books, traits: covers.traits(for:)) : books
         }
@@ -67,6 +69,7 @@ extension LibraryModel {
             }
         }
         if shelf == .suggestions { return String(localized: "\(suggestions.count) books") }
+        if shelf == .duplicates { return String(localized: "Duplicates: \(twins.groups.count)") }
         return String(localized: "\(shelfBooks.count) books")
     }
 }

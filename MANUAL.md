@@ -49,7 +49,7 @@ The first indexing of a large library takes a while. After that only new and cha
 ## 2. The window
 
 - **The sidebar** holds the whole library, the recent books, the books sorted automatically, the
-  suggestions, and your topics. During a search the numbers beside them count the books that match.
+  duplicates, the suggestions, and your topics. During a search the numbers beside them count the books that match.
   At its foot you see what Zetesis is doing, or when the index was last brought up to date.
 - **The middle** holds the books: a list, or the shelves.
 - **The right** shows the chosen book.
@@ -232,6 +232,20 @@ What your library lacks, and what it has twice.
 - **Duplicates** shows the same book in several files, side by side: the same file, the same text in another
   file, another edition or scan, or one book inside another. Zetesis never deletes or moves them; **Finder** shows
   you the file.
+
+**The rack of duplicates.** **Duplicates** in the sidebar puts every book you have more than once on a steel
+rack, its copies together between two bookends, over a card that says what they are to one another. Point at a
+group, or click it, and a balloon compares the copies: whether each file is typeset or a scan and how fine the
+scan is, its pages, its size and its year. A green ribbon marks the copy Zetesis would keep, and the balloon says
+why: pages set from text before a scan, then the sharper scan, a scan in colour, the more complete copy and the
+more recent file. **Keep** on a copy sets the others aside: they leave the shelves and the search, and their files
+stay where they are. ⌘Z, or **Bring Them Back** under the rack, returns them. **Keep All** says that they are not
+copies of one book, or that you want them all. The files are read when a group comes into view, so the ribbons
+appear a moment after the books, and not at all while the library's disk is away.
+
+On the ordinary shelves the copies of one book stand together with a band of yellow tape round them, which
+carries their number; a copy whose others stand on another shelf wears a band alone. Point at the tape, or click
+it, for the same balloon.
 
 Bibliographies are printed in many ways and scans are read with mistakes, so some entries are wrong. **I Have
 It**, **Not Interested** and **Not Duplicates** hide an entry; ⌘Z or **Show Again** brings it back. The lists are made

@@ -18,6 +18,10 @@ struct SidebarView: View {
                 row(String(localized: "All Books"), systemImage: "books.vertical", shelf: .all)
                 row(String(localized: "Recent"), systemImage: "clock", shelf: .recent)
                 row(String(localized: "Sorted Automatically"), systemImage: "sparkles", shelf: .unchecked)
+                if !model.twins.groups.isEmpty || model.shelf == .duplicates {
+                    row(String(localized: "Duplicates"), systemImage: "square.on.square", shelf: .duplicates)
+                        .help("Books you have more than once, and which copy to keep")
+                }
                 if model.desk.hasVectors || model.canCompareBooks { suggestionsRow }
                 Label("My Library", systemImage: "checklist")
                     .foregroundStyle(.primary)
