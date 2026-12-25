@@ -1,6 +1,5 @@
 import CoreGraphics
 import Testing
-@testable import Zetesis
 
 @Suite struct SpreadTests {
     @Test("Facing pages: the cover stands alone and the last page may too")
