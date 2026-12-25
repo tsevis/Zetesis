@@ -14,6 +14,7 @@ struct ShelfView: View {
     @FocusState private var isFocused: Bool
     /// The books a cart sends to their places here, and where the shelves are in the window for them.
     @State private var flights = BookFlights()
+    @State private var balloon = CopyBalloonDesk()
     @State private var wall = ShelfPlace()
     static let margin = 28.0
     /// Above the first shelf and under the last.
@@ -70,6 +71,9 @@ struct ShelfView: View {
         }
         .overlay { BookFlightsView(flights: flights, rows: rows, zoom: zoom, wall: wall) }
         .environment(flights)
+        .overlay { CopyBalloonLayer(desk: balloon) }
+        .environment(balloon)
+        .onScrollPhaseChange { _, phase in if phase != .idle { balloon.close() } }
         .task(id: model.booksRevision) {
             if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
         }

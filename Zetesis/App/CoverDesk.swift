@@ -57,6 +57,8 @@ final class CoverDesk {
 
     /// Carts ask for their covers like shelves do, under numbers no shelf has.
     static func cartShelf(_ cart: Int = 0) -> Int { -1 - cart }
+    /// The decks of the rack of duplicates, apart from the carts.
+    static func rackShelf(_ deck: Int) -> Int { -10_000 - deck }
 
     /// The books on a shelf that came into view; none when it has left.
     func want(_ keys: [String], shelf: Int) { wanted[shelf] = keys.isEmpty ? nil : keys }

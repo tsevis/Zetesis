@@ -83,6 +83,11 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   A topic is known by the books filed under it by hand, so a small topic gathers the books that were
   guessed into a larger one, which the vote of their neighbours never moves. Choosing a few books
   brings a cart of the books most like them, to start a topic from.
+- **The rack of duplicates.** Every book the library has more than once stands on a steel rack, its copies
+  together between two bookends. Pointing at them brings up a balloon that compares the files (typeset or
+  scanned and how finely, pages, size, year) and marks the copy to keep with a green ribbon, with the reason.
+  Keeping one sets the others aside: they leave the shelves and the search, and no file is moved or deleted.
+  On the ordinary shelves copies stand together with a band of yellow tape round them.
 - **My Library.** What the library lacks and what it has twice. *Missing* lists the books that several of yours
   cite in their notes and bibliographies but the library does not have, the most cited first, with every
   passage that names them. *Duplicates* finds the same book in several files by the text they share, whatever they
