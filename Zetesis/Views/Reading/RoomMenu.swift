@@ -119,11 +119,13 @@ struct RoomMenu: View {
 }
 
 /// The book's name and where the reader is in it, with a step back and a step forward.
-struct RoomFoot: View {
+struct RoomFoot<Tools: View>: View {
     let title: String
     let place: String
     /// Nil where the pages scroll: there is no step to take.
     let step: ((Int) -> Void)?
+    /// What else the book offers, at the slip's end.
+    @ViewBuilder let tools: Tools
 
     var body: some View {
         HStack(spacing: 10) {
@@ -131,6 +133,7 @@ struct RoomFoot: View {
             Text(title).fontWeight(.medium).lineLimit(1).truncationMode(.middle).frame(maxWidth: 380)
             Text(place).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
             if let step { arrow("chevron.right", "Next Page") { step(1) } }
+            tools
         }
         .font(.caption)
         .padding(.horizontal, 12)

@@ -893,6 +893,32 @@ def test_books_that_share_a_title_keep_their_own_markdown():
     assert books_of(["Raster Systems (Müller).pdf", plain]) == {"Raster Systems (Müller)": [plain]}
 
 
+def test_a_book_that_only_gained_notes_is_not_read_again():
+    # A note written in a PDF changes its size; the next update used to extract, recognise and describe it anew.
+    import noted
+    saved = extract.CACHE
+    try:
+        book = _book_in_temp_cache("noted")
+        out, file = extract.cache_path(book), config.ROOT / "noted.txt"
+        out.write_text("", encoding="utf-8")
+        before = file.stat().st_size
+        extract.write_signature(out.with_suffix(".sig"), extract.signature(extract.sources(book)))
+        file.write_text("words on a page, and a note in the margin", encoding="utf-8")
+        assert not extract.is_fresh(out, extract.sources(book))
+        # The file was not the one the text was read from when the note went in: its text may be another.
+        assert not noted.accept(book, before + 1)
+        assert not extract.is_fresh(out, extract.sources(book))
+        assert noted.accept(book, before)
+        assert extract.is_fresh(out, extract.sources(book))
+        # Another file is another text: that book is read again.
+        (config.ROOT / "noted.pdf").write_bytes(b"%PDF-1.4")
+        more = dict(book, files=["noted.txt", "noted.pdf"])
+        assert not noted.accept(more, file.stat().st_size)
+        assert not extract.is_fresh(out, extract.sources(more))
+    finally:
+        extract.CACHE = saved
+
+
 if __name__ == "__main__":
     failed = 0
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]:

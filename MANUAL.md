@@ -143,6 +143,26 @@ Click the margin, anywhere beside the pages, for the room's choices:
 
 The choices are kept for the next book. Click the margin again, or press Esc, to put the card away.
 
+**Notes.** In the reading room you can write in a book, as with a pencil and a pad of yellow slips.
+
+- **Mark words.** Choose some words and the markers come up beside them: four colours, an underline, and
+  a marker with a pencil, which marks the words and opens a slip to write a note about them.
+- **Stick a note.** The slip with a plus, at the foot of the room, sticks a note where you next click the
+  page. One left empty comes off again.
+- **Open a note.** Click a mark or a note to read it, write on it, change its colour or take it off the page.
+  Notes made in Acrobat or Preview open the same way.
+- **All the notes.** The list at the foot of the room counts the book's notes and shows them in a slip at
+  the side; click one to go to it.
+
+The notes are written **into the book's PDF**, as Acrobat writes them, so every other reader shows them too.
+This is the one thing Zetesis ever writes in a book. It writes the new file beside the old one, reads it back,
+and only then puts it in its place, a moment after you stop writing and again when the window closes. A file
+that is protected, or that stands where nothing can be written, can only be read: the tools are dimmed.
+
+On the shelves a book with notes wears a slip of yellow paper on its cover, or a yellow tab on its spine,
+whoever made the notes. The books are looked through as they come into view, so the slips appear a moment
+after the covers.
+
 ## 6. The shelves
 
 Choose **Shelves** in the toolbar. One slider, at the bottom right, sets how far you stand from the books.
@@ -360,4 +380,5 @@ Escape returns.
 | `~/Library/Caches/com.tsevis.zetesis` | The covers; they are made again if deleted |
 | `~/Library/Logs/Zetesis.log` | The log |
 
-Everything is done on your Mac. No book, search or title is sent anywhere.
+Everything is done on your Mac. No book, search or title is sent anywhere. Your books are never moved or
+deleted, and nothing is written in them but the notes you make in the reading room.

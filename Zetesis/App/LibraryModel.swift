@@ -54,6 +54,8 @@ final class LibraryModel {
     /// The books of `setAside`, kept so that they can be brought back.
     private var asideBooks: [Book] = []
     let copyDesk = CopyDesk()
+    /// Which books carry notes.
+    let noteDesk = NoteDesk()
     /// Books sent back from a topic's cart, by topic, as their keys.
     var sentBack: [String: Set<String>] = [:]
     private var searchTask: Task<Void, Never>?
@@ -142,6 +144,7 @@ final class LibraryModel {
             covers.clear()
             reportDesk.clear()
             copyDesk.clear()
+            noteDesk.open(folder)
             setAside = []
             undoManager?.removeAllActions(withTarget: self)
             install([])

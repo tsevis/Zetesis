@@ -59,6 +59,10 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   pages or a scrolling column take nearly the whole window, and round them stands a place seen out
   of focus: a library, a beach, a room, an evening by lamplight, a garden, or a picture of your own.
   A click on the margin brings up the room's choices.
+- **Notes in the books.** Choose words in the reading room to mark them in four colours or underline
+  them, write a note about them, or stick a note anywhere on a page. The notes are written into the
+  PDF itself, as Acrobat writes them, and the ones made in Acrobat or Preview open in Zetesis too. On
+  the shelves a book with notes wears a slip of yellow paper on its cover.
 - **Titles from the books.** A file named `Title (Author)` is read as such. Otherwise the title and
   author come from the book itself: Calibre's `metadata.opf`, the EPUB's package or the PDF's info.
 - **Topics.** The sidebar groups books by topic. A new book takes the topic of the other books in its
