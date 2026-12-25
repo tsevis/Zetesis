@@ -25,6 +25,7 @@ struct SelectionView: View {
             }
             .fixedSize()
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { SelectionCart() }
         .alert("New Topic", isPresented: $isNamingTopic) {
             TextField("Topic name", text: $newTopic)
             Button("Set") {

@@ -12,6 +12,19 @@ enum TopicList {
             .sorted { ($0.count, $1.name) > ($1.count, $0.name) }
     }
 
+    /// Each topic as most of its books spell it, found by its name however that is spelled.
+    ///
+    /// An accented letter can be stored as one character or as a letter and its accent. Swift holds the
+    /// two spellings for the same name, so they are one topic here; the engine compares bytes, and a
+    /// book written under the other spelling would start a second topic there.
+    static func spellings(of bookTopics: [String]) -> [String: String] {
+        Dictionary(grouping: bookTopics) { $0 }.mapValues { same in
+            let counts = Dictionary(grouping: same) { $0.unicodeScalars.map(\.value) }
+            let most = counts.max { ($0.value.count, $1.key.count) < ($1.value.count, $0.key.count) }
+            return most?.value.first ?? same[0]
+        }
+    }
+
     /// The name as it is stored, or nil when nothing but spaces was typed.
     static func cleaned(_ name: String) -> String? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)

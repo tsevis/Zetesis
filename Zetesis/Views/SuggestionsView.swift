@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The middle column for Suggestions: groups that could have a topic of their own, books the engine
-/// would now file elsewhere, and unsorted books with the likeliest topics for each.
+/// The middle column for Suggestions: the carts of books that wait for a topic's shelf, groups that could
+/// have a topic of their own, books the engine would now file elsewhere, and unsorted books with the
+/// likeliest topics for each.
 struct SuggestionsView: View {
     @Environment(LibraryModel.self) private var model
 
@@ -9,9 +10,11 @@ struct SuggestionsView: View {
         @Bindable var model = model
         let suggestions = model.suggestions
         let groups = model.proposedGroups
+        let carts = model.carts
         let moves = Dictionary(grouping: suggestions.filter(\.isClear)) { $0.choices.first?.topic ?? "" }
         let unclear = suggestions.filter { !$0.isClear }
         List(selection: $model.selectedBookIDs) {
+            if !carts.isEmpty { CartsSection(carts: carts) }
             if !groups.isEmpty {
                 Section("Could Be Topics") {
                     ForEach(groups) { GroupCard(group: $0).selectionDisabled() }
@@ -36,7 +39,7 @@ struct SuggestionsView: View {
             }
         }
         .overlay {
-            if suggestions.isEmpty && groups.isEmpty, let comparing = model.comparing {
+            if suggestions.isEmpty && groups.isEmpty && carts.isEmpty, let comparing = model.comparing {
                 ContentUnavailableView {
                     Label("Comparing books for topics…", systemImage: "lightbulb")
                 } description: {
@@ -45,7 +48,7 @@ struct SuggestionsView: View {
                         Text("Book \(min(comparing.done + 1, comparing.total)) of \(comparing.total)")
                     }
                 }
-            } else if suggestions.isEmpty && groups.isEmpty {
+            } else if suggestions.isEmpty && groups.isEmpty && carts.isEmpty {
                 ContentUnavailableView("No Suggestions", systemImage: "checkmark.circle",
                                        description: Text("Suggestions appear here as books are added and compared."))
             }

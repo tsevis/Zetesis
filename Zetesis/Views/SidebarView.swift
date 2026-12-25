@@ -7,6 +7,7 @@ struct SidebarView: View {
     /// The topic a dragged book hovers over.
     @State private var dropTarget: String?
     @State private var task: TopicTask?
+    @AppStorage("cartShowsFiledByHand") private var cartShowsFiledByHand = false
     /// The topic under the pointer, which shows its menu button in place of its count.
     @State private var hovered: String?
 
@@ -27,7 +28,8 @@ struct SidebarView: View {
                 ForEach(model.topics, id: \.name) { topic in
                     let isDropTarget = dropTarget == topic.name
                     row(Topic.displayName(topic.name), systemImage: isDropTarget ? "folder.fill.badge.plus" : "folder",
-                        shelf: .topic(topic.name), showsCount: hovered != topic.name || Topic.isUnsorted(topic.name))
+                        shelf: .topic(topic.name), showsCount: hovered != topic.name || Topic.isUnsorted(topic.name),
+                        waiting: model.isQuerying ? 0 : model.cart(for: topic.name).count)
                         .overlay(alignment: .trailing) { menuButton(topic.name, count: topic.count) }
                         .onHover { isOver in
                             if isOver { hovered = topic.name } else if hovered == topic.name { hovered = nil }
@@ -118,6 +120,18 @@ struct SidebarView: View {
             } else {
                 Button("Remove Topic") { model.removeTopic(name) }
             }
+            cartMenu(name)
+        }
+    }
+
+    /// What fills a topic's cart again. Kept here because an empty cart is not on screen to ask.
+    @ViewBuilder
+    private func cartMenu(_ name: String) -> some View {
+        let hasFiledByHand = model.hasFiledByHand(for: name), hasSentBack = model.hasSentBack(from: name)
+        if hasFiledByHand || hasSentBack {
+            Divider()
+            if hasFiledByHand { Toggle("Also Books I Filed Myself", isOn: $cartShowsFiledByHand) }
+            if hasSentBack { Button("Bring Back the Books I Sent Away") { model.bringBack(to: name) } }
         }
     }
 
@@ -136,10 +150,18 @@ struct SidebarView: View {
         }
     }
 
+    /// `waiting` books stand on the topic's cart.
     private func row(_ title: String, systemImage: String, shelf: LibraryModel.Shelf,
-                     showsCount: Bool = true) -> some View {
+                     showsCount: Bool = true, waiting: Int = 0) -> some View {
         let count = model.count(on: shelf)
-        return Label(title, systemImage: systemImage)
+        return Label {
+            HStack(spacing: 6) {
+                Text(title)
+                if waiting > 0 { CartMark(count: waiting) }
+            }
+        } icon: {
+            Image(systemName: systemImage)
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .badge(showsCount ? count : 0)
             .foregroundStyle(model.isQuerying && count == 0 ? .secondary : .primary)

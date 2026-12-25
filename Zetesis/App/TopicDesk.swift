@@ -2,13 +2,15 @@ import Foundation
 import Observation
 
 /// What the books' vectors say about the topics: where guessed books belong, which groups could have a
-/// topic of their own, and which books are alike. Worked out again, off the main thread, whenever the
+/// topic of their own, which books wait on each topic's cart, and which books are alike. Worked out again, off the main thread, whenever the
 /// books or their topics change. Without vectors (no llama.cpp or model) there is simply nothing to show.
 @MainActor @Observable
 final class TopicDesk {
     private(set) var advice: [TopicAdvice] = []
     private(set) var adviceByBook: [Int64: TopicAdvice] = [:]
     private(set) var groups: [TopicGroup] = []
+    /// The books gathered for each topic's shelf, by topic.
+    private(set) var carts: [String: BookCart] = [:]
     private(set) var hasVectors = false
     @ObservationIgnored private var block: VectorBlock?
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -24,11 +26,12 @@ final class TopicDesk {
         let block: VectorBlock
         let advice: [TopicAdvice]
         let groups: [TopicGroup]
+        let carts: [BookCart]
     }
 
     func clear() {
         work?.cancel()
-        (advice, adviceByBook, groups, block, hasVectors) = ([], [:], [], nil, false)
+        (advice, adviceByBook, groups, carts, block, hasVectors) = ([], [:], [], [:], nil, false)
     }
 
     func refresh(library: URL, books: [Int64: Book]) {
@@ -41,12 +44,14 @@ final class TopicDesk {
                 guard let block = try? BookVectorStore.load(database, books: Array(books.values)) else { return nil }
                 let matrix = VectorMatrix(block)
                 return Findings(block: block, advice: TopicAdvisor.suggestions(books: books, matrix: matrix),
-                                groups: TopicGroups.find(books: books, matrix: matrix))
+                                groups: TopicGroups.find(books: books, matrix: matrix),
+                                carts: BookCarts.fill(books: books, matrix: matrix))
             }
             let found = await withTaskCancellationHandler { await computing.value } onCancel: { computing.cancel() }
             // Vectors that could not be read (the engine is writing them) are read at the next refresh.
             guard !Task.isCancelled, let self, let found else { return }
             (block, advice, groups) = (found.block, found.advice, found.groups)
+            carts = Dictionary(uniqueKeysWithValues: found.carts.map { ($0.topic, $0) })
             adviceByBook = Dictionary(uniqueKeysWithValues: found.advice.map { ($0.book, $0) })
             hasVectors = !found.block.ids.isEmpty
         }
@@ -59,6 +64,14 @@ final class TopicDesk {
             guard let query = VectorSearch.vector(of: book, in: block) else { return [] }
             return VectorSearch.nearest(query, in: [block], limit: Self.similarBooks + 1)
                 .filter { $0.id != book && $0.score >= Self.similarEnough }.prefix(Self.similarBooks).map(\.id)
+        }.value
+    }
+
+    /// The books most like `books` taken together, best first.
+    func like(_ books: [Int64]) async -> [Int64] {
+        guard let block else { return [] }
+        return await Task.detached(priority: .userInitiated) {
+            BookCarts.like(books, matrix: VectorMatrix(block)).map(\.book)
         }.value
     }
 

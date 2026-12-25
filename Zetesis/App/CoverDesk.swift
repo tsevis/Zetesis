@@ -55,6 +55,9 @@ final class CoverDesk {
         pictures.removeAllObjects()
     }
 
+    /// Carts ask for their covers like shelves do, under numbers no shelf has.
+    static func cartShelf(_ cart: Int = 0) -> Int { -1 - cart }
+
     /// The books on a shelf that came into view; none when it has left.
     func want(_ keys: [String], shelf: Int) { wanted[shelf] = keys.isEmpty ? nil : keys }
 

@@ -78,6 +78,11 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   and a topic you chose or confirmed is never questioned. Each book also lists its **similar books**.
   These need llama.cpp and the bge-m3 model (see Search by meaning), but not the hours that describing
   every page takes. Without them, new books are sorted by the words they share with the others.
+- **Carts.** Under a topic's books stands a cart, as a librarian leaves one by a shelf, with the books
+  of other topics that are like its own: put one on the shelf, send it back, or take the whole cart.
+  A topic is known by the books filed under it by hand, so a small topic gathers the books that were
+  guessed into a larger one, which the vote of their neighbours never moves. Choosing a few books
+  brings a cart of the books most like them, to start a topic from.
 - **My Library.** What the library lacks and what it has twice. *Missing* lists the books that several of yours
   cite in their notes and bibliographies but the library does not have, the most cited first, with every
   passage that names them. *Duplicates* finds the same book in several files by the text they share, whatever they

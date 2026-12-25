@@ -49,6 +49,8 @@ final class LibraryModel {
     private var recentIDs: Set<Int64> = []
     var declaredTopics: [String] = []
     var dismissedGroups: [Set<String>] = []
+    /// Books sent back from a topic's cart, by topic, as their keys.
+    var sentBack: [String: Set<String>] = [:]
     private var searchTask: Task<Void, Never>?
     private var bestPages: [Int64: [PageHit]] = [:]
     /// Counts the searches shown, so passages fetched for an earlier one are not kept for this one
@@ -141,6 +143,7 @@ final class LibraryModel {
         LibraryLocation.library = folder
         declaredTopics = DeclaredTopics.load(for: folder)
         dismissedGroups = DismissedGroups.load(for: folder)
+        sentBack = SentBack.load(for: folder)
         listTopics()
         Task { await reopen(force: true) }
         updater.start(library: folder)

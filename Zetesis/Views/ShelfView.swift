@@ -12,7 +12,12 @@ struct ShelfView: View {
     /// Measured inside the scroll view: where the scroll bar is always shown, the shelves are narrower than the view.
     @State private var width = 0.0
     @FocusState private var isFocused: Bool
+    /// The books a cart sends to their places here, and where the shelves are in the window for them.
+    @State private var flights = BookFlights()
+    @State private var wall = ShelfPlace()
     static let margin = 28.0
+    /// Above the first shelf and under the last.
+    static let padding = 12.0
 
     var body: some View {
         let zoom = ShelfZoom(value: zoomValue)
@@ -26,9 +31,10 @@ struct ShelfView: View {
                             .onDisappear { model.covers.want([], shelf: row.id) }
                     }
                 }
-                .padding(.vertical, 12)
+                .padding(.vertical, Self.padding)
                 .frame(maxWidth: .infinity)
                 .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wall.frame = $0 }
             }
             // The arrow keys go to the shelves once a book is clicked, rather than staying with the search field.
             .focusable()
@@ -55,7 +61,15 @@ struct ShelfView: View {
         .leafsThrough(leaves)
         .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
         .gesture(pinch)
-        .safeAreaInset(edge: .bottom, spacing: 0) { ShelfBar(pointer: pointer, leaves: leaves, zoom: $zoomValue) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                // Each topic has a cart of its own: one topic's cart does not roll away for another's.
+                if let topic = model.cartTopic { TopicCart(topic: topic).id(topic) }
+                ShelfBar(pointer: pointer, leaves: leaves, zoom: $zoomValue)
+            }
+        }
+        .overlay { BookFlightsView(flights: flights, rows: rows, zoom: zoom, wall: wall) }
+        .environment(flights)
         .task(id: model.booksRevision) {
             if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
         }
