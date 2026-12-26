@@ -119,19 +119,41 @@ struct RoomMenu: View {
 }
 
 /// The book's name and where the reader is in it, with a step back and a step forward.
+/// A click on the place turns it into a field: a page typed there, and Return, goes to it.
 struct RoomFoot<Tools: View>: View {
+    private static var fieldSize: CGSize { CGSize(width: 52, height: 15) }
     let title: String
     let place: String
     /// Nil where the pages scroll: there is no step to take.
     let step: ((Int) -> Void)?
+    /// Goes to the page that was typed and says whether there was one; nil where the book has no pages to go to.
+    var go: ((String) -> Bool)?
+    /// Typing is over, with or without a page: the keys are the pages' again.
+    var done: () -> Void = {}
     /// What else the book offers, at the slip's end.
     @ViewBuilder let tools: Tools
+    /// A page is being typed where the slip says where the reader is.
+    @State private var isAsking = false
 
     var body: some View {
         HStack(spacing: 10) {
             if let step { arrow("chevron.left", "Previous Page") { step(-1) } }
             Text(title).fontWeight(.medium).lineLimit(1).truncationMode(.middle).frame(maxWidth: 380)
-            Text(place).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
+            if let go, isAsking {
+                PageField(go: go, end: end)
+                    .frame(width: Self.fieldSize.width, height: Self.fieldSize.height)
+                    .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
+            } else if go != nil {
+                Button { isAsking = true } label: { Text(place).monospacedDigit().foregroundStyle(.secondary).lineLimit(1) }
+                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
+                    .keyboardShortcut("g", modifiers: [.command, .option])
+                    .help("Go to Page…")
+                    .accessibilityLabel("Go to Page…")
+                    .accessibilityValue(place)
+            } else {
+                Text(place).monospacedDigit().foregroundStyle(.secondary).lineLimit(1)
+            }
             if let step { arrow("chevron.right", "Next Page") { step(1) } }
             tools
         }
@@ -141,6 +163,12 @@ struct RoomFoot<Tools: View>: View {
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().strokeBorder(.primary.opacity(0.1)))
         .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
+    }
+
+    private func end() {
+        guard isAsking else { return }
+        isAsking = false
+        done()
     }
 
     private func arrow(_ symbol: String, _ name: LocalizedStringKey, _ action: @escaping () -> Void) -> some View {

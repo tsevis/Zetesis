@@ -29,3 +29,22 @@ enum Spread {
         return pages(at: shown.lowerBound - 1, of: count, layout: layout).lowerBound
     }
 }
+
+/// The page a reader asks for by typing it.
+enum PageEntry {
+    /// The page meant by what was typed, kept inside the book; nil where no number was typed.
+    static func page(typed: String, of count: Int) -> Int? {
+        guard count > 0 else { return nil }
+        // The first number in what was typed: "p. 69 of 574" asks for page 69.
+        let digits = typed.drop { digit($0) == nil }.prefix { digit($0) != nil }.compactMap(digit)
+        guard !digits.isEmpty else { return nil }
+        // No number is let grow past the book's end, so the longest one typed cannot overflow.
+        let number = digits.reduce(0) { min($0 * 10 + $1, count + 1) }
+        return min(max(number, 1), count)
+    }
+
+    /// A digit in any script; not the characters that stand for larger numbers.
+    private static func digit(_ character: Character) -> Int? {
+        character.wholeNumberValue.flatMap { (0...9).contains($0) ? $0 : nil }
+    }
+}
