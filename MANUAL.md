@@ -151,7 +151,9 @@ without a PDF shows the text of the page. The reader is a room of its own, the
 
 The reader is a room with nothing in it but the book: the pages take nearly the whole
 window, and round them stands a place seen out of focus. The slip at the foot names the book and the page, and
-its arrows turn the pages; so do the left and right arrow keys and the space bar.
+its arrows turn the pages; so do the left and right arrow keys and the space bar. To go straight to a page,
+click the page number on the slip (or press ⌥⌘G), type the page and press Return; Esc leaves you where you were.
+A number past the end of the book goes to its last page.
 
 ![The reading room: two facing pages of a book, a plate and its text, with an evening room out of focus round them](documents/screenshots/reading-room.jpg)
 
@@ -465,6 +467,7 @@ In the reading room:
 | Keys | Action |
 |---|---|
 | ← → or Space | Turn the pages |
+| ⌥⌘G, or a click on the page number | Type a page and press Return to go to it |
 | Click the margin | The room's choices; again, or Esc, to put them away |
 | Choose words | The markers come up beside them |
 

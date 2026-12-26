@@ -36,3 +36,18 @@ import Testing
         #expect(near.y - card.height / 2 == 112)
     }
 }
+
+@Suite struct PageEntryTests {
+    @Test("A typed page is a page of the book, whatever stands round the number and however large it is")
+    func typed() {
+        #expect(PageEntry.page(typed: "69", of: 574) == 69)
+        #expect(PageEntry.page(typed: "  p. 69 of 574 ", of: 574) == 69)
+        #expect(PageEntry.page(typed: "٦٩", of: 574) == 69)
+        #expect(PageEntry.page(typed: "9999", of: 574) == 574)
+        #expect(PageEntry.page(typed: "99999999999999999999999999", of: 574) == 574)
+        #expect(PageEntry.page(typed: "0", of: 574) == 1)
+        #expect(PageEntry.page(typed: "", of: 574) == nil)
+        #expect(PageEntry.page(typed: "ivy", of: 574) == nil)
+        #expect(PageEntry.page(typed: "12", of: 0) == nil)
+    }
+}

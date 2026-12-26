@@ -95,7 +95,8 @@ struct ReaderView: View {
                     Text("Click the page where the note belongs.").font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
                         .background(.regularMaterial, in: Capsule())
                 }
-                RoomFoot(title: book?.title ?? "", place: place, step: pdf != nil && layout != .scroll ? { turn($0) } : nil) {
+                RoomFoot(title: book?.title ?? "", place: place, step: pdf != nil && layout != .scroll ? { turn($0) } : nil,
+                         go: pdf != nil && count > 0 ? { go(toTyped: $0) } : nil, done: { notes.giveKeysToPages() }) {
                     if pdf != nil { NoteFoot(notes: notes, showsNotes: $showsNotes) }
                 }
             }
@@ -177,6 +178,14 @@ struct ReaderView: View {
     private func turn(_ direction: Int) {
         menuAt = nil
         page = Spread.step(from: page, by: direction, of: count, layout: layout)
+    }
+
+    /// Goes to the page the reader typed on the slip; false where what was typed is no page.
+    private func go(toTyped typed: String) -> Bool {
+        guard let asked = PageEntry.page(typed: typed, of: count) else { return false }
+        menuAt = nil
+        page = asked
+        return true
     }
 
     private func toggleMenu(at point: CGPoint) {

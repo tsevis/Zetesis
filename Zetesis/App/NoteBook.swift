@@ -94,6 +94,12 @@ final class NoteBook {
         list()
     }
 
+    /// The keys are the pages' again, after something was typed elsewhere in the room.
+    func giveKeysToPages() {
+        guard let view else { return }
+        view.window?.makeFirstResponder(view)
+    }
+
     // MARK: - Choosing words
 
     func selectionChanged() {
