@@ -187,6 +187,8 @@ In the [reading room](#6-the-reading-room) you can write in a book, as with a pe
 
 ![A few lines chosen on a page, with the markers beside them: four colours, the underline and the marker with a note](documents/screenshots/notes.jpg)
 
+![The same lines marked in yellow, with the note about them on its slip: the words marked, the note, the colours, the bin and Done](documents/screenshots/note.jpg)
+
 The notes are written **into the book's PDF**, as Acrobat writes them, so every other reader shows them too.
 This is the one thing Zetesis ever writes in a book. It writes the new file beside the old one, reads it back,
 and only then puts it in its place, a moment after you stop writing and again when the window closes. A file
@@ -195,6 +197,8 @@ that is protected, or that stands where nothing can be written, can only be read
 On the shelves a book with notes wears a slip of yellow paper on its cover, or a yellow tab on its spine,
 whoever made the notes. The books are looked through as they come into view, so the slips appear a moment
 after the covers.
+
+![On the shelves, the book that has the note wears a slip of yellow paper on its cover](documents/screenshots/note-shelf.jpg)
 
 A note changes the book's file, so Zetesis tells its index that only notes were added: the book is not read
 again, and what a search finds in it stays as it was.

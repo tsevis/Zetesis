@@ -62,7 +62,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   </tr>
   <tr>
     <td width="50%"><img src="documents/screenshots/reading-room.jpg" alt="The reading room: two facing pages of a book, with an evening room out of focus round them."></td>
-    <td width="50%"><img src="documents/screenshots/notes.jpg" alt="A few lines chosen on a page of the reading room, with the markers beside them."></td>
+    <td width="50%"><img src="documents/screenshots/note.jpg" alt="Lines of a page marked in yellow in the reading room, with the note about them on its yellow slip."></td>
   </tr>
   <tr>
     <td width="50%"><img src="documents/screenshots/cart.jpg" alt="A topic's shelves with its cart at the foot of the window, carrying the books of other topics that are like this one's."></td>
