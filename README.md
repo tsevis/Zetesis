@@ -4,7 +4,7 @@
 
 A native macOS app that searches inside every book of a large personal library: PDF (scanned
 ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdown with images. Any
-folder of books works, Calibre libraries included, and nothing in it is moved or written to. Named after *zetesis* (ζήτησις), the ancient
+folder of books works, Calibre libraries included; nothing in it is moved, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
 **Version 1.4.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
@@ -26,16 +26,49 @@ MiniMax-Music3; the print-shop rhythm under them was made in code.*
   </tr>
 </table>
 
-![Searching for "acanthus": 145 books with matches, each with the pages and passages where the word appears, and the chosen book's matching pages on the right.](documents/screenshots/search.png)
+![Searching for "acanthus": the books with matches, each with the pages and passages where the word appears, and the chosen book's matching pages on the right.](documents/screenshots/search.jpg)
 
 <table>
   <tr>
-    <td width="50%"><img src="documents/screenshots/reader.png" alt="The reader, opened at a matching page with the word highlighted and every other matching page listed beside it."></td>
+    <td width="50%"><img src="documents/screenshots/reader.jpg" alt="The reader, opened at a matching page with the word highlighted and every other matching page listed beside it."></td>
     <td width="50%"><img src="documents/screenshots/settings.png" alt="Settings, in the main window: the folders of the library, with pages for updates, search by meaning, language and help."></td>
   </tr>
 </table>
 
 How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**.
+
+## New in 1.4
+
+- **[Carts](MANUAL.md#9-topics).** Under each topic's shelves a librarian's cart brings the books of other
+  topics that belong there: put one on the shelf, send it back, or take the whole cart. A few chosen books
+  bring a cart of the books most like them, to start a topic from.
+- **[The reading room](MANUAL.md#6-the-reading-room).** The reader became a room with only the book in it: one
+  page, two facing pages or a scrolling column, a place out of focus round them, and its choices a click on
+  the margin away.
+- **[Notes](MANUAL.md#7-notes).** Markers in four colours, an underline and yellow slips, written into the PDF
+  as Acrobat writes them. Books with notes show it on the shelves.
+- **[The rack of duplicates](MANUAL.md#12-duplicates).** The copies of each book side by side, compared file by
+  file, with a ribbon on the one to keep. Setting the others aside moves no file.
+- **[The galaxy](MANUAL.md#13-the-galaxy).** The library as a night sky in two or three dimensions: every book a
+  star, every topic a cloud, and lines for everything that ties one book to another. Near enough, the stars
+  are the books' covers.
+
+![The galaxy: every book of the library a star in its topic's colour, with the lines that tie the books and the panel that names each kind of tie.](documents/screenshots/galaxy.jpg)
+
+<table>
+  <tr>
+    <td width="50%"><img src="documents/screenshots/galaxy-covers.jpg" alt="The galaxy from near: the stars have become the books' covers, with the lines still between them."></td>
+    <td width="50%"><img src="documents/screenshots/duplicates.jpg" alt="The rack of duplicates: copies between bookends, a green ribbon on the one to keep, and a balloon comparing three scans of one book."></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="documents/screenshots/reading-room.jpg" alt="The reading room: two facing pages of a book, with an evening room out of focus round them."></td>
+    <td width="50%"><img src="documents/screenshots/notes.jpg" alt="A few lines chosen on a page of the reading room, with the markers beside them."></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="documents/screenshots/cart.jpg" alt="A topic's shelves with its cart at the foot of the window, carrying the books of other topics that are like this one's."></td>
+    <td width="50%"><img src="documents/screenshots/reading-room-choices.jpg" alt="The reading room's choices, after a click on the margin: the pages, the place round the book and the margin."></td>
+  </tr>
+</table>
 
 ## What it does
 
@@ -160,6 +193,22 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   then the author and title before them) and for a sketch of its phrases (`duplicates.py`), and keeps both beside
   the index, so only new or changed books are read again. A title that two bibliographies agree on is counted through
   the full-text index, near its author's name.
+- The reading room and notes. `Spread` says which pages are seen together in each layout. Notes are PDF
+  annotations, made and read with PDFKit (`NoteBook`; `NoteKind` tells a reader's notes from what a publisher
+  put in the file). A change is written to a new file beside the book, read back, and only then moved into its
+  place. A note changes the file's size, which would have the book read again at the next update, so the app
+  tells the engine (`noted.py`) which books changed only by their notes, with the size each file had before.
+- The rack of duplicates. `CopyFacts` is what a file tells of the copy it holds without the book being read:
+  typeset or scanned and how finely, in colour or not, its pages, size and year. `CopyChoice` orders the copies
+  by those and names the one thing that decided. Setting a copy aside is kept by the app; the files are not
+  touched.
+- The galaxy. `report.py` also records which of the library's own books its other books cite: a citation is
+  given to a book only when its author is the one cited, one whole title holds the other and it is the same
+  volume. `Model/Galaxy` makes the sky from that, the index and the book vectors: `Bonds` finds the ties,
+  `Nearby` each book's nearest in meaning, and `SkyLayout` places the books by springs between tied books, a
+  push between neighbours and a pull towards their topic, from a fixed seed, so a library always gives the
+  same sky; a second pass gives each book its depth. `SkyCamera` is the view, flat or leaning, and
+  `SkyPainter` draws it in one SwiftUI `Canvas`.
 - Export and AnaZetesis. `SearchRecord` is what a search found; the PDF, the web page and the JSON
   (`"format": "zetesis.search"`) are written from it. `Sibling` holds the addresses the two apps open
   in each other (`anazetesis://ask`, `anazetesis://research`, `zetesis://book`). Any program can open
