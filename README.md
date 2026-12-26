@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included; nothing in it is moved, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.4.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.4.1.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
