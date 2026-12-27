@@ -27,6 +27,14 @@ final class LibraryFoldersTests: XCTestCase {
         XCTAssertEqual(survey.unreadable, 1)
     }
 
+    /// The copies that were not kept are not books of the library: counted, they would be offered for conversion again.
+    func testCopiesThatWereNotKeptAreNotSurveyed() throws {
+        try make("a.pdf", "_Duplicates/a copy.pdf", "_Duplicates/old.mobi")
+        let survey = FolderSurvey(of: folder, readsDjVu: true)
+        XCTAssertEqual(survey.ready, ["pdf": 1])
+        XCTAssertEqual(survey.convertible, [])
+    }
+
     func testDjVuGoesToBibliotecaOnAMacThatCannotReadIt() throws {
         try make("old.djvu")
         XCTAssertEqual(FolderSurvey(of: folder, readsDjVu: true).readyCount, 1)

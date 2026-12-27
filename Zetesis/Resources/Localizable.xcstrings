@@ -18101,6 +18101,58 @@
         }
       }
     },
+    "Some copies could not be moved. They only left the shelves.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Exemplare ließen sich nicht verschieben. Sie sind nur aus den Regalen verschwunden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μερικά αντίγραφα δεν μετακινήθηκαν. Έφυγαν μόνο από τα ράφια."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas copias no se pudieron mover. Solo salieron de los estantes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains exemplaires n’ont pas pu être déplacés. Ils ont seulement quitté les rayons."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcune copie non sono state spostate. Sono solo uscite dagli scaffali."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enkele exemplaren konden niet worden verplaatst. Ze zijn alleen uit de kasten verdwenen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algumas cópias não puderam ser movidas. Saíram apenas das estantes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деякі копії не вдалося перемістити. Вони лише зникли з полиць."
+          }
+        }
+      }
+    },
     "Bring Them Back": {
       "localizations": {
         "de": {
@@ -18153,54 +18205,106 @@
         }
       }
     },
-    "The copies you chose not to keep stand on the shelves again": {
+    "The copies you did not keep go back to their places and stand on the shelves again": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Exemplare, die du nicht behalten willst, stehen wieder in den Regalen."
+            "value": "Die Exemplare, die du nicht behalten hast, kommen an ihren Platz zurück und stehen wieder in den Regalen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα αντίγραφα που δεν θέλησες να κρατήσεις επιστρέφουν στα ράφια."
+            "value": "Τα αντίγραφα που δεν κράτησες γυρίζουν στη θέση τους και επιστρέφουν στα ράφια."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las copias que no quieres conservar vuelven a los estantes."
+            "value": "Las copias que no conservaste vuelven a su sitio y a los estantes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les exemplaires que vous n’avez pas gardés reviennent sur les rayons."
+            "value": "Les exemplaires que vous n’avez pas gardés retournent à leur place et reviennent sur les rayons."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le copie che non vuoi tenere tornano sugli scaffali."
+            "value": "Le copie che non hai tenuto tornano al loro posto e sugli scaffali."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De exemplaren die je niet wilt houden, staan weer in de kasten."
+            "value": "De exemplaren die je niet hield, gaan terug naar hun plaats en staan weer in de kasten."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "As cópias que não quis manter voltam às estantes."
+            "value": "As cópias que não manteve voltam ao seu lugar e às estantes."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Копії, які ви не залишили, знову стають на полиці."
+            "value": "Копії, які ви не залишили, повертаються на свої місця й знову стають на полиці."
+          }
+        }
+      }
+    },
+    "The folder “_Duplicates”, with the copies you did not keep": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ordner „_Duplicates“ mit den Exemplaren, die du nicht behalten hast"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο φάκελος «_Duplicates», με τα αντίγραφα που δεν κράτησες"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta «_Duplicates», con las copias que no conservaste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier « _Duplicates », avec les exemplaires que vous n’avez pas gardés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella «_Duplicates», con le copie che non hai tenuto"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De map ‘_Duplicates’, met de exemplaren die je niet hield"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta «_Duplicates», com as cópias que não manteve"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тека «_Duplicates» із копіями, які ви не залишили"
           }
         }
       }
@@ -18309,106 +18413,54 @@
         }
       }
     },
-    "The others only leave the shelves. Their files stay where they are.": {
+    "The others go to the folder “_Duplicates” of your library. Delete them there, or move them elsewhere.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die anderen verschwinden nur aus den Regalen. Ihre Dateien bleiben, wo sie sind."
+            "value": "Die anderen kommen in den Ordner „_Duplicates“ deiner Bibliothek. Lösche sie dort oder lege sie woanders ab."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα άλλα απλώς φεύγουν από τα ράφια. Τα αρχεία τους μένουν εκεί που είναι."
+            "value": "Τα άλλα πηγαίνουν στον φάκελο «_Duplicates» της βιβλιοθήκης σου. Εκεί τα διαγράφεις ή τα μεταφέρεις αλλού."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los demás solo salen de los estantes. Sus archivos siguen donde están."
+            "value": "Los demás van a la carpeta «_Duplicates» de tu biblioteca. Bórralos allí o llévalos a otro sitio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les autres quittent seulement les rayons. Leurs fichiers restent à leur place."
+            "value": "Les autres vont dans le dossier « _Duplicates » de votre bibliothèque. Supprimez-les là, ou déplacez-les ailleurs."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli altri escono solo dagli scaffali. I loro file restano dove sono."
+            "value": "Gli altri vanno nella cartella «_Duplicates» della tua biblioteca. Eliminali lì, o spostali altrove."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De andere verdwijnen alleen uit de kasten. Hun bestanden blijven waar ze zijn."
+            "value": "De andere gaan naar de map ‘_Duplicates’ van je bibliotheek. Verwijder ze daar, of zet ze ergens anders."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os outros saem apenas das estantes. Os ficheiros ficam onde estão."
+            "value": "Os outros vão para a pasta «_Duplicates» da sua biblioteca. Apague-os aí, ou mova-os para outro lugar."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Решта лише зникає з полиць. Їхні файли лишаються на місці."
-          }
-        }
-      }
-    },
-    "Keep All": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle behalten"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Κράτα όλα"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conservar todas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout garder"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tieni tutte"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles houden"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manter todas"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Залишити всі"
+            "value": "Решта переходить до теки «_Duplicates» вашої бібліотеки. Там їх можна видалити або перенести деінде."
           }
         }
       }
@@ -18621,54 +18673,54 @@
         }
       }
     },
-    "Keep this copy; the others leave the shelves": {
+    "Keep this copy; the others go to the folder “_Duplicates”": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Exemplar behalten; die anderen verschwinden aus den Regalen"
+            "value": "Dieses Exemplar behalten; die anderen kommen in den Ordner „_Duplicates“"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Κράτα αυτό το αντίγραφο· τα άλλα φεύγουν από τα ράφια"
+            "value": "Κράτα αυτό το αντίγραφο· τα άλλα πηγαίνουν στον φάκελο «_Duplicates»"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conservar esta copia; las demás salen de los estantes"
+            "value": "Conservar esta copia; las demás van a la carpeta «_Duplicates»"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Garder cet exemplaire ; les autres quittent les rayons"
+            "value": "Garder cet exemplaire ; les autres vont dans le dossier « _Duplicates »"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tieni questa copia; le altre escono dagli scaffali"
+            "value": "Tieni questa copia; le altre vanno nella cartella «_Duplicates»"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze kopie houden; de andere verdwijnen uit de kasten"
+            "value": "Deze kopie houden; de andere gaan naar de map ‘_Duplicates’"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manter esta cópia; as outras saem das estantes"
+            "value": "Manter esta cópia; as outras vão para a pasta «_Duplicates»"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Залишити цю копію; решта зникає з полиць"
+            "value": "Залишити цю копію; решта переходить до теки «_Duplicates»"
           }
         }
       }
@@ -18721,6 +18773,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати у Finder"
+          }
+        }
+      }
+    },
+    "Show the Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner zeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα του φακέλου"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar la carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra la cartella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon de map"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar a pasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати теку"
           }
         }
       }

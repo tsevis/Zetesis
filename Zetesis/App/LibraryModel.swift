@@ -52,7 +52,11 @@ final class LibraryModel {
     /// Copies the person chose not to keep, as their keys: they leave the shelves and the search.
     private(set) var setAside: Set<String> = []
     /// The books of `setAside`, kept so that they can be brought back.
-    private var asideBooks: [Book] = []
+    private(set) var asideBooks: [Book] = []
+    /// The copies whose files Zetesis moved to `_Duplicates`, with what it moved: it brings back these and no other.
+    var movedAside: [AsideFolder.Copy] = []
+    /// How many of the copies last set aside could not go to `_Duplicates`: those only left the shelves.
+    var copiesNotMoved = 0
     let copyDesk = CopyDesk()
     /// Which books carry notes.
     let noteDesk = NoteDesk()
@@ -148,6 +152,8 @@ final class LibraryModel {
             galaxy.clear()
             noteDesk.open(folder)
             setAside = []
+            movedAside = []
+            copiesNotMoved = 0
             undoManager?.removeAllActions(withTarget: self)
             install([])
         }
@@ -157,6 +163,7 @@ final class LibraryModel {
         dismissedGroups = DismissedGroups.load(for: folder)
         sentBack = SentBack.load(for: folder)
         setAside = SetAside.load(for: folder)
+        movedAside = MovedAside.load(for: folder)
         listTopics()
         Task { await reopen(force: true) }
         updater.start(library: folder)

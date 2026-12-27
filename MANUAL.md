@@ -329,9 +329,18 @@ group, or click it, and a balloon compares the copies: whether each file is type
 scan is, its pages, its size and its year. A green ribbon marks the copy Zetesis would keep, and the balloon says
 why: pages set from text before a scan, then the sharper scan, a scan in colour, the more complete copy and the
 more recent file. **Keep** on a copy sets the others aside: they leave the shelves and the search, and their files
-stay where they are. ⌘Z, or **Bring Them Back** under the rack, returns them. **Keep All** says that they are not
-copies of one book, or that you want them all. The files are read when a group comes into view, so the ribbons
-appear a moment after the books, and not at all while the library's disk is away.
+go to the folder `_Duplicates` at the top of your library, under the path they had. A copy takes the folder with its
+Markdown version along. **Show the Folder** under the rack opens `_Duplicates`: delete
+the copies there, or move them elsewhere. Zetesis does not read that folder, and deletes no file in it. ⌘Z, or
+**Bring Them Back** under the rack, returns the copies that are still there to where they were; one whose place has
+been taken since stays in the folder. Zetesis brings back only what it moved there itself: anything else you keep in
+a folder of that name is left alone. A copy that cannot go whole only leaves the shelves, and the rack says so:
+its file could not be moved, or the folder of its Markdown is not the copy's own. In a library of several folders each folder has its own `_Duplicates`.
+
+**Not Duplicates** says that they are not copies of one book, or that you want them all: the group leaves the rack
+and the books stand apart again. **Show Again** in [My Library](#11-my-library) brings such groups back. The files
+are read when a group comes into view, so the ribbons appear a moment after the books, and not at all while the
+library's disk is away.
 
 ![The rack of duplicates: copies between bookends, a green ribbon on the one to keep, and a balloon comparing three scans of one book](documents/screenshots/duplicates.jpg)
 

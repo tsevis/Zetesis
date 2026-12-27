@@ -23,6 +23,8 @@ from pathlib import Path
 LEGACY_DATA_DIRNAME = "_SEARCH"
 LEGACY_TOPICS_DIRNAME = "_ΘΕΜΑΤΑ"
 TOPICS_DIRNAME = "_Topics"
+# Where the app puts the copies of a book that were not kept (Model/AsideFolder.swift); never read.
+DUPLICATES_DIRNAME = "_Duplicates"
 APP_SUPPORT = Path.home() / "Library" / "Application Support" / "Zetesis"
 LOG = Path.home() / "Library" / "Logs" / "Zetesis.log"
 
@@ -74,7 +76,7 @@ BOOK_VECTORS = APP_SUPPORT / f"{LIBRARY_ID}.vectors.db"
 UNSORTED = ""
 # What earlier versions called unsorted books; still read as unsorted.
 LEGACY_UNSORTED = "Άλλα"
-SKIP_DIRS = {LEGACY_DATA_DIRNAME, LEGACY_TOPICS_DIRNAME, TOPICS_DIRNAME}
+SKIP_DIRS = {LEGACY_DATA_DIRNAME, LEGACY_TOPICS_DIRNAME, TOPICS_DIRNAME, DUPLICATES_DIRNAME}
 
 
 def current_db() -> Path | None:

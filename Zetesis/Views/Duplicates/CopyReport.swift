@@ -29,10 +29,10 @@ struct CopyReport: View {
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .frame(width: Double(min(books.count, Self.shownAtOnce)) * (CopyColumn.width + 8) - 8)
             HStack(alignment: .firstTextBaseline) {
-                Text("The others only leave the shelves. Their files stay where they are.")
+                Text("The others go to the folder “_Duplicates” of your library. Delete them there, or move them elsewhere.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Button("Keep All") {
+                Button("Not Duplicates") {
                     model.hideFinding(LibraryReport.key(of: group, books: model.booksByID))
                     done()
                 }
@@ -96,7 +96,7 @@ private struct CopyColumn: View {
             TopicChip(book: book).font(.caption2).lineLimit(1)
             HStack(spacing: 6) {
                 Button("Keep", action: keep).buttonStyle(KeepButtonStyle(isSuggested: isSuggested))
-                    .help("Keep this copy; the others leave the shelves")
+                    .help("Keep this copy; the others go to the folder “_Duplicates”")
                 Spacer(minLength: 0)
                 Button("Read", systemImage: "book") {
                     openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))

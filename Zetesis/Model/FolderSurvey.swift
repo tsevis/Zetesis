@@ -18,7 +18,7 @@ struct FolderSurvey: Sendable, Equatable {
     /// What Biblioteca reads and Zetesis does not (biblioteca, BookFormat).
     static let forBiblioteca: Set = ["mobi", "prc", "azw", "fb2", "cbz", "xps", "oxps"]
     static let unknown: Set = ["azw3", "kfx", "lit"]
-    private static let skipped: Set = ["_SEARCH", "_ΘΕΜΑΤΑ", "_Topics"]
+    private static let skipped: Set = ["_SEARCH", "_ΘΕΜΑΤΑ", "_Topics", AsideFolder.name]
 
     static func + (a: FolderSurvey, b: FolderSurvey) -> FolderSurvey {
         FolderSurvey(ready: a.ready.merging(b.ready, uniquingKeysWith: +), convertible: a.convertible + b.convertible,
