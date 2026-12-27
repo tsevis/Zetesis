@@ -186,6 +186,86 @@ import Testing
         #expect(desk.notes.saving == .clean)
     }
 
+    @Test("A mark that two windows take off does not take the other one in its place with it")
+    func twinTakenOffTwice() async throws {
+        try put(Mark(words: "to stay"), Mark(words: "to go"))
+        for desk in [Desk(file), Desk(file)] {
+            desk.notes.show(try #require(desk.notes.lines.first { $0.text == "to go" }?.note))
+            desk.notes.remove()
+            await desk.notes.save()
+        }
+        #expect(try onDisk() == ["to stay"])
+    }
+
+    @Test("Words on a mark that another window took off are not put on the other one in its place")
+    func twinGone() async throws {
+        try put(Mark(words: "A"), Mark(words: "B"))
+        let first = Desk(file), second = Desk(file)
+        first.notes.show(try #require(first.notes.lines.first { $0.text == "A" }?.note))
+        first.notes.remove()
+        await first.notes.save()
+        second.notes.show(try #require(second.notes.lines.first { $0.text == "A" }?.note))
+        second.notes.write("more on A")
+        second.notes.close()
+        await second.notes.save()
+        #expect(try onDisk() == ["B", "more on A"])
+    }
+
+    @Test("Two marks that are alike in everything are still two, each written on in its own window")
+    func alikeInTwoWindows() async throws {
+        try put(Mark(), Mark())
+        let desks = [Desk(file), Desk(file)]
+        for (number, desk) in desks.enumerated() {
+            desk.notes.show(desk.notes.lines[number].note)
+            desk.notes.write("words \(number)")
+            desk.notes.close()
+            await desk.notes.save()
+        }
+        #expect(try onDisk() == ["words 0", "words 1"])
+    }
+
+    @Test("Of two marks alike in everything one is taken off, and what is written on the other stays", arguments: 1...8)
+    func alikeInOneWindow(_: Int) async throws {
+        try put(Mark(), Mark())
+        let desk = Desk(file)
+        let (one, other) = (desk.notes.lines[0].note, desk.notes.lines[1].note)
+        desk.notes.show(one)
+        desk.notes.remove()
+        desk.notes.show(other)
+        desk.notes.write("stays")
+        desk.notes.close()
+        await desk.notes.save()
+        #expect(try onDisk() == ["stays"])
+    }
+
+    @Test("A new note whose words are taken out again before it is saved is gone")
+    func newAndEmptied() throws {
+        let desk = Desk(file)
+        desk.notes.isPlacing = true
+        desk.notes.click(CGPoint(x: 250, y: 350))
+        desk.notes.write("a")
+        desk.notes.close()
+        desk.notes.show(try #require(desk.notes.lines.first?.note))
+        desk.notes.write("")
+        desk.notes.close()
+        #expect(desk.notes.lines.isEmpty)
+    }
+
+    @Test("Looking at an empty note does not take it off, nor what another window wrote on it")
+    func emptyNoteLookedAt() async throws {
+        try put(Mark(type: .text))
+        let first = Desk(file), second = Desk(file)
+        first.notes.show(try #require(first.notes.lines.first?.note))
+        first.notes.write("written since")
+        first.notes.close()
+        await first.notes.save()
+        second.notes.show(try #require(second.notes.lines.first?.note))
+        second.notes.tint(.green)
+        second.notes.close()
+        await second.notes.save()
+        #expect(try onDisk() == ["written since"])
+    }
+
     @Test("Two windows on one book keep each other's notes")
     func twoWindows() async throws {
         let first = Desk(file), second = Desk(file)

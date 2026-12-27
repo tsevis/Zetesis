@@ -107,6 +107,7 @@ final class NoteBook {
         canWrite = view.document.map { NoteSaver.canWrite($0, at: file) } ?? false
         (pick, open, isPlacing, fresh) = (nil, nil, false, nil)
         if journal.isEmpty {
+            journal = NoteJournal()
             pages = document?.pageCount ?? 0
             saving = .clean
             list()
@@ -207,7 +208,7 @@ final class NoteBook {
         note.setValue(UUID().uuidString, forAnnotationKey: .name)
         sign(note)
         page.addAnnotation(note)
-        journal.touch(note)
+        journal.add(note)
     }
 
     // MARK: - A note's card
@@ -243,18 +244,18 @@ final class NoteBook {
         changed()
     }
 
-    /// Puts the card away. A stuck note that was left empty is nothing, and comes off the page.
+    /// Puts the card away. A stuck note whose words were all taken out is nothing, and comes off the page. One
+    /// that was empty before stays: the file may have words on it that this window has not seen.
     func close() {
         guard let note = open?.note else { return }
         open = nil
-        if note.type == "Text", (note.contents ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, canWrite {
+        let isEmpty = (note.contents ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if canWrite, isEmpty, note === fresh {
             // One that was never written on leaves the file as it was.
-            if note === fresh {
-                journal.forget(note)
-            } else {
-                journal.takeOff(note)
-                saving = .changed
-            }
+            journal.forget(note)
+            note.page?.removeAnnotation(note)
+        } else if canWrite, note.type == "Text", journal.wasEmptied(note) {
+            journal.takeOff(note)
             note.page?.removeAnnotation(note)
         }
         fresh = nil
