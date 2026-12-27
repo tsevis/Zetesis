@@ -55,8 +55,9 @@ def in_library(path: Path) -> bool:
 
 def gone(rel: str | Path) -> bool:
     """The path cannot be reached now, though the library listed it: its disk went away, its folder was
-    closed to us, or it was deleted since. What was read from it before still holds."""
-    return not os.path.lexists(place(rel))
+    closed to us, or it was deleted since. So with a link when what it leads to cannot be reached. What was
+    read from it before still holds."""
+    return not os.path.exists(place(rel))
 
 
 def away(rel: str | Path) -> bool:

@@ -61,8 +61,10 @@ IGNORED = SKIP_DIRS | {".DS_Store"}
 log = logging.getLogger("library-update")
 
 
-def past(st: os.stat_result, now: float) -> list[float]:
-    """The times of st that have come; 0 when none has."""
+def past(st: os.stat_result) -> list[float]:
+    """The times of st that have come; 0 when none has. The clock is read after the file was: one written
+    since the search of the library began has changed too."""
+    now = time.time()
     return [0.0, *(t for t in (st.st_mtime, st.st_ctime) if t <= now)]
 
 
@@ -71,8 +73,7 @@ def last_change() -> float:
     changed within RECENT_S (a file being copied into an existing folder changes only itself).
 
     A time still to come (a camera's clock, an old archive) says nothing about when the change was made."""
-    now = time.time()
-    newest, stack, recent = 0.0, [str(ROOT), *map(str, places.FOLDERS.values())], now - RECENT_S
+    newest, stack, recent = 0.0, [str(ROOT), *map(str, places.FOLDERS.values())], time.time() - RECENT_S
     while stack:
         path = stack.pop()
         try:
@@ -81,7 +82,7 @@ def last_change() -> float:
                 entries = list(it)
         except OSError:
             continue
-        newest = max(newest, *past(st, now))
+        newest = max(newest, *past(st))
         look_at_files = max(st.st_mtime, st.st_ctime) >= recent
         for e in entries:
             if e.name in IGNORED or e.name.startswith(".") or e.name.endswith("_jp2"):
@@ -93,7 +94,7 @@ def last_change() -> float:
                     fst = e.stat(follow_symlinks=False)
                 except OSError:
                     continue
-                newest = max(newest, *past(fst, now))
+                newest = max(newest, *past(fst))
     return newest
 
 

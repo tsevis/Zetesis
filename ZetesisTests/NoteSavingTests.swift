@@ -1,3 +1,4 @@
+import AppKit
 import CoreText
 import Foundation
 import PDFKit
@@ -39,6 +40,11 @@ import Testing
             notes.attach(view, file: file)
         }
 
+        @MainActor func saved(_ work: (Desk) throws -> Void) async throws {
+            try work(self)
+            await notes.save()
+        }
+
         /// Marks the words of a page and writes on the mark.
         @MainActor func mark(page: Int, saying text: String) throws {
             let page = try #require(view.document?.page(at: page - 1))
@@ -53,6 +59,125 @@ import Testing
         let document = try #require(PDFDocument(url: file))
         return (0..<document.pageCount).flatMap { document.page(at: $0)?.annotations ?? [] }
             .filter { NoteKind.isNote($0.type ?? "") }.map { $0.contents ?? "" }.sorted()
+    }
+
+    /// A mark as other programs and earlier versions leave it: without a name of its own.
+    private struct Mark {
+        var type = PDFAnnotationSubtype.highlight
+        var colour = NoteColour.yellow
+        var words: String?
+    }
+
+    /// Puts marks into the file, all in the same place.
+    private func put(_ marks: Mark...) throws {
+        let document = try #require(PDFDocument(url: file)), page = try #require(document.page(at: 0))
+        for mark in marks {
+            let note = PDFAnnotation(bounds: CGRect(x: 40, y: 595, width: 120, height: 20), forType: mark.type, withProperties: nil)
+            note.color = mark.colour.ink
+            note.contents = mark.words
+            if mark.type == .ink {
+                let line = NSBezierPath()
+                line.move(to: CGPoint(x: 2, y: 2))
+                line.line(to: CGPoint(x: 100, y: 15))
+                note.add(line)
+            }
+            page.addAnnotation(note)
+        }
+        let made = folder.appending(path: "made.pdf")
+        #expect(document.write(to: made))
+        _ = try FileManager.default.replaceItemAt(file, withItemAt: made)
+    }
+
+    private func marks() throws -> [PDFAnnotation] {
+        try #require(PDFDocument(url: file)?.page(at: 0)).annotations.filter { NoteKind.isNote($0.type ?? "") }
+    }
+
+    private func isGreen(_ note: PDFAnnotation) -> Bool {
+        let colour = note.color.usingColorSpace(.sRGB)
+        return (colour?.greenComponent ?? 0) > (colour?.redComponent ?? 1)
+    }
+
+    @Test("A new colour in one window leaves the words another one wrote on the note")
+    func colourOnly() async throws {
+        try await Desk(file).saved { try $0.mark(page: 1, saying: "old words") }
+        let first = Desk(file), second = Desk(file)
+        first.notes.show(try #require(first.notes.lines.first?.note))
+        first.notes.write("a long new comment")
+        first.notes.close()
+        await first.notes.save()
+        second.notes.show(try #require(second.notes.lines.first?.note))
+        second.notes.tint(.green)
+        second.notes.close()
+        await second.notes.save()
+        #expect(try onDisk() == ["a long new comment"])
+        #expect(try marks().map(isGreen) == [true])
+    }
+
+    @Test("Of two marks in one place, the one taken off is the one that goes")
+    func twinTakenOff() async throws {
+        try put(Mark(), Mark(colour: .green))
+        let desk = Desk(file)
+        desk.notes.show(try #require(desk.notes.lines.map(\.note).first(where: isGreen)))
+        desk.notes.remove()
+        await desk.notes.save()
+        #expect(try marks().map(isGreen) == [false])
+    }
+
+    @Test("Of two marks in one place, the one written on while the file is being saved keeps to itself")
+    func twinWrittenOn() async throws {
+        try put(Mark(words: "twin A"), Mark(words: "twin B"))
+        let desk = Desk(file)
+        let note = try #require(desk.notes.lines.first { $0.text == "twin B" }?.note)
+        desk.notes.show(note)
+        desk.notes.write("B1")
+        desk.notes.close()
+        let saving = Task { await desk.notes.save() }
+        while desk.notes.saving != .saving { await Task.yield() }
+        desk.notes.show(note)
+        desk.notes.write("twin B")  // back to what the file had before
+        desk.notes.close()
+        await saving.value
+        await desk.notes.save()
+        #expect(try onDisk() == ["twin A", "twin B"])
+    }
+
+    @Test("Quitting while a mark is being taken off does not take off the other one in its place")
+    func quitWhileTakingOff() async throws {
+        try put(Mark(words: "to stay"), Mark(words: "to go"))
+        let desk = Desk(file)
+        desk.notes.show(try #require(desk.notes.lines.first { $0.text == "to go" }?.note))
+        desk.notes.remove()
+        let saving = Task { await desk.notes.save() }
+        while desk.notes.saving != .saving { await Task.yield() }
+        NotificationCenter.default.post(name: NSApplication.willTerminateNotification, object: nil)
+        await saving.value
+        #expect(try onDisk() == ["to stay"])
+    }
+
+    @Test("Words on a drawing that another window took off are kept, without an empty drawing")
+    func drawingGone() async throws {
+        try put(Mark(type: .ink, words: "drawn"))
+        let first = Desk(file), second = Desk(file)
+        first.notes.show(try #require(first.notes.lines.first?.note))
+        first.notes.remove()
+        await first.notes.save()
+        second.notes.show(try #require(second.notes.lines.first?.note))
+        second.notes.write("about the drawing")
+        second.notes.close()
+        await second.notes.save()
+        #expect(try marks().map { [$0.type, $0.contents] } == [["Text", "about the drawing"]])
+    }
+
+    @Test("A note that was stuck, and left empty, leaves nothing to save")
+    func leftEmpty() throws {
+        let desk = Desk(file)
+        desk.notes.isPlacing = true
+        desk.notes.click(CGPoint(x: 250, y: 350))
+        desk.notes.write("a")
+        desk.notes.write("")
+        desk.notes.close()
+        #expect(desk.notes.lines.isEmpty)
+        #expect(desk.notes.saving == .clean)
     }
 
     @Test("Two windows on one book keep each other's notes")

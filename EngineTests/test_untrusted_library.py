@@ -184,26 +184,28 @@ def test_a_link_in_the_place_of_the_topic_folders_is_left_alone():
 
 def test_an_epub_that_understates_its_size_is_not_unpacked_whole():
     # The size in a zip's directory is the maker's word: 300 KB that said "1000 bytes" took 600 MB of memory.
-    with tempfile.TemporaryDirectory() as tmp:
-        book = Path(tmp) / "book.epub"
-        with zipfile.ZipFile(book, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr("a.opf", b"a" * 200_000_000)
-            z.writestr("a.xhtml", b"a" * 200_000_000)
-        raw = bytearray(book.read_bytes())
-        at = raw.find(b"PK\x01\x02")
-        while at >= 0:
-            raw[at + 24:at + 28] = (1000).to_bytes(4, "little")
-            at = raw.find(b"PK\x01\x02", at + 4)
-        book.write_bytes(raw)
-        read = ("import sys, resource, extract, metadata\n"
-                "before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n"
-                "for read in (extract.epub_pages, metadata.epub_opf):\n"
-                "    try: read(sys.argv[1])\n"
-                "    except Exception: pass\n"
-                "print((resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before) // 2**20)")
-        used = subprocess.run([sys.executable, "-B", "-c", read, str(book)], cwd=ENGINE, check=True, text=True,
-                              capture_output=True, env={**os.environ, "ZETESIS_LIBRARY": tmp}).stdout
-        assert int(used) < 100, f"{used.strip()} MB"
+    # The readers of bzip2 and LZMA give all of it whatever they are asked for.
+    for packing in (zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2):
+        with tempfile.TemporaryDirectory() as tmp:
+            book = Path(tmp) / "book.epub"
+            with zipfile.ZipFile(book, "w", packing) as z:
+                z.writestr("a.opf", b"a" * 200_000_000)
+                z.writestr("a.xhtml", b"a" * 200_000_000)
+            raw = bytearray(book.read_bytes())
+            at = raw.find(b"PK\x01\x02")
+            while at >= 0:
+                raw[at + 24:at + 28] = (1000).to_bytes(4, "little")
+                at = raw.find(b"PK\x01\x02", at + 4)
+            book.write_bytes(raw)
+            read = ("import sys, resource, extract, metadata\n"
+                    "before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n"
+                    "for read in (extract.epub_pages, metadata.epub_opf):\n"
+                    "    try: read(sys.argv[1])\n"
+                    "    except Exception: pass\n"
+                    "print((resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before) // 2**20)")
+            used = subprocess.run([sys.executable, "-B", "-c", read, str(book)], cwd=ENGINE, check=True, text=True,
+                                  capture_output=True, env={**os.environ, "ZETESIS_LIBRARY": tmp}).stdout
+            assert int(used) < 100, f"{used.strip()} MB, packing {packing}"
 
 
 def test_a_calibre_file_that_leads_out_of_the_library_is_not_read():
@@ -216,6 +218,21 @@ def test_a_calibre_file_that_leads_out_of_the_library_is_not_read():
         places.ROOT, places.FOLDERS = library, {}
         try:
             assert metadata.read([library / "x.txt"]) == {}
+        finally:
+            places.ROOT, places.FOLDERS = was
+
+
+def test_a_picture_named_outside_an_added_folder_is_not_the_books():
+    with tempfile.TemporaryDirectory() as tmp:
+        library, disk = (Path(tmp) / "library").resolve(), (Path(tmp) / "Disk").resolve()
+        library.mkdir()
+        (disk / "Book").mkdir(parents=True)
+        page = disk / "Book" / "Book.md"
+        page.write_text("Words enough.\n![a](in.png)\n![b](../on.png)\n![c](../../out.png)\n")
+        was = places.ROOT, places.FOLDERS
+        places.ROOT, places.FOLDERS = library, {"More": disk}
+        try:
+            assert extract.md_pages(page)[0]["images"] == ["More/Book/in.png", "More/Book/../on.png"]
         finally:
             places.ROOT, places.FOLDERS = was
 

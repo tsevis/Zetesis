@@ -21,6 +21,7 @@ from pathlib import Path
 
 import metadata
 import pdftools
+import places
 import safewrite
 from config import CACHE, DATA, INVENTORY, METADATA
 from places import gone, in_library, place, relative
@@ -131,8 +132,9 @@ def shown_parts(body: str):
 
 
 def leads_inside(rel: Path) -> bool:
-    """False for a path that climbs out of the library, or starts at the top of the disk."""
-    return not rel.is_absolute() and Path(os.path.normpath(rel)).parts[:1] != ("..",)
+    """False for a path that climbs out of its folder of the library, or starts at the top of the disk."""
+    first = Path(os.path.normpath(rel)).parts[:1]
+    return not rel.is_absolute() and first != ("..",) and (rel.parts[0] not in places.FOLDERS or first == rel.parts[:1])
 
 
 def md_pages(path):
@@ -248,10 +250,17 @@ def out_of_reach(book) -> bool:
     return any(gone(rel) for rel in book["files"] + book["md"])
 
 
+def must_wait(book, out) -> bool:
+    """The book is not read now: a part of it is out of reach, and what was read of it before is worth more
+    than the rest. A new book is read from what is there, and again when the rest is back."""
+    missing = [gone(rel) for rel in book["files"] + book["md"]]
+    return all(missing) or (any(missing) and out.exists())
+
+
 def extract_book(book):
     out = cache_path(book)
     srcs = sources(book)
-    if out_of_reach(book) or is_fresh(out, srcs):
+    if must_wait(book, out) or is_fresh(out, srcs):
         return book["id"], "cached", None
     rows, errors, counts = [], [], {}
     transient = False
@@ -269,7 +278,7 @@ def extract_book(book):
         except Exception as e:  # noqa: BLE001 — keep going; record which file failed and why
             transient |= isinstance(e, (OSError, subprocess.TimeoutExpired))
             errors.append(f"{relative(s)}: {type(e).__name__}: {e}")
-    if out_of_reach(book):
+    if must_wait(book, out):
         # The disk went away meanwhile: what came out is no reading of the book, and what was read before,
         # recognised pages with it, stays. The next update that finds the book reads it.
         return book["id"], "cached", errors

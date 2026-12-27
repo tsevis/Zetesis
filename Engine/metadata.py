@@ -66,7 +66,11 @@ def from_opf(xml: bytes) -> dict:
 
 def read_entry(z: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) -> bytes:
     """The entry's bytes, limit of them at most. Read whole, an entry is unpacked to its true size, whatever
-    size the zip's directory gives for it."""
+    size the zip's directory gives for it.
+
+    An EPUB may pack its entries in these two ways only, and older Pythons unpack the others whole."""
+    if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        raise zipfile.BadZipFile(f"{info.filename} is packed in a way no EPUB may use")
     with z.open(info) as entry:
         return entry.read(limit)
 

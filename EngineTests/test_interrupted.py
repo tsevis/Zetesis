@@ -172,6 +172,56 @@ def test_a_date_in_the_future_does_not_hold_up_updates():
         assert update.last_change() <= time.time()
 
 
+def test_a_file_written_while_the_library_is_looked_through_is_a_change():
+    # A large book still being copied would be taken for settled, and read half.
+    with _library({"Art/One.pdf": "x"}, {}) as (root, _):
+        began, scandir = time.time(), os.scandir
+
+        def copying(path: str):
+            time.sleep(0.02)
+            (root / "Art/One.pdf").write_text("more of it")
+            return scandir(path)
+
+        with _set(os, scandir=copying):
+            assert update.last_change() > began + 0.01
+
+
+def test_recognised_text_survives_when_the_disk_a_link_leads_to_goes_away():
+    with _library({}, {"Scan.pdf": "x"}) as (root, extra):
+        (root / "Linked.pdf").symlink_to(extra / "Scan.pdf")
+        book = next(b for b in inventory.scan() if b["key"] == "Linked")
+        out = _recognised(book)
+        _unplug(extra)
+        extract.extract_book(book)
+        assert (out.read_text(), extract.ocr_status(out)) == (RECOGNISED, {"state": "done"})
+
+
+def test_a_new_book_is_read_from_the_part_of_it_that_is_there():
+    words = "Words of a book that are long enough to be a page of it.\n"
+    with _library({"Book/one.md": words, "Book/two.md": words}, {}) as (root, _):
+        book = inventory.scan()[0]
+        (root / book["md"][1]).unlink()
+        extract.CACHE.mkdir(parents=True, exist_ok=True)
+        extract.extract_book(book)
+        assert len(extract.cached(extract.cache_path(book))) == 1
+
+
+def test_a_failure_as_the_disk_goes_away_uses_up_no_attempt():
+    with _library({"One.pdf": "x"}, {}) as (root, _):
+        book = inventory.scan()[0]
+        ocr.write_ocr_status(_recognised(book), {"state": "pending", "share": 0, "files": book["files"]})
+        listed = root.with_name(root.name + ".json")
+        listed.write_text(json.dumps([book]))
+
+        def unplugged(files: list, args: list) -> tuple:
+            _unplug(root)
+            raise OSError("no such file")
+
+        with _set(ocr, INVENTORY=listed, OCR_TOOL=sys.executable, read_book=unplugged, tesseract=lambda: None):
+            ocr.main(lambda: False, lambda: None)
+        assert ocr.ocr_status(extract.cache_path(book))["state"] == "pending"
+
+
 def test_a_page_number_past_any_book_does_not_stop_the_index():
     # One such file made every later update fail. The cache an earlier version left of it is there still.
     line = '<span id="page-99999999999999999999-0"></span> Words of a book that are long enough.\n'

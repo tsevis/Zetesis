@@ -237,6 +237,9 @@ def main(should_stop: Callable[[], bool], on_book: Callable[[], None]) -> int:
                 write_ocr_status(cache_path(book), {"state": "done"})
                 log.info("text recognised: %s (%d pages)", book["key"], len(found))
         except Exception as e:  # noqa: BLE001 — record it and go on with the next book
+            if any(gone(f) for f in files):
+                log.info("text recognition waits, the book is out of reach: %s", book["key"])
+                continue
             write_ocr_status(cache_path(book), failed(previous, files, f"{type(e).__name__}: {e}"))
             log.info("text recognition failed: %s: %s", book["key"], e)
         done += 1

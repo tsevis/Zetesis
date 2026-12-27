@@ -73,7 +73,8 @@ final class NoteBook {
     @ObservationIgnored private var journal = NoteJournal()
     /// The pages of the book the journal is about: a file with another number of them is another book.
     @ObservationIgnored private var pages = 0
-    @ObservationIgnored private var isWriting = false
+    /// The save in progress, and what it writes.
+    @ObservationIgnored private var running: (save: NoteSave, batch: NoteJournal.Batch)?
     @ObservationIgnored private var settling: Task<Void, Never>?
     @ObservationIgnored private var resting: Task<Void, Never>?
     /// A note just stuck on the page, with nothing written on it yet.
@@ -95,6 +96,11 @@ final class NoteBook {
     func attach(_ view: PDFView, file: URL) {
         close()
         if let old = self.file, old != file { finish(old) }
+        let written = running?.batch
+        if let written, end(), let document = view.document, document.pageCount == pages {
+            // The file may have been opened just before these were put in it.
+            written.changes.forEach { $0.apply(to: document) }
+        }
         self.view = view
         self.file = file
         document = view.document
@@ -252,7 +258,13 @@ final class NoteBook {
             note.page?.removeAnnotation(note)
         }
         fresh = nil
-        if saving == .changed { changed() }
+        guard saving == .changed else { return }
+        if journal.isEmpty, running == nil {
+            saving = .clean
+            list()
+        } else {
+            changed()
+        }
     }
 
     /// The view has moved: what was placed over it is no longer where it was.
@@ -288,22 +300,30 @@ final class NoteBook {
     /// Not while a card is open: its words are still being written. What is changed while the file is being
     /// written goes in with the next save.
     func save() async {
-        guard saving == .changed || saving == .failed, !isWriting, open == nil, !journal.isEmpty,
+        guard saving == .changed || saving == .failed, running == nil, open == nil, !journal.isEmpty,
               let file else { return }
-        let (batch, pages) = (journal.batch, pages)
-        (saving, isWriting) = (.saving, true)
-        let result = await Task.detached(priority: .userInitiated) { () -> Result<NoteSaver.Written, NoteSaver.Failure> in
-            do throws(NoteSaver.Failure) { return .success(try NoteSaver.write(batch.changes, pages: pages, to: file)) } catch { return .failure(error) }
-        }.value
-        isWriting = false
-        switch result {
+        let batch = journal.batch
+        let save = NoteSave(batch.changes, pages: pages, to: file)
+        (saving, running) = (.saving, (save, batch))
+        _ = await Task.detached(priority: .userInitiated) { save.result() }.value
+        // Another book may have been put on the table, or the app may be quitting: then it was seen to there.
+        guard running?.save === save, end() else { return }
+        if journal.isEmpty { saving = .clean } else { changed() }
+    }
+
+    /// Waits for the save in progress, and takes note of what it wrote. False when it failed.
+    private func end() -> Bool {
+        guard let (save, batch) = running else { return true }
+        running = nil
+        switch save.result() {
         case .success(let written):
             journal.settle(batch)
             onSaved?(written.notes, written.before)
-            if journal.isEmpty { saving = .clean } else { changed() }
+            return true
         case .failure(let failure):
             Self.log.error("notes not written: \(String(describing: failure), privacy: .public)")
             saving = .failed
+            return false
         }
     }
 
@@ -323,16 +343,11 @@ final class NoteBook {
     private func flush() {
         close()
         resting?.cancel()
+        _ = end()
         guard !journal.isEmpty, let file else { return }
         let batch = journal.batch
-        do throws(NoteSaver.Failure) {
-            let written = try NoteSaver.write(batch.changes, pages: pages, to: file)
-            journal.settle(batch)
-            saving = .clean
-            onSaved?(written.notes, written.before)
-        } catch {
-            Self.log.error("notes not written: \(String(describing: error), privacy: .public)")
-        }
+        running = (NoteSave(batch.changes, pages: pages, to: file), batch)
+        if end() { saving = .clean }
     }
 
     // MARK: - The book's notes

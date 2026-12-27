@@ -55,3 +55,26 @@ enum NoteSaver {
         return Written(notes: NoteCounter.notes(in: file) ?? 0, before: stamp.bytes)
     }
 }
+
+/// One save of a book's notes. It is done once, by whoever asks first for its result; another who asks meanwhile
+/// waits for it. Quitting asks at once for that of a save in progress.
+final class NoteSave: @unchecked Sendable {
+    private let lock = NSLock()
+    private let work: @Sendable () -> Result<NoteSaver.Written, NoteSaver.Failure>
+    private var done: Result<NoteSaver.Written, NoteSaver.Failure>?
+
+    init(_ changes: [NoteChange], pages: Int, to file: URL) {
+        work = {
+            do throws(NoteSaver.Failure) { return .success(try NoteSaver.write(changes, pages: pages, to: file)) } catch { return .failure(error) }
+        }
+    }
+
+    func result() -> Result<NoteSaver.Written, NoteSaver.Failure> {
+        lock.withLock {
+            if let done { return done }
+            let made = work()
+            done = made
+            return made
+        }
+    }
+}
