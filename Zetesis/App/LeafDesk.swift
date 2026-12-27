@@ -5,7 +5,7 @@ import Observation
 /// The book being leafed through where it stands: dragging across it opens it, and its pages turn with the pointer.
 @MainActor @Observable
 final class LeafDesk {
-    static let space = "leaves"
+    nonisolated static let space = "leaves"
     /// A press that moves less than this is a click.
     static let slack = 4.0
 

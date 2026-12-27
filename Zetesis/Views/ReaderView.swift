@@ -37,7 +37,7 @@ struct ReaderView: View {
         _showsHits = State(initialValue: !target.query.isEmpty || target.nearest != nil)
     }
 
-    private var book: Book? { model.booksByID[target.bookID] }
+    private var book: Book? { model.booksByID[target.bookID].flatMap { target.key == nil || target.key == $0.key ? $0 : nil } }
     private var currentHit: PageHit? { hits.first { $0.id == current } }
 
     /// The book's PDF, when the page asked for is one of its pages and the file is there.

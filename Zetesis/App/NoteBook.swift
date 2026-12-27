@@ -290,7 +290,7 @@ final class NoteBook {
     func save() async {
         guard saving == .changed || saving == .failed, !isWriting, open == nil, !journal.isEmpty,
               let file else { return }
-        let batch = journal.batch
+        let (batch, pages) = (journal.batch, pages)
         (saving, isWriting) = (.saving, true)
         let result = await Task.detached(priority: .userInitiated) { () -> Result<NoteSaver.Written, NoteSaver.Failure> in
             do throws(NoteSaver.Failure) { return .success(try NoteSaver.write(batch.changes, pages: pages, to: file)) } catch { return .failure(error) }

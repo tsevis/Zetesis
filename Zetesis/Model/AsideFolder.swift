@@ -119,6 +119,7 @@ struct AsideMover {
 
     /// False when the file is not there, is a link, or something stands in its place.
     private func move(_ move: AsideFolder.Move) -> Bool {
+        guard isInPlace(move.from), isInPlace(move.to) else { return false }
         let (from, to) = (url(move.from), url(move.to))
         let isLink = (try? from.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? true
         guard !isLink, files.fileExists(atPath: from.path), !files.fileExists(atPath: to.path) else { return false }
@@ -139,6 +140,16 @@ struct AsideMover {
             guard let left = try? files.contentsOfDirectory(atPath: folder.path), left.allSatisfy({ $0 == ".DS_Store" }) else { return }
             try? files.removeItem(at: folder.appending(path: ".DS_Store"))
             guard rmdir(folder.path) == 0 else { return }
+        }
+    }
+
+    /// False when a folder on the way to `path` is a link: what is moved there would leave the library.
+    private func isInPlace(_ path: String) -> Bool {
+        let parts = path.split(separator: "/").map(String.init)
+        let first = names.contains(parts.first ?? "") ? 2 : 1
+        return !(first..<max(first, parts.count)).contains { count in
+            let folder = url(parts[..<count].joined(separator: "/")).path(percentEncoded: false)
+            return (try? files.destinationOfSymbolicLink(atPath: folder)) != nil
         }
     }
 

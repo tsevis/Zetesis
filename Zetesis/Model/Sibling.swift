@@ -23,9 +23,9 @@ enum Sibling {
             page = value("page").flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil }
         }
 
-        func find(in books: some Collection<Book>, library: URL) -> Book? {
-            books.first { Sibling.isSame($0, title: nil, author: nil, file: file, library: library) }
-                ?? books.first { Sibling.isSame($0, title: title, author: author, file: nil, library: library) }
+        func find(in books: some Collection<Book>, library: URL, folders: [String: String] = [:]) -> Book? {
+            books.first { Sibling.isSame($0, title: nil, author: nil, file: file, library: library, folders: folders) }
+                ?? books.first { Sibling.isSame($0, title: title, author: author, file: nil, library: library, folders: folders) }
         }
     }
 
@@ -44,8 +44,8 @@ enum Sibling {
     }
 
     /// The same file, or, where the file has moved, the same title and author.
-    private static func isSame(_ book: Book, title: String?, author: String?, file: String?, library: URL) -> Bool {
-        if let file { return (book.files + book.markdown).contains { library.appending(path: $0).path(percentEncoded: false) == file } }
+    private static func isSame(_ book: Book, title: String?, author: String?, file: String?, library: URL, folders: [String: String]) -> Bool {
+        if let file { return (book.files + book.markdown).contains { FolderNames.url($0, in: library, folders: folders).path(percentEncoded: false) == file } }
         guard let title else { return false }
         return book.title == title && book.author == author
     }
@@ -71,10 +71,10 @@ enum Sibling {
         return list.researches
     }
 
-    static func researches(_ all: [Research], quoting book: Book, library: URL) -> [Research] {
+    static func researches(_ all: [Research], quoting book: Book, library: URL, folders: [String: String] = [:]) -> [Research] {
         all.filter { research in
             research.books.contains {
-                isSame(book, title: nil, author: nil, file: $0.file, library: library) || isSame(book, title: $0.title, author: $0.author, file: nil, library: library)
+                isSame(book, title: nil, author: nil, file: $0.file, library: library, folders: folders) || isSame(book, title: $0.title, author: $0.author, file: nil, library: library, folders: folders)
             }
         }
     }

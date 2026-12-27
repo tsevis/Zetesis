@@ -39,4 +39,16 @@ final class MarkdownExportTests: XCTestCase {
         let kept = try await export(URL(filePath: "/Users/someone/Books"))
         XCTAssertTrue(kept.contains("](file:///Users/someone/Books/Book%201.pdf)"), kept)
     }
+
+    /// The index names a book of an added folder by that folder's name, which is no folder on the disk.
+    func testABookOfAnAddedFolderIsLinkedWhereItIs() async throws {
+        let found = Book(id: 1, key: "Papers/One", title: "One", author: "", topic: "", tags: [], autoTopic: false,
+                         files: ["Papers/One.pdf"], markdown: [], folder: nil, images: 0, pages: 1, added: .distantPast)
+        let outcome = SearchOutcome(text: "q", query: "q", titleMatches: [found], hits: [], elapsed: 0, meaningPages: [:])
+        let text = try await MarkdownExport.build(outcome: outcome, hits: [], titleMatches: [found], scope: nil,
+                                                  library: URL(filePath: "/Books"), folders: ["Papers": "/Volumes/More/"]) { _ in [] }
+        XCTAssertTrue(text.contains("](file:///Volumes/More/One.pdf)"), text)
+        let asked = try XCTUnwrap(Sibling.Asked(try XCTUnwrap(URL(string: "zetesis://book?title=Other&author=X&file=/Volumes/More/One.pdf"))))
+        XCTAssertEqual(asked.find(in: [found], library: URL(filePath: "/Books"), folders: ["Papers": "/Volumes/More/"])?.id, 1)
+    }
 }

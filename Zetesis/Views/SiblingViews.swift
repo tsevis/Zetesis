@@ -53,7 +53,8 @@ struct QuotedIn: View {
         .task(id: book.id) {
             guard let library = model.library else { return }
             let book = book
-            researches = await Task.detached { Sibling.researches(Sibling.researches(), quoting: book, library: library) }.value
+            let folders = LibraryFolders.load(for: library)
+            researches = await Task.detached { Sibling.researches(Sibling.researches(), quoting: book, library: library, folders: folders) }.value
         }
     }
 }

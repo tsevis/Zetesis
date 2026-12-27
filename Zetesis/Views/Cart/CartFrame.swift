@@ -47,7 +47,7 @@ struct CartFrame: View, Animatable {
     /// The platform and the wheels.
     static let under = 37.0
     /// From the view's sides to the cart's ends; the handle reaches out past the right one.
-    static let left = 14.0, right = 56.0
+    nonisolated static let left = 14.0, right = 56.0
     /// A cart is not folded shorter than this.
     static let shortest = 132.0
     /// The length of the sections a cart draws out in.

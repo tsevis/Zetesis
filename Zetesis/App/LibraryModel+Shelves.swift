@@ -50,7 +50,7 @@ extension LibraryModel {
 
     func readerTarget(for book: Book, page: Int, rowid: Int64?) -> ReaderTarget {
         let terms = QueryParser.highlightTerms(outcome.text).map(\.text)
-        return ReaderTarget(bookID: book.id, query: outcome.query, terms: terms, page: page, rowid: rowid,
+        return ReaderTarget(bookID: book.id, key: book.key, query: outcome.query, terms: terms, page: page, rowid: rowid,
                             nearest: outcome.meaningPages?[book.id])
     }
 
