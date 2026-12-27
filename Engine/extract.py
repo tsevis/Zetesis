@@ -11,6 +11,7 @@ metadata.json (see metadata.py).
 import hashlib
 import html
 import json
+import os
 import re
 import subprocess
 import zipfile
@@ -22,7 +23,7 @@ import metadata
 import pdftools
 import safewrite
 from config import CACHE, DATA, INVENTORY, METADATA
-from places import away, in_library, place, relative
+from places import gone, in_library, place, relative
 
 PDF_TIMEOUT_S = 600
 WORKERS = 4
@@ -41,7 +42,8 @@ MAX_TEXT_BYTES = 100_000_000
 OCR_MIN_MISSING = 3
 OCR_MISSING_SHARE = 0.1
 
-PAGE_MARK = re.compile(r'_page_(\d+)_|<span id="page-(\d+)-')
+# No book has a page of seven digits, and a number past 63 bits cannot be stored.
+PAGE_MARK = re.compile(r'_page_(\d{1,6})_|<span id="page-(\d{1,6})-')
 # None of these looks past the next sign that could start the same thing again: a file of nothing but
 # such signs is read once, not once for each of them.
 IMG_REF = re.compile(r"!\[[^\[\]]*\]\(([^()]+)\)")
@@ -128,6 +130,11 @@ def shown_parts(body: str):
     yield body[at:]
 
 
+def leads_inside(rel: Path) -> bool:
+    """False for a path that climbs out of the library, or starts at the top of the disk."""
+    return not rel.is_absolute() and Path(os.path.normpath(rel)).parts[:1] != ("..",)
+
+
 def md_pages(path):
     """Split marker output into chunks, inferring the page from image refs and page spans."""
     raw = read_capped(path).decode("utf-8", errors="replace")
@@ -148,7 +155,7 @@ def md_pages(path):
         page = new_page
         buf.append(line)
         size += len(line)
-        imgs.extend(str(folder / ref) for ref in IMG_REF.findall(line) if "://" not in ref)
+        imgs.extend(str(folder / ref) for ref in IMG_REF.findall(line) if "://" not in ref and leads_inside(folder / ref))
     if buf:
         flush()
     return chunks
@@ -158,7 +165,7 @@ def epub_pages(path):
     pages = []
     with zipfile.ZipFile(path) as z:
         for i, chapter in enumerate(chapters(z.infolist())):
-            body = z.read(chapter).decode("utf-8", errors="replace")
+            body = metadata.read_entry(z, chapter, MAX_ENTRY_BYTES).decode("utf-8", errors="replace")
             text = html.unescape(TAG.sub(" ", without_unshown(body)))
             text = re.sub(r"\s+", " ", text).strip()
             if len(text) >= MIN_PAGE_CHARS:
@@ -237,11 +244,14 @@ def ocr_plan(srcs, page_counts: dict) -> dict:
     return {"state": "pending", "files": [relative(s) for s in scanned], "share": round(share, 3)}
 
 
+def out_of_reach(book) -> bool:
+    return any(gone(rel) for rel in book["files"] + book["md"])
+
+
 def extract_book(book):
     out = cache_path(book)
     srcs = sources(book)
-    is_away = any(away(rel) for rel in book["files"] + book["md"])
-    if is_fresh(out, srcs) or (is_away and out.exists()):
+    if out_of_reach(book) or is_fresh(out, srcs):
         return book["id"], "cached", None
     rows, errors, counts = [], [], {}
     transient = False
@@ -259,6 +269,10 @@ def extract_book(book):
         except Exception as e:  # noqa: BLE001 — keep going; record which file failed and why
             transient |= isinstance(e, (OSError, subprocess.TimeoutExpired))
             errors.append(f"{relative(s)}: {type(e).__name__}: {e}")
+    if out_of_reach(book):
+        # The disk went away meanwhile: what came out is no reading of the book, and what was read before,
+        # recognised pages with it, stays. The next update that finds the book reads it.
+        return book["id"], "cached", errors
     # A timeout, a missing tool or a read error may pass: a signature that matches nothing retries the book,
     # MAX_ATTEMPTS times in all. A damaged file fails the same way every time, so it stays cached.
     previous = read_signature(out.with_suffix(".sig"))
@@ -314,9 +328,10 @@ def refresh_metadata(inv, pool) -> None:
         known = {}
     wanted = [b for b in inv if not b["author"] and b["files"]]
     stale = [b for b in wanted if known.get(b["key"], {}).get("files") != b["files"]]
-    found = dict(zip((b["key"] for b in stale),
-                     pool.map(lambda b: dict(metadata.read([f for f in map(place, b["files"]) if in_library(f)]),
-                                             files=b["files"]), stale)))
+    read = list(pool.map(lambda b: dict(metadata.read([f for f in map(place, b["files"]) if in_library(f)]),
+                                        files=b["files"]), stale))
+    # A book whose disk went away has shown no title: it is asked again.
+    found = {b["key"]: meta for b, meta in zip(stale, read) if not out_of_reach(b)}
     keep = {b["key"] for b in wanted}
     current = {k: v for k, v in {**known, **found}.items() if k in keep}
     if current != known:

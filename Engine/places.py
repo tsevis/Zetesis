@@ -19,6 +19,10 @@ def _folders() -> dict:
 FOLDERS = _folders()
 
 
+class LibraryUnreachable(RuntimeError):
+    """The library, or most of it, is not where it was: most likely a disk that is not mounted."""
+
+
 def place(rel: str | Path, root: Path | None = None) -> Path:
     """The file or folder that a path of the inventory names."""
     name, _, rest = str(rel).partition("/")
@@ -44,7 +48,15 @@ def in_library(path: Path) -> bool:
         target = path.resolve()
     except (OSError, RuntimeError):  # a link to itself: RuntimeError before Python 3.13
         return False
+    if target.is_symlink():  # a link to itself, from Python 3.13 on
+        return False
     return any(target.is_relative_to(folder.resolve()) for folder in (ROOT, *FOLDERS.values()))
+
+
+def gone(rel: str | Path) -> bool:
+    """The path cannot be reached now, though the library listed it: its disk went away, its folder was
+    closed to us, or it was deleted since. What was read from it before still holds."""
+    return not os.path.lexists(place(rel))
 
 
 def away(rel: str | Path) -> bool:

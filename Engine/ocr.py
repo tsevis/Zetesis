@@ -31,7 +31,7 @@ from extract import (
     ocr_status,
     write_ocr_status,
 )
-from places import away, in_library, place
+from places import gone, in_library, place
 
 BOOK_TIMEOUT_S = 3 * 3600
 # Long books get more: the helper read a page in 0.4–1.7 s in the tests, so this is far above that.
@@ -169,7 +169,7 @@ def write_rows(book: dict, rows: list) -> None:
 def pending(inventory: list, should_stop: Callable[[], bool]) -> list:
     todo, assessed = [], 0
     for book in inventory:
-        if any(away(f) for f in book["files"]):
+        if any(gone(f) for f in book["files"]):
             continue  # A failure to open it now would count as an attempt.
         out = cache_path(book)
         status = ocr_status(out)
@@ -178,6 +178,8 @@ def pending(inventory: list, should_stop: Callable[[], bool]) -> list:
             if assessed % STOP_CHECK_EVERY == 0 and should_stop():
                 break
             status = assess_safely(book)
+            if any(gone(f) for f in book["files"]):
+                continue  # judged by files that were no longer there
             write_ocr_status(out, status)
         elif retry_due(status) and not status.get("files") and out.exists():
             # Failed before failures kept their files: look at the book again, counting the attempt.
@@ -224,6 +226,9 @@ def main(should_stop: Callable[[], bool], on_book: Callable[[], None]) -> int:
         previous = ocr_status(cache_path(book))
         try:
             found, cut_short = read_book(files, args)
+            if any(gone(f) for f in files):
+                log.info("text recognition waits, the book is out of reach: %s", book["key"])
+                continue
             write_rows(book, merged(cached_rows(book), found))
             if cut_short:
                 write_ocr_status(cache_path(book), failed(previous, files, cut_short))

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ENGINE))
 
 import extract
 import inventory
+import metadata
 import ocr
 import places
 import safewrite
@@ -160,6 +161,75 @@ def test_a_link_to_a_file_outside_the_library_is_not_a_book():
             # A link listed before it led outside (or before links were looked at) is not read either.
             listed = {"files": ["Real.txt", "Alias.txt", "Notes.txt"], "md": []}
             assert [f.name for f in extract.sources(listed)] == ["Real.txt", "Alias.txt"]
+        finally:
+            places.ROOT, places.FOLDERS = was
+
+
+def test_a_link_in_the_place_of_the_topic_folders_is_left_alone():
+    # Followed, it had every link of the folder it leads to deleted, and the library's topics put there.
+    with tempfile.TemporaryDirectory() as tmp:
+        home, library, _ = _places(Path(tmp))
+        elsewhere = Path(tmp) / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "tool").symlink_to("/usr/bin/true")
+        for name in ("_Topics", "_ΘΕΜΑΤΑ"):
+            (library / name).symlink_to(elsewhere)
+            _engine(home, library, "import inventory, json, config, safewrite, make_topic_folders;"
+                                   "safewrite.own_folder(config.DATA);"
+                                   "config.INVENTORY.write_text(json.dumps(inventory.scan()));"
+                                   "make_topic_folders.main()")
+            assert [p.name for p in elsewhere.iterdir()] == ["tool"], name
+            (library / name).unlink()
+
+
+def test_an_epub_that_understates_its_size_is_not_unpacked_whole():
+    # The size in a zip's directory is the maker's word: 300 KB that said "1000 bytes" took 600 MB of memory.
+    with tempfile.TemporaryDirectory() as tmp:
+        book = Path(tmp) / "book.epub"
+        with zipfile.ZipFile(book, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("a.opf", b"a" * 200_000_000)
+            z.writestr("a.xhtml", b"a" * 200_000_000)
+        raw = bytearray(book.read_bytes())
+        at = raw.find(b"PK\x01\x02")
+        while at >= 0:
+            raw[at + 24:at + 28] = (1000).to_bytes(4, "little")
+            at = raw.find(b"PK\x01\x02", at + 4)
+        book.write_bytes(raw)
+        read = ("import sys, resource, extract, metadata\n"
+                "before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n"
+                "for read in (extract.epub_pages, metadata.epub_opf):\n"
+                "    try: read(sys.argv[1])\n"
+                "    except Exception: pass\n"
+                "print((resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before) // 2**20)")
+        used = subprocess.run([sys.executable, "-B", "-c", read, str(book)], cwd=ENGINE, check=True, text=True,
+                              capture_output=True, env={**os.environ, "ZETESIS_LIBRARY": tmp}).stdout
+        assert int(used) < 100, f"{used.strip()} MB"
+
+
+def test_a_calibre_file_that_leads_out_of_the_library_is_not_read():
+    with tempfile.TemporaryDirectory() as tmp:
+        library, private = (Path(tmp) / "library").resolve(), Path(tmp) / "private.opf"
+        library.mkdir()
+        private.write_text('<package xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Private Title</dc:title></package>')
+        (library / "metadata.opf").symlink_to(private)
+        was = places.ROOT, places.FOLDERS
+        places.ROOT, places.FOLDERS = library, {}
+        try:
+            assert metadata.read([library / "x.txt"]) == {}
+        finally:
+            places.ROOT, places.FOLDERS = was
+
+
+def test_a_picture_named_outside_the_library_is_not_the_books():
+    with tempfile.TemporaryDirectory() as tmp:
+        library = (Path(tmp) / "library").resolve()
+        (library / "Book").mkdir(parents=True)
+        page = library / "Book" / "Book.md"
+        page.write_text("Words enough.\n![a](in.png)\n![b](../art/on.png)\n![c](../../out.png)\n![d](/etc/out.png)\n")
+        was = places.ROOT, places.FOLDERS
+        places.ROOT, places.FOLDERS = library, {}
+        try:
+            assert extract.md_pages(page)[0]["images"] == ["Book/in.png", "Book/../art/on.png"]
         finally:
             places.ROOT, places.FOLDERS = was
 

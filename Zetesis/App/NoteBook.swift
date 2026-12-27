@@ -70,6 +70,10 @@ final class NoteBook {
     @ObservationIgnored private weak var view: PDFView?
     @ObservationIgnored private var document: PDFDocument?
     @ObservationIgnored private var file: URL?
+    @ObservationIgnored private var journal = NoteJournal()
+    /// The pages of the book the journal is about: a file with another number of them is another book.
+    @ObservationIgnored private var pages = 0
+    @ObservationIgnored private var isWriting = false
     @ObservationIgnored private var settling: Task<Void, Never>?
     @ObservationIgnored private var resting: Task<Void, Never>?
     /// A note just stuck on the page, with nothing written on it yet.
@@ -80,18 +84,40 @@ final class NoteBook {
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.flush() }
         }
+        // The disk may be back.
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tryAgain() }
+        }
     }
 
-    /// Nothing is changed while the file is being written: the writer reads the same pages.
-    var canEdit: Bool { canWrite && saving != .saving }
-
+    /// The book has been opened, or opened anew after its disk was away: notes that are not in the file yet
+    /// are put on the new pages.
     func attach(_ view: PDFView, file: URL) {
+        close()
+        if let old = self.file, old != file { finish(old) }
         self.view = view
         self.file = file
         document = view.document
         canWrite = view.document.map { NoteSaver.canWrite($0, at: file) } ?? false
-        (pick, open, isPlacing, saving) = (nil, nil, false, .clean)
-        list()
+        (pick, open, isPlacing, fresh) = (nil, nil, false, nil)
+        if journal.isEmpty {
+            pages = document?.pageCount ?? 0
+            saving = .clean
+            list()
+        } else if let document, document.pageCount == pages {
+            journal = journal.moved(to: document)
+            changed()
+        } else {
+            saving = .failed
+            list()
+        }
+    }
+
+    /// Another file comes on the table: the notes of the last one are not its own.
+    private func finish(_ old: URL) {
+        flush()
+        if !journal.isEmpty { Self.log.error("notes left unwritten: \(old.lastPathComponent, privacy: .private)") }
+        journal = NoteJournal()
     }
 
     /// The keys are the pages' again, after something was typed elsewhere in the room.
@@ -105,7 +131,7 @@ final class NoteBook {
     func selectionChanged() {
         settling?.cancel()
         pick = nil
-        guard canEdit, let selection = view?.currentSelection, !(selection.string ?? "").isEmpty else { return }
+        guard canWrite, let selection = view?.currentSelection, !(selection.string ?? "").isEmpty else { return }
         settling = Task {
             try? await Task.sleep(for: Self.settle)
             guard !Task.isCancelled, let view, let selection = view.currentSelection, let page = selection.pages.first else { return }
@@ -115,7 +141,7 @@ final class NoteBook {
 
     /// Marks the chosen words; `writing` opens the mark's card at once, for a note about them.
     func mark(_ colour: NoteColour, as kind: PDFAnnotationSubtype = .highlight, writing: Bool = false) {
-        guard canEdit, let view, let selection = view.currentSelection else { return }
+        guard canWrite, let view, let selection = view.currentSelection else { return }
         let made = selection.pages.compactMap { page -> PDFAnnotation? in
             let lines = selection.selectionsByLine().filter { $0.pages.contains(page) }
                 .map { $0.bounds(for: page) }.filter { !$0.isEmpty }
@@ -124,8 +150,7 @@ final class NoteBook {
             let note = PDFAnnotation(bounds: box, forType: kind, withProperties: nil)
             note.color = colour.ink
             note.quadrilateralPoints = NoteKind.corners(of: lines, in: box).map { NSValue(point: $0) }
-            sign(note)
-            page.addAnnotation(note)
+            add(note, to: page)
             return note
         }
         view.clearSelection()
@@ -146,7 +171,7 @@ final class NoteBook {
     func click(_ point: CGPoint) {
         guard let view, let page = view.page(for: point, nearest: false) else { return }
         let at = view.convert(point, to: page)
-        if isPlacing, canEdit {
+        if isPlacing, canWrite {
             isPlacing = false
             stick(at, on: page)
         } else if let note = note(at: at, on: page), note !== open?.note {
@@ -166,10 +191,17 @@ final class NoteBook {
         let note = PDFAnnotation(bounds: CGRect(x: point.x - half, y: point.y - half, width: Self.noteSide, height: Self.noteSide),
                                  forType: .text, withProperties: nil)
         note.color = NoteColour.yellow.ink
-        sign(note)
-        page.addAnnotation(note)
+        add(note, to: page)
         fresh = note
         show(note)
+    }
+
+    /// Named, so that it is found again in the file whatever else has been done to it.
+    private func add(_ note: PDFAnnotation, to page: PDFPage) {
+        note.setValue(UUID().uuidString, forAnnotationKey: .name)
+        sign(note)
+        page.addAnnotation(note)
+        journal.touch(note)
     }
 
     // MARK: - A note's card
@@ -181,14 +213,16 @@ final class NoteBook {
     }
 
     func write(_ text: String) {
-        guard canEdit, let note = open?.note, note.contents ?? "" != text else { return }
+        guard canWrite, let note = open?.note, note.contents ?? "" != text else { return }
+        journal.touch(note)
         note.contents = text
         sign(note)
         saving = .changed
     }
 
     func tint(_ colour: NoteColour) {
-        guard canEdit, let note = open?.note else { return }
+        guard canWrite, let note = open?.note else { return }
+        journal.touch(note)
         note.color = colour.ink
         sign(note)
         redraw(note)
@@ -196,8 +230,9 @@ final class NoteBook {
     }
 
     func remove() {
-        guard canEdit, let note = open?.note else { return }
+        guard canWrite, let note = open?.note else { return }
         open = nil
+        journal.takeOff(note)
         note.page?.removeAnnotation(note)
         changed()
     }
@@ -206,10 +241,15 @@ final class NoteBook {
     func close() {
         guard let note = open?.note else { return }
         open = nil
-        if note.type == "Text", (note.contents ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, canEdit {
-            note.page?.removeAnnotation(note)
+        if note.type == "Text", (note.contents ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, canWrite {
             // One that was never written on leaves the file as it was.
-            if note !== fresh { saving = .changed }
+            if note === fresh {
+                journal.forget(note)
+            } else {
+                journal.takeOff(note)
+                saving = .changed
+            }
+            note.page?.removeAnnotation(note)
         }
         fresh = nil
         if saving == .changed { changed() }
@@ -245,48 +285,54 @@ final class NoteBook {
         }
     }
 
-    /// Not while a card is open: its words are still being written.
+    /// Not while a card is open: its words are still being written. What is changed while the file is being
+    /// written goes in with the next save.
     func save() async {
-        guard saving == .changed, open == nil, let document, let file else { return }
-        saving = .saving
-        let before = NoteCounter.Stamp(of: file)?.bytes ?? 0
-        let writer = Writer(document: document)
-        let failure = await Task.detached(priority: .userInitiated) { () -> NoteSaver.Failure? in
-            do throws(NoteSaver.Failure) { try NoteSaver.write(writer.document, to: file) } catch { return error }
-            return nil
+        guard saving == .changed || saving == .failed, !isWriting, open == nil, !journal.isEmpty,
+              let file else { return }
+        let batch = journal.batch
+        (saving, isWriting) = (.saving, true)
+        let result = await Task.detached(priority: .userInitiated) { () -> Result<NoteSaver.Written, NoteSaver.Failure> in
+            do throws(NoteSaver.Failure) { return .success(try NoteSaver.write(batch.changes, pages: pages, to: file)) } catch { return .failure(error) }
         }.value
-        if let failure {
+        isWriting = false
+        switch result {
+        case .success(let written):
+            journal.settle(batch)
+            onSaved?(written.notes, written.before)
+            if journal.isEmpty { saving = .clean } else { changed() }
+        case .failure(let failure):
             Self.log.error("notes not written: \(String(describing: failure), privacy: .public)")
             saving = .failed
-        } else {
-            saving = .clean
-            onSaved?(lines.count, before)
         }
+    }
+
+    private func tryAgain() {
+        guard saving == .failed else { return }
+        Task { await save() }
     }
 
     /// The window is closing: what is still unwritten is written.
     func leave() {
-        resting?.cancel()
         close()
+        resting?.cancel()
         Task { await save() }
     }
 
+    /// At once, after a save in progress has ended.
     private func flush() {
         close()
-        guard saving == .changed, let document, let file else { return }
-        let before = NoteCounter.Stamp(of: file)?.bytes ?? 0
+        resting?.cancel()
+        guard !journal.isEmpty, let file else { return }
+        let batch = journal.batch
         do throws(NoteSaver.Failure) {
-            try NoteSaver.write(document, to: file)
+            let written = try NoteSaver.write(batch.changes, pages: pages, to: file)
+            journal.settle(batch)
             saving = .clean
-            onSaved?(lines.count, before)
+            onSaved?(written.notes, written.before)
         } catch {
-            Self.log.error("notes not written at quit: \(String(describing: error), privacy: .public)")
+            Self.log.error("notes not written: \(String(describing: error), privacy: .public)")
         }
-    }
-
-    /// The document is read by the writer while nothing changes it (see `canEdit`).
-    private struct Writer: @unchecked Sendable {
-        let document: PDFDocument
     }
 
     // MARK: - The book's notes

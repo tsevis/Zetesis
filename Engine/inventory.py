@@ -1,6 +1,7 @@
 """Build inventory.json: one entry per book, linking its files (PDF, EPUB, DjVu, Word, text…) and
 its md/json/image folder."""
 import json
+import logging
 import os
 import re
 import sys
@@ -12,6 +13,8 @@ import places
 import safewrite
 from config import DATA, INVENTORY, ROOT, SKIP_DIRS
 from textfold import fold
+
+log = logging.getLogger("library-update")
 
 DIR_CACHE = DATA / "dirs.json"
 BOOK_EXT = {".pdf", ".epub", ".djvu", ".txt", ".docx", ".doc", ".rtf", ".odt"}
@@ -129,21 +132,27 @@ def walk(cache: dict) -> dict:
     entry inside it is added, removed or renamed); otherwise the cached listing is reused. At tens
     of thousands of books this turns a scan of every file name into a stat of every folder.
     """
-    found, stack = {}, [*places.FOLDERS, ""]
+    found, stack, closed = {}, [*places.FOLDERS, ""], set()
     while stack:
         rel = stack.pop()
         path = str(places.place(rel, ROOT)) if rel else str(ROOT)
+        entry = cache.get(rel)
         try:
             mtime = os.stat(path).st_mtime_ns
-        except OSError:
-            # A folder whose disk is away keeps the books it had: they are not gone.
-            if places.away(rel) and rel in cache:
-                found[rel] = cache[rel]
-                stack.extend(os.path.join(rel, d) for d in cache[rel]["d"])
-            continue
-        entry = cache.get(rel)
-        if entry is None or entry["m"] != mtime:
-            entry = dict(list_dir(path), m=mtime)
+            if entry is None or entry["m"] != mtime:
+                entry = dict(list_dir(path), m=mtime)
+        except OSError as e:
+            if not rel or not ROOT.is_dir():
+                raise places.LibraryUnreachable(f"the library cannot be read: {e}") from e
+            away = places.away(rel)
+            deleted = isinstance(e, FileNotFoundError | NotADirectoryError) and not away
+            if not deleted and not away:
+                if os.path.dirname(rel) not in closed:  # said once, not for every folder inside it
+                    log.info("a folder cannot be read, its books stay as they were: %s: %s", rel, e.strerror)
+                closed.add(rel)
+            # A folder that is there but cannot be read, or whose disk is away, keeps the books it had.
+            if deleted or entry is None:
+                continue
         found[rel] = entry
         # Reverse-sorted onto the stack, so folders are visited in sorted pre-order like os.walk.
         stack.extend(os.path.join(rel, d) if rel else d for d in sorted(entry["d"], reverse=True)

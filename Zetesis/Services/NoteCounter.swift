@@ -4,11 +4,13 @@ import Foundation
 /// Counts the notes a PDF carries, whoever made them, without drawing a page.
 enum NoteCounter {
     /// A file as it stood when it was looked at.
-    struct Stamp: Sendable {
+    struct Stamp: Sendable, Equatable {
         let bytes: Int64
         let modified: Date
 
         init?(of file: URL) {
+            var file = file
+            file.removeAllCachedResourceValues()
             guard let values = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
                   let bytes = values.fileSize, let modified = values.contentModificationDate else { return nil }
             self.bytes = Int64(bytes)
