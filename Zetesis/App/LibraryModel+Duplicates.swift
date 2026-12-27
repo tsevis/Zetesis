@@ -22,24 +22,44 @@ extension LibraryModel {
         })
     }
 
-    /// Keeps one copy: the others leave the shelves and the search. Their files stay where they are.
+    /// Keeps one copy: the others leave the shelves and the search, and their files go to `_Duplicates`,
+    /// where the person deletes them or takes them elsewhere. A copy that cannot go whole only leaves the shelves.
     func keep(_ book: Book, of group: LibraryReport.DuplicateGroup) {
-        let others = copies(of: group).filter { $0.id != book.id }.map(\.key)
-        putAside(setAside.union(others), named: String(localized: "Keep One Copy"))
+        guard let library else { return }
+        let others = copies(of: group).filter { $0.id != book.id }
+        let all = Array(booksByID.values) + asideBooks
+        let mover = mover(for: library)
+        let going = others.map { AsideFolder.Copy(key: $0.key, moves: mover.plan(for: $0, among: all)) }
+            .filter { !$0.moves.isEmpty && !movedAside.contains($0) }
+        putAside(setAside.union(others.map(\.key)), moved: movedAside + going, named: String(localized: "Keep One Copy"))
+        let gone = Set(movedAside.map(\.key))
+        copiesNotMoved = others.filter { !gone.contains($0.key) }.count
     }
 
-    func bringBackCopies() { putAside([], named: String(localized: "Bring Back the Copies")) }
+    /// The copies come back: those that Zetesis moved to `_Duplicates` to where they were, and all of them to the shelves.
+    func bringBackCopies() { putAside([], moved: [], named: String(localized: "Bring Back the Copies")) }
 
-    private func putAside(_ keys: Set<String>, named name: String) {
+    /// The folders `_Duplicates` of the library that are there.
+    var asideFolders: [URL] { library.map { mover(for: $0).places } ?? [] }
+
+    private func mover(for library: URL) -> AsideMover { AsideMover(library: library, folders: LibraryFolders.load(for: library)) }
+
+    /// Sets `keys` aside, with the copies of `target` in `_Duplicates` and no other; ⌘Z puts both as they were.
+    private func putAside(_ keys: Set<String>, moved target: [AsideFolder.Copy], named name: String) {
         guard let library else { return }
-        let before = setAside
+        let before = (keys: setAside, moved: movedAside)
         undoManager?.registerUndo(withTarget: self) { model in
             MainActor.assumeIsolated {
-                if model.library == library { model.putAside(before, named: name) }
+                if model.library == library { model.putAside(before.keys, moved: before.moved, named: name) }
             }
         }
         undoManager?.setActionName(name)
-        SetAside.save(keys, for: library)
-        leaveAside(keys)
+        movedAside = mover(for: library).settle(movedAside, as: target)
+        // A copy that could not come back stays off the shelves: its file is not where the index has it.
+        let aside = keys.union(movedAside.filter { !target.contains($0) }.map(\.key))
+        copiesNotMoved = 0
+        MovedAside.save(movedAside, for: library)
+        SetAside.save(aside, for: library)
+        leaveAside(aside)
     }
 }

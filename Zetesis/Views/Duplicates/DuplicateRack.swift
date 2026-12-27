@@ -61,7 +61,7 @@ private struct RackDeck: View {
     }
 }
 
-/// Under the rack: how much there is to look at, and the way back for the copies that were set aside.
+/// Under the rack: how much there is to look at, the folder of the copies that were not kept, and their way back.
 private struct RackBar: View {
     @Environment(LibraryModel.self) private var model
     let groups: Int
@@ -70,10 +70,18 @@ private struct RackBar: View {
         HStack(spacing: 10) {
             Text("Books you have more than once: \(groups)").foregroundStyle(.secondary)
             Spacer()
-            if !model.setAside.isEmpty {
-                Text("Set aside: \(model.setAside.count)").foregroundStyle(.secondary)
+            if model.copiesNotMoved > 0 {
+                Label("Some copies could not be moved. They only left the shelves.", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+            }
+            if !model.setAside.isEmpty { Text("Set aside: \(model.setAside.count)").foregroundStyle(.secondary) }
+            if !model.movedAside.isEmpty {
+                Button("Show the Folder") { model.asideFolders.forEach { NSWorkspace.shared.open($0) } }
+                    .help("The folder “_Duplicates”, with the copies you did not keep")
+            }
+            if !model.setAside.isEmpty || !model.movedAside.isEmpty {
                 Button("Bring Them Back") { model.bringBackCopies() }
-                    .help("The copies you chose not to keep stand on the shelves again")
+                    .help("The copies you did not keep go back to their places and stand on the shelves again")
             }
         }
         .font(.callout)

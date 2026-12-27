@@ -207,7 +207,7 @@ final class IndexUpdater {
 final class FolderWatcher: @unchecked Sendable {
     private var stream: FSEventStreamRef?
     private let onChange: @MainActor () -> Void
-    private static let ignored = ["/_SEARCH/", "/_ΘΕΜΑΤΑ/", "/_Topics/", "/.DS_Store"]
+    private static let ignored = ["/_SEARCH/", "/_ΘΕΜΑΤΑ/", "/_Topics/", "/\(AsideFolder.name)/", "/.DS_Store"]
     private static let latency: CFTimeInterval = 5
 
     init(folders: [URL], onChange: @escaping @MainActor () -> Void) {

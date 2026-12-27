@@ -54,6 +54,12 @@ def test_a_second_folder_adds_books_and_leaves_the_first_folders_keys_alone():
         assert places.relative(extra / "Deep/Three.epub") == "Papers/Deep/Three.epub"
 
 
+def test_copies_that_were_not_kept_are_not_books_of_the_library():
+    # The app moves them to _Duplicates at the top of their folder: read again, they would be duplicates again.
+    with _library({"Art/One.pdf": "x", "_Duplicates/Art/One copy.pdf": "x"}, {"Two.pdf": "x", "_Duplicates/Two.pdf": "x"}):
+        assert _files() == {"Art/One": ["Art/One.pdf"], "Papers/Two": ["Papers/Two.pdf"]}
+
+
 def test_books_of_a_folder_whose_disk_is_away_stay_in_the_library():
     with _library({"One.pdf": "x"}, {"Two.txt": "words that were read"}) as (_, extra):
         before = _files()
