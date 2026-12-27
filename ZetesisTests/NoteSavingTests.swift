@@ -5,7 +5,8 @@ import PDFKit
 import Testing
 
 /// A reader's notes go into the only copy of a book: none of them may be lost on the way.
-@MainActor struct NoteSavingTests {
+/// One test at a time: the app quits in one of them, and every NoteBook there is hears of it.
+@Suite(.serialized) @MainActor struct NoteSavingTests {
     private let folder: URL
     private var file: URL { folder.appending(path: "Book.pdf") }
 
@@ -38,6 +39,13 @@ import Testing
             view = PDFView(frame: CGRect(x: 0, y: 0, width: 500, height: 700))
             view.document = PDFDocument(url: file)
             notes.attach(view, file: file)
+        }
+
+        /// Starts a save, and returns while the file is being written.
+        @MainActor func beginSaving() async -> Task<Void, Never> {
+            let saving = Task { await notes.save() }
+            while notes.saving == .changed { await Task.yield() }
+            return saving
         }
 
         @MainActor func saved(_ work: (Desk) throws -> Void) async throws {
@@ -131,8 +139,7 @@ import Testing
         desk.notes.show(note)
         desk.notes.write("B1")
         desk.notes.close()
-        let saving = Task { await desk.notes.save() }
-        while desk.notes.saving != .saving { await Task.yield() }
+        let saving = await desk.beginSaving()
         desk.notes.show(note)
         desk.notes.write("twin B")  // back to what the file had before
         desk.notes.close()
@@ -147,8 +154,7 @@ import Testing
         let desk = Desk(file)
         desk.notes.show(try #require(desk.notes.lines.first { $0.text == "to go" }?.note))
         desk.notes.remove()
-        let saving = Task { await desk.notes.save() }
-        while desk.notes.saving != .saving { await Task.yield() }
+        let saving = await desk.beginSaving()
         NotificationCenter.default.post(name: NSApplication.willTerminateNotification, object: nil)
         await saving.value
         #expect(try onDisk() == ["to stay"])
@@ -223,8 +229,7 @@ import Testing
     func whileSaving() async throws {
         let desk = Desk(file)
         try desk.mark(page: 1, saying: "before")
-        let saving = Task { await desk.notes.save() }
-        while desk.notes.saving != .saving { await Task.yield() }
+        let saving = await desk.beginSaving()
         desk.notes.show(try #require(desk.notes.lines.first?.note))
         desk.notes.write("before and after")
         desk.notes.close()
