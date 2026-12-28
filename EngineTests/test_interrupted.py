@@ -242,15 +242,15 @@ def test_a_page_number_past_any_book_does_not_stop_the_index():
 
 def test_a_file_is_on_the_disk_before_it_takes_the_place_of_the_old_one():
     # When the power goes, the new name could otherwise stand for an empty file: every topic set by hand gone.
-    done, sync, replace = [], os.fsync, Path.replace
-    os.fsync = lambda fd: (done.append(("synced", os.fstat(fd).st_size)), sync(fd))
+    done, settle, replace = [], safewrite._settle, Path.replace
+    safewrite._settle = lambda fd: (done.append(("settled", os.fstat(fd).st_size)), settle(fd))
     Path.replace = lambda self, target: (done.append(("replaced", 0)), replace(self, target))[1]
     try:
         with tempfile.TemporaryDirectory() as tmp:
             safewrite.write_text(Path(tmp) / "topics.json", "words")
     finally:
-        os.fsync, Path.replace = sync, replace
-    assert done == [("synced", 5), ("replaced", 0)]
+        safewrite._settle, Path.replace = settle, replace
+    assert done == [("settled", 5), ("replaced", 0)]
 
 
 if __name__ == "__main__":

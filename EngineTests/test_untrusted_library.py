@@ -286,12 +286,46 @@ def test_a_reader_that_never_ends_is_stopped_in_time_and_one_that_fails_says_so(
     raise AssertionError("a book that could not be read was taken for one without text")
 
 
+def test_a_reader_started_by_a_script_is_stopped_in_time_too():
+    # Killed alone, the script left the program it had started, which held the engine as long as it liked.
+    started = time.monotonic()
+    try:
+        bounded.output(["/bin/sh", "-c", "sleep 20; true"], 0.2, check=True)
+    except subprocess.TimeoutExpired:
+        pass
+    assert time.monotonic() - started < 10
+
+
+def test_an_engine_that_is_stopped_does_not_wait_for_the_book_it_reads_nor_keep_half_of_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        home, library, data = _places(Path(tmp))
+        (library / "One (Someone).txt").unlink()
+        (library / "Stuck.pdf").write_text("x")
+        tool = Path(tmp) / "pdftotext"
+        tool.write_text(f"#!/bin/sh\nprintf 'half a page of words'\ntouch '{tmp}/reading'\nsleep 20\n")
+        tool.chmod(0o755)
+        env = {"HOME": str(home), "ZETESIS_LIBRARY": str(library), "PATH": f"{tmp}:/usr/bin:/bin"}
+        engine = subprocess.Popen([sys.executable, "-B", "update.py", "--now"], cwd=ENGINE, env=env,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            while not (Path(tmp) / "reading").exists():
+                assert engine.poll() is None
+                time.sleep(0.05)
+            engine.terminate()
+            engine.wait(timeout=10)
+        finally:
+            engine.kill()
+        assert list((data / "text").glob("*.jsonl")) == []
+
+
 def test_a_text_cut_at_the_limit_inside_a_letter_keeps_its_letters():
     # Its last letter is half there: the whole of it was then read as another alphabet.
     was, extract.MAX_TEXT_BYTES = extract.MAX_TEXT_BYTES, 7
     try:
         assert extract.decode("λόγος".encode()[:7]) == "λόγ"
         assert extract.decode("café".encode("cp1252")) == "café"
+        extract.MAX_TEXT_BYTES = 10
+        assert extract.decode("\ufeffλόγος".encode()[:10]) == "λόγ"
     finally:
         extract.MAX_TEXT_BYTES = was
 

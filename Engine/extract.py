@@ -8,6 +8,7 @@ A PDF whose pages are mostly images is marked for text recognition (ocr.py), in 
 Books whose file name does not name the author also get their embedded title and author, in
 metadata.json (see metadata.py).
 """
+import codecs
 import hashlib
 import html
 import json
@@ -89,11 +90,12 @@ def decode(raw: bytes) -> str:
     """UTF-8 (or UTF-16 with its byte-order mark); anything else is read as Windows-1252."""
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
         return raw.decode("utf-16", errors="replace")
+    text = raw.removeprefix(codecs.BOM_UTF8)
     try:
-        return raw.decode("utf-8-sig")
+        return text.decode("utf-8")
     except UnicodeDecodeError as e:
         if len(raw) >= MAX_TEXT_BYTES and e.reason == "unexpected end of data":
-            return raw[:e.start].decode("utf-8-sig")  # cut at the limit, in the middle of a letter
+            return text[:e.start].decode("utf-8")  # cut at the limit, in the middle of a letter
         return raw.decode("cp1252", errors="replace")
 
 
@@ -357,11 +359,12 @@ def main():
         futures = [pool.submit(extract_book, b) for b in inv]
         try:
             changed = collect(futures, inv, log)
+            refresh_metadata(inv, pool)
         except BaseException:
             # A stop (SIGTERM is SystemExit) must not wait for the rest of the library to be read.
             pool.shutdown(wait=False, cancel_futures=True)
+            bounded.stop()
             raise
-        refresh_metadata(inv, pool)
     return changed
 
 
