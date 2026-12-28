@@ -253,9 +253,9 @@ struct ShelfRowView: View {
         let full = CGRect(x: 0, y: floor, width: width, height: 0)
         let shade = full.offsetBy(dx: 0, dy: 8)
         context.fill(Path(CGRect(x: shade.minX, y: shade.minY, width: shade.width, height: 18)), with: .linearGradient(
-            Gradient(colors: [.black.opacity(0.20), .clear]), startPoint: shade.origin,
+            Gradient(colors: [.black.opacity(0.14), .clear]), startPoint: shade.origin,
             endPoint: CGPoint(x: shade.minX, y: shade.minY + 18)))
-        context.fill(Path(CGRect(x: full.minX, y: floor, width: full.width, height: 3)), with: .color(look.ledge))
-        context.fill(Path(CGRect(x: full.minX, y: floor + 3, width: full.width, height: 6)), with: .color(look.lip))
+        context.fill(Path(CGRect(x: full.minX, y: floor, width: full.width, height: 2)), with: .color(look.ledge))
+        context.fill(Path(CGRect(x: full.minX, y: floor + 2, width: full.width, height: 7)), with: .color(look.lip))
     }
 }

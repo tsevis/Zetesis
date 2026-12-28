@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The measures and colours of the rack of duplicates: makeshift steel shelving in a back room, where
+/// The measures and colours of the rack of duplicates: slim aluminium shelving, where
 /// the copies of a book wait between two bookends until one of them is kept.
 enum Rack {
     static let bookHeight = 118.0
@@ -12,7 +12,7 @@ enum Rack {
     static let under = 22.0
     /// From the window's side to the first group: the upright and some air.
     static let side = 40.0
-    static let upright = 16.0
+    static let upright = 8.0
     /// Between two groups.
     static let gap = 30.0
     static let bookend = 12.0
@@ -33,16 +33,16 @@ struct RackLook {
     init(_ scheme: ColorScheme) {
         steel = CartLook(scheme)
         if scheme == .dark {
-            wall = [RGB(r: 0.125, g: 0.13, b: 0.14).color, RGB(r: 0.075, g: 0.08, b: 0.088).color]
+            wall = [RGB(r: 0.175, g: 0.175, b: 0.178).color, RGB(r: 0.11, g: 0.11, b: 0.113).color]
             (card, ink) = (RGB(r: 0.87, g: 0.86, b: 0.82).color, RGB(r: 0.12, g: 0.12, b: 0.13).color)
         } else {
-            wall = [RGB(r: 0.905, g: 0.91, b: 0.918).color, RGB(r: 0.835, g: 0.842, b: 0.855).color]
+            wall = [RGB(r: 0.945, g: 0.945, b: 0.945).color, RGB(r: 0.89, g: 0.89, b: 0.892).color]
             (card, ink) = (RGB(r: 0.99, g: 0.985, b: 0.96).color, RGB(r: 0.16, g: 0.16, b: 0.18).color)
         }
     }
 }
 
-/// One deck of the rack, drawn behind its groups: two punched uprights and the steel shelf between them.
+/// One deck of the rack, drawn behind its groups: two plain uprights and the shelf between them.
 struct RackDeckFrame: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -58,27 +58,14 @@ struct RackDeckFrame: View {
             context.fill(Path(roundedRect: deck, cornerRadius: 2), with: .linearGradient(
                 look.steel.plate, startPoint: deck.origin, endPoint: CGPoint(x: deck.minX, y: deck.maxY)))
             context.fill(Path(CGRect(x: deck.minX, y: deck.minY, width: deck.width, height: 1.5)), with: .color(look.steel.shine))
-            for x in [deck.minX + 7, deck.maxX - 7] { bolt(context, look, at: CGPoint(x: x, y: deck.midY)) }
         }
     }
 
-    /// A slotted angle post: steel, with a hole every so often for a bolt.
+    /// A round post, lit along its length.
     private func upright(_ context: GraphicsContext, _ look: RackLook, x: Double, height: Double) {
         let post = CGRect(x: x, y: 0, width: Rack.upright, height: height)
         context.fill(Path(post), with: .linearGradient(look.steel.tube, startPoint: post.origin,
                                                        endPoint: CGPoint(x: post.maxX, y: post.minY)))
-        var y = 9.0
-        while y < height - 4 {
-            context.fill(Path(roundedRect: CGRect(x: post.midX - 2.5, y: y, width: 5, height: 9), cornerRadius: 2.5),
-                         with: .color(look.steel.rubber.opacity(0.55)))
-            y += 22
-        }
-    }
-
-    private func bolt(_ context: GraphicsContext, _ look: RackLook, at centre: CGPoint) {
-        let head = CGRect(x: centre.x - 4, y: centre.y - 4, width: 8, height: 8)
-        context.fill(Path(ellipseIn: head), with: .color(look.steel.shade))
-        context.fill(Path(ellipseIn: head.insetBy(dx: 1.5, dy: 1.5)), with: .color(look.steel.shine))
     }
 }
 

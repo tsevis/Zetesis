@@ -21,10 +21,9 @@ enum RoomScene: String, CaseIterable, Identifiable {
     /// How far out of focus the place is, as a share of the room's shorter side.
     var blur: CGFloat {
         switch self {
-        case .library: 0.016
-        case .picture: 0.022
         case .plain: 0
-        default: 0.045
+        case .picture: 0.022
+        default: 0.012
         }
     }
 
@@ -32,8 +31,8 @@ enum RoomScene: String, CaseIterable, Identifiable {
     var dim: Double {
         switch self {
         case .evening, .plain: 0
-        case .library, .picture: 0.16
-        default: 0.08
+        case .library, .picture: 0.12
+        case .beach, .room, .garden: 0.03
         }
     }
 }
@@ -56,18 +55,22 @@ struct RoomBackdrop: View {
         }
     }
 
+    private static let linen = LinearGradient(colors: [Color(.sRGB, red: 0.86, green: 0.84, blue: 0.80),
+                                                       Color(.sRGB, red: 0.74, green: 0.72, blue: 0.67)],
+                                              startPoint: .top, endPoint: .bottom)
+
     @ViewBuilder private var place: some View {
         switch scene {
-        case .library:
-            Image(nsImage: Brand.splashArt).resizable().scaledToFill()
+        case .plain:
+            Self.linen
         case .picture:
             if let picture {
                 Image(decorative: picture, scale: 1).resizable().scaledToFill()
             } else {
-                Canvas { context, size in Scenery.draw(.plain, in: &context, size: size) }
+                Self.linen
             }
-        default:
-            Canvas { context, size in Scenery.draw(scene, in: &context, size: size) }
+        case .library, .beach, .room, .evening, .garden:
+            Image(nsImage: Scenery.photograph(of: scene)).resizable().scaledToFill()
         }
     }
 }
