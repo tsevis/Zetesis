@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import zipfile
+from collections import Counter
 from pathlib import Path
 from typing import ClassVar
 
@@ -747,6 +748,19 @@ def test_topics_a_person_checked_count_more_than_guesses():
     vectors = _described({"hand": _axis(1, 0.1), "auto": _axis(1, 0, 0.1), "new": _axis(1)})
     topics = {"hand": {"topic": "Textiles"}, "auto": {"topic": "Maths", "auto": True}}
     assert classify_new.resembling("new", vectors, topics) == "Textiles"
+
+
+def test_the_pages_of_a_word_are_counted_once_for_all_the_new_books():
+    # Common words are on most pages of the library: counted anew for each book, sorting took minutes.
+    con, asked = sqlite3.connect(":memory:"), []
+    con.execute("CREATE TABLE temp.vocab(term TEXT, doc INTEGER)")
+    con.executemany("INSERT INTO temp.vocab VALUES(?, ?)", [("temple", 5), ("column", 2), ("with", 90)])
+    con.set_trace_callback(asked.append)
+    known = {}
+    first = classify_new.distinctive(con, Counter({"temple": 1, "with": 9, "unheard": 3}), 100, known)
+    second = classify_new.distinctive(con, Counter({"temple": 1, "column": 1, "unheard": 3}), 100, known)
+    assert (first, second) == (["temple"], ["column", "temple"])
+    assert ["'temple'" in question for question in asked] == [True, False]
 
 
 def test_a_book_unlike_every_other_is_not_filed_under_the_only_topic():

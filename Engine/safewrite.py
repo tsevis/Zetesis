@@ -3,11 +3,14 @@
 The folder may be one that an earlier version kept inside the library (_SEARCH), on a disk other people
 write to: a link under a name the engine is about to write would otherwise choose the file it changes.
 """
+import fcntl
 import os
 from pathlib import Path
 from typing import TextIO
 
 OWNER_ONLY = 0o600
+# <sys/fcntl.h>; Python's fcntl has no name for it.
+F_BARRIERFSYNC = 85
 _NEW_FILE = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
 _ADD_TO_FILE = os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW
 
@@ -21,7 +24,18 @@ def write_text(path: Path, text: str) -> None:
     tmp.unlink(missing_ok=True)
     with os.fdopen(os.open(tmp, _NEW_FILE, OWNER_ONLY), "w", encoding="utf-8") as f:
         f.write(text)
+        f.flush()
+        _settle(f.fileno())
     tmp.replace(path)
+
+
+def _settle(fd: int) -> None:
+    """What was written is on the disk before anything that follows, or a power cut could leave an empty file
+    under the new name. macOS's fsync alone does not promise that order."""
+    try:
+        fcntl.fcntl(fd, F_BARRIERFSYNC)
+    except OSError:  # a disk that does not know it
+        os.fsync(fd)
 
 
 def append(path: Path) -> TextIO:

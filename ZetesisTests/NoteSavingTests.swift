@@ -7,8 +7,8 @@ import Testing
 /// A reader's notes go into the only copy of a book: none of them may be lost on the way.
 /// One test at a time: the app quits in one of them, and every NoteBook there is hears of it.
 @Suite(.serialized) @MainActor struct NoteSavingTests {
-    private let folder: URL
-    private var file: URL { folder.appending(path: "Book.pdf") }
+    let folder: URL
+    var file: URL { folder.appending(path: "Book.pdf") }
 
     init() throws {
         folder = FileManager.default.temporaryDirectory.appending(path: "notes-\(UUID().uuidString)")
@@ -30,7 +30,7 @@ import Testing
     }
 
     /// A reader's window on the book, without the window.
-    private struct Desk {
+    struct Desk {
         let notes: NoteBook
         let view: PDFView
 
@@ -63,21 +63,21 @@ import Testing
         }
     }
 
-    private func onDisk() throws -> [String] {
+    func onDisk() throws -> [String] {
         let document = try #require(PDFDocument(url: file))
         return (0..<document.pageCount).flatMap { document.page(at: $0)?.annotations ?? [] }
             .filter { NoteKind.isNote($0.type ?? "") }.map { $0.contents ?? "" }.sorted()
     }
 
     /// A mark as other programs and earlier versions leave it: without a name of its own.
-    private struct Mark {
+    struct Mark {
         var type = PDFAnnotationSubtype.highlight
         var colour = NoteColour.yellow
         var words: String?
     }
 
     /// Puts marks into the file, all in the same place.
-    private func put(_ marks: Mark...) throws {
+    func put(_ marks: Mark...) throws {
         let document = try #require(PDFDocument(url: file)), page = try #require(document.page(at: 0))
         for mark in marks {
             let note = PDFAnnotation(bounds: CGRect(x: 40, y: 595, width: 120, height: 20), forType: mark.type, withProperties: nil)
@@ -96,11 +96,11 @@ import Testing
         _ = try FileManager.default.replaceItemAt(file, withItemAt: made)
     }
 
-    private func marks() throws -> [PDFAnnotation] {
+    func marks() throws -> [PDFAnnotation] {
         try #require(PDFDocument(url: file)?.page(at: 0)).annotations.filter { NoteKind.isNote($0.type ?? "") }
     }
 
-    private func isGreen(_ note: PDFAnnotation) -> Bool {
+    func isGreen(_ note: PDFAnnotation) -> Bool {
         let colour = note.color.usingColorSpace(.sRGB)
         return (colour?.greenComponent ?? 0) > (colour?.redComponent ?? 1)
     }

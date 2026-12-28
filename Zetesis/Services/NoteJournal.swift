@@ -5,7 +5,7 @@ import PDFKit
 /// is written, so a note is made anew from this.
 struct NoteRecord: Sendable {
     /// The note's own name in the file (/NM); those made here always have one.
-    let name: String?
+    private(set) var name: String?
     let type: String
     let bounds: CGRect
     let colour: NSColor
@@ -15,7 +15,8 @@ struct NoteRecord: Sendable {
     let modified: Date?
 
     init(_ note: PDFAnnotation) {
-        name = note.value(forAnnotationKey: .name) as? String
+        // An empty name is none: PDFKit gives it back as it is.
+        name = (note.value(forAnnotationKey: .name) as? String).flatMap { $0.isEmpty ? nil : $0 }
         type = note.type ?? ""
         bounds = note.bounds
         colour = note.color
@@ -43,11 +44,18 @@ struct NoteRecord: Sendable {
     /// Puts on a note that is there already what has changed since `before`, and nothing else: another window
     /// or program may have changed the rest of it.
     func write(on note: PDFAnnotation, since before: NoteRecord) {
-        if let name, note.value(forAnnotationKey: .name) == nil { note.setValue(name, forAnnotationKey: .name) }
+        if let name, NoteRecord(note).name == nil { note.setValue(name, forAnnotationKey: .name) }
         if !colour.isEqual(before.colour) { note.color = colour }
-        if contents != before.contents { note.contents = contents }
+        if contents != before.contents { note.contents = NoteWords.merged(contents, since: before.contents, into: note.contents) }
         if author != before.author { note.userName = author }
         if modified != before.modified { note.modificationDate = modified }
+    }
+
+    /// The same note, by the name it was given since.
+    func named(_ name: String?) -> NoteRecord {
+        var record = self
+        record.name = name
+        return record
     }
 
     // MARK: - The same note in two readings of a file
@@ -67,14 +75,14 @@ struct NoteRecord: Sendable {
         return near(one.minY, two.minY) && near(one.width, two.width) && near(one.height, two.height)
     }
 
-    /// Alike in everything that can be changed here.
-    func isLike(_ other: NoteRecord) -> Bool {
+    /// Alike in everything that can be changed here; `whenever` it was last changed, when that does not count.
+    func isLike(_ other: NoteRecord, whenever: Bool = false) -> Bool {
         let isOfThen = switch (modified, other.modified) {
         case (nil, nil): true
         case (let one?, let two?): abs(one.timeIntervalSince(two)) < Self.sameMoment
         default: false
         }
-        return isOfThen && contents ?? "" == other.contents ?? "" && author ?? "" == other.author ?? "" && hasShade(of: other)
+        return (whenever || isOfThen) && contents ?? "" == other.contents ?? "" && author ?? "" == other.author ?? "" && hasShade(of: other)
     }
 
     private func hasShade(of other: NoteRecord) -> Bool {
@@ -83,60 +91,15 @@ struct NoteRecord: Sendable {
             && abs(one.blueComponent - two.blueComponent) < Self.sameShade
     }
 
+    /// What every name given here begins with.
+    static let ours = "zetesis-"
+
     /// The start of a name for a note that has none, made of what the file says of it: two windows on one file
     /// give it the same.
     var given: String {
         let told = [type, "\(Int(bounds.minX.rounded()))", "\(Int(bounds.minY.rounded()))", contents ?? "", author ?? "",
                     "\(Int(modified?.timeIntervalSince1970 ?? 0))", colour.usingColorSpace(.sRGB)?.description ?? ""]
-        return "zetesis-" + SHA256.hash(data: Data(told.joined(separator: "\n").utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
-    }
-}
-
-/// One thing done to a book's notes, as it is done to the book's file.
-struct NoteChange: Sendable {
-    let page: Int
-    /// The note as the file had it, to find it by.
-    let was: NoteRecord
-    /// The note as it is now; nil when it was taken off.
-    let now: NoteRecord?
-    /// The name it had or was given here, which the file has once a change to it was written.
-    let name: String?
-    /// It had its place to itself: a note without a name that is found there is this one, whatever became of it.
-    let wasAlone: Bool
-
-    /// Does the change to `document`; the note it left there, if any.
-    @discardableResult
-    func apply(to document: PDFDocument) -> PDFAnnotation? {
-        guard let page = document.page(at: page) else { return nil }
-        let there = find(on: page)
-        guard let now else {
-            there.map(page.removeAnnotation)
-            return nil
-        }
-        if let there {
-            now.write(on: there, since: was)
-            return there
-        }
-        guard let note = now.annotation() else { return nil }
-        page.addAnnotation(note)
-        return note
-    }
-
-    /// The note as `document` has it.
-    func record(in document: PDFDocument) -> NoteRecord? {
-        document.page(at: page).flatMap(find).map(NoteRecord.init)
-    }
-
-    /// By its name; a note that had none also by its kind and place, among those that have none still. Of
-    /// several there, only one that is just as it was will do: a guess would change or take off another note.
-    private func find(on page: PDFPage) -> PDFAnnotation? {
-        if let name, let named = page.annotations.first(where: { $0.value(forAnnotationKey: .name) as? String == name }) { return named }
-        guard was.name == nil else { return nil }
-        let near = page.annotations.filter { note in
-            let record = NoteRecord(note)
-            return record.name == nil && record.isBeside(was)
-        }
-        return near.first { NoteRecord($0).isLike(was) } ?? (wasAlone && near.count == 1 ? near.first : nil)
+        return NoteRecord.ours + SHA256.hash(data: Data(told.joined(separator: "\n").utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -146,37 +109,58 @@ struct NoteChange: Sendable {
 @MainActor struct NoteJournal {
     /// The changes of one save, and which edition of each entry they are.
     struct Batch {
-        var changes: [NoteChange] { done.values.map(\.change) }
-        fileprivate let done: [ObjectIdentifier: (change: NoteChange, edition: UUID)]
+        var changes: [NoteChange] { done.map(\.change) }
+        fileprivate let done: [(id: ObjectIdentifier, change: NoteChange, edition: UUID)]
     }
 
     private struct Entry {
         let note: PDFAnnotation
         let page: Int
+        /// The page the note is on, or was before it was taken off.
+        let leaf: PDFPage
         /// The note as the file has it.
         var was: NoteRecord
-        let wasAlone: Bool
+        /// The names of the notes that were like it in everything, its own among them, in the order of the file.
+        let twins: [String]
         /// Made here, and not in the file when it was.
         var isNew = false
         var isTakenOff = false
+        /// Their changes are done in the order in which they were begun.
+        let order: Int
         /// Never the same twice, so that a save settles only the very changes it wrote.
         var edition = UUID()
-
-        @MainActor var change: NoteChange {
-            let now = NoteRecord(note)
-            return NoteChange(page: page, was: was, now: isTakenOff ? nil : now, name: now.name, wasAlone: wasAlone)
-        }
     }
 
     private var entries: [ObjectIdentifier: Entry] = [:]
     /// The names meant for notes that have none and are alike in everything, all given when the first of them is
     /// changed: by then they are still in the order the file has them in. The notes are held, so that no other
     /// takes the place of one in memory.
-    private var names: [ObjectIdentifier: (note: PDFAnnotation, name: String)] = [:]
+    private var names: [ObjectIdentifier: (note: PDFAnnotation, name: String, twins: [String])] = [:]
+
+    /// How many changes have been begun.
+    private var begun = 0
 
     var isEmpty: Bool { entries.isEmpty }
 
-    var batch: Batch { Batch(done: entries.mapValues { ($0.change, $0.edition) }) }
+    var batch: Batch {
+        let neighbours = Dictionary(entries.values.map { ($0.page, neighbours(on: $0.leaf, page: $0.page)) }) { one, _ in one }
+        return Batch(done: entries.sorted { $0.value.order < $1.value.order }.map { id, entry in
+            let now = NoteRecord(entry.note), others = (neighbours[entry.page] ?? [:]).filter { $0.key != id }.map(\.value)
+            return (id, NoteChange(page: entry.page, was: entry.was, now: entry.isTakenOff ? nil : now, name: now.name, twins: entry.twins,
+                                   others: others), entry.edition)
+        })
+    }
+
+    /// The notes of a page as the file had them, those that were taken off here too, each by the name it has now.
+    private func neighbours(on leaf: PDFPage, page: Int) -> [ObjectIdentifier: NoteChange.Neighbour] {
+        let untouched = leaf.annotations.filter { entries[ObjectIdentifier($0)] == nil }
+            .map { (ObjectIdentifier($0), NoteChange.Neighbour(record: NoteRecord($0), isNew: false, isTakenOff: false)) }
+        let touched = entries.filter { $0.value.page == page }.map { id, entry in
+            (id, NoteChange.Neighbour(record: entry.was.named(NoteRecord(entry.note).name), isNew: entry.isNew,
+                                          isTakenOff: entry.isTakenOff))
+        }
+        return Dictionary(untouched + touched) { one, _ in one }
+    }
 
     /// To be told of a note that was just made and put on its page.
     mutating func add(_ note: PDFAnnotation) {
@@ -192,26 +176,25 @@ struct NoteChange: Sendable {
             return
         }
         guard let page = note.page, let document = page.document else { return }
-        let was = NoteRecord(note), number = document.index(for: page)
-        let goneBeside = entries.values.contains { $0.isTakenOff && $0.page == number && $0.was.isBeside(was) }
-        let isAlone = !goneBeside && !page.annotations.contains { $0 !== note && NoteRecord($0).isBeside(was) }
-        entries[id] = Entry(note: note, page: number, was: was, wasAlone: isAlone)
-        guard was.name == nil else { return }
-        if names[id] == nil { nameAll(like: was, on: page) }
-        if let name = names[id]?.name { note.setValue(name, forAnnotationKey: .name) }
+        let shown = NoteRecord(note)
+        if shown.name == nil, names[id] == nil { nameAll(like: shown, on: page) }
+        // A name that was given here may not be in the file yet: the note is found by the rest of it too.
+        let given = names[id].flatMap { shown.name == nil || shown.name == $0.name ? $0 : nil }
+        entries[id] = Entry(note: note, page: document.index(for: page), leaf: page, was: given == nil ? shown : shown.named(nil),
+                            twins: given?.twins ?? [], order: begun)
+        begun += 1
+        if let given { note.setValue(given.name, forAnnotationKey: .name) }
     }
 
     private mutating func nameAll(like was: NoteRecord, on page: PDFPage) {
-        var taken = Set(names.values.map(\.name))
-        taken.formUnion((page.annotations + entries.values.map(\.note)).compactMap { $0.value(forAnnotationKey: .name) as? String })
-        var number = 1
-        for note in page.annotations {
+        let taken = Set(names.values.map(\.name) + (page.annotations + entries.values.map(\.note)).compactMap { $0.value(forAnnotationKey: .name) as? String })
+        let alike = page.annotations.filter { note in
             let record = NoteRecord(note)
-            guard record.name == nil, names[ObjectIdentifier(note)] == nil, record.isBeside(was), record.isLike(was) else { continue }
-            while taken.contains("\(was.given)-\(number)") { number += 1 }
-            taken.insert("\(was.given)-\(number)")
-            names[ObjectIdentifier(note)] = (note, "\(was.given)-\(number)")
+            return record.name == nil && names[ObjectIdentifier(note)] == nil && record.isBeside(was) && record.isLike(was)
         }
+        let free = (1...).lazy.map { "\(was.given)-\($0)" }.filter { !taken.contains($0) }
+        let twins = Array(free.prefix(alike.count))
+        for (note, name) in zip(alike, twins) { names[ObjectIdentifier(note)] = (note, name, twins) }
     }
 
     /// Whether `note` is empty because its words, in the file or not yet, were taken out of it here.
@@ -228,26 +211,47 @@ struct NoteChange: Sendable {
     /// A note that never held anything was never there.
     mutating func forget(_ note: PDFAnnotation) { entries[ObjectIdentifier(note)] = nil }
 
-    /// The batch is in the file: what was not changed again since is done with, and the rest is measured from
-    /// what the file has now.
-    mutating func settle(_ batch: Batch) {
-        for (id, done) in batch.done {
-            guard let entry = entries[id] else { continue }
-            if entry.edition == done.edition { entries[id] = nil } else if let written = done.change.now { entries[id]?.was = written }
+    /// The batch is in the file, which has its notes as `written`: what was not changed again since is done with,
+    /// and the rest is measured from what was written. A note that has more words in the file, or another name
+    /// there, gets them here too, unless its card is `open`. True when one got more words.
+    mutating func settle(_ batch: Batch, as written: [NoteRecord?], open: PDFAnnotation?) -> Bool {
+        var gotWords = false
+        for (done, record) in zip(batch.done, written) {
+            guard let entry = entries[done.id] else { continue }
+            let isDone = entry.edition == done.edition
+            if let name = record?.name, name != NoteRecord(entry.note).name { entry.note.setValue(name, forAnnotationKey: .name) }
+            if isDone, !entry.isTakenOff, entry.note !== open, let record, record.contents != entry.note.contents {
+                entry.note.contents = record.contents
+                gotWords = true
+            }
+            if isDone { entries[done.id] = nil } else if let now = done.change.now { entries[done.id]?.was = now.named(record?.name ?? now.name) }
         }
+        return gotWords
     }
 
     /// The same changes, done to `document`, which was opened from the file anew.
     func moved(to document: PDFDocument) -> NoteJournal {
         var next = NoteJournal()
-        for entry in entries.values {
-            let change = entry.change
-            let was = change.record(in: document) ?? entry.was
+        for (id, change, _) in batch.done {
+            guard let entry = entries[id] else { continue }
+            // What the file says by now was not seen by whoever took the note off.
+            let was = entry.isTakenOff ? entry.was : change.record(in: document) ?? entry.was
             let note = change.apply(to: document) ?? entry.note
-            next.entries[ObjectIdentifier(note)] = Entry(note: note, page: entry.page, was: was, wasAlone: entry.wasAlone,
-                                                         isNew: entry.isNew, isTakenOff: entry.isTakenOff)
+            next.entries[ObjectIdentifier(note)] = Entry(note: note, page: entry.page, leaf: document.page(at: entry.page) ?? entry.leaf, was: was,
+                                                         twins: entry.twins, isNew: entry.isNew, isTakenOff: entry.isTakenOff, order: entry.order)
         }
+        next.begun = begun
+        next.names = names(in: document)
         return next
+    }
+
+    /// The names given here, for the notes of `document` that were given them just now.
+    private func names(in document: PDFDocument) -> [ObjectIdentifier: (note: PDFAnnotation, name: String, twins: [String])] {
+        let given = Dictionary(names.values.map { ($0.name, $0.twins) }) { one, _ in one }
+        let notes = Set(entries.values.map(\.page)).flatMap { document.page(at: $0)?.annotations ?? [] }
+        return Dictionary(notes.compactMap { note in
+            NoteRecord(note).name.flatMap { name in given[name].map { (ObjectIdentifier(note), (note, name, $0)) } }
+        }) { one, _ in one }
     }
 }
 

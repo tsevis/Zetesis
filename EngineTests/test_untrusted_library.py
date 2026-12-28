@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import warnings
 import zipfile
 from pathlib import Path
@@ -15,6 +16,7 @@ os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
 ENGINE = Path(__file__).resolve().parent.parent / "Engine"
 sys.path.insert(0, str(ENGINE))
 
+import bounded
 import extract
 import inventory
 import metadata
@@ -249,6 +251,83 @@ def test_a_picture_named_outside_the_library_is_not_the_books():
             assert extract.md_pages(page)[0]["images"] == ["Book/in.png", "Book/../art/on.png"]
         finally:
             places.ROOT, places.FOLDERS = was
+
+
+
+def test_a_book_that_unfolds_without_end_is_read_as_far_as_the_limit():
+    # A small PDF or Word file can hold text that fills the memory; its reader never stops printing it.
+    with tempfile.TemporaryDirectory() as tmp:
+        for tool in ("pdftotext", "textutil", "djvutxt"):
+            endless = Path(tmp) / tool
+            endless.write_text("#!/bin/sh\nexec yes 'words without end'\n")
+            endless.chmod(0o755)
+        read = ("import subprocess, sys; import bounded, extract; bounded.MAX_OUTPUT_BYTES = 100_000; "
+                "print([sum(len(p['text']) for p in read('book')) <= 100_000 "
+                "for read in (extract.pdf_pages, extract.textutil_pages, extract.djvu_pages)])")
+        env = {**os.environ, "ZETESIS_LIBRARY": tmp, "PATH": f"{tmp}:/usr/bin:/bin"}
+        # Its memory is capped by the time: what is not stopped is killed by the test before it fills this Mac.
+        done = subprocess.run([sys.executable, "-B", "-c", read], cwd=ENGINE, env=env, capture_output=True, text=True,
+                              timeout=5, check=True)
+        assert done.stdout.strip() == "[True, True, True]"
+
+
+def test_a_reader_that_never_ends_is_stopped_in_time_and_one_that_fails_says_so():
+    started = time.monotonic()
+    try:
+        bounded.output(["/bin/sleep", "30"], 0.2, check=True)
+    except subprocess.TimeoutExpired:
+        assert time.monotonic() - started < 10
+    else:
+        raise AssertionError("a book that was not read was taken for one without text")
+    try:
+        bounded.output(["/usr/bin/false"], 10, check=True)
+    except subprocess.CalledProcessError:
+        return
+    raise AssertionError("a book that could not be read was taken for one without text")
+
+
+def test_a_reader_started_by_a_script_is_stopped_in_time_too():
+    # Killed alone, the script left the program it had started, which held the engine as long as it liked.
+    started = time.monotonic()
+    try:
+        bounded.output(["/bin/sh", "-c", "sleep 20; true"], 0.2, check=True)
+    except subprocess.TimeoutExpired:
+        pass
+    assert time.monotonic() - started < 10
+
+
+def test_an_engine_that_is_stopped_does_not_wait_for_the_book_it_reads_nor_keep_half_of_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        home, library, data = _places(Path(tmp))
+        (library / "One (Someone).txt").unlink()
+        (library / "Stuck.pdf").write_text("x")
+        tool = Path(tmp) / "pdftotext"
+        tool.write_text(f"#!/bin/sh\nprintf 'half a page of words'\ntouch '{tmp}/reading'\nsleep 20\n")
+        tool.chmod(0o755)
+        env = {"HOME": str(home), "ZETESIS_LIBRARY": str(library), "PATH": f"{tmp}:/usr/bin:/bin"}
+        engine = subprocess.Popen([sys.executable, "-B", "update.py", "--now"], cwd=ENGINE, env=env,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            while not (Path(tmp) / "reading").exists():
+                assert engine.poll() is None
+                time.sleep(0.05)
+            engine.terminate()
+            engine.wait(timeout=10)
+        finally:
+            engine.kill()
+        assert list((data / "text").glob("*.jsonl")) == []
+
+
+def test_a_text_cut_at_the_limit_inside_a_letter_keeps_its_letters():
+    # Its last letter is half there: the whole of it was then read as another alphabet.
+    was, extract.MAX_TEXT_BYTES = extract.MAX_TEXT_BYTES, 7
+    try:
+        assert extract.decode("λόγος".encode()[:7]) == "λόγ"
+        assert extract.decode("café".encode("cp1252")) == "café"
+        extract.MAX_TEXT_BYTES = 10
+        assert extract.decode("\ufeffλόγος".encode()[:10]) == "λόγ"
+    finally:
+        extract.MAX_TEXT_BYTES = was
 
 
 if __name__ == "__main__":

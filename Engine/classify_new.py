@@ -20,7 +20,9 @@ import math
 import re
 import sqlite3
 import sys
+from array import array
 from collections import Counter
+from heapq import nlargest
 from operator import mul
 
 import book_vectors
@@ -81,15 +83,24 @@ def book_words(book: dict) -> Counter:
     return words
 
 
-def distinctive(con: sqlite3.Connection, words: Counter, total_pages: int) -> list:
+def pages_with(con: sqlite3.Connection, words: list, known: dict) -> dict:
+    """{word: the number of pages it is on}, 0 for one the index does not have.
+
+    The index reads every page number of a word to count them, and most books share their common words:
+    `known` keeps the counts from one book to the next, and gains those of `words`."""
+    new = [w for w in words if w not in known]
+    if new:
+        counted = con.execute(f"SELECT term, doc FROM temp.vocab WHERE term IN ({','.join('?' * len(new))})", new)
+        known.update({**dict.fromkeys(new, 0), **dict(counted.fetchall())})
+    return {w: known[w] for w in words}
+
+
+def distinctive(con: sqlite3.Connection, words: Counter, total_pages: int, known: dict) -> list:
     """Top words by tf-idf; words unknown to the index or present on most pages are dropped."""
     candidates = [w for w, _ in words.most_common(300)]
-    if not candidates:
-        return []
-    df = dict(con.execute(f"SELECT term, doc FROM temp.vocab WHERE term IN ({','.join('?' * len(candidates))})",
-                          candidates).fetchall())
+    df = pages_with(con, candidates, known)
     scored = [(words[w] * math.log(total_pages / df[w]), w) for w in candidates
-              if w in df and df[w] < total_pages * 0.2]
+              if 0 < df[w] < total_pages * 0.2]
     return [w for _, w in sorted(scored, reverse=True)[:QUERY_WORDS]]
 
 
@@ -157,12 +168,20 @@ def is_sorted(entry: dict) -> bool:
     return entry.get("topic", UNSORTED) not in (UNSORTED, LEGACY_UNSORTED)
 
 
+def _product(one: array, other: array) -> int:
+    return sum(map(mul, one, other))
+
+
+# Python 3.12 has it built in, and faster. The app also runs with an older one (EngineInstall.swift).
+product = getattr(math, "sumprod", _product)
+
+
 def resembling(key: str, vectors: dict, topics: dict) -> str:
     """The topic the nearest sorted books clearly agree on, or UNSORTED."""
     scale, book = vectors[key]
-    near = sorted(((scale * other_scale * sum(map(mul, book, other)), other_key)
-                   for other_key, (other_scale, other) in vectors.items()
-                   if other_key != key and is_sorted(topics.get(other_key, {}))), reverse=True)[:NEIGHBOURS]
+    near = nlargest(NEIGHBOURS, ((scale * other_scale * product(book, other), other_key)
+                                 for other_key, (other_scale, other) in vectors.items()
+                                 if other_key != key and is_sorted(topics.get(other_key, {}))))
     if not near or near[0][0] < CLOSE_ENOUGH:
         return UNSORTED
     votes = Counter()
@@ -211,9 +230,9 @@ def classify(inventory: list, topics: dict, found: dict) -> dict:
     con.execute("CREATE VIRTUAL TABLE temp.vocab USING fts5vocab(main, pages_fts, row)")
     total = con.execute("SELECT count(*) FROM pages").fetchone()[0] or 1
     # Read once: thousands of new books used to read the whole book table once each.
-    sizes = books_by_size(con)
+    sizes, known = books_by_size(con), {}
     for book in new:
-        terms = distinctive(con, book_words(book), total)
+        terms = distinctive(con, book_words(book), total, known)
         voted = vote(con, terms, sizes=sizes) if terms else unsorted()
         result[book["key"]] = voted if voted["topic"] != UNSORTED else from_subjects(book, found, unsorted_name)
     con.close()

@@ -7,6 +7,9 @@ import re
 import sys
 import time
 import unicodedata
+from bisect import bisect_left
+from collections.abc import Iterable
+from itertools import islice, takewhile
 from pathlib import Path
 
 import places
@@ -26,6 +29,8 @@ IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 FRESH_S = 3
 # A shorter title says too little to match a folder to a book by.
 MIN_TITLE_MATCH = 6
+# A folder's name that is only the beginning of a title must be this long to say which.
+MIN_CUT_TITLE = 15
 
 
 def parse_title_author(stem):
@@ -62,25 +67,45 @@ def names_of(key: str) -> tuple:
     return norm(name), norm(title), author
 
 
-def matching_book(name: str, candidates: list) -> str | None:
-    """The book a folder called `name` belongs to: one of that very name before one of the same title.
+class Names:
+    """Book files by what they are called, so that a folder's own is found without going through all of them.
 
-    Different books share titles ("African Textiles"), so a title counts only when the authors agree."""
-    full = norm(name)
-    title, author = parse_title_author(name)
-    title = norm(title)
-    exact = next((k for k, f, _, _ in candidates if f == full), None)
-    if exact or len(title) < MIN_TITLE_MATCH:
-        return exact
-    return next((k for k, _, t, a in candidates if t == title and same_author(a, author)), None)
+    Where several would do, it is the one that comes first in `keys`."""
+
+    def __init__(self, keys: Iterable[str]) -> None:
+        self.by_name: dict[str, str] = {}
+        self.by_title: dict[str, list] = {}
+        for order, key in enumerate(keys):
+            name, title, author = names_of(key)
+            self.by_name.setdefault(name, key)
+            self.by_title.setdefault(title, []).append((order, key, author))
+        self.titles = sorted(self.by_title)
+
+    def book(self, name: str) -> str | None:
+        """The book a folder called `name` belongs to: one of that very name before one of the same title.
+
+        Different books share titles ("African Textiles"), so a title counts only when the authors agree."""
+        exact = self.by_name.get(norm(name))
+        title, author = parse_title_author(name)
+        title = norm(title)
+        if exact or len(title) < MIN_TITLE_MATCH:
+            return exact
+        return next((key for _, key, other in self.by_title.get(title, []) if same_author(other, author)), None)
+
+    def book_that_begins(self, beginning: str) -> str | None:
+        """The book whose title begins with `beginning`, a normalised name that was cut short."""
+        start = bisect_left(self.titles, beginning)
+        longer = takewhile(lambda title: title.startswith(beginning), islice(self.titles, start, None))
+        return min((self.by_title[title][0][:2] for title in longer), default=(0, None))[1]
 
 
-def find_owner(md_dir, file_index):
+def find_owner(md_dir: Path, shelves: dict) -> str | None:
     """Return key of the book file this md folder belongs to (deepest match first), or None."""
     parts = md_dir.parts
     for i in range(len(parts), 0, -1):
         anc = Path(*parts[:i])
-        found = matching_book(anc.name, file_index.get(str(anc.parent), []))
+        shelf = shelves.get(str(anc.parent))
+        found = shelf.book(anc.name) if shelf else None
         if found:
             return found
     return None
@@ -88,15 +113,16 @@ def find_owner(md_dir, file_index):
 
 def merge_orphans(books):
     """Attach md-only folders to a book file with the same title anywhere in the tree."""
-    with_files = [(k, *names_of(k)) for k, b in books.items() if b["files"]]
+    with_files = Names(k for k, b in books.items() if b["files"])
     merged = {k: dict(v, md=list(v["md"])) for k, v in books.items()}
     for key, b in books.items():
         if b["files"]:
             continue
         name = re.sub(r"-[0-9a-f]{12}-(verified|balanced)$", "", Path(key).name)
         full = norm(name)
-        target = matching_book(name, with_files)
-        target = target or next((k for k, _, t, _ in with_files if len(full) >= 15 and t.startswith(full)), None)
+        target = with_files.book(name)
+        if target is None and len(full) >= MIN_CUT_TITLE:
+            target = with_files.book_that_begins(full)
         if target:
             merged[target]["md"].extend(b["md"])
             merged[target]["folder"] = merged[target]["folder"] or b["folder"]
@@ -198,12 +224,12 @@ def scan():
                 books[key]["files"].append(path)
             elif ext == ".md" and not is_top(rel) and is_main_md(rel_dir, name):
                 md_files.append((rel_dir, path))
-    file_index = {}
+    beside: dict[str, list] = {}
     for key in books:
-        k = Path(key)
-        file_index.setdefault(str(k.parent), []).append((key, *names_of(key)))
+        beside.setdefault(str(Path(key).parent), []).append(key)
+    shelves = {folder: Names(keys) for folder, keys in beside.items()}
     for rel_dir, rel in md_files:
-        owner = find_owner(rel_dir, file_index) or str(rel_dir)
+        owner = find_owner(rel_dir, shelves) or str(rel_dir)
         b = books.setdefault(owner, {"files": [], "md": [], "folder": None})
         b["md"].append(rel)
         if b["folder"] is None or len(str(rel_dir)) < len(b["folder"]):
