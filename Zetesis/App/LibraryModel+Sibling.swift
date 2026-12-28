@@ -10,7 +10,7 @@ extension LibraryModel {
     func openAsked() {
         guard let request = asked, let library, !booksByID.isEmpty else { return }
         asked = nil
-        guard let book = request.find(in: booksByID.values, library: library) else {
+        guard let book = request.find(in: booksByID.values, library: library, folders: LibraryFolders.load(for: library)) else {
             errorMessage = String(localized: "“\(request.title)” is not in this library.")
             return
         }
@@ -19,6 +19,6 @@ extension LibraryModel {
         searchText = ""
         shelf = .all
         selectedBookIDs = [book.id]
-        if let page = request.page { reading = ReaderTarget(bookID: book.id, query: "", terms: [], page: page, rowid: nil, nearest: nil) }
+        if let page = request.page { reading = ReaderTarget(bookID: book.id, key: book.key, query: "", terms: [], page: page, rowid: nil, nearest: nil) }
     }
 }

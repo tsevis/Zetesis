@@ -41,6 +41,7 @@ from config import (
     TOPIC_FOLDER,
     TOPIC_FOLDERS,
 )
+from places import LibraryUnreachable
 
 SETTLE_S = 90
 # More than this share of the books gone at once looks like a disk that is not mounted, not a clear-out.
@@ -60,9 +61,18 @@ IGNORED = SKIP_DIRS | {".DS_Store"}
 log = logging.getLogger("library-update")
 
 
+def past(st: os.stat_result) -> list[float]:
+    """The times of st that have come; 0 when none has. The clock is read after the file was: one written
+    since the search of the library began has changed too."""
+    now = time.time()
+    return [0.0, *(t for t in (st.st_mtime, st.st_ctime) if t <= now)]
+
+
 def last_change() -> float:
     """Newest change anywhere in the library: every folder's times, and the files of folders that
-    changed within RECENT_S (a file being copied into an existing folder changes only itself)."""
+    changed within RECENT_S (a file being copied into an existing folder changes only itself).
+
+    A time still to come (a camera's clock, an old archive) says nothing about when the change was made."""
     newest, stack, recent = 0.0, [str(ROOT), *map(str, places.FOLDERS.values())], time.time() - RECENT_S
     while stack:
         path = stack.pop()
@@ -72,7 +82,7 @@ def last_change() -> float:
                 entries = list(it)
         except OSError:
             continue
-        newest = max(newest, st.st_mtime, st.st_ctime)
+        newest = max(newest, *past(st))
         look_at_files = max(st.st_mtime, st.st_ctime) >= recent
         for e in entries:
             if e.name in IGNORED or e.name.startswith(".") or e.name.endswith("_jp2"):
@@ -84,7 +94,7 @@ def last_change() -> float:
                     fst = e.stat(follow_symlinks=False)
                 except OSError:
                     continue
-                newest = max(newest, fst.st_mtime, fst.st_ctime)
+                newest = max(newest, *past(fst))
     return newest
 
 
@@ -100,8 +110,9 @@ def wait_until_quiet(settle: float) -> bool:
     return False
 
 
-class LibraryUnreachable(RuntimeError):
-    """The folder held books last time and most are gone now: most likely a disk that is not mounted."""
+def moved_on(since: float) -> bool:
+    """The library changed after since, or is not there any more: long work on it stops."""
+    return not ROOT.is_dir() or last_change() >= since
 
 
 def refresh_inventory(full: bool = False) -> bool:
@@ -151,7 +162,7 @@ def one_round(full: bool) -> bool:
 
 def recognise_scans(since: float) -> bool:
     """Text recognition of scanned books, until done or the library changes; True if it was interrupted."""
-    changed = lambda: last_change() >= since
+    changed = lambda: moved_on(since)
     indexed_at, waiting = 0.0, False
 
     def index() -> None:
@@ -178,7 +189,7 @@ def recognise_scans(since: float) -> bool:
 
 def describe_pages(since: float) -> bool:
     """Page vectors for search by meaning, until done or the library changes; True if it was interrupted."""
-    changed = lambda: last_change() >= since
+    changed = lambda: moved_on(since)
     phase("meaning")
     embed.main(changed)
     return changed()
@@ -190,7 +201,7 @@ def describe_books(since: float) -> None:
         return
     phase("books")
     try:
-        if book_vectors.main(lambda: last_change() >= since):
+        if book_vectors.main(lambda: moved_on(since)):
             print("@indexed", flush=True)
     except Exception:
         log.exception("describing books for topics failed")
@@ -257,7 +268,7 @@ def main() -> int:
                 return 1
             log.info("index updated" if did else "no change")
             print(f"@done {int(did)}", flush=True)
-            if last_change() < started:
+            if not moved_on(started):
                 describe_books(started)
                 report_library()
                 try:

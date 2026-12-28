@@ -70,6 +70,8 @@ final class LibraryModel {
     private(set) var searchGeneration = 0
     private let vectors = VectorStore()
     private let embedder = QueryEmbedder()
+    /// Counts the openings of an index, so that one that was overtaken installs nothing.
+    private var openings = 0
     private var quitObserver: NSObjectProtocol?
     /// llama-server and the model, when search by meaning is switched on in Settings and both are found.
     private(set) var meaningTools: EmbeddingTools.Found?
@@ -288,14 +290,17 @@ final class LibraryModel {
         if let cached = bestPages[book] { return cached }
         guard let engine, isQuerying else { return [] }
         let generation = searchGeneration
-        let pages = (try? await pages(of: book, limit: Self.bestPagesPerRow, engine: engine)) ?? []
+        // What was cut short is not kept: the row asks again when it is back in view.
+        guard let pages = try? await pages(of: book, limit: Self.bestPagesPerRow, engine: engine) else { return [] }
         if generation == searchGeneration { bestPages[book] = pages }
         return pages
     }
 
     /// A result's pages: those with the words first (the best `limit`, or with `limit` nil every one in
-    /// page order), then the pages nearest in meaning that are not among them.
-    func pages(of book: Int64, limit: Int?, engine: SearchEngine) async throws -> [PageHit] {
+    /// page order), then the pages nearest in meaning that are not among them. An export names the search it
+    /// is of: another may be typed before it ends.
+    func pages(of book: Int64, limit: Int?, engine: SearchEngine, in searched: SearchOutcome? = nil) async throws -> [PageHit] {
+        let outcome = searched ?? self.outcome
         let cap = limit ?? SearchEngine.bookPageHitLimit
         var found: [PageHit] = []
         if !outcome.query.isEmpty, outcome.hits.contains(where: { $0.book.id == book && $0.matchesWords }) {
@@ -318,6 +323,8 @@ final class LibraryModel {
     /// Opens the index for the current library (again, when `force` or when the engine pointed to a new file).
     func reopen(force: Bool) async {
         guard let library else { return }
+        openings += 1
+        let opening = openings
         guard let url = LibraryLocation.index(for: library) else {
             engine = nil
             return
@@ -326,13 +333,17 @@ final class LibraryModel {
         do {
             let engine = try SearchEngine(databaseURL: url, vectors: vectors)
             let books = try await engine.loadBooks()
+            guard opening == openings, library == self.library else { return }
             self.engine = engine
             install(books)
             await reportDesk.load(library: library)
-            lastUpdated = await engine.lastUpdated()
+            let updated = await engine.lastUpdated()
+            guard opening == openings else { return }
+            lastUpdated = updated
             errorMessage = nil
             if !searchText.isEmpty { scheduleSearch() }
         } catch {
+            guard opening == openings else { return }
             errorMessage = error.localizedDescription
         }
     }
@@ -376,19 +387,21 @@ final class LibraryModel {
     /// What the search found, without the places of the files.
     func exportRecord() async throws -> SearchRecord {
         guard let engine else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
+        let outcome = outcome
         return try await SearchRecord.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
                                             scope: shelf == .all ? nil : shelfTitle, library: nil) { book in
-            try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine)
+            try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine, in: outcome)
         }
     }
 
     /// `keepsFiles` links every book and page to its file on this Mac; without it the file can be given away.
     func exportMarkdown(keepsFiles: Bool) async throws -> String {
         guard let engine, let library else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
-        let scope = shelf == .all ? nil : shelfTitle
+        let (outcome, scope) = (outcome, shelf == .all ? nil : shelfTitle)
         return try await MarkdownExport.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
-                                              scope: scope, library: keepsFiles ? library : nil) { book in
-            try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine)
+                                              scope: scope, library: keepsFiles ? library : nil,
+                                              folders: LibraryFolders.load(for: library)) { book in
+            try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine, in: outcome)
         }
     }
 }

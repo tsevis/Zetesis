@@ -92,6 +92,7 @@ actor QueryEmbedder {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         try process.run()
+        running.hold(process)
         let server = RunningServer.Server(process: process, port: port, key: key, tools: tools)
         let clock = ContinuousClock()
         let deadline = clock.now + startTimeout
@@ -135,24 +136,29 @@ final class RunningServer: @unchecked Sendable {
 
     private let lock = NSLock()
     private var server: Server?
+    /// One that is still loading its model: quitting stops it too.
+    private var loading: Process?
 
     var current: Server? { lock.withLock { server?.process.isRunning == true ? server : nil } }
+
+    /// A process that was just started and does not answer yet.
+    func hold(_ process: Process) { lock.withLock { loading = process } }
 
     /// Registers a new server, stopping the one it replaces.
     func set(_ new: Server) {
         let old = lock.withLock { () -> Server? in
-            defer { server = new }
+            defer { (server, loading) = (new, nil) }
             return server
         }
         if let process = old?.process, process.isRunning, process !== new.process { process.terminate() }
     }
 
     func stop() {
-        let old = lock.withLock { () -> Server? in
-            defer { server = nil }
-            return server
+        let old = lock.withLock { () -> [Process] in
+            defer { (server, loading) = (nil, nil) }
+            return [server?.process, loading].compactMap { $0 }
         }
-        if let process = old?.process, process.isRunning { process.terminate() }
+        for process in old where process.isRunning { process.terminate() }
     }
 }
 

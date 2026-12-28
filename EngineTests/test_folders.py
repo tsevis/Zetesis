@@ -7,6 +7,7 @@ import plistlib
 import subprocess
 import sys
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -31,14 +32,15 @@ def _library(main: dict, other: dict):
         for rel, text in files.items():
             (folder / rel).parent.mkdir(parents=True, exist_ok=True)
             (folder / rel).write_text(text)
-    was = (inventory.ROOT, inventory.DIR_CACHE, inventory.DATA, places.ROOT, places.FOLDERS, update.ROOT)
+    was = (inventory.ROOT, inventory.DIR_CACHE, inventory.DATA, places.ROOT, places.FOLDERS, update.ROOT, extract.CACHE)
     data = Path(tempfile.mkdtemp())
     inventory.ROOT = places.ROOT = update.ROOT = root
     inventory.DIR_CACHE, inventory.DATA, places.FOLDERS = data / "dirs.json", data, {"Papers": extra}
+    extract.CACHE = data / "text"  # not the person's own folder, where the app keeps its libraries
     try:
         yield root, extra
     finally:
-        (inventory.ROOT, inventory.DIR_CACHE, inventory.DATA, places.ROOT, places.FOLDERS, update.ROOT) = was
+        (inventory.ROOT, inventory.DIR_CACHE, inventory.DATA, places.ROOT, places.FOLDERS, update.ROOT, extract.CACHE) = was
 
 
 def _files() -> dict:
@@ -113,11 +115,11 @@ def test_a_folder_taken_out_is_not_mistaken_for_a_missing_disk():
 
 
 def test_a_copy_into_the_second_folder_is_waited_for():
-    with _library({"One.pdf": "x"}, {"Two.pdf": "x"}) as (root, extra):
-        os.utime(root / "One.pdf", (1, 1))
-        soon = update.last_change() + 1000
-        os.utime(extra / "Two.pdf", (soon, soon))
-        assert update.last_change() >= soon - 1
+    with _library({"One.pdf": "x"}, {"Two.pdf": "x"}) as (_, extra):
+        before = update.last_change()
+        time.sleep(0.05)
+        (extra / "Two.pdf").write_text("more of it")  # changes the file alone, not its folder
+        assert update.last_change() > before
 
 
 def test_a_pdf_is_read_by_the_apps_helper_when_poppler_is_missing():

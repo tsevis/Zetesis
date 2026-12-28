@@ -90,6 +90,8 @@ struct ReaderTarget: Codable, Hashable {
         return CGSize(width: screen.width * 0.94, height: screen.height * 0.96)
     }
     let bookID: Int64
+    /// The book's key: another library has another book of the same number. Nil in windows saved before it was kept.
+    let key: String?
     let query: String
     let terms: [String]
     let page: Int

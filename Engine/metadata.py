@@ -13,6 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 import pdftools
+from places import in_library
 
 PDFINFO_TIMEOUT_S = 30
 # An OPF this large is a zip bomb, not a package document (the largest in a 36-EPUB library: 0.17 MB).
@@ -63,13 +64,24 @@ def from_opf(xml: bytes) -> dict:
     return {"title": title, "author": ", ".join(authors), "subjects": subjects}
 
 
+def read_entry(z: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) -> bytes:
+    """The entry's bytes, limit of them at most. Read whole, an entry is unpacked to its true size, whatever
+    size the zip's directory gives for it.
+
+    An EPUB may pack its entries in these two ways only, and older Pythons unpack the others whole."""
+    if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        raise zipfile.BadZipFile(f"{info.filename} is packed in a way no EPUB may use")
+    with z.open(info) as entry:
+        return entry.read(limit)
+
+
 def small_entry(z: zipfile.ZipFile, name: str) -> bytes | None:
     """The entry's bytes, or None when it is missing or would inflate past MAX_OPF_BYTES."""
     try:
         info = z.getinfo(name)
     except KeyError:
         return None
-    return z.read(info) if info.file_size <= MAX_OPF_BYTES else None
+    return read_entry(z, info, MAX_OPF_BYTES) if info.file_size <= MAX_OPF_BYTES else None
 
 
 def epub_opf(path: Path) -> bytes | None:
@@ -106,7 +118,7 @@ def read(files: list[Path]) -> dict:
     candidates = []
     for f in files:
         calibre = f.parent / "metadata.opf"
-        if calibre.exists():
+        if calibre.is_file() and in_library(calibre) and calibre.stat().st_size <= MAX_OPF_BYTES:
             candidates.append(lambda c=calibre: from_opf(c.read_bytes()))
     for f in files:
         ext = f.suffix.lower()

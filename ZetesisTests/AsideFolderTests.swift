@@ -120,6 +120,16 @@ import Testing
         #expect(has(root, "Art/One.pdf") && has(root, "_Duplicates/thesis.pdf") && has(root, "_Duplicates/Mine/Empty") && !has(root, "thesis.pdf"))
     }
 
+    /// A library that came with a link under that name would have the person's books moved wherever it leads.
+    @Test func nothingIsMovedThroughALinkedFolder() throws {
+        let elsewhere = root.deletingLastPathComponent().appending(path: "Elsewhere", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: root.appending(path: "_Duplicates"), withDestinationURL: elsewhere)
+        #expect(mover.settle([], as: [one]).isEmpty)
+        #expect(has(root, "Art/One.pdf") && has(root, "Art/One/One.md"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: elsewhere.path).isEmpty)
+    }
+
     /// A link moved to another folder points nowhere, and then the book cannot come back.
     @Test func aLinkIsNotMoved() throws {
         try make(root, "Store/Real.pdf")

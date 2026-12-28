@@ -55,6 +55,9 @@ def existing_links() -> dict | None:
 
 
 def main() -> int:
+    if OUT.is_symlink():
+        print(f"{OUT} is a link, not a folder of topics: left alone.", file=sys.stderr)
+        return 1
     inv = json.loads(INVENTORY.read_text())
     topics = json.loads(TOPICS.read_text()) if TOPICS.exists() else {}
     have = existing_links() if OUT.exists() else {}

@@ -82,7 +82,7 @@ struct MissingBookView: View {
     /// The reader at the page, with every page of that book that names the title beside it.
     private func open(_ mention: LibraryReport.Mention, in citing: Book) {
         let phrase = "\"\(book.mainTitle.replacing("\"", with: " "))\""
-        let target = ReaderTarget(bookID: citing.id, query: QueryParser.ftsQuery(phrase),
+        let target = ReaderTarget(bookID: citing.id, key: citing.key, query: QueryParser.ftsQuery(phrase),
                                   terms: QueryParser.highlightTerms(phrase).map(\.text),
                                   page: mention.page, rowid: mention.rowid, nearest: nil)
         openWindow(id: ReaderTarget.windowID, value: target)

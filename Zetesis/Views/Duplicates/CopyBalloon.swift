@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor @Observable
 final class CopyBalloonDesk {
     /// The space the balloon and what it points at are measured in.
-    static let space = "copies"
+    nonisolated static let space = "copies"
     /// The pointer may be off the copies and the balloon for this long: it is on its way from one to the other.
     static let linger: Duration = .milliseconds(400)
 

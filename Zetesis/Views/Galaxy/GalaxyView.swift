@@ -67,8 +67,10 @@ struct GalaxyView: View {
     private func canvas(_ size: CGSize) -> some View {
         let found = model.isQuerying ? Set(model.pagesFound.keys) : nil
         let (books, pictures) = (model.booksByID, pictures)
+        // The pointer may rest on a star of the sky before this one, which had more of them.
+        let pointed = hovered.flatMap { sky.stars.indices.contains($0) ? $0 : nil }
         return Canvas { context, size in
-            SkyPainter(sky: sky, camera: camera, shown: shown, showsClouds: showsClouds, focus: hovered ?? chosen,
+            SkyPainter(sky: sky, camera: camera, shown: shown, showsClouds: showsClouds, focus: pointed ?? chosen,
                        chosen: chosen, found: found, pictures: pictures) { books[$0]?.title ?? "" }
                 .draw(&context, size: size)
         }
@@ -147,6 +149,7 @@ struct GalaxyView: View {
     /// Shows at once the covers already at hand; the others are read when the sky rests, nearest the
     /// middle of the view first.
     private func showCovers(in size: CGSize) async {
+        let sky = sky  // as it is now: a smaller one may take its place while the covers are read
         let wanted = SkyCovers.wanted(in: sky, camera: camera, size: size)
         let side: CoverDesk.Size = isFine(in: size) ? .full : .tile
         func key(of star: Int) -> String? { model.booksByID[sky.stars[star].book]?.key }

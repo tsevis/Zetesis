@@ -205,9 +205,10 @@ def delete_pages(con: sqlite3.Connection, book_id: int) -> None:
 def insert_pages(con: sqlite3.Connection, book_id: int, rows: list) -> None:
     lo, _ = page_range(book_id)
     for n, r in enumerate(rows):
+        # The limit is for caches made when a page's number was taken as the file gave it, past what SQLite holds.
         images = r.get("images") or []
         con.execute("INSERT INTO pages(id, src, page, images, z) VALUES(?,?,?,?,?)",
-                    (lo + n, r["src"], r["page"], json.dumps(images, ensure_ascii=False) if images else None,
+                    (lo + n, r["src"], min(r["page"], MAX_PAGES), json.dumps(images, ensure_ascii=False) if images else None,
                      deflate(r["text"])))
         con.execute("INSERT INTO pages_fts(rowid, text) VALUES(?,?)", (lo + n, fold(r["text"])))
 

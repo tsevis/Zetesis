@@ -166,7 +166,8 @@ struct BookHeader: View {
             }
             if let file = book.mainFile, let library = model.library {
                 Button("Preview", systemImage: "arrow.up.forward.app") {
-                    NSWorkspace.shared.open(LibraryLocation.url(file, in: library))
+                    let url = LibraryLocation.url(file, in: library)
+                    show(url, opens: BookOpening.canOpen(file: url))
                 }
                 .help("Preview")
                 Button("Finder", systemImage: "folder") {
@@ -176,13 +177,18 @@ struct BookHeader: View {
             }
             if let folder = book.folder, let library = model.library {
                 Button("md Folder", systemImage: "photo.on.rectangle") {
-                    NSWorkspace.shared.open(LibraryLocation.url(folder, in: library))
+                    let url = LibraryLocation.url(folder, in: library)
+                    show(url, opens: BookOpening.canOpen(folder: url))
                 }
                 .help("md Folder")
             }
         }
         .controlSize(.small)
         .disabled(!model.libraryIsReachable)
+    }
+
+    private func show(_ url: URL, opens: Bool) {
+        if opens { NSWorkspace.shared.open(url) } else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
     }
 }
 
@@ -228,19 +234,21 @@ struct PageHitCard: View {
 
 /// The first page of a book's PDF, rendered small and kept for the session.
 enum Cover {
-    @MainActor private static var cache: [Int64: NSImage] = [:]
+    /// By the library's path and the book's key: the numbers of the books start anew in every library.
+    @MainActor private static let cache = NSCache<NSString, NSImage>()
     static let size = CGSize(width: 220, height: 300)
 
     @MainActor
     static func image(for book: Book, library: URL?) async -> NSImage? {
-        if let cached = cache[book.id] { return cached }
         guard let pdf = book.mainPDF, let library else { return nil }
+        let name = "\(library.path)\n\(book.key)" as NSString
+        if let cached = cache.object(forKey: name) { return cached }
         let url = LibraryLocation.url(pdf, in: library)
         let image = await Task.detached(priority: .utility) { () -> NSImage? in
             guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
             return page.thumbnail(of: size, for: .cropBox)
         }.value
-        if let image { cache[book.id] = image }
+        if let image { cache.setObject(image, forKey: name) }
         return image
     }
 }

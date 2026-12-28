@@ -17,7 +17,10 @@ struct PDFReader: NSViewRepresentable {
     /// A click beside the pages, measured from the view's top left corner.
     let onMargin: (CGPoint) -> Void
 
-    @MainActor final class Coordinator: NSObject, NSGestureRecognizerDelegate {
+    @MainActor final class Coordinator: NSObject, NSGestureRecognizerDelegate, @preconcurrency PDFViewDelegate {
+        /// The addresses a book may send the reader to: another kind could start a program.
+        private static let schemes: Set = ["http", "https", "mailto"]
+
         var url: URL?
         var page = 0
         var layout: PageLayout?
@@ -37,6 +40,10 @@ struct PDFReader: NSViewRepresentable {
             page = shown
             let count = document.pageCount
             Task { @MainActor in self.onPage?(shown, count) }
+        }
+
+        func pdfViewWillClick(onLink sender: PDFView, with url: URL) {
+            if Self.schemes.contains(url.scheme?.lowercased() ?? "") { NSWorkspace.shared.open(url) }
         }
 
         @objc func selectionChanged(_ note: Notification) { notes?.selectionChanged() }
@@ -77,6 +84,7 @@ struct PDFReader: NSViewRepresentable {
         click.delaysPrimaryMouseButtonEvents = false
         view.addGestureRecognizer(click)
         context.coordinator.view = view
+        view.delegate = context.coordinator
         let centre = NotificationCenter.default
         centre.addObserver(context.coordinator, selector: #selector(Coordinator.pageChanged), name: .PDFViewPageChanged, object: view)
         centre.addObserver(context.coordinator, selector: #selector(Coordinator.selectionChanged), name: .PDFViewSelectionChanged, object: view)

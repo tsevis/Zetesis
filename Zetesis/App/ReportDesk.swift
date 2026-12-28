@@ -44,14 +44,19 @@ final class ReportDesk {
         if found.convertible.isEmpty && tab == .convert { tab = .missing }
     }
 
+    /// The library whose report was asked for last.
+    @ObservationIgnored private var asked: URL?
+
     /// Reads the report the engine left beside the index, off the main thread.
     func load(library: URL) async {
         hidden = HiddenFindings.load(for: library)
+        asked = library
         guard let url = LibraryLocation.report(for: library) else { return }
         do {
             let read = try await Task.detached(priority: .utility) {
                 try JSONDecoder().decode(LibraryReport.self, from: Data(contentsOf: url))
             }.value
+            guard asked == library else { return }  // another library was opened meanwhile
             (report, isReady) = (read, true)
         } catch {
             Self.log.error("the report could not be read: \(error.localizedDescription, privacy: .public)")
