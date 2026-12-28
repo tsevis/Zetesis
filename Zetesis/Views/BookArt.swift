@@ -16,11 +16,11 @@ struct ShelfLook {
     }
 
     private static let light = ShelfLook(
-        wall: [RGB(r: 0.945, g: 0.93, b: 0.905), RGB(r: 0.89, g: 0.87, b: 0.84)], ledge: RGB(r: 0.985, g: 0.975, b: 0.96),
-        lip: RGB(r: 0.80, g: 0.775, b: 0.74), ink: RGB(r: 0.17, g: 0.15, b: 0.13))
+        wall: [RGB(r: 0.955, g: 0.95, b: 0.94), RGB(r: 0.905, g: 0.898, b: 0.885)], ledge: RGB(r: 0.945, g: 0.875, b: 0.775),
+        lip: RGB(r: 0.855, g: 0.755, b: 0.625), ink: RGB(r: 0.17, g: 0.15, b: 0.13))
     private static let dark = ShelfLook(
-        wall: [RGB(r: 0.135, g: 0.13, b: 0.13), RGB(r: 0.085, g: 0.08, b: 0.08)], ledge: RGB(r: 0.27, g: 0.255, b: 0.245),
-        lip: RGB(r: 0.16, g: 0.15, b: 0.145), ink: RGB(r: 0.93, g: 0.91, b: 0.88))
+        wall: [RGB(r: 0.185, g: 0.18, b: 0.175), RGB(r: 0.115, g: 0.112, b: 0.11)], ledge: RGB(r: 0.64, g: 0.55, b: 0.44),
+        lip: RGB(r: 0.45, g: 0.375, b: 0.29), ink: RGB(r: 0.93, g: 0.91, b: 0.88))
 }
 
 /// Draws one book into a shelf's canvas.

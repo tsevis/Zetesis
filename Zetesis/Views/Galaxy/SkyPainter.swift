@@ -28,9 +28,9 @@ struct SkyPainter {
         let covers: Double
     }
 
-    static let space = Color(red: 0.012, green: 0.016, blue: 0.045)
-    private static let core = Color(red: 0.075, green: 0.085, blue: 0.19)
-    private static let card = Color(red: 0.09, green: 0.1, blue: 0.16)
+    static let space = Color(red: 0.022, green: 0.024, blue: 0.03)
+    private static let core = Color(red: 0.125, green: 0.13, blue: 0.15)
+    private static let card = Color(red: 0.13, green: 0.135, blue: 0.15)
     /// A cover this tall has room for its book's title, where it has no picture.
     private static let roomForTitle: CGFloat = 44
     private static let longestTitle = 42
@@ -39,6 +39,8 @@ struct SkyPainter {
     /// Titles are written beside the stars once so few are in view.
     private static let fewEnoughToName = 70
     private static let mostNamedTies = 16
+    /// A star this large, in points, is drawn as a marble; a smaller one is a point of light.
+    private static let marble: CGFloat = 3
     private static let dust: [(at: SIMD2<Float>, light: Double)] = {
         var dice = SkyDice(seed: 11)
         return (0..<420).map { _ in (SIMD2(dice.next() * 4 - 2, dice.next() * 4 - 2), Double(dice.next()) * 0.5 + 0.1) }
@@ -184,8 +186,19 @@ struct SkyPainter {
     private func drawStar(_ n: Int, _ context: inout GraphicsContext, _ scene: Scene, light: Double) {
         let star = sky.stars[n], point = scene.points[n], radius = radius(of: n, scene)
         if star.fame > 0 { drawRays(&context, at: point, radius: radius, fame: star.fame, light: light) }
-        context.fill(disc(at: point, radius), with: .color(CloudColour.of(star.cloud).opacity(light)))
-        context.fill(disc(at: point, radius * 0.5), with: .color(.white.opacity(0.9 * light)))
+        let colour = CloudColour.of(star.cloud).opacity(light)
+        if radius < Self.marble {
+            context.fill(disc(at: point, radius), with: .color(colour))
+            context.fill(disc(at: point, radius * 0.5), with: .color(.white.opacity(0.9 * light)))
+        } else {
+            // A glass marble: lit from above left, darker towards its edge.
+            context.fill(disc(at: point, radius), with: .color(colour))
+            let lamp = CGPoint(x: point.x - radius * 0.35, y: point.y - radius * 0.4)
+            context.fill(disc(at: point, radius), with: .radialGradient(
+                Gradient(stops: [.init(color: .white.opacity(0.9 * light), location: 0), .init(color: .white.opacity(0), location: 0.4),
+                                 .init(color: .black.opacity(0.45 * light), location: 1)]),
+                center: lamp, startRadius: 0, endRadius: radius * 1.5))
+        }
         if found != nil && self.light(of: n) == 1 {
             context.stroke(disc(at: point, radius + 3), with: .color(.white.opacity(0.55 * light)), lineWidth: 0.8)
         }

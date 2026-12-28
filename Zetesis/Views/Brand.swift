@@ -25,7 +25,7 @@ enum Brand {
         return String(localized: "Version \(short) (\(build))")
     }
 
-    private static func resource(_ name: String, _ ext: String) -> NSImage {
+    static func resource(_ name: String, _ ext: String) -> NSImage {
         Bundle.main.url(forResource: name, withExtension: ext)
             .flatMap(NSImage.init(contentsOf:)) ?? NSImage()
     }

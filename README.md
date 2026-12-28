@@ -241,7 +241,7 @@ xcodegen generate
 xcodebuild -scheme Zetesis -configuration Release -derivedDataPath build/dd build
 ```
 
-`Scripts/art/scene.py` renders the shelf and the icon in Blender; its first lines say how.
+`Scripts/art/spaces` renders the shelf, the reading rooms, the icon and every space of Zetesis in Blender; the first lines of `studio.py` say how.
 
 ## Tests
 

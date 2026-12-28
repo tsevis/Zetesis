@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The colours of a cart, for light and dark windows: a platform trolley of bright steel, with black
-/// rubber on its corners and its wheels.
+/// The colours of a cart, for light and dark windows: pale anodised aluminium, dark rubber on its wheels,
+/// and the orange of Zetesis on their hubs.
 struct CartLook {
-    /// Steel in the light, as it is, and in the shade.
+    /// The metal in the light, as it is, and in the shade.
     let shine, steel, shade: Color
     let rubber, rim: Color
 
@@ -14,12 +14,12 @@ struct CartLook {
         (self.rubber, self.rim) = (rubber.color, rim.color)
     }
 
-    private static let light = CartLook(shine: RGB(r: 0.97, g: 0.975, b: 0.98), steel: RGB(r: 0.78, g: 0.80, b: 0.82),
-                                        shade: RGB(r: 0.50, g: 0.52, b: 0.55), rubber: RGB(r: 0.13, g: 0.13, b: 0.14),
-                                        rim: RGB(r: 0.96, g: 0.74, b: 0.12))
-    private static let dark = CartLook(shine: RGB(r: 0.86, g: 0.87, b: 0.89), steel: RGB(r: 0.60, g: 0.62, b: 0.65),
-                                       shade: RGB(r: 0.34, g: 0.36, b: 0.39), rubber: RGB(r: 0.21, g: 0.21, b: 0.22),
-                                       rim: RGB(r: 0.88, g: 0.66, b: 0.10))
+    private static let light = CartLook(shine: RGB(r: 0.98, g: 0.98, b: 0.985), steel: RGB(r: 0.86, g: 0.865, b: 0.875),
+                                        shade: RGB(r: 0.64, g: 0.65, b: 0.67), rubber: RGB(r: 0.17, g: 0.17, b: 0.18),
+                                        rim: RGB(r: 0.90, g: 0.36, b: 0.17))
+    private static let dark = CartLook(shine: RGB(r: 0.88, g: 0.885, b: 0.895), steel: RGB(r: 0.66, g: 0.665, b: 0.68),
+                                       shade: RGB(r: 0.40, g: 0.41, b: 0.43), rubber: RGB(r: 0.24, g: 0.24, b: 0.25),
+                                       rim: RGB(r: 0.88, g: 0.38, b: 0.20))
 
     /// Steel seen from the side, lit from above.
     var plate: Gradient { Gradient(colors: [shine, steel, steel, shade]) }
@@ -54,7 +54,7 @@ struct CartFrame: View, Animatable {
     static let section = 190.0
     /// The share of a book's height the closed end stands above the platform.
     private static let endShare = 0.58
-    private static let deck = 12.0, post = 7.5, bumper = 9.0, wheel = 9.5, wheelInset = 24.0
+    private static let deck = 12.0, post = 7.5, bumper = 5.0, board = 3.0, wheel = 9.5, wheelInset = 24.0
     /// A section's wheel comes down over this length, once the section has this much room.
     private static let wheelRoom = 30.0, wheelGrowth = 26.0
 
@@ -93,20 +93,11 @@ struct CartFrame: View, Animatable {
             + [(last, 1.0)]
         for (x, down) in wheels { drawWheel(context, at: x, down: down, under: floor + Self.deck, ground: ground, look) }
 
-        // The post at the closed end, held to the platform by a bracket.
+        // The post at the closed end, straight out of the platform.
         let top = floor - bookHeight * Self.endShare
         let post = CGRect(x: end, y: top, width: Self.post, height: floor - top + 2)
         context.fill(Path(roundedRect: post, cornerRadius: Self.post / 2), with: .linearGradient(
             look.tube, startPoint: CGPoint(x: post.minX, y: 0), endPoint: CGPoint(x: post.maxX, y: 0)))
-        var bracket = Path()
-        bracket.move(to: CGPoint(x: end - 7, y: floor))
-        bracket.addLine(to: CGPoint(x: end - 2, y: floor - 15))
-        bracket.addLine(to: CGPoint(x: post.maxX + 2, y: floor - 15))
-        bracket.addLine(to: CGPoint(x: post.maxX + 4, y: floor))
-        bracket.closeSubpath()
-        context.fill(bracket, with: .color(look.steel))
-        context.stroke(bracket, with: .color(look.shade), lineWidth: 0.8)
-        context.fill(Path(ellipseIn: CGRect(x: post.midX - 2, y: floor - 10, width: 4, height: 4)), with: .color(look.shade))
 
         // The platform; every other section is the thinner one that slides into its neighbour, and a
         // clamp holds each joint.
@@ -121,19 +112,19 @@ struct CartFrame: View, Animatable {
             context.fill(Path(CGRect(x: joint, y: deck.maxY - 2.5, width: next - joint, height: 2.5)), with: .color(look.shade))
         }
         context.fill(Path(CGRect(x: deck.minX, y: deck.maxY - 1, width: deck.width, height: 1)), with: .color(look.shade))
+        // A thin oak board lies on it, the wood of the shelves.
+        context.fill(Path(CGRect(x: deck.minX, y: floor, width: deck.width, height: Self.board)),
+                     with: .color(ShelfLook(colorScheme).ledge))
         for joint in joints {
-            let clamp = CGRect(x: joint - 4, y: floor - 0.5, width: 8, height: Self.deck + 2)
+            let clamp = CGRect(x: joint - 2, y: floor, width: 4, height: Self.deck + 1)
             plate(clamp)
-            context.stroke(Path(roundedRect: clamp, cornerRadius: 1.5), with: .color(look.shade), lineWidth: 0.8)
-            context.fill(Path(ellipseIn: CGRect(x: joint - 1.3, y: clamp.midY - 1.3, width: 2.6, height: 2.6)), with: .color(look.shade))
+            context.stroke(Path(roundedRect: clamp, cornerRadius: 1.5), with: .color(look.shade), lineWidth: 0.5)
         }
 
-        // Rubber on both corners; the one at the open end stands a little above the platform.
-        for (x, rise) in [(deck.minX - 3, 4.0), (deck.maxX - Self.bumper + 3, 0.0)] {
-            let bumper = CGRect(x: x, y: floor - rise, width: Self.bumper, height: Self.deck + rise + 1.5)
-            context.fill(Path(roundedRect: bumper, cornerRadius: 3), with: .color(look.rubber))
-            context.fill(Path(ellipseIn: CGRect(x: bumper.midX - 1.2, y: floor + Self.deck / 2 - 1.2, width: 2.4, height: 2.4)),
-                         with: .color(look.steel))
+        // Rubber on both corners.
+        for x in [deck.minX - 2, deck.maxX - Self.bumper + 2] {
+            let bumper = CGRect(x: x, y: floor, width: Self.bumper, height: Self.deck + 1)
+            context.fill(Path(roundedRect: bumper, cornerRadius: 2), with: .color(look.rubber))
         }
     }
 

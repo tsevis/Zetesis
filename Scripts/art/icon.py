@@ -55,7 +55,7 @@ def icon(top, bot):
     return c
 
 
-i = icon((238, 122, 62), (196, 72, 30))
+i = icon((252, 251, 249), (226, 223, 217))
 i.save(ROOT / "documents" / "icon.png")
 for f in (ROOT / "Zetesis/Resources/Assets.xcassets/AppIcon.appiconset").glob("*.png"):
     n = Image.open(f).size[0]
