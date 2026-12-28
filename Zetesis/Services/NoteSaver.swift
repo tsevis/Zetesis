@@ -12,6 +12,8 @@ enum NoteSaver {
     struct Written: Sendable {
         let notes: Int
         let before: Int64
+        /// The note each of the changes left in the file; nil for one that left none.
+        let left: [NoteRecord?]
     }
 
     /// One file at a time: two windows may be saving the same book.
@@ -40,7 +42,7 @@ enum NoteSaver {
     private static func attempt(_ changes: [NoteChange], pages: Int, to file: URL) throws(Failure) -> Written? {
         guard let stamp = NoteCounter.Stamp(of: file), let document = PDFDocument(url: file) else { throw .notRead }
         guard document.pageCount == pages else { throw .anotherBook }
-        changes.forEach { $0.apply(to: document) }
+        let left = changes.map { $0.apply(to: document) }
         // Hidden, and not named as a book: an update of the index that runs meanwhile passes it by.
         let draft = file.deletingLastPathComponent().appending(path: ".\(UUID().uuidString).zetesis-notes")
         defer { try? FileManager.default.removeItem(at: draft) }
@@ -52,7 +54,7 @@ enum NoteSaver {
         } catch {
             throw .notReplaced(error.localizedDescription)
         }
-        return Written(notes: NoteCounter.notes(in: file) ?? 0, before: stamp.bytes)
+        return Written(notes: NoteCounter.notes(in: file) ?? 0, before: stamp.bytes, left: left.map { $0.map(NoteRecord.init) })
     }
 }
 

@@ -21,6 +21,8 @@ def write_text(path: Path, text: str) -> None:
     tmp.unlink(missing_ok=True)
     with os.fdopen(os.open(tmp, _NEW_FILE, OWNER_ONLY), "w", encoding="utf-8") as f:
         f.write(text)
+        f.flush()
+        os.fsync(f.fileno())  # or a power cut could leave an empty file under the new name
     tmp.replace(path)
 
 

@@ -205,7 +205,7 @@ final class NoteBook {
 
     /// Named, so that it is found again in the file whatever else has been done to it.
     private func add(_ note: PDFAnnotation, to page: PDFPage) {
-        note.setValue(UUID().uuidString, forAnnotationKey: .name)
+        note.setValue(NoteRecord.ours + UUID().uuidString, forAnnotationKey: .name)
         sign(note)
         page.addAnnotation(note)
         journal.add(note)
@@ -318,7 +318,7 @@ final class NoteBook {
         running = nil
         switch save.result() {
         case .success(let written):
-            journal.settle(batch)
+            if journal.settle(batch, as: written.left, open: open?.note) { list() }
             onSaved?(written.notes, written.before)
             return true
         case .failure(let failure):

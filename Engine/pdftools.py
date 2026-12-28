@@ -1,9 +1,9 @@
 """The text and the properties of a PDF: through poppler when it is installed, otherwise through the app's
 own helper (OCRTool), which reads them with macOS and prints them in the same form."""
 import shutil
-import subprocess
 from pathlib import Path
 
+import bounded
 from config import OCR_TOOL
 
 
@@ -11,9 +11,8 @@ def _run(tool: str, options: list, flag: str, path: str | Path, timeout: float) 
     command = [tool, *options] if shutil.which(tool) else [OCR_TOOL, flag]
     if command[0] is None:
         raise FileNotFoundError(f"{tool} is not installed and the app's PDF helper was not given")
-    out = subprocess.run([*command, str(path)] + (["-"] if command[0] == "pdftotext" else []),
-                         capture_output=True, timeout=timeout, check=False)
-    return out.stdout.decode("utf-8", errors="replace")
+    said = bounded.output([*command, str(path)] + (["-"] if command[0] == "pdftotext" else []), timeout, check=False)
+    return said.decode("utf-8", errors="replace")
 
 
 def text(path: str | Path, timeout: float) -> str:

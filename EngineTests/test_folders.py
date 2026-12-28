@@ -23,6 +23,9 @@ import pdftools
 import places
 import update
 
+# Many times what it takes, and a fraction of what going through every book for every folder did.
+MATCHING_LIMIT_S = 4
+
 
 @contextmanager
 def _library(main: dict, other: dict):
@@ -73,6 +76,26 @@ def test_books_of_a_folder_whose_disk_is_away_stay_in_the_library():
         assert _files() == before
         assert extract.extract_book(book)[1] == "cached"
         assert extract.cached(extract.cache_path(book)) == read != []
+
+
+def test_many_folders_find_their_books_without_going_through_all_of_them():
+    # Every update does it, for every folder of Markdown: a large library must not wait for minutes.
+    books = {f"Shelf/A title of its own {n} (Author {n})": {"files": ["x"], "md": [], "folder": None} for n in range(12_000)}
+    folders = {f"Read/{name}": {"files": [], "md": [name], "folder": name} for name in
+               (f"nothing here is called this {n}" for n in range(4_000))}
+    cut = {"Read/A title of its own 11": {"files": [], "md": ["cut"], "folder": "cut"},
+           "Read/A TITLE of its own 77 (Author 77)": {"files": [], "md": ["whole"], "folder": "whole"}}
+    started = time.monotonic()
+    merged = inventory.merge_orphans({**books, **folders, **cut})
+    assert time.monotonic() - started < MATCHING_LIMIT_S
+    assert {key: b["md"] for key, b in merged.items() if b["md"] and b["files"]} == {
+        "Shelf/A title of its own 11 (Author 11)": ["cut"], "Shelf/A title of its own 77 (Author 77)": ["whole"]}
+
+
+def test_a_folder_whose_name_was_cut_short_goes_to_the_first_book_that_begins_so():
+    books = {key: {"files": ["x"], "md": [], "folder": None} for key in ("The history of lace in Italy", "The history of lace")}
+    merged = inventory.merge_orphans({**books, "Read/The history of lac": {"files": [], "md": ["m"], "folder": "f"}})
+    assert merged["The history of lace in Italy"]["md"] == ["m"]
 
 
 def test_loose_files_at_the_top_of_an_added_folder_are_read_as_in_the_first():

@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from itertools import accumulate
 from pathlib import Path
 
+import bounded
 import metadata
 import pdftools
 import places
@@ -39,7 +40,7 @@ OCR_MIN_CHARS = 20
 MAX_ENTRY_BYTES = 20_000_000
 # All the chapters of one EPUB together, and one text or Markdown file: what is past this is not read.
 MAX_EPUB_BYTES = 100_000_000
-MAX_TEXT_BYTES = 100_000_000
+MAX_TEXT_BYTES = bounded.MAX_OUTPUT_BYTES
 OCR_MIN_MISSING = 3
 OCR_MISSING_SHARE = 0.1
 
@@ -75,15 +76,13 @@ def pdf_pages(path):
 
 
 def djvu_pages(path):
-    out = subprocess.run(["djvutxt", str(path)], capture_output=True, timeout=PDF_TIMEOUT_S, check=True)
-    return paged("djvu", decode(out.stdout))
+    return paged("djvu", decode(bounded.output(["djvutxt", str(path)], PDF_TIMEOUT_S, check=True)))
 
 
 def textutil_pages(path):
     """Word, RTF and OpenDocument text, through macOS's textutil."""
-    out = subprocess.run(["textutil", "-convert", "txt", "-stdout", str(path)], capture_output=True,
-                         timeout=TOOL_TIMEOUT_S, check=True)
-    return chunked("txt", out.stdout.decode("utf-8", errors="replace"))
+    said = bounded.output(["textutil", "-convert", "txt", "-stdout", str(path)], TOOL_TIMEOUT_S, check=True)
+    return chunked("txt", said.decode("utf-8", errors="replace"))
 
 
 def decode(raw: bytes) -> str:
@@ -92,7 +91,9 @@ def decode(raw: bytes) -> str:
         return raw.decode("utf-16", errors="replace")
     try:
         return raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
+    except UnicodeDecodeError as e:
+        if len(raw) >= MAX_TEXT_BYTES and e.reason == "unexpected end of data":
+            return raw[:e.start].decode("utf-8-sig")  # cut at the limit, in the middle of a letter
         return raw.decode("cp1252", errors="replace")
 
 
