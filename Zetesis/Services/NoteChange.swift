@@ -8,6 +8,8 @@ struct NoteChange: Sendable {
         let record: NoteRecord
         /// Made here: the file may not have it yet.
         let isNew: Bool
+        /// Taken off here too.
+        let isTakenOff: Bool
     }
 
     let page: Int
@@ -48,8 +50,9 @@ struct NoteChange: Sendable {
 
     /// Words that were put on it elsewhere, and never seen here, stay, and the note with them.
     private func takeOff(_ note: PDFAnnotation, from page: PDFPage) {
-        if let unseen = NoteWords.rest(of: note.contents, without: was.contents) {
+        if let unseen = NoteWords.unseen(in: note.contents, since: was.contents) {
             note.contents = unseen
+            if let name, NoteRecord(note).name == nil { note.setValue(name, forAnnotationKey: .name) }
         } else {
             page.removeAnnotation(note)
         }
@@ -78,19 +81,26 @@ struct NoteChange: Sendable {
 
     /// By its name. A note that had none may have been given one, or changed, by another program: then it is the
     /// one that is left when all the others of the page are accounted for. Nil when that does not tell: a guess
-    /// would change or take off another note.
+    /// would change another note. None is taken off that could be another program's own, made in its place.
     private func find(on page: PDFPage) -> PDFAnnotation? {
         let notes = notes(of: page)
-        if let name, let named = notes.first(where: { $0.record.name == name }) { return named.note }
+        if let name, let named = nearest(notes.filter { $0.record.name == name }) { return named.note }
         guard was.name == nil else { return nil }
         if let place = name.flatMap(twins.firstIndex), case let alike = alike(among: notes), alike.count == twins.count { return alike[place].note }
         let (free, missing) = unaccounted(in: notes)
         if let same = free.first(where: { $0.record.isBeside(was) && $0.record.isLike(was) }) { return same.note }
-        return only(free, missing) { $0.isBeside(was) } ?? only(free, missing) { $0.type == was.type && hasWords(of: $0) }
+        if now == nil { return only(free, missing) { $0.isBeside(was) && $0.isLike(was, whenever: true) } }
+        return only(free, missing) { $0.isBeside(was) } ?? only(free, missing, isIt: hasWords)
+    }
+
+    /// Names are not always one note's alone: some programs give the same to several.
+    private func nearest(_ named: [Found]) -> Found? {
+        let beside = named.filter { $0.record.isBeside(was) }
+        return beside.first { $0.record.isLike(was) } ?? beside.first ?? named.first
     }
 
     /// The one note of `free` that `isIt` holds for, when it holds for no other that is missing.
-    private func only(_ free: [Found], _ missing: [NoteRecord], _ isIt: (NoteRecord) -> Bool) -> PDFAnnotation? {
+    private func only(_ free: [Found], _ missing: [NoteRecord], isIt: (NoteRecord) -> Bool) -> PDFAnnotation? {
         let found = free.filter { isIt($0.record) }
         return found.count == 1 && !missing.contains(where: isIt) ? found[0].note : nil
     }
@@ -108,6 +118,8 @@ struct NoteChange: Sendable {
         let names = notes.compactMap(\.record.name)
         var missing: [NoteRecord] = []
         for other in others where !other.isNew && other.record.type == was.type {
+            // Of two that are alike and both go, whichever is left goes.
+            if now == nil, other.isTakenOff, other.record.isBeside(was), other.record.isLike(was) { continue }
             if let name = other.record.name, names.contains(name) { continue }
             if let place = free.firstIndex(where: { $0.record.name == nil && $0.record.isBeside(other.record) && $0.record.isLike(other.record) }) {
                 free.remove(at: place)

@@ -128,11 +128,119 @@ extension NoteSavingTests {
         #expect(try marks().count == 1)
     }
 
+    /// Something done while the book's disk is away, and so not written.
+    private func whileAway(_ work: () async throws -> Void) async throws {
+        let away = folder.appendingPathExtension("away")
+        try FileManager.default.moveItem(at: folder, to: away)
+        try await work()
+        try FileManager.default.moveItem(at: away, to: folder)
+    }
+
+    @Test("Words written elsewhere on a note that was taken off here stay, also when the book is opened anew in between")
+    func takenOffAndOpenedAnew() async throws {
+        try await Desk(file).saved { try $0.mark(page: 1, saying: "a") }
+        let first = Desk(file), second = Desk(file)
+        try await whileAway { await remove(try onlyNote(of: second), in: second) }
+        await write("a\n\nnever seen", on: try onlyNote(of: first), in: first)
+        let again = Desk(file, notes: second.notes)
+        await again.notes.save()
+        #expect(try onDisk() == ["never seen"])
+    }
+
+    @Test("A note taken off here goes, although another program gave it a name before the book was opened anew")
+    func takenOffAndNamed() async throws {
+        try put(Mark(words: "old"))
+        let desk = Desk(file)
+        try await whileAway { await remove(try onlyNote(of: desk), in: desk) }
+        try elsewhere { $0.annotations.first { $0.contents == "old" }?.setValue("of-another-program", forAnnotationKey: .name) }
+        let again = Desk(file, notes: desk.notes)
+        await again.notes.save()
+        #expect(try marks().isEmpty)
+    }
+
+    @Test("Of two marks alike in everything one is written on, and the other after the book is opened anew", arguments: [true, false])
+    func twinsAndOpenedAnew(isRemoved: Bool) async throws {
+        for _ in 1...6 {  // the order of the changes was once left to chance
+            for mark in try marks() { try elsewhere { page in page.annotations.first { $0.bounds == mark.bounds }.map(page.removeAnnotation) } }
+            try put(Mark(), Mark())
+            let desk = Desk(file)
+            desk.notes.show(desk.notes.lines[0].note)
+            desk.notes.write("one")
+            desk.notes.close()
+            let again = Desk(file, notes: desk.notes)
+            let other = try #require(again.notes.lines.first { ($0.note.contents ?? "").isEmpty }?.note)
+            if isRemoved { await remove(other, in: again) } else { await write("two", on: other, in: again) }
+            #expect(try onDisk() == (isRemoved ? ["one"] : ["one", "two"]))
+        }
+    }
+
+    @Test("A note that another window only made shorter is taken off")
+    func takenOffAfterShortening() async throws {
+        try await Desk(file).saved { try $0.mark(page: 1, saying: "a\n\nb and c") }
+        let first = Desk(file), second = Desk(file)
+        await write("b", on: try onlyNote(of: first), in: first)
+        await remove(try onlyNote(of: second), in: second)
+        #expect(try marks().isEmpty)
+    }
+
+    @Test("Two windows that write on one note in turn keep all of it, and no paragraph twice")
+    func inTurn() async throws {
+        try await Desk(file).saved { try $0.mark(page: 1, saying: "start") }
+        let desks = [Desk(file), Desk(file)]
+        for round in 1...10 {
+            let note = try onlyNote(of: desks[round % 2])
+            await write((note.contents ?? "") + " w\(round)", on: note, in: desks[round % 2])
+        }
+        let words = try #require(try onDisk().first), paragraphs = words.components(separatedBy: "\n\n")
+        #expect((1...10).allSatisfy { words.split(whereSeparator: \.isWhitespace).contains("w\($0)") })
+        #expect(Set(paragraphs).count == paragraphs.count)
+    }
+
+    @Test("Two marks alike in everything are taken off, of which another program had taken off one: none stays")
+    func bothTwinsOneGone() async throws {
+        try put(Mark(), Mark())
+        let desk = Desk(file)
+        try elsewhere { page in page.removeAnnotation(page.annotations[0]) }
+        for note in desk.notes.lines.map(\.note) {
+            desk.notes.show(note)
+            desk.notes.remove()
+        }
+        await desk.notes.save()
+        #expect(try marks().isEmpty)
+    }
+
+    @Test("What another program put in the place of an old note, or wrote again elsewhere, is not taken off with it", arguments: [true, false])
+    func madeElsewhere(inPlace: Bool) async throws {
+        try put(Mark(words: "to do"))
+        let desk = Desk(file)
+        try elsewhere { page in
+            page.removeAnnotation(page.annotations[0])
+            let note = PDFAnnotation(bounds: CGRect(x: 40, y: inPlace ? 595 : 100, width: 120, height: 20), forType: .highlight, withProperties: nil)
+            note.contents = "to do"
+            note.color = inPlace ? NoteColour.green.ink : NoteColour.yellow.ink
+            page.addAnnotation(note)
+        }
+        await remove(try onlyNote(of: desk), in: desk)
+        #expect(try marks().count == 1)
+    }
+
+    @Test("Of marks that share a name, or have an empty one, the right one is taken off", arguments: ["same", ""])
+    func sharedName(_ name: String) async throws {
+        try put(Mark(words: "one"), Mark(colour: .green, words: "two"))
+        try elsewhere { $0.annotations.forEach { $0.setValue(name, forAnnotationKey: .name) } }
+        let desk = Desk(file)
+        await remove(try #require(desk.notes.lines.first { $0.text == "two" }?.note), in: desk)
+        #expect(try onDisk() == ["one"])
+    }
+
     @Test("Two versions of a note's words are put together without losing any of them", arguments: [
         ("b", "a", "a", "b"),
         ("mine", "a", "theirs", "theirs\n\nmine"),
         ("mine", nil, "theirs", "theirs\n\nmine"),
-        ("a and more", nil, "a", "a and more"),
+        ("See p. 12", "?", "See p. 1", "See p. 1\n\nSee p. 12"),
+        ("a", "a\n\nb", "a\n\nb\n\nc", "a\n\nc"),
+        ("old ", "old", "new", "new"),
+        ("a\n\nc", "a", "a\n\nc", "a\n\nc"),
         ("mine", "a", "theirs\n\nmine", "theirs\n\nmine"),
         ("a2", "a", "a\n\nb", "a2\n\nb"),
         ("", "a", "a\r\rb", "b"),
