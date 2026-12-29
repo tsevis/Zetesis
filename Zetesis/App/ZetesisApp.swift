@@ -33,6 +33,7 @@ struct ZetesisApp: App {
                 Button("About Zetesis") { isAboutPresented = true }
             }
             SettingsCommands(model: model, isAboutPresented: $isAboutPresented)
+            RoomCommands(model: model)
             CommandGroup(replacing: .help) {
                 Button("Zetesis Guide") {
                     isAboutPresented = false

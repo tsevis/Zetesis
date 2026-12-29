@@ -72,6 +72,8 @@ TOPICS_LOCK = APP_SUPPORT / f"{LIBRARY_ID}.topics.lock"
 POINTER = APP_SUPPORT / f"{LIBRARY_ID}.json"
 # One vector per book (book_vectors.py); its name must not match the index files' (LIBRARY_ID-*.db).
 BOOK_VECTORS = APP_SUPPORT / f"{LIBRARY_ID}.vectors.db"
+# The numbers librarians gave the books, as Open Library told the app (catalogue.py).
+CATALOGUE = APP_SUPPORT / f"{LIBRARY_ID}.catalogue.json"
 # Books without a topic; the app shows them under its own word for "unsorted".
 UNSORTED = ""
 # What earlier versions called unsorted books; still read as unsorted.

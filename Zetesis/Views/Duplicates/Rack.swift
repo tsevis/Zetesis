@@ -1,23 +1,20 @@
 import SwiftUI
 
-/// The measures and colours of the rack of duplicates: slim aluminium shelving, where
-/// the copies of a book wait between two bookends until one of them is kept.
+/// The measures and colours of the shelves of duplicates, where the copies of a book wait between two bookends
+/// until one of them is kept.
 enum Rack {
     static let bookHeight = 118.0
     /// Room above the books for the ribbon on the copy to keep.
-    static let headroom = 26.0
-    /// The deck's front, which carries the card of each group.
-    static let beam = 24.0
-    /// Under the deck, before the next one.
-    static let under = 22.0
-    /// From the window's side to the first group: the upright and some air.
-    static let side = 40.0
-    static let upright = 8.0
+    static let headroom = 34.0
+    /// From the window's side to the first group.
+    static let side = 30.0
     /// Between two groups.
     static let gap = 30.0
     static let bookend = 12.0
 
-    static var deckHeight: Double { headroom + bookHeight + CartBookFace.margin + beam + under }
+    /// From the top of a shelf to where its books stand. The board's front under them carries the card of each group.
+    static var floor: Double { headroom + bookHeight + CartBookFace.margin }
+    static var deckHeight: Double { floor + ShelfCase.foot }
 
     /// How wide a group stands: its covers between its two bookends.
     static func width(of books: [Book], traits: (Book) -> CoverTraits) -> Double {
@@ -26,50 +23,20 @@ enum Rack {
 }
 
 struct RackLook {
-    let wall: [Color]
     let steel: CartLook
     let card, ink: Color
 
     init(_ scheme: ColorScheme) {
         steel = CartLook(scheme)
         if scheme == .dark {
-            wall = [RGB(r: 0.175, g: 0.175, b: 0.178).color, RGB(r: 0.11, g: 0.11, b: 0.113).color]
             (card, ink) = (RGB(r: 0.87, g: 0.86, b: 0.82).color, RGB(r: 0.12, g: 0.12, b: 0.13).color)
         } else {
-            wall = [RGB(r: 0.945, g: 0.945, b: 0.945).color, RGB(r: 0.89, g: 0.89, b: 0.892).color]
             (card, ink) = (RGB(r: 0.99, g: 0.985, b: 0.96).color, RGB(r: 0.16, g: 0.16, b: 0.18).color)
         }
     }
 }
 
-/// One deck of the rack, drawn behind its groups: two plain uprights and the shelf between them.
-struct RackDeckFrame: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        let look = RackLook(colorScheme)
-        Canvas { context, size in
-            let floor = size.height - Rack.under - Rack.beam
-            for x in [Rack.side - Rack.upright - 8, size.width - Rack.side + 8] { upright(context, look, x: x, height: size.height) }
-            let deck = CGRect(x: Rack.side - 14, y: floor, width: size.width - 2 * Rack.side + 28, height: Rack.beam)
-            context.fill(Path(CGRect(x: deck.minX + 6, y: deck.maxY, width: deck.width - 12, height: 12)), with: .linearGradient(
-                Gradient(colors: [.black.opacity(0.22), .clear]), startPoint: CGPoint(x: 0, y: deck.maxY),
-                endPoint: CGPoint(x: 0, y: deck.maxY + 12)))
-            context.fill(Path(roundedRect: deck, cornerRadius: 2), with: .linearGradient(
-                look.steel.plate, startPoint: deck.origin, endPoint: CGPoint(x: deck.minX, y: deck.maxY)))
-            context.fill(Path(CGRect(x: deck.minX, y: deck.minY, width: deck.width, height: 1.5)), with: .color(look.steel.shine))
-        }
-    }
-
-    /// A round post, lit along its length.
-    private func upright(_ context: GraphicsContext, _ look: RackLook, x: Double, height: Double) {
-        let post = CGRect(x: x, y: 0, width: Rack.upright, height: height)
-        context.fill(Path(post), with: .linearGradient(look.steel.tube, startPoint: post.origin,
-                                                       endPoint: CGPoint(x: post.maxX, y: post.minY)))
-    }
-}
-
-/// A steel bookend, seen from the front: an upright plate on a foot that goes under the books.
+/// A black bookend, seen from the front: an upright plate on a foot that goes under the books.
 struct Bookend: View {
     @Environment(\.colorScheme) private var colorScheme
     let isLeading: Bool

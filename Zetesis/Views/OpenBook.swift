@@ -11,6 +11,8 @@ struct StandingBook: View {
     @State private var cover: CGImage?
     /// Turned from its spine to its cover.
     @State private var isOut = false
+    /// How far the arrows hang under the book.
+    private static let under = 16.0
 
     private var turned: Double { reducesMotion ? desk.turned.rounded() : desk.turned }
 
@@ -27,25 +29,21 @@ struct StandingBook: View {
                 .onChanged { desk.drag(from: $0.startLocation, by: $0.translation.width, over: book, model: model) }
                 .onEnded { _ in desk.letGo() })
             .onTapGesture { read(isLeft: $0.x < page.width) }
+            // Over the whole book, or over its cover while it is closed.
+            .overlay(alignment: .bottomTrailing) {
+                LeafArrows(desk: desk, hasKeys: true) { desk.close() }.fixedSize()
+                    .frame(width: turned > 0 ? 2 * page.width : page.width).offset(y: Self.under)
+            }
+            .overlay(alignment: .trailing) { LeafWait(desk: desk).frame(width: turned > 0 ? 2 * page.width : page.width) }
             .contextMenu { OpenBookButtons(book: book, read: { read(isLeft: false) }) }
-            .background { putBack }
             .offset(x: fold - page.width, y: stand.top)
-            .animation(reducesMotion ? nil : .smooth(duration: 0.22), value: turned)
+            .animation(reducesMotion ? nil : desk.pace, value: turned)
             .onAppear { withAnimation(reducesMotion ? nil : .smooth(duration: 0.2)) { isOut = true } }
             .task { cover = await model.covers.picture(book.key, .full) }
     }
 
-    /// Nothing to see: it is there for the Esc key.
-    private var putBack: some View {
-        Button("Cancel") { desk.close() }
-            .keyboardShortcut(.cancelAction)
-            .opacity(0)
-            .accessibilityHidden(true)
-    }
-
     private func read(isLeft: Bool) {
-        let sheets = Int(desk.turned.rounded())
-        let leaf = desk.leaf(isLeft ? LeafPlan.back(of: sheets - 1) : LeafPlan.front(of: sheets))
+        let leaf = desk.shown(isLeft: isLeft)
         openWindow(id: ReaderTarget.windowID,
                    value: model.readerTarget(for: book, page: leaf?.page ?? desk.page ?? 1, rowid: leaf?.rowid))
         desk.close()
@@ -157,6 +155,8 @@ extension View {
         coordinateSpace(.named(LeafDesk.space))
             .environment(desk)
             .onScrollPhaseChange { _, phase in if phase != .idle { desk.close() } }
+            // Told to the shelves on screen, and to no shelf that comes later.
+            .onChange(of: desk.asked) { if desk.asked != nil { Task { desk.asked = nil } } }
             .onModifierKeysChanged(mask: .option) { _, keys in desk.isFiling = keys.contains(.option) }
             .overlay {
                 GeometryReader { area in
@@ -167,14 +167,18 @@ extension View {
     }
 }
 
-/// Laid over the books of a shelf while ⌥ is held: dragged from here they go to a topic in the sidebar.
+/// Laid over the books of a shelf while ⌥ is held: dragged from here they go to a topic's
+/// label, all of which come out as they are lifted.
 struct BookHandle: View {
     @Environment(LibraryModel.self) private var model
     let ids: [Int64]
 
     var body: some View {
         Color.clear.contentShape(Rectangle())
-            .onDrag { NSItemProvider(object: BookDrag.payload(ids) as NSString) } preview: {
+            .onDrag {
+                model.showsAllTopics = true
+                return NSItemProvider(object: BookDrag.payload(ids) as NSString)
+            } preview: {
                 Label(ids.count == 1 ? model.booksByID[ids[0]]?.title ?? "" : "\(ids.count)", systemImage: "book.closed.fill")
                     .lineLimit(1)
                     .padding(8)

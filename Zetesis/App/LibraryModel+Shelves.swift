@@ -3,16 +3,7 @@ import AppKit
 /// What the shelves need of the library.
 extension LibraryModel {
     static let showsShelvesKey = "showsShelves"
-
-    /// Suggestions and My Library are lists of findings, not of books, so they keep their own views.
-    var isShowingShelves: Bool {
-        showsShelves && engine != nil && (isQuerying || (shelf != .suggestions && shelf != .report && shelf != .duplicates))
-    }
-
-    /// The galaxy stays while searching: the books found light up in it.
-    var isShowingGalaxy: Bool { shelf == .galaxy && engine != nil }
-
-    var isShowingReport: Bool { shelf == .report && !isQuerying && engine != nil }
+    static let listsBooksKey = "listsBooks"
 
     /// The chosen order runs across topics, so the books are not kept together by topic.
     var isSortedAcrossTopics: Bool { sortOrder == .added || sortOrder == .hits }
@@ -27,9 +18,10 @@ extension LibraryModel {
     func shelfRows(_ zoom: ShelfZoom, width: Double) -> [ShelfRow] {
         let plan = ShelfPlan(zoom: zoom, found: isQuerying ? pagesFound : nil)
         let font = zoom.level == .wall ? ShelfRowView.tileLabelFont : ShelfRowView.labelFont
+        let padding = zoom.level == .wall ? 0 : 2 * ShelfRowView.platePadding
         let sections = plan.sections(shelfGroups(zoom.level), traits: covers.traits(for:))
         return plan.layout.rows(sections, width: width) { name in
-            (name as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+            (name as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + padding
         }
     }
 
@@ -41,7 +33,7 @@ extension LibraryModel {
         func ordered(_ books: [Book]) -> [Book] {
             level == .wall && !isSortedAcrossTopics ? ShelfPlan.byColour(books, traits: covers.traits(for:)) : books
         }
-        guard shelf == .all, !isSortedAcrossTopics else { return [(nil, ordered(books))] }
+        guard (isQuerying ? shelf.searched : place(in: .shelves)) == .all, !isSortedAcrossTopics else { return [(nil, ordered(books))] }
         let byTopic = Dictionary(grouping: books, by: \.topic)
         return topics.compactMap { topic in
             byTopic[topic.name].map { (Topic.displayName(topic.name), ordered($0)) }
@@ -63,14 +55,12 @@ extension LibraryModel {
             let ms = Int((outcome.elapsed * 1000).rounded())
             return String(localized: "Pages: \(pages.formatted()) · books: \(hits.count.formatted()) · \(ms) ms")
         }
-        if shelf == .report {
-            let shown = shownReport
-            return switch reportDesk.tab {
-            case .missing: String(localized: "Missing: \(shown.missing.count)")
-            case .duplicates: String(localized: "Duplicates: \(shown.duplicates.count)")
-            case .convert: String(localized: "\(reportDesk.toConvert.convertible.count) books in other formats")
-            }
-        }
+        if shelf == .lacking { return String(localized: "Missing: \(shownReport.missing.count)") }
+        if shelf == .formats { return String(localized: "\(reportDesk.toConvert.convertible.count) books in other formats") }
+        if shelf == .study { return String(localized: "\(papers.ids.count) papers") }
+        if shelf == .library { return String(localized: "\(count(on: .all)) books") }
+        if shelf == .galaxy { return String(localized: "\(booksByID.count) books") }
+        if shelf == .window { return String(localized: "Books you do not have") }
         if shelf == .suggestions { return String(localized: "\(suggestions.count) books") }
         if shelf == .duplicates { return String(localized: "Duplicates: \(twins.groups.count)") }
         return String(localized: "\(shelfBooks.count) books")

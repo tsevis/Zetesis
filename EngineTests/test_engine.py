@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 from typing import ClassVar
 
-os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
+os.environ["ZETESIS_LIBRARY"] = tempfile.mkdtemp()  # never the library the shell names: tests write in it
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
 import classify_new
@@ -715,7 +715,7 @@ def test_moving_books_keeps_their_tags_and_marks_only_what_a_person_checked():
               "c": {"topic": "Other", "tags": ["y"]}}
     moved = set_topic.moved(topics, [{"key": "a", "topic": "New", "auto": False}, {"key": "b", "topic": "New", "auto": True},
                                      {"key": "d", "topic": "New", "auto": False}])
-    assert moved == {"a": {"topic": "New", "tags": ["x"]}, "b": {"topic": "New", "tags": ["z"], "auto": True},
+    assert moved == {"a": {"topic": "New", "tags": ["x"]}, "b": {"topic": "New", "tags": ["z"], "auto": True, "rule": 1, "numbered": True},
                      "c": {"topic": "Other", "tags": ["y"]}, "d": {"topic": "New", "tags": []}}
     assert topics["a"]["topic"] == "Old"
 
@@ -750,6 +750,97 @@ def test_topics_a_person_checked_count_more_than_guesses():
     assert classify_new.resembling("new", vectors, topics) == "Textiles"
 
 
+def _shelf(topic: str, books: dict, auto: bool = False) -> dict:
+    return {key: {"topic": topic, **({"auto": True} if auto else {})} for key in books}
+
+
+def test_guesses_do_not_keep_a_shelf_of_the_wrong_books_together():
+    # 181 books on type stood under Human Machine Interface, each voted there by the ones before it.
+    right, wrong = {f"HCI/{n}": _axis(0, 1, 0.01 * n) for n in range(3)}, {f"g{n}": _axis(1, 0, 0.01 * n) for n in range(9)}
+    type_books = {f"t{n}": _axis(1, 0.3, 0.01 * n) for n in range(3)}
+    vectors = _described({**right, **wrong, **type_books, "new": _axis(1, 0.05)})
+    topics = {**_shelf("HCI", right, auto=True), **_shelf("HCI", wrong, auto=True), **_shelf("Type", type_books)}
+    assert classify_new.resembling("new", vectors, topics) == "Type"
+
+
+def test_a_shelf_that_nobody_sorted_still_takes_books():
+    # With fewer than three books placed by a person, the guesses speak for the topic: a new library has no others.
+    vectors = _described({"a": _axis(1), "b": _axis(1, 0.1), "c": _axis(0, 1), "new": _axis(1, 0.05)})
+    topics = {**_shelf("Textiles", ["a", "b"], auto=True), **_shelf("Maths", ["c"], auto=True)}
+    assert classify_new.resembling("new", vectors, topics) == "Textiles"
+
+
+def test_the_name_of_a_topic_decides_between_two_that_the_text_does_not():
+    vectors = _described({"t1": _axis(1, 0, 0.5), "m1": _axis(0, 1, 0.5), "new": _axis(1, 1, 0.5)})
+    topics = {"t1": {"topic": "Textiles"}, "m1": {"topic": "Maths"}}
+    names = _described({"Textiles": _axis(1, 0.4), "Maths": _axis(0, 0, 1)})
+    assert classify_new.resembling("new", vectors, topics) == ""
+    assert classify_new.resembling("new", vectors, topics, {t: [v] for t, v in names.items()}) == "Textiles"
+
+
+def test_only_guesses_are_reconsidered_and_only_once():
+    near, far = {f"t{n}": _axis(1, 0.01 * n) for n in range(9)}, {f"m{n}": _axis(0, 1, 0.01 * n) for n in range(3)}
+    guessed = {"wrong": _axis(1, 0.02), "Maths/kept": _axis(1, 0.03), "hand": _axis(1, 0.04), "right": _axis(0.02, 1)}
+    vectors = _described({**near, **far, **guessed})
+    topics = {**_shelf("Textiles", near), **_shelf("Maths", far), **_shelf("Maths", ["wrong", "Maths/kept", "right"], auto=True),
+              "hand": {"topic": "Maths"}, "gone": {"topic": "Maths", "auto": True}}
+    judged = classify_new.reconsidered(topics, vectors, {})
+    assert {k: (e["topic"], e.get("was")) for k, e in judged.items()} == {"wrong": ("Textiles", "Maths"), "right": ("Maths", None)}
+    assert classify_new.reconsidered({**topics, **judged}, vectors, {}) == {}
+
+
+def test_a_guess_that_nothing_speaks_for_leaves_its_shelf_for_the_likeliest():
+    # The annuals of the Type Directors Club stayed among the interfaces: they are as much of type as of graphics.
+    shelves = {"Type": _axis(1, 0.9), "Graphics": _axis(0.9, 1), "HCI": _axis(0, 0, 1)}
+    books = {f"{topic}{n}": [*axis[:3], 0.01 * n, *axis[4:]] for topic, axis in shelves.items() for n in range(3)}
+    vectors = _described({**books, "annual": _axis(1, 0.97)})
+    topics = {**{key: {"topic": key[:-1]} for key in books}, "annual": {"topic": "HCI", "auto": True}}
+    assert classify_new.resembling("annual", vectors, topics) == ""
+    assert classify_new.reconsidered(topics, vectors, {})["annual"]["topic"] == "Type"
+    # An unsorted book stays so until something is sure.
+    topics["annual"]["topic"] = ""
+    assert classify_new.reconsidered(topics, vectors, {})["annual"]["topic"] == ""
+
+
+def test_the_only_book_of_a_topic_is_not_taken_from_it():
+    # Nothing else speaks for its topic, which is not the same as speaking against it: subjects of one book vanished.
+    others = {f"{topic}{n}": _axis(*axis, 0.01 * n) for topic, axis in {"Type": (1, 0.9), "Maths": (0.9, 1)}.items() for n in range(3)}
+    vectors = _described({**others, "alone": _axis(1, 0.97)})
+    topics = {**{key: {"topic": key[:-1]} for key in others}, "alone": {"topic": "Gardening", "auto": True}}
+    assert classify_new.reconsidered(topics, vectors, {})["alone"]["topic"] == "Gardening"
+
+
+def test_what_a_person_accepted_in_bulk_is_not_judged_again():
+    import set_topic
+    near = {f"t{n}": _axis(1, 0.01 * n) for n in range(9)}
+    vectors = _described({**near, "far": _axis(0, 1), "far2": _axis(0, 1, 0.1), "book": _axis(1, 0.02)})
+    topics = {**_shelf("Textiles", near), **_shelf("Maths", ["far", "far2"]), "book": {"topic": "Textiles", "auto": True}}
+    accepted = set_topic.moved(topics, [{"key": "book", "topic": "Maths", "auto": True}])
+    assert classify_new.reconsidered(accepted, vectors, {}) == {}
+
+
+def test_a_number_that_is_part_of_a_topics_name_stays():
+    import witnesses
+    names = ["3D Printing", "20th Century Art", "1984", "03ALGORITHMS", "2. Type & Letters"]
+    assert [witnesses.parts_of_name(n) for n in names] == [
+        ["3d printing"], ["20th century art"], ["1984"], ["algorithms"], ["type", "letters", "type & letters"]]
+
+
+def test_guesses_are_not_judged_while_the_books_are_half_described():
+    # The library changed and describing stopped: judged now, they would never be judged by all their neighbours.
+    import update
+    judged, saved = [], (update.book_vectors.available, update.book_vectors.main, update.classify_new.reconsider, update.moved_on)
+    update.book_vectors.available, update.book_vectors.main = lambda: True, lambda _: 1
+    update.classify_new.reconsider = lambda: judged.append(1) or 0
+    try:
+        for has_moved in (True, False):
+            update.moved_on = lambda _, moved=has_moved: moved
+            update.describe_books(0)
+            assert len(judged) == (0 if has_moved else 1)
+    finally:
+        update.book_vectors.available, update.book_vectors.main, update.classify_new.reconsider, update.moved_on = saved
+
+
 def test_the_pages_of_a_word_are_counted_once_for_all_the_new_books():
     # Common words are on most pages of the library: counted anew for each book, sorting took minutes.
     con, asked = sqlite3.connect(":memory:"), []
@@ -765,7 +856,7 @@ def test_the_pages_of_a_word_are_counted_once_for_all_the_new_books():
 
 def test_a_book_unlike_every_other_is_not_filed_under_the_only_topic():
     # With one topic in the library the vote is always unanimous; only closeness tells a stranger apart.
-    vectors = _described({"t1": _axis(1), "t2": _axis(1, 0.1), "new": _axis(0.65, 0, 0.76)})
+    vectors = _described({"t1": _axis(1), "t2": _axis(1, 0.1), "new": _axis(0.55, 0, 0.84)})
     topics = {"t1": {"topic": "Textiles"}, "t2": {"topic": "Textiles"}}
     assert classify_new.resembling("new", vectors, topics) == ""
 

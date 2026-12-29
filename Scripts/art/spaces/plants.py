@@ -130,11 +130,11 @@ def tree(loc, height=0.8, season="summer", seed=4, pot=True, scale=1, leaf=1, le
             if R.random() < 0.6:
                 c = st.tube(
                     [
-                        tuple(a + Vector((0, 0, 0.0035))),
-                        tuple((a + b) / 2 + Vector((0, 0, 0.0045))),
-                        tuple(b + Vector((0, 0, 0.003))),
+                        tuple(a + Vector((0, 0, 0.0018))),
+                        tuple((a + b) / 2 + Vector((0, 0, 0.0024))),
+                        tuple(b + Vector((0, 0, 0.0016))),
                     ],
-                    0.0036,
+                    0.0021,
                     sn,
                 )
                 c.parent = root

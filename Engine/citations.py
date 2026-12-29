@@ -70,9 +70,13 @@ def words(text: str) -> list:
     return [w for w in re.findall(r"[^\W_]+", fold(re.sub(r"['’]s\b", "s", text or ""))) if w not in STOP_WORDS]
 
 
+_ABBREVIATED = "".join(rf"(?<!\b{short})" for short in ("Mr", "Mrs", "Ms", "Dr", "St", "Ste", "Prof", "Vol", "No"))
+_SUBTITLE = re.compile(rf"[:;(]|{_ABBREVIATED}\. |—| – ")
+
+
 def main_title(title: str) -> str:
     """The title without its subtitle."""
-    return re.split(r"[:;(]|\. |—| – ", title)[0].strip(" ,.")
+    return _SUBTITLE.split(title)[0].strip(" ,.")
 
 
 def one_line(text: str) -> str:

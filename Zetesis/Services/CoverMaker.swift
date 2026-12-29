@@ -44,6 +44,13 @@ enum CoverMaker {
                                         spine: cloth.spine, label: nil), picture: nil)
     }
 
+    /// A page as it is, for a paper, which has no cover: its first page is known by what is written there.
+    static func page(_ number: Int, of pdf: URL) -> Data? {
+        guard let document = PDFDocument(url: pdf), !document.isLocked,
+              let page = document.page(at: number - 1) ?? document.page(at: 0) else { return nil }
+        return picture(of: page).flatMap(jpeg)
+    }
+
     private static func made(_ image: CGImage, _ analysis: CoverAnalysis, _ page: PDFPage, _ book: Book) -> Made {
         let isBinding = analysis.isBlank || (analysis.isBareBinding && !hasTitle(image))
         let label = !isBinding && ShelfLabel.isCode(book.title) ? title(on: image) : nil

@@ -2,11 +2,9 @@ import Foundation
 import Observation
 import os
 
-/// My Library: the engine's report, what is shown of it, and what is chosen in it.
+/// The engine's report: what the library lacks and has twice, what is shown of it, and what is chosen in it.
 @MainActor @Observable
 final class ReportDesk {
-    enum Tab: Hashable { case missing, duplicates, convert }
-
     private(set) var report = LibraryReport.empty { didSet { revision += 1 } }
     /// The engine has written a report for this library.
     private(set) var isReady = false
@@ -16,14 +14,11 @@ final class ReportDesk {
     /// Counts the changes of what is shown of the report.
     private(set) var revision = 0
     @ObservationIgnored private var twinsMade: (books: Int, findings: Int, twins: Twins)?
-    var tab: Tab = .missing
     var chosenMissing: LibraryReport.MissingBook.ID?
-    var chosenDuplicates: LibraryReport.DuplicateGroup?
     private static let log = Logger(subsystem: "com.tsevis.zetesis", category: "report")
 
     func clear() {
-        (report, isReady, hidden, chosenMissing, chosenDuplicates) = (.empty, false, [], nil, nil)
-        (toConvert, tab) = (FolderSurvey(), .missing)
+        (report, isReady, hidden, chosenMissing, toConvert) = (.empty, false, [], nil, FolderSurvey())
     }
 
     /// The groups of copies that are shown, worked out once for each state of the books and the report:
@@ -41,7 +36,6 @@ final class ReportDesk {
         for folder in [library] + LibraryFolders.urls(for: library) { found = found + (await GuideDesk.survey(folder)) }
         guard !Task.isCancelled else { return }
         toConvert = found
-        if found.convertible.isEmpty && tab == .convert { tab = .missing }
     }
 
     /// The library whose report was asked for last.
@@ -69,7 +63,8 @@ extension LibraryModel {
     var shownReport: LibraryReport { reportDesk.report.visible(books: booksByID, hidden: reportDesk.hidden) }
 
     /// Hides a finding, or shows every hidden one again; ⌘Z takes it back.
-    func hideFinding(_ id: String) { setHidden(reportDesk.hidden.union([id])) }
+    func hideFinding(_ id: String) { hideFindings([id]) }
+    func hideFindings(_ ids: Set<String>) { setHidden(reportDesk.hidden.union(ids)) }
     func showHiddenFindings() { setHidden([]) }
 
     private func setHidden(_ findings: Set<String>) {

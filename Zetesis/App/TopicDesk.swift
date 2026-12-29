@@ -12,6 +12,8 @@ final class TopicDesk {
     /// The books gathered for each topic's shelf, by topic.
     private(set) var carts: [String: BookCart] = [:]
     private(set) var hasVectors = false
+    /// The vectors were looked for, whether there are any or not.
+    private(set) var hasLooked = false
     @ObservationIgnored private var block: VectorBlock?
     @ObservationIgnored private var work: Task<Void, Never>?
 
@@ -32,11 +34,16 @@ final class TopicDesk {
     func clear() {
         work?.cancel()
         (advice, adviceByBook, groups, carts, block, hasVectors) = ([], [:], [], [:], nil, false)
+        hasLooked = false
     }
 
     func refresh(library: URL, books: [Int64: Book]) {
         work?.cancel()
-        guard let database = LibraryLocation.bookVectors(for: library) else { return clear() }
+        guard let database = LibraryLocation.bookVectors(for: library) else {
+            clear()
+            hasLooked = true
+            return
+        }
         work = Task { [weak self] in
             try? await Task.sleep(for: Self.pause)
             guard !Task.isCancelled else { return }
@@ -49,7 +56,9 @@ final class TopicDesk {
             }
             let found = await withTaskCancellationHandler { await computing.value } onCancel: { computing.cancel() }
             // Vectors that could not be read (the engine is writing them) are read at the next refresh.
-            guard !Task.isCancelled, let self, let found else { return }
+            guard !Task.isCancelled, let self else { return }
+            hasLooked = true
+            guard let found else { return }
             (block, advice, groups) = (found.block, found.advice, found.groups)
             carts = Dictionary(uniqueKeysWithValues: found.carts.map { ($0.topic, $0) })
             adviceByBook = Dictionary(uniqueKeysWithValues: found.advice.map { ($0.book, $0) })
@@ -58,13 +67,19 @@ final class TopicDesk {
     }
 
     /// The books most like `book`, best first.
-    func similar(to book: Int64) async -> [Int64] {
+    func similar(to book: Int64, limit: Int = TopicDesk.similarBooks) async -> [Int64] {
         guard let block else { return [] }
         return await Task.detached(priority: .userInitiated) {
             guard let query = VectorSearch.vector(of: book, in: block) else { return [] }
-            return VectorSearch.nearest(query, in: [block], limit: Self.similarBooks + 1)
-                .filter { $0.id != book && $0.score >= Self.similarEnough }.prefix(Self.similarBooks).map(\.id)
+            return VectorSearch.nearest(query, in: [block], limit: limit + 1)
+                .filter { $0.id != book && $0.score >= Self.similarEnough }.prefix(limit).map(\.id)
         }.value
+    }
+
+    /// The vote of the nearest books on each of `vectors`; nil without vectors of the library's own.
+    func votes(on vectors: [[Float]], books: [Int64: Book]) async -> [TopicVote]? {
+        guard hasVectors, let block else { return nil }
+        return await Task.detached(priority: .userInitiated) { TopicAdvisor.votes(on: vectors, books: books, matrix: VectorMatrix(block)) }.value
     }
 
     /// The books most like `books` taken together, best first.

@@ -11,8 +11,8 @@ enum SkyCovers {
     static let fine: CGFloat = 64
     /// The width of a cover to its height, for a book with no picture.
     static let shape: CGFloat = 0.7
-    /// The most covers read for one view.
-    static let most = 400
+    /// The most large pictures read for one view; the books farther from its middle keep their small ones.
+    static let mostFine = 400
     /// The height of a cover to the room each book would have, were the books spread evenly.
     private static let room: Float = 0.6
     private static let fewBooks = 16
@@ -35,6 +35,6 @@ enum SkyCovers {
             let point = camera.place(star.at, depth: star.deep, in: size).point
             return view.contains(point) ? (n, hypot(point.x - middle.x, point.y - middle.y)) : nil
         }
-        return seen.sorted { ($0.far, $0.star) < ($1.far, $1.star) }.prefix(most).map(\.star)
+        return seen.sorted { ($0.far, $0.star) < ($1.far, $1.star) }.map(\.star)
     }
 }

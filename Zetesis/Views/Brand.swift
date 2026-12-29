@@ -14,9 +14,9 @@ enum Brand {
     static let splashArt = resource("SplashArt", "jpg")
     /// Old books on shelves, for the guide.
     static let guideArt = resource("GuideArt", "jpg")
-    static let guideOrnament = resource("GuideOrnament", "png")
-    static let guideNeedlework = resource("GuideNeedlework", "png")
-    static let guideLettering = resource("GuideLettering", "png")
+    static let guideOrnament = resource("GuideOrnament", "jpg")
+    static let guideNeedlework = resource("GuideNeedlework", "jpg")
+    static let guideLettering = resource("GuideLettering", "jpg")
 
     static var version: String {
         let info = Bundle.main.infoDictionary ?? [:]

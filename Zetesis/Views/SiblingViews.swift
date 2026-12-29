@@ -47,7 +47,7 @@ struct QuotedIn: View {
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
+                .background(RoundedRectangle(cornerRadius: 8).fill(RoomCard()))
             }
         }
         .task(id: book.id) {

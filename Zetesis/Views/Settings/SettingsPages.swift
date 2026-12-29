@@ -6,6 +6,7 @@ struct LibrarySettings: View {
     @State private var refusal: String?
 
     var body: some View {
+        @Bindable var window = model.window
         GuideTitle(title: "Your library", text: "The folders Zetesis reads. It never moves your books, and writes nothing in them but your notes.")
         if let library = model.library {
             HStack(spacing: 10) {
@@ -27,6 +28,11 @@ struct LibrarySettings: View {
             .controlSize(.large)
             .onChange(of: library, initial: true) { change {} }
             if let refusal { Label(refusal, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            SettingsSwitch(icon: "globe", title: "Shop window on the internet", text: WindowDesk.promise, isOn: $window.isOnline)
+            if window.isOnline {
+                SettingsSwitch(icon: "books.vertical", title: WindowDesk.ownBooksTitle, text: WindowDesk.ownBooksPromise,
+                               isOn: Binding { window.asksAboutOwnBooks == true } set: { window.asksAboutOwnBooks = $0 })
+            }
         } else {
             SettingsAction(icon: "folder", title: "No library yet", text: "The guide helps you make one.", button: "Get Started") {
                 model.settingsPage = nil

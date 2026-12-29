@@ -24,7 +24,7 @@ struct GuideView: View {
             Divider()
             footer(guide)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(RoomTrim())
         .tint(Self.clay)
     }
 
@@ -90,7 +90,6 @@ struct GuideView: View {
             model.buildFromGuide()
             move(1)
         case .features:
-            model.showsShelves = true
             model.guide.isShown = false
         case .welcome, .folders, .topics: move(1)
         }
@@ -127,7 +126,7 @@ struct GuideCard<Content: View>: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10)
-                .fill(isMarked ? AnyShapeStyle(GuideView.clay.opacity(0.10)) : AnyShapeStyle(.background.secondary)))
+                .fill(isMarked ? AnyShapeStyle(GuideView.clay.opacity(0.10)) : AnyShapeStyle(RoomCard())))
             .overlay(RoundedRectangle(cornerRadius: 10)
                 .strokeBorder(isMarked ? GuideView.clay.opacity(0.45) : Color.primary.opacity(0.08)))
     }

@@ -17,7 +17,8 @@ galaxy, AnaZetesis, and the settings. What the app is made of, and how to build 
   Acrobat and Preview show them, and the books that have notes wear a yellow slip on the shelves.
 - **[The rack of duplicates](#12-duplicates).** The copies of each book stand together, with a balloon that
   compares the files and a ribbon on the one to keep.
-- **[The galaxy](#13-the-galaxy).** The whole library as a night sky, flat or in depth, with everything that
+- **[The round table](#13-the-round-table-and-the-galaxy).** One book, and round it those that have to do with it.
+- **[The galaxy](#13-the-round-table-and-the-galaxy).** The whole library as a night sky, flat or in depth, with everything that
   ties one book to another, and the covers when you come near.
 
 ## Contents
@@ -31,10 +32,10 @@ galaxy, AnaZetesis, and the settings. What the app is made of, and how to build 
 7. [Notes](#7-notes)
 8. [The shelves](#8-the-shelves)
 9. [Topics](#9-topics)
-10. [Suggestions](#10-suggestions)
-11. [My Library](#11-my-library)
+10. [Sorting](#10-sorting)
+11. [Not in the Library](#11-not-in-the-library)
 12. [Duplicates](#12-duplicates)
-13. [The galaxy](#13-the-galaxy)
+13. [The round table and the galaxy](#13-the-round-table-and-the-galaxy)
 14. [AnaZetesis](#14-anazetesis)
 15. [Adding books](#15-adding-books)
 16. [Scanned books](#16-scanned-books)
@@ -42,6 +43,8 @@ galaxy, AnaZetesis, and the settings. What the app is made of, and how to build 
 18. [Keyboard and pointer](#18-keyboard-and-pointer)
 19. [When something is wrong](#19-when-something-is-wrong)
 20. [Where things are kept](#20-where-things-are-kept)
+21. [The papers](#21-the-papers)
+22. [The shop window](#22-the-shop-window)
 
 ## 1. First launch
 
@@ -67,28 +70,40 @@ The first indexing of a large library takes a while. After that only new and cha
 
 ## 2. The window
 
-- **The sidebar** holds the whole library, the recent books, the books sorted automatically, the
-  [duplicates](#12-duplicates), the [galaxy](#13-the-galaxy), the suggestions, My Library, and your topics. During a search the numbers beside them count the books that match.
-  At its foot you see what Zetesis is doing, or when the index was last brought up to date.
-- **The middle** holds the books: a list, or the shelves.
-- **The right** shows the chosen book.
+Zetesis has six rooms, side by side, and one bar at the top that goes from one to the other.
 
-In the toolbar:
+| Room | Keys | What is in it |
+|---|---|---|
+| **Library** | ⌘1 | All of it at once: a wall of shelves without end |
+| **Shelves** | ⌘2 | Your books from near, and what a search finds |
+| **[Papers](#21-the-papers)** | ⌘3 | Your papers, the essential first |
+| **[Shop Window](#22-the-shop-window)** | ⌘4 | Books you do not have |
+| **[Round Table](#13-the-round-table-and-the-galaxy)** | ⌘5 | One book and its company, or the whole library as a night sky |
+| **[Sorting](#10-sorting)** | ⌘6 | Books that wait for your word. A dot on it says that there are some |
 
-| Control | What it does |
-|---|---|
-| **List / Shelves** | Shows the books as a list or on shelves |
-| **✨ magnifier** | Adds meaning to the search; there only when search by meaning is ready |
-| **Relevance, Matches, Title, Date added** | The order of the books |
-| **Export** | Saves every book of the search, with its best passages, as one file (see [Searching](#3-searching)) |
-| **AnaZetesis** | Opens [AnaZetesis](#14-anazetesis); during a search, asks it the words of the search |
-| **Round arrow** (⌘R) | Looks for new books now |
+Each room is as you left it when you come back.
+
+- **The library** is a wall of shelves, storey over storey, with every book of yours on it. A topic has as many bays side by
+  side as its books need, and its name on the rail under them. Drag, scroll or use the arrow keys to walk along the wall; pinch, or press
+  ⌘+ and ⌘−, to go nearer and farther, until you read the titles on the spines; ⌘0 shows the whole library again. Point at a book to read its title
+  below. Click a book or a bay and you go to it: the same books grow to their places on the shelves. The name at the top left of
+  the shelves takes you back. **New Topic**, at the bottom right, puts up an empty bay. The wall is that of a national
+  library, of a university's reading room, or of steel stacks: choose in [Settings](#17-settings), under **The Library Room**.
+- **From room to room** you walk: through a door to the one beside it, up over the roof when you left the round table at its galaxy, down a floor to
+  Sorting. With **Reduce Motion** on in macOS the rooms only fade.
+- **The labels of the topics** stand over the shelves: all the books, the recent ones, those sorted automatically, and each
+  topic. A click goes to its shelf. The arrow at their end, or ⌘T, brings all of them out. During a search there are
+  only the topics that have something of it, and the numbers count the books that match. ⌘] and ⌘[ go to the next and the previous topic.
+- **The right** shows the book, the paper or the finding you chose.
+- **The foot** says when the index was last brought up to date, or what Zetesis is doing. Click it for more.
+- **The … button** at the top right has the order of the books, search by meaning when it is ready,
+  [AnaZetesis](#14-anazetesis), **Update Index** (⌘R) and **Settings…**.
 
 ## 3. Searching
 
 Type in the search field. Results arrive while you type, from two letters on.
 
-![Searching for "acanthus" in the list: the books that have the word, and the chosen book's matching pages](documents/screenshots/search.jpg)
+![Searching for "acanthus": the books that have the word, and the chosen book's matching pages](documents/screenshots/search.jpg)
 
 | You type | You find |
 |---|---|
@@ -101,10 +116,11 @@ Type in the search field. Results arrive while you type, from two letters on.
 Accents and capitals make no difference: `μαιανδρος` finds *μαίανδρος*.
 
 Books whose title, author, topic or tags match come first. Under them come the books that have the words
-inside, each with the number of matching pages and its two best passages. Choose a topic in the sidebar to
-see only its books; the search stays.
+inside, each with the number of matching pages and its two best passages. Choose a topic's
+label to see only its books; the search stays. **Passages** shows them one under the other with these passages, **On the
+Shelves** shows them where they stand.
 
-**Saving a search.** The **Export** menu in the toolbar saves every book of the search, with its best passages,
+**Saving a search.** The **Export** menu above the results saves every book of the search, with its best passages,
 as one file, and Finder shows it when it is written.
 
 | Format | What it is for |
@@ -172,7 +188,7 @@ The choices are kept for the next book. Click the margin again, or press Esc, to
 ![The room's choices, after a click on the margin: one page, two pages or scroll, the places round the book, and the width of the margin](documents/screenshots/reading-room-choices.jpg)
 
 A book opens in the reading room from **Read** on its page, from a page number of a search, with a double
-click on the shelves or in the [galaxy](#13-the-galaxy). It opens in a window of its own.
+click on the shelves or in the [galaxy](#13-the-round-table-and-the-galaxy). It opens in a window of its own.
 
 ## 7. Notes
 
@@ -207,7 +223,7 @@ again, and what a search finds in it stays as it was.
 
 ## 8. The shelves
 
-Choose **Shelves** in the toolbar. One slider, at the bottom right, sets how far you stand from the books.
+The books stand on shelves in the first room. One slider, at the bottom right, sets how far you stand from the books.
 
 **Far away: the wall.** The whole library in small covers, topic by topic, in the order of the colours.
 
@@ -222,8 +238,8 @@ Choose **Shelves** in the toolbar. One slider, at the bottom right, sets how far
 ![Books on shelves, showing their covers](documents/screenshots/shelves-covers.jpg)
 
 **Searching on the shelves.** While you see spines, up to 24 books, those with the most matching pages, turn
-to show their covers, with the number of pages on each. Other matches stay bright; everything else fades,
-and on long shelves closes up to bring the matches together.
+to show their covers, with the number of pages on each. Other matches keep their colours; everything else
+leaves only its shade on the wood, and on long shelves closes up to bring the matches together.
 
 ![A search on the shelves: matching books turn to show their covers](documents/screenshots/shelves-search.jpg)
 
@@ -232,15 +248,21 @@ With the books:
 - **Point** at a book to see its title, author and topic in the bar below.
 - **Click** to open it beside the shelves. ⌘-click to choose several.
 - **Double-click** to read it.
-- **Drag** across it to leaf through it (see below).
-- **⌥-drag** it onto a topic in the sidebar to file it.
-- **Right-click** to read it, open it in Acrobat or move it to a topic.
+- **Drag** across it, or press **Space**, to leaf through it (see below).
+- **⌥-drag** it to file it: the labels of all the topics come out as you lift it, and you drop it on one.
+- **Right-click** to read it, leaf through it, open it in Acrobat or move it to a topic.
 
-**Leafing through.** Press on a book on the shelf and drag sideways: it opens where it stands and its pages turn
-with the pointer. Drag back to turn them back. They are taken from the whole book, from beginning to end; during
+**Leafing through.** In every room, the page of a chosen book has the button **Leaf Through**: the book opens there, and
+you turn its pages with the arrows under it or by dragging across it. On the shelves it also opens where it stands: drag
+sideways across a book, or press Space with the pointer on it, and turn its pages by hand or with the ← and → keys. They are taken from the whole book, from beginning to end; during
 a search they are the pages that match. The bar below shows the page. The book stays open when you let go: drag
 across it to go on, or click a page to read from there. Esc, or a click elsewhere, puts it back. Bring the
 shelves nearer to see the pages larger.
+
+**As a list.** The switch at the bottom right, or ⌘L, shows the same books one under the other instead, each with its
+cover, title, author, topic and pages, and beside the switch the order they are in. Click, double-click and right-click work as on the
+shelves. To file a book, drag it onto a topic's label over the list; the arrow at their end brings out the rest. Zetesis
+remembers which of the two you left. A search has its own choice, above what it found.
 
 In **All Books** the books stand by topic. Order them by matches or by date added and they stand in one
 line instead.
@@ -252,79 +274,84 @@ pages of the PDF. A bare binding gets its title stamped on it, and a book withou
 ## 9. Topics
 
 A new book gets its topic from the other books in its folder, or from the books most like it, when they
-clearly agree. Otherwise it stays unsorted and waits in [Suggestions](#10-suggestions). Topics given
-automatically are marked ✨ until you confirm or change them.
+clearly agree. Otherwise it stays unsorted and waits in [Sorting](#10-sorting). Topics given
+automatically are marked ✨ until you confirm or change them. What you chose, or put in a folder with the topic's
+name, teaches Zetesis what the topic is. Its own guesses do not, and it corrects them by itself when it learns better; it
+never moves a book you placed.
 
 | To | Do this |
 |---|---|
-| Make a topic | Press **+** beside *Topics* |
-| File books | Drag them from the list onto a topic, ⌥-drag them from the shelves, or right-click them; in the list, ⌘- or ⇧-click chooses several |
+| Make a topic | Press **New Topic** at the bottom right of the library (⌘1) |
+| File books | ⌥-drag them off the shelf onto a topic's label, drag them there from the results or the list, or right-click them. ⌘-click chooses several |
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
-| Rename, merge or remove a topic | Point at it and press **…**, or right-click it |
+| Rename, merge or remove a topic | Right-click its label or its bay in the library |
 
 Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
 books would go. **⌘Z** undoes any of these. Your files stay where they are.
 
-**The cart.** Under a topic's books stands a cart, as a librarian leaves one by a shelf: on it wait the books
+**The cart.** Under a topic's books comes a cart, as a librarian leaves one by a shelf: on it wait the books
 of other topics that are like this one's. Point at a book and press **+** to put it on the shelf, or **↩** when
 it is not for this shelf; it is not brought again. The cart is as long as its books need. Point at its
 handle, at the right end, and **Put All on the Shelf** comes out: it takes the whole cart, and those books
 stay marked ✨. The same is in the cart's **…** menu. A click on a book shows it, and it can be dragged onto
-any topic. The number beside a topic in the sidebar says how many books wait on its cart.
+any topic. The number with a small cart on a topic's label, and on its name in the library, says how many books wait on its cart.
 
 ![A topic's shelves with its cart at the foot of the window: the books of other topics that are like this one's, waiting to be put on the shelf](documents/screenshots/cart.jpg)
 
 A topic is known by the books you filed under it yourself: the more of them, the better its cart. Only
 unsorted books and books marked ✨ are brought. To see books you filed elsewhere as well, press **…** on the
 cart and choose **Also Books I Filed Myself**; they carry a pin and are never moved with the rest. A cart
-left empty rolls away; the same choice, and **Bring Back the Books I Sent Away**, are then in the topic's
-menu in the sidebar.
+left empty rolls away; the same choice, and **Bring Back the Books I Sent Away**, are then in the
+menu of the topic's label (right-click).
 
 **Books like these.** Choose two or three books and a cart appears under them with the books most like them.
 Press **+** on those that belong, or point at the cart's handle for **Select All**, then **Move to Topic**
 and **New Topic…**: a topic gathered from a handful of books.
 
-## 10. Suggestions
+## 10. Sorting
 
-Suggestions gathers what Zetesis would change. Nothing happens until you say so.
+The room for what Zetesis would change. Nothing happens until you say so. At its top left you choose between **Topics**,
+**Copies** (see [Duplicates](#12-duplicates)) and, when there are any, **Other Formats**.
 
-- **On the Carts**: every topic's [cart](#9-topics) that holds books, with the first of them. **Show the
-  Shelf** goes to the topic, **Put All on the Shelf** empties the cart onto it.
+- **Which Topic?** One book at a time stands on the long table, beside the drawers it could go in. Click a drawer to file it there
+  and the next book comes. **Keep in …** leaves it where it is, **Later** puts it behind the others, and **Move All** files at
+  once all the books that go the same way. Click the book to see what is in it, double-click to read it.
+- **On the Carts**: every topic's [cart](#9-topics) that holds books. Each works as it does under its shelf; a click on the
+  topic's name goes there.
 - **Could Be Topics**: books of one topic that belong together, with the words their titles share. Give them
   a **New Topic…**, or **Move to Topic**. The **…** button chooses the books, or drops the idea with
   **Not a Topic**.
-- **Move to …**: books whose neighbours are filed elsewhere. Press a topic to accept it, **Keep It Here** to
-  refuse, or **Move All**.
-- **Which Topic?**: books with up to three likely topics.
 
-A topic you chose or confirmed is never questioned. Suggestions and similar books need llama.cpp and the
+A topic you chose or confirmed is never questioned. These suggestions and similar books need llama.cpp and the
 bge-m3 model ([Searching by meaning](#4-searching-by-meaning)), but are ready in minutes, whether search by
 meaning is on or off.
 
-## 11. My Library
+## 11. Not in the Library
 
-What your library lacks, and what it has twice.
+In the **Shop Window**, choose **Not in the Library** at the top left: on the shelves, a card for each book that several of yours cite and
+you do not have, the most cited first, with the number of books that cite it. Choose one to read the passages that
+name it; the page number opens that page in the reader. **Copy Citation** puts the reference on the clipboard.
 
-- **Missing** lists books that several of yours cite and you do not have, the most cited first. Choose one to
-  read the passages that name it; the page number opens that page in the reader. **Copy Citation** puts the
-  reference on the clipboard.
-- **Duplicates** shows the same book in several files, side by side: the same file, the same text in another
-  file, another edition or scan, or one book inside another. Zetesis never deletes or moves them; **Finder** shows
-  you the file.
+**Right-click** a card to look for the book: on the web, in Google Books, the Internet Archive or Open Library, or in
+bookshops and libraries. The search opens in your browser.
+
+**Find the Free Ones** asks the Internet Archive which of these books are old enough to be free. Those it has wear a green
+mark, and **Only the Free Ones** shows just them. To bring one, right-click it and choose **Download the PDF…**, or press
+the same button on its page. Most of what is cited is too new to be free.
 
 Bibliographies are printed in many ways and scans are read with mistakes, so some entries are wrong. **I Have
-It**, **Not Interested** and **Not Duplicates** hide an entry; ⌘Z or **Show Again** brings it back. The lists are made
+It** and **Not Interested** hide an entry; ⌘Z or **Show Again** brings it back. The cards are made
 again after each update that changed something.
 
 The same reading serves two other places. The copies stand together on [the rack of duplicates](#12-duplicates),
 where Zetesis says which to keep; and the books of yours that cite each other, or cite the same missing works,
-are tied in [the galaxy](#13-the-galaxy).
+are tied in [the galaxy](#13-the-round-table-and-the-galaxy).
 
 ## 12. Duplicates
 
-**Duplicates** in the sidebar puts every book you have more than once on a steel
-rack, its copies together between two bookends, over a card that says what they are to one another. Point at a
+**Copies**, in the room for [Sorting](#10-sorting), puts every book you have more than once on
+shelves of their own, its copies together between two bookends, and on the edge of the shelf a card that says what they are to one another. Point at a
 group, or click it, and a balloon compares the copies: whether each file is typeset or a scan and how fine the
 scan is, its pages, its size and its year. A green ribbon marks the copy Zetesis would keep, and the balloon says
 why: pages set from text before a scan, then the sharper scan, a scan in colour, the more complete copy and the
@@ -338,7 +365,7 @@ a folder of that name is left alone. A copy that cannot go whole only leaves the
 its file could not be moved, or the folder of its Markdown is not the copy's own. In a library of several folders each folder has its own `_Duplicates`.
 
 **Not Duplicates** says that they are not copies of one book, or that you want them all: the group leaves the rack
-and the books stand apart again. **Show Again** in [My Library](#11-my-library) brings such groups back. The files
+and the books stand apart again. **Show Again**, at the top right, brings such groups back. The files
 are read when a group comes into view, so the ribbons appear a moment after the books, and not at all while the
 library's disk is away.
 
@@ -351,9 +378,34 @@ it, for the same balloon.
 Nothing here deletes or moves a file. To remove a copy for good, **Finder** on the book's page shows the file,
 and the Trash is yours to use.
 
-## 13. The galaxy
+## 13. The round table and the galaxy
 
-**Galaxy** in the sidebar shows the whole library as a night sky. Every book is a star, and it
+**Round Table** (⌘5) shows what ties your books. At the top left, choose between the company of one book and the galaxy of
+all of them; Zetesis remembers which you left.
+
+### The company of a book
+
+A book lies in the middle of the table, and round it those that have to do with it, each side for a reason of its own:
+
+- at the left, **the books it cites**;
+- at the right, **the books that cite it**;
+- at the top, **others by the same author**;
+- at the bottom, **those that speak of the same**, the nearest in meaning first.
+
+A book sits once, on the first of these sides that suits it. **Click one and it takes the middle**, and its own company
+comes round it: so you go from book to book by what ties them. Click the book in the middle to see more about it at the
+side, and double-click to read it. Where a side has more books than places, **The Next Ones** changes them.
+
+At the top right, the arrows (⌘[ and ⌘]) go back and forward through the books that were in the middle, **Find a Book**
+puts there one of your choice, and **Surprise Me** one that has good company. From any other room, right-click a book
+and choose **Put on the Round Table**, or press **Its Company** in the book's page. Each day another book waits for you there.
+
+The citations need the reading of [the missing books](#11-not-in-the-library), and the likeness in meaning needs
+[search by meaning](#4-searching-by-meaning); without them those sides stay empty.
+
+### The galaxy
+
+**Galaxy** shows the whole library as a night sky. Every book is a star, and it
 stands by what it says: books that say nearly the same are neighbours, whatever their topic. A longer book is a
 larger star, and a book that your other books cite has four rays, longer the more of them cite it. Each topic
 lights the sky round its books in a colour of its own and is named there, so a topic is a cloud, and a book
@@ -393,7 +445,7 @@ what it does on a star. Zetesis remembers whether you left the sky flat or deep,
 **What it needs.** Where books stand comes from what Zetesis knows of each book's meaning, which needs llama.cpp and the bge-m3
 model ([Searching by meaning](#4-searching-by-meaning)) but not the hours of describing every page; a library
 without them is laid out by topic and by its other ties, and the panel says so. The citations and publishers come from the same reading
-as **My Library**, so they appear after the first update that follows the first launch of this version.
+as [the missing books](#11-not-in-the-library), so they appear after the first update that follows the first launch of this version.
 
 ## 14. AnaZetesis
 
@@ -401,7 +453,7 @@ as **My Library**, so they appear after the first update that follows the first 
 answer. It reads the pages of this library that speak about a question and writes a report with the quotations,
 the books and the pages. It reads the index of Zetesis and never changes it, or your books.
 
-- The **AnaZetesis** button in the toolbar opens it. During a search the button reads **Ask AnaZetesis** and
+- **AnaZetesis** in the **…** menu opens it. During a search a button above the results reads **Ask AnaZetesis** and
   takes the words of the search there as a question; nothing is read until you start the research there.
 - A book that its reports quote lists them on its page, under **Quoted in … researches**. Click one to open
   the report in AnaZetesis.
@@ -418,8 +470,8 @@ that while Zetesis is closed too, switch on **Settings → Updates → Also upda
 To add another folder, use **Settings → Library → Add Folder…**. A folder inside one you already have is not added: its
 books are there already.
 
-**Books in other formats** (MOBI, PRC, AZW, FB2, CBZ, XPS) must become PDF first. When there are any, *My Library*
-shows them under **Other Formats**. **Convert to PDF with Biblioteca…** opens them in Biblioteca, which puts each PDF
+**Books in other formats** (MOBI, PRC, AZW, FB2, CBZ, XPS) must become PDF first. When there are any,
+the room for [Sorting](#10-sorting) shows them under **Other Formats**. **Convert to PDF with Biblioteca…** opens them in Biblioteca, which puts each PDF
 beside its original; Zetesis then adds it by itself. If Biblioteca is not on your Mac, the button opens its page on
 GitHub. AZW3 and KFX files cannot be read or converted.
 
@@ -437,16 +489,19 @@ macOS does not read Greek. For scanned Greek books, with or without polytonic ac
 brew install tesseract tesseract-lang
 ```
 
-Until then, scanned books with Greek titles wait, and the sidebar says how many.
+Until then, scanned books with Greek titles wait, and Zetesis says how many: click the foot of the window.
 
 ## 17. Settings
 
-Press **Settings** at the foot of the sidebar, or choose **Zetesis → Settings…** in the menu bar (⌘,). Settings take the main window; **Back to the Books** or
-Escape returns.
+Choose **Settings…** in the **…** menu at the top right, or choose **Zetesis → Settings…** in the menu bar (⌘,). Settings take the main window: a card
+catalogue, with a drawer for each page. Click a drawer and its card comes out. **Back to the Books** or Escape returns.
 
 - **Library** shows the folders of the library. **Change…** opens another library; each keeps its own index.
   **Add Folder…** adds a folder to this one, and **Remove** takes an added folder's books out of it; the files stay
   where they are.
+  **Shop window on the internet** lets [the shop window](#22-the-shop-window) ask for covers and free books, and lets
+  Zetesis ask for the numbers librarians gave your own books, to file them better.
+- **The Library Room** changes the library your books stand in: **National Library**, **Reading Room** or **Steel Stacks**.
 - **Updates**
   - **Update Now** looks for new books.
   - **Also update while Zetesis is closed** lets macOS start the update by itself.
@@ -461,6 +516,11 @@ Escape returns.
 
 | Keys | Action |
 |---|---|
+| ⌘1 to ⌘6 | Go to a room |
+| ⌘F | Search the library |
+| ⌘T | Bring out the labels of all the topics |
+| ⌘] / ⌘[ | The next topic, the previous one |
+| ⌘L | The books as a list, or on the shelves |
 | ⌘R | Look for new books now |
 | ⌘E | Export the search as PDF |
 | ⌘Z | Undo the last change of topics, or bring back the copies just set aside |
@@ -472,8 +532,9 @@ On the shelves:
 |---|---|
 | ⌘+ / ⌘− or a pinch | Nearer, farther |
 | Arrow keys | After clicking a book: the next one |
-| Drag across a book | Leaf through it |
-| ⌥-drag a book | File it under a topic in the sidebar |
+| Drag across a book, or Space with the pointer on it | Leaf through it |
+| ← / → while it is open, Esc | Turn its pages, put it back |
+| ⌥-drag a book | File it under a topic's label |
 
 In the reading room:
 
@@ -483,6 +544,13 @@ In the reading room:
 | ⌥⌘G, or a click on the page number | Type a page and press Return to go to it |
 | Click the margin | The room's choices; again, or Esc, to put them away |
 | Choose words | The markers come up beside them |
+
+At the round table, and in the shop window:
+
+| Keys | Action |
+|---|---|
+| ⌘[ and ⌘] | At the table: the book before, the book after. In the window: the previous books, the next ones |
+| Esc | Close the book at the side |
 
 In the galaxy:
 
@@ -501,22 +569,90 @@ In the galaxy:
 |---|---|
 | *The library's disk is not connected* | Connect it. Searching works without it; opening books does not. |
 | A new book does not appear | Press ⌘R. If it still does not, look in **Settings → Help → Open Log**. |
-| A scanned book finds nothing | It may be waiting its turn; the foot of the sidebar shows how many are left. |
-| No Suggestions row, no Similar Books | llama.cpp or the bge-m3 model is missing. Install both, then press **Look Again** in Settings. |
+| A scanned book finds nothing | It may be waiting its turn; click the foot of the window to see how many are left. |
+| Nothing to sort, no Similar Books | llama.cpp or the bge-m3 model is missing. Install both, then press **Look Again** in Settings. |
 | A book on the shelves has a plain cloth cover | It has no PDF, or its first pages show no cover. |
 | The markers in the reading room are dimmed | The file is protected, or stands where nothing can be written. It can be read, not written in. |
 | The rack shows no green ribbons | The library's disk is away: the copies cannot be compared until it is connected. |
 | The galaxy says the books stand by topic | llama.cpp or the bge-m3 model is missing ([Searching by meaning](#4-searching-by-meaning)). |
-| The galaxy shows no citations between your books | They are read with My Library, at the first update after this version is installed. Press ⌘R. |
+| The galaxy shows no citations between your books | They are read with the missing books, at the first update after this version is installed. Press ⌘R. |
 | Results look wrong or incomplete | **Settings → Updates → Rebuild the Index from Scratch**. |
 
 ## 20. Where things are kept
 
 | Folder | What is in it |
 |---|---|
-| `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, and how many notes each book has |
-| `~/Library/Caches/com.tsevis.zetesis` | The covers; they are made again if deleted |
+| `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, the librarians' numbers, and how many notes each book has |
+| `~/Library/Caches/com.tsevis.zetesis` | The covers, and what the shop window was told; they are made again if deleted |
 | `~/Library/Logs/Zetesis.log` | The log |
 
-Everything is done on your Mac. No book, search or title is sent anywhere. Your books are never moved or
+Everything is done on your Mac. No book, note or search is sent anywhere. Only [the shop window](#22-the-shop-window), if you switch
+its internet on, asks with a topic's words and the titles and authors it shows; and Zetesis asks Open Library with
+the ISBNs, or the titles and authors, of your own books, to file them by the numbers librarians gave them. Your books are never moved or
 deleted, and nothing is written in them but the notes you make in the reading room.
+
+## 21. The papers
+
+A paper is a short scholarly text: a journal article, a conference talk, a thesis. **Papers** (⌘3) holds yours, and shows which speaks of
+which: every paper ends with a list of the works it cites, and Zetesis reads these lists and finds in them the other
+papers you have. So you can start from one paper and go back to what it rests on, or forward to what came of it.
+
+Zetesis tells papers from books at each update, and they leave the book
+shelves; a search still finds both. A topic's shelf says when it has papers too. To keep them with the books as well,
+switch off **Keep Papers off the Book Shelves** in the menu at the top right.
+
+**The wall.** Your papers stand on shelves, their first pages to you. **The Essential** puts first those that most of your
+others build on; the orange number says how many do. **The Newest** goes by year. A paper you have more than once stands
+there once. At the top you find a paper by words of its title, its authors or its year, and choose a topic.
+
+**One paper.** Click it, and at the right you see what it is about, in the words of its own abstract; which of your papers it
+builds on; and which build on it. Click one of these to go to it, or **See All on the Wall** to have them all before
+you. Double-click a paper to read it. The arrow keys go from one to the next, and Return opens it.
+
+**Keep for Later** puts a bookmark on a paper; **For Later**, at the top, shows those that have one. **Cite** copies the
+citation, or BibTeX for your bibliography; the menu at the top right copies all that stand on the wall.
+
+**You Lack.** A card for each work that three or more of your papers cite and you do not have. Click one to
+look for it on Google Scholar in your browser, to copy its title, or to go to a paper that cites it.
+
+**Paper or book?** When Zetesis is not sure, it asks you in the menu at the top right. **This Is a Book** and **This Is a Paper** in
+the menu of any item put it right at any time.
+
+## 22. The shop window
+
+**Shop Window** (⌘4) shows books you do not have, for one topic at a time. The topic changes every week, and
+you can choose another: click its name at the top left. The window follows the season, and is lit at night when macOS is in dark mode.
+
+The topic's name is over the glass. Behind it, on the ledge, stand up to seven books, the best of them in the middle on a
+block of stone; behind them is the shop itself.
+
+A book stands there only if you do not have it, it belongs to the topic, and either your own books cite it or, once the
+window may ask the internet, many university courses assign it. The letters under each say how many of your books cite
+it, or how many courses assign it; those most cited, and most taught, come first. A topic with few such books has a small window, or an empty one, rather than guesses. Zetesis judges best with the model of
+search by meaning on your Mac (section 4); without it the window shows less.
+
+Click a book to see where yours name it, if they do, and to look for it on the web, or at AbeBooks, BookFinder, WorldCat or Politeia. A right-click on the
+book has the same, and for a free one **Download the PDF…**. These links open your browser, and nothing is sent before you click. **Not Interested** takes a book out of the
+window, and one that waits takes its place.
+
+**The next books.** Ring the bell on the wall, at the right under the window (or press ⌘]). The blind comes down, the
+shadow of the shop assistant passes behind it with a pile of books, and it rises with the next ones. Under the bell you
+read how many still wait. No book comes twice before every book of the topic has been in the window, not even when it is found under
+another entry; then the bell says **From the beginning**. Books that arrive from the internet while you look take the free places or wait: those in
+the window stay where they are. Zetesis remembers for each topic which you have seen, also after you quit. **Previous Books**, at the top right, brings back those that
+were there before. With **Reduce Motion** on in macOS the books only change.
+
+**The internet.** It is off until you press **Turn On** in the window, or switch it on in Settings, under Library. Zetesis then
+asks Open Library and the Internet Archive with the topic's words, which you can see and change at the top, and with the titles and
+authors of the books you lack. Your files, notes and searches stay on your Mac. In return come covers, more books on the
+topic, and in the cart on the pavement, free scans of old books. These are shown only if your own books cite them.
+It takes a while, as Open Library answers one question a second: a bar at the foot of the window says how far it is, and the
+new books take their places when it is full.
+
+With the internet on, Zetesis also asks Open Library about your own books, with their ISBNs or their titles and authors, and
+files them better by the numbers librarians gave them. Papers are left out, and so are short documents without an ISBN. If your
+internet was on before Zetesis did this, the window asks you first. **Better topics from the librarians**, in Settings under
+Library, turns it off or on.
+
+**Download the PDF…** asks where to keep one; put it in your library and the next update reads it. The scans are of books old enough to be free in the United States; the rules of your
+country may differ.

@@ -90,6 +90,7 @@ targets:
       - Zetesis/Services/VectorStore.swift
       - Zetesis/Services/BookVectorStore.swift
       - Zetesis/Services/Listener.swift
+      - Zetesis/Services/OpenWeb.swift
       - Zetesis/Services/NoteChange.swift
       - Zetesis/Services/NoteCounter.swift
       - Zetesis/Services/NoteJournal.swift

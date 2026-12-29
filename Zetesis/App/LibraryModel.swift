@@ -4,11 +4,6 @@ import Observation
 /// What the window shows: the library's books, the current search and its results.
 @MainActor @Observable
 final class LibraryModel {
-    enum Shelf: Hashable {
-        case all, recent, unchecked, duplicates, galaxy, suggestions, report
-        case topic(String)
-    }
-
     enum SortOrder: String, CaseIterable, Identifiable {
         case relevance, hits, title, added
         var id: Self { self }
@@ -61,6 +56,7 @@ final class LibraryModel {
     /// Which books carry notes.
     let noteDesk = NoteDesk()
     let galaxy = GalaxyDesk()
+    let table = TableDesk()
     /// Books sent back from a topic's cart, by topic, as their keys.
     var sentBack: [String: Set<String>] = [:]
     private var searchTask: Task<Void, Never>?
@@ -69,7 +65,7 @@ final class LibraryModel {
     /// (the same text searched by words and then by meaning, for instance).
     private(set) var searchGeneration = 0
     private let vectors = VectorStore()
-    private let embedder = QueryEmbedder()
+    let embedder = QueryEmbedder()
     /// Counts the openings of an index, so that one that was overtaken installs nothing.
     private var openings = 0
     private var quitObserver: NSObjectProtocol?
@@ -79,12 +75,19 @@ final class LibraryModel {
     /// llama-server and the model are on this Mac, so books can be compared even with search by meaning off.
     private(set) var canCompareBooks = false
 
-    var shelf: Shelf = .all
+    var shelf: Shelf = .library {
+        didSet { visits = visits.visiting(shelf) }
+    }
+    private(set) var visits = RoomVisits()
+    /// The labels of all the topics are out over the shelves, not only a row of them.
+    var showsAllTopics = false
     var sortOrder: SortOrder = .relevance
     var selectedBookIDs: Set<Int64> = []
     var searchText = "" {
         didSet { if searchText != oldValue { scheduleSearch() } }
     }
+    /// How many times the menu has called for the search field: each time it takes the keys.
+    var searchCalls = 0
     /// The search field looks for pages by meaning rather than by their words.
     var searchesByMeaning = EmbeddingTools.searchesByMeaning {
         didSet {
@@ -98,6 +101,10 @@ final class LibraryModel {
     let covers = CoverDesk()
     let reportDesk = ReportDesk()
     let guide = GuideDesk()
+    /// The papers, apart from the books.
+    let study = StudyDesk()
+    let window = WindowDesk()
+    let catalogue = CatalogueDesk()
     /// The page of Settings on screen; nil while the books are.
     var settingsPage: SettingsPage?
     /// A book AnaZetesis asked for, until the books are read.
@@ -106,15 +113,23 @@ final class LibraryModel {
     var reading: ReaderTarget?
     /// Counts the times the books were loaded or changed.
     private(set) var booksRevision = 0
-    /// The books stand on shelves instead of in a list.
+    /// What a search finds is shown on the shelves, instead of as passages.
     var showsShelves = UserDefaults.standard.bool(forKey: LibraryModel.showsShelvesKey) {
         didSet { UserDefaults.standard.set(showsShelves, forKey: Self.showsShelvesKey) }
+    }
+    /// While nothing is searched, the books are a list instead of standing on the shelves.
+    var listsBooks = UserDefaults.standard.bool(forKey: LibraryModel.listsBooksKey) {
+        didSet { UserDefaults.standard.set(listsBooks, forKey: Self.listsBooksKey) }
     }
 
     init() {
         updater.onFinish = { [weak self] in
-            Task { await self?.reopen(force: true) }
+            Task {
+                await self?.reopen(force: true)
+                self?.askLibrarians()
+            }
         }
+        window.onOwnBooks = { [weak self] in self?.askLibrarians() }
         quitObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
         ) { [embedder] _ in embedder.stop() }
@@ -152,6 +167,11 @@ final class LibraryModel {
             reportDesk.clear()
             copyDesk.clear()
             galaxy.clear()
+            table.clear()
+            study.clear()
+            window.clear()
+            catalogue.stop()
+            window.open(folder)
             noteDesk.open(folder)
             setAside = []
             movedAside = []
@@ -166,6 +186,7 @@ final class LibraryModel {
         sentBack = SentBack.load(for: folder)
         setAside = SetAside.load(for: folder)
         movedAside = MovedAside.load(for: folder)
+        study.record = StudyStore.load(for: folder)
         listTopics()
         Task { await reopen(force: true) }
         updater.start(library: folder)
@@ -190,46 +211,52 @@ final class LibraryModel {
 
     /// The shelf's books when nothing is searched.
     var shelfBooks: [Book] {
-        let books = booksByTitle.filter(isOnShelf)
+        let place = place(in: .shelves)
+        let books = booksByTitle.filter { isOn(isQuerying ? shelf.searched : place, $0) }
         switch sortOrder {
         case .added: return books.sorted { $0.added > $1.added }
         case .hits: return books.sorted { $0.pages > $1.pages }
-        case .relevance, .title: return shelf == .recent ? books.sorted { $0.added > $1.added } : books
+        case .relevance, .title: return place == .recent ? books.sorted { $0.added > $1.added } : books
         }
     }
 
     /// Books on a shelf: matching ones while searching, all of them otherwise.
     func count(on shelf: Shelf) -> Int {
         if isQuerying { return outcome.hits.count { isOn(shelf, $0.book) } }
-        if case .all = shelf { return booksByID.count }
         // Copies are counted as the books they are copies of.
         if case .duplicates = shelf { return twins.groups.count }
         return booksByID.values.count { isOn(shelf, $0) }
     }
 
-    func isOnShelf(_ book: Book) -> Bool { isOn(shelf, book) }
+    func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? shelf.searched : shelf, book) }
 
     private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
         switch shelf {
-        case .all, .galaxy: true
-        case .recent: recentIDs.contains(book.id)
+        case .galaxy: true
+        case .library, .all: isShelved(book)
+        case .recent: recentIDs.contains(book.id) && isShelved(book)
         case .unchecked: book.autoTopic
         case .duplicates: twins.groupOf[book.id] != nil
         case .suggestions: desk.adviceByBook[book.id].map(stillHolds) ?? false
-        case .report: false
-        case .topic(let name): book.topic == name
+        case .lacking, .window, .formats: false
+        case .study: papers.ids.contains(book.id)
+        case .topic(let name): book.topic == name && isShelved(book)
         }
     }
 
     var shelfTitle: String {
-        switch shelf {
+        switch isQuerying ? shelf.searched : shelf {
+        case .library: String(localized: "Library")
         case .all: String(localized: "All Books")
         case .recent: String(localized: "Recent")
         case .unchecked: String(localized: "Sorted Automatically")
         case .duplicates: String(localized: "Duplicates")
-        case .galaxy: String(localized: "Galaxy")
-        case .suggestions: String(localized: "Suggestions")
-        case .report: String(localized: "My Library")
+        case .galaxy: table.showsGalaxy ? String(localized: "Galaxy") : String(localized: "Round Table")
+        case .suggestions: String(localized: "Sorting")
+        case .lacking: String(localized: "Not in the Library")
+        case .formats: String(localized: "Other Formats")
+        case .study: String(localized: "Papers")
+        case .window: windowTopic.map(Topic.displayName) ?? String(localized: "Shop Window")
         case .topic(let name): Topic.displayName(name)
         }
     }
@@ -337,6 +364,7 @@ final class LibraryModel {
             self.engine = engine
             install(books)
             await reportDesk.load(library: library)
+            await study.load(library: library)
             let updated = await engine.lastUpdated()
             guard opening == openings else { return }
             lastUpdated = updated
@@ -389,7 +417,7 @@ final class LibraryModel {
         guard let engine else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
         let outcome = outcome
         return try await SearchRecord.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
-                                            scope: shelf == .all ? nil : shelfTitle, library: nil) { book in
+                                            scope: shelf.searched == .all ? nil : shelfTitle, library: nil) { book in
             try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine, in: outcome)
         }
     }
@@ -397,7 +425,7 @@ final class LibraryModel {
     /// `keepsFiles` links every book and page to its file on this Mac; without it the file can be given away.
     func exportMarkdown(keepsFiles: Bool) async throws -> String {
         guard let engine, let library else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
-        let (outcome, scope) = (outcome, shelf == .all ? nil : shelfTitle)
+        let (outcome, scope) = (outcome, shelf.searched == .all ? nil : shelfTitle)
         return try await MarkdownExport.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
                                               scope: scope, library: keepsFiles ? library : nil,
                                               folders: LibraryFolders.load(for: library)) { book in

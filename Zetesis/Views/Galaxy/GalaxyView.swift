@@ -23,9 +23,9 @@ struct GalaxyView: View {
     /// Steps and the time of each, as the sky leans back or lies flat.
     private static let leanSteps = 26
     private static let leanStep = Duration.milliseconds(16)
-    /// Covers are read once the sky has rested this long, and shown this many at a time.
+    /// Covers are read once the sky has rested this long, this many at a time.
     private static let rest = Duration.milliseconds(90)
-    private static let shownAtOnce = 12
+    private static let shownAtOnce = 24
 
     private var sky: Sky { model.galaxy.sky }
     private var chosen: Int? { model.selectedBook.flatMap { sky.places[$0.id] } }
@@ -35,12 +35,13 @@ struct GalaxyView: View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack {
+                SkyBackdrop(camera: camera).allowsHitTesting(false)
                 canvas(size)
                 if sky.stars.isEmpty { waiting }
             }
             .overlay(alignment: .topLeading) {
                 if let star = hovered ?? chosen, sky.stars.indices.contains(star) {
-                    StarCard(sky: sky, star: star, book: model.booksByID[sky.stars[star].book]).padding(14)
+                    StarCard(sky: sky, star: star, book: model.booksByID[sky.stars[star].book]).padding(14).padding(.top, RoomStrip<Int, EmptyView>.height - 6)
                 }
             }
             .overlay(alignment: .bottomLeading) {
@@ -151,23 +152,26 @@ struct GalaxyView: View {
     private func showCovers(in size: CGSize) async {
         let sky = sky  // as it is now: a smaller one may take its place while the covers are read
         let wanted = SkyCovers.wanted(in: sky, camera: camera, size: size)
-        let side: CoverDesk.Size = isFine(in: size) ? .full : .tile
+        let fine = Set(isFine(in: size) ? wanted.prefix(SkyCovers.mostFine) : [])
+        func side(of star: Int) -> CoverDesk.Size { fine.contains(star) ? .full : .tile }
         func key(of star: Int) -> String? { model.booksByID[sky.stars[star].book]?.key }
         let kept = Set(wanted)
         var found = pictures.filter { kept.contains($0.key) }
-        for star in wanted { if let picture = key(of: star).flatMap({ model.covers.cached($0, side) }) { found[star] = picture } }
+        for star in wanted { if let picture = key(of: star).flatMap({ model.covers.cached($0, side(of: star)) }) { found[star] = picture } }
         pictures = found
         try? await Task.sleep(for: Self.rest)
-        var fresh = 0
-        for star in wanted {
+        let missing = wanted.filter { star in key(of: star).map { model.covers.cached($0, side(of: star)) == nil } ?? false }
+        for start in stride(from: 0, to: missing.count, by: Self.shownAtOnce) {
             guard !Task.isCancelled else { return }
-            guard let key = key(of: star), model.covers.cached(key, side) == nil,
-                  let picture = await model.covers.picture(key, side) else { continue }
-            found[star] = picture
-            fresh += 1
-            if fresh.isMultiple(of: Self.shownAtOnce), !Task.isCancelled { pictures = found }
+            let some = missing[start..<min(start + Self.shownAtOnce, missing.count)]
+            let read: [(star: Int, picture: Task<CGImage?, Never>)] = some.compactMap { star in
+                guard let key = key(of: star) else { return nil }
+                let side = side(of: star), covers = model.covers
+                return (star, Task { await covers.picture(key, side) })
+            }
+            for (star, picture) in read { if let picture = await picture.value { found[star] = picture } }
+            if !Task.isCancelled { pictures = found }
         }
-        if fresh > 0, !Task.isCancelled { pictures = found }
     }
 
     private var waiting: some View {
@@ -206,8 +210,8 @@ struct GalaxyView: View {
             .help("Nearer")
         }
         .buttonStyle(.borderless)
-        .padding(5)
-        .background(.ultraThinMaterial, in: Capsule())
+        .padding(6)
+        .floating()
     }
 
     // MARK: - Making the sky

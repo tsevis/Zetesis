@@ -68,7 +68,7 @@ private struct CopyColumn: View {
     let book: Book
     let isSuggested: Bool
     let keep: () -> Void
-    static let width = 150.0
+    static let width = 172.0
 
     var body: some View {
         let facts = model.copyDesk.facts[book.key]
@@ -130,6 +130,7 @@ private struct KeepButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .labelStyle(.titleOnly)
+            .fixedSize()
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 10)
             .frame(height: 20)
@@ -180,6 +181,17 @@ extension CopyChoice.Reason {
             String(localized: "Keep the marked one: the more recent file, \(String(year)) against \(String(against)).")
         case .smaller: String(localized: "Keep the marked one: the same in all that could be read, in a smaller file.")
         case .unread: String(localized: "Reading the files…")
+        }
+    }
+}
+
+extension LibraryReport.Kind {
+    var label: String {
+        switch self {
+        case .file: String(localized: "Same File")
+        case .text: String(localized: "Same Text, Another File")
+        case .edition: String(localized: "Another Edition or Scan")
+        case .contained: String(localized: "One Inside the Other")
         }
     }
 }

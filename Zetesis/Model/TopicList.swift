@@ -1,6 +1,6 @@
 import Foundation
 
-/// The sidebar's topics: those the books have, and those made by hand that have no book yet.
+/// The library's topics: those the books have, and those made by hand that have no book yet.
 enum TopicList {
     typealias Entry = (name: String, count: Int)
 

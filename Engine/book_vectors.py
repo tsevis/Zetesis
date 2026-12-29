@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterable
 from contextlib import closing
 from pathlib import Path
 
+import witnesses
 from build_index import load_pages, text_stamp
 from config import BOOK_VECTORS, EMBED_MODEL, INVENTORY, LLAMA_SERVER, METADATA
 from embed import (
@@ -37,6 +38,7 @@ PASSAGE_CHARS = 330
 MIN_PASSAGE = 80
 RECIPE = 1  # part of every stamp: raise it when the text a book is described by changes
 SCHEMA = "CREATE TABLE IF NOT EXISTS book_vectors(key TEXT PRIMARY KEY, stamp TEXT NOT NULL, v BLOB NOT NULL)"
+NAMES_SCHEMA = "CREATE TABLE IF NOT EXISTS names(name TEXT PRIMARY KEY, model TEXT NOT NULL, v BLOB NOT NULL)"
 
 log = logging.getLogger("library-update")
 
@@ -164,6 +166,26 @@ def refresh(books: list, should_stop: Callable[[], bool] = lambda: False) -> int
                     if should_stop():
                         break
         return len(todo)
+
+
+def names(topics: list) -> dict:
+    """{topic: the vectors of the parts of its name}, worked out once for each name; {} without a model."""
+    wanted = {topic: witnesses.parts_of_name(topic) for topic in topics}
+    parts = sorted({part for some in wanted.values() for part in some})
+    if not available() or not parts:
+        return {}
+    with closing(connect()) as con:
+        con.execute(NAMES_SCHEMA)
+        known = dict(con.execute("SELECT name, v FROM names WHERE model = ?", (MODEL_NAME,)))
+        new = [part for part in parts if part not in known]
+        if new:
+            stop_orphans()
+            with Server(LLAMA_SERVER, EMBED_MODEL) as server:
+                made = [quantize(v) for start in range(0, len(new), BATCH) for v in server.embed(new[start:start + BATCH])]
+            with con:
+                con.executemany("INSERT OR REPLACE INTO names VALUES(?, ?, ?)", [(n, MODEL_NAME, v) for n, v in zip(new, made)])
+            known.update(zip(new, made))
+    return {topic: [decode(known[part]) for part in some] for topic, some in wanted.items()}
 
 
 def main(should_stop: Callable[[], bool]) -> int:

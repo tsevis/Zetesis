@@ -59,6 +59,11 @@ struct ShelfPlan {
         return Set(best.prefix(Self.turned).map(\.id))
     }
 
+    /// In centimetres, from its pages.
+    static func thickness(of book: Book) -> Double {
+        min(max(Double(book.pages) / pagesPerCentimetre, spineWidths.lowerBound), spineWidths.upperBound)
+    }
+
     private func item(_ book: Book, _ traits: CoverTraits, isTurned: Bool, isCrowded: Bool) -> ShelfItem {
         let pages = found?[book.id]
         let standing: ShelfItem.Standing = found == nil ? .idle : pages.map { .match(pages: $0) } ?? .other
@@ -66,8 +71,7 @@ struct ShelfPlan {
         // On the wall every tile is as tall as the row.
         let height = zoom.level == .wall ? zoom.rowHeight
             : min(traits.height ?? CoverTraits.defaultHeight, Self.tallest) * zoom.scale
-        let thickness = Double(book.pages) / Self.pagesPerCentimetre
-        let spine = min(max(thickness, Self.spineWidths.lowerBound), Self.spineWidths.upperBound) * zoom.scale
+        let spine = Self.thickness(of: book) * zoom.scale
         let width = pose == .cover ? height * min(max(traits.aspect, 0.5), 1.6)
             : standing == .other && isCrowded ? Self.closedUp : spine
         return ShelfItem(id: book.id, pose: pose, standing: standing, width: width, height: height)

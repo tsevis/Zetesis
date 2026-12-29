@@ -4,25 +4,6 @@ extension RGB {
     var color: Color { Color(.sRGB, red: r, green: g, blue: b) }
 }
 
-/// The colours of the shelves, for light and dark windows.
-struct ShelfLook {
-    let wall: [Color]
-    let ledge, lip, ink: Color
-
-    init(_ scheme: ColorScheme) { self = scheme == .dark ? Self.dark : Self.light }
-
-    private init(wall: [RGB], ledge: RGB, lip: RGB, ink: RGB) {
-        (self.wall, self.ledge, self.lip, self.ink) = (wall.map(\.color), ledge.color, lip.color, ink.color)
-    }
-
-    private static let light = ShelfLook(
-        wall: [RGB(r: 0.955, g: 0.95, b: 0.94), RGB(r: 0.905, g: 0.898, b: 0.885)], ledge: RGB(r: 0.945, g: 0.875, b: 0.775),
-        lip: RGB(r: 0.855, g: 0.755, b: 0.625), ink: RGB(r: 0.17, g: 0.15, b: 0.13))
-    private static let dark = ShelfLook(
-        wall: [RGB(r: 0.185, g: 0.18, b: 0.175), RGB(r: 0.115, g: 0.112, b: 0.11)], ledge: RGB(r: 0.64, g: 0.55, b: 0.44),
-        lip: RGB(r: 0.45, g: 0.375, b: 0.29), ink: RGB(r: 0.93, g: 0.91, b: 0.88))
-}
-
 /// Draws one book into a shelf's canvas.
 struct BookArt {
     let id: Int64
@@ -60,6 +41,12 @@ struct BookArt {
         var shadowed = context
         shadowed.addFilter(.shadow(color: .black.opacity(0.36), radius: 5, x: 0, y: 2.5))
         shadowed.fill(Path(rect), with: .color(traits.mean.color))
+        drawFlat(context, in: rect)
+    }
+
+    /// The cover without its shade on what is behind it.
+    func drawFlat(_ context: GraphicsContext, in rect: CGRect) {
+        context.fill(Path(rect), with: .color(traits.mean.color))
         if let picture { context.draw(Image(decorative: picture, scale: 1), in: rect) }
         if traits.kind != .cover { stamp(context, in: rect) }
         // The groove where the cover folds.
@@ -100,6 +87,15 @@ struct BookArt {
                              .init(color: .clear, location: 0.6), .init(color: .black.opacity(0.36), location: 1)]),
             startPoint: CGPoint(x: rect.minX, y: 0), endPoint: CGPoint(x: rect.maxX, y: 0)))
     }
+
+    /// A spine seen from afar: its colour, and the round of its back.
+    static func drawFarSpine(_ colour: RGB, _ context: GraphicsContext, in rect: CGRect) {
+        context.fill(Path(rect), with: .color(colour.color))
+        context.fill(Path(rect), with: .linearGradient(farRound, startPoint: rect.origin, endPoint: CGPoint(x: rect.maxX, y: rect.minY)))
+    }
+
+    private static let farRound = Gradient(stops: [.init(color: .black.opacity(0.38), location: 0), .init(color: .white.opacity(0.16), location: 0.3),
+                                                   .init(color: .clear, location: 0.6), .init(color: .black.opacity(0.32), location: 1)])
 
     /// The cover's left edge, faintly, as if its picture went on round the spine.
     private func drawWrap(_ context: GraphicsContext, _ picture: CGImage, in rect: CGRect) {

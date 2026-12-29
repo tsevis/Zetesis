@@ -87,7 +87,7 @@ struct BookFlightsView: View {
                         var context = context
                         context.translateBy(x: -origin.x, y: -origin.y)
                         for flight in flights.flights where flights.inAir.contains(flight.id) {
-                            draw(flight, at: seconds, to: places[flight.id].map(standing), in: context)
+                            draw(flight, at: seconds, to: places[flight.id].map { Self.standing(row: $0.row, $0.slot, zoom: zoom, wall: wall.frame) }, in: context)
                         }
                     }
                 }
@@ -109,11 +109,11 @@ struct BookFlightsView: View {
     }
 
     /// Where a book stands in the window, as its shelf draws it (ShelfRowView).
-    private func standing(_ place: (row: Int, slot: ShelfRow.Slot)) -> CGRect {
+    static func standing(row: Int, _ slot: ShelfRow.Slot, zoom: ShelfZoom, wall: CGRect) -> CGRect {
         let floor = ShelfRowView.headroom(zoom.level) + zoom.rowHeight
-        let shelf = wall.frame.minY + ShelfView.padding + Double(place.row) * (floor + ShelfRowView.footroom(zoom.level))
-        return CGRect(x: wall.frame.minX + ShelfView.margin + place.slot.x, y: shelf + floor - place.slot.item.height,
-                      width: place.slot.item.width, height: place.slot.item.height)
+        let shelf = wall.minY + ShelfView.padding + Double(row) * (floor + ShelfRowView.footroom(zoom.level))
+        return CGRect(x: wall.minX + ShelfView.margin + slot.x, y: shelf + floor - slot.item.height,
+                      width: slot.item.width, height: slot.item.height)
     }
 
     /// A book goes over an arch, higher than both its ends, and comes down onto the shelf; it grows or

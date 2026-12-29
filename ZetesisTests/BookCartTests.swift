@@ -90,4 +90,13 @@ struct BookCartTests {
         let found = BookCarts.like([1, 2], matrix: matrix(vectors))
         #expect(Set(found.map(\.book)) == [3, 4, 5, 6])
     }
+
+    /// A cart that rolls out of the window goes to places left of zero, where a remainder is negative: its wheels
+    /// would be drawn from outside their sheet, that is not at all, and turn against the way they roll.
+    @Test func wheelsTurnTheWayTheCartRollsAndNeverVanish() {
+        let step = 2 * Double.pi * CartWheel.radius / CartWheel.spokes / Double(CartWheel.turns)
+        let turns = (-40...40).map { CartWheel.turn(at: (Double($0) + 0.5) * step) }
+        #expect(turns.allSatisfy { (0..<CartWheel.turns).contains($0) })
+        #expect(zip(turns, turns.dropFirst()).allSatisfy { ($0 + 1) % CartWheel.turns == $1 })
+    }
 }

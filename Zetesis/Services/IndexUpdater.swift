@@ -7,7 +7,7 @@ import Observation
 @MainActor @Observable
 final class IndexUpdater {
     enum Phase: String {
-        case idle, waiting, inventory, text, classify, index, topics, books, report, ocr, meaning
+        case idle, waiting, inventory, text, classify, index, topics, papers, books, report, ocr, meaning
 
         var label: String {
             switch self {
@@ -18,6 +18,7 @@ final class IndexUpdater {
             case .classify: String(localized: "Sorting new books…")
             case .index: String(localized: "Updating the index…")
             case .topics: String(localized: "Topic folders…")
+            case .papers: String(localized: "Telling papers from books…")
             case .books: String(localized: "Comparing books for topics…")
             case .report: String(localized: "Looking for missing and duplicate books…")
             case .ocr: String(localized: "Recognising scanned pages…")

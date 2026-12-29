@@ -21,8 +21,25 @@ actor QueryEmbedder {
     private var starting: (tools: EmbeddingTools.Found, task: Task<RunningServer.Server, Error>)?
     private var idleTask: Task<Void, Never>?
 
+    /// Short texts sent at once: together they stay under `context`.
+    private static let batch = 24
+
     /// The query's vector, of unit length.
     func embed(_ text: String, with tools: EmbeddingTools.Found) async throws -> [Float] {
+        try await answer([text], with: tools)[0]
+    }
+
+    /// The vectors of several short texts, in their order.
+    func embed(all texts: [String], with tools: EmbeddingTools.Found) async throws -> [[Float]] {
+        var vectors: [[Float]] = []
+        for start in stride(from: 0, to: texts.count, by: Self.batch) {
+            try Task.checkCancellation()
+            vectors += try await answer(Array(texts[start..<min(start + Self.batch, texts.count)]), with: tools)
+        }
+        return vectors
+    }
+
+    private func answer(_ texts: [String], with tools: EmbeddingTools.Found) async throws -> [[Float]] {
         let server = try await start(tools)
         armIdleStop()
         // Once the server has ended its port is anyone's: the key and the question are not sent there.
@@ -33,14 +50,16 @@ actor QueryEmbedder {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(server.key)", forHTTPHeaderField: "Authorization")
-        request.httpBody = try JSONEncoder().encode(["input": [text]])
+        request.httpBody = try JSONEncoder().encode(["input": texts])
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
-              let vector = try JSONDecoder().decode(Reply.self, from: data).data.first?.embedding,
-              vector.count == VectorSearch.dims
+              let vectors = try? JSONDecoder().decode(Reply.self, from: data).data.map(\.embedding),
+              vectors.count == texts.count, vectors.allSatisfy({ $0.count == VectorSearch.dims })
         else { throw Failure(errorDescription: String(localized: "Search by meaning got no answer from llama-server.")) }
-        let norm = vector.reduce(0) { $0 + $1 * $1 }.squareRoot()
-        return norm > 0 ? vector.map { $0 / norm } : vector
+        return vectors.map { vector in
+            let norm = vector.reduce(0) { $0 + $1 * $1 }.squareRoot()
+            return norm > 0 ? vector.map { $0 / norm } : vector
+        }
     }
 
     /// Stops the server at once; safe from any thread (the app's quit notification).

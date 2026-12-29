@@ -20,7 +20,7 @@ extension LibraryModel {
     /// The topic whose cart stands under the books on screen: none during a search, and none for the
     /// unsorted books, which are nobody's shelf.
     var cartTopic: String? {
-        guard case .topic(let name) = shelf, !isQuerying, !Topic.isUnsorted(name), engine != nil else { return nil }
+        guard case .topic(let name) = place(in: .shelves), !isQuerying, !Topic.isUnsorted(name), engine != nil else { return nil }
         return name
     }
 

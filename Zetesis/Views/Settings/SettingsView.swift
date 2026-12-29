@@ -1,107 +1,123 @@
 import SwiftUI
 
-/// Settings, in the main window: old books along the top, the pages at the left, one page at a time.
+/// Settings, in the main window: the card catalogue of a library, with a drawer for every page. The one that is
+/// pulled out has its card beside it.
 struct SettingsView: View {
     @Environment(LibraryModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     let page: SettingsPage
 
-    private static let bannerHeight: CGFloat = 132
+    private static let margin = 28.0, headHeight = 64.0
+    /// The cabinet as large as the window has room for, in points to a metre.
+    private static let scales = 330.0...440.0, share = 0.36
+    /// How far the feet stand into the floor.
+    private static let onFloor = 54.0
 
     var body: some View {
-        VStack(spacing: 0) {
-            banner
-            HStack(alignment: .top, spacing: 0) {
-                pages
-                Divider()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        switch page {
-                        case .library: LibrarySettings()
-                        case .updates: UpdateSettings()
-                        case .meaning: MeaningSettings()
-                        case .language: LanguageSettings()
-                        case .help: HelpSettings()
-                        }
-                    }
-                    .frame(maxWidth: 680, alignment: .leading)
-                    .padding(32)
-                    .frame(maxWidth: .infinity)
+        GeometryReader { area in
+            let scale = min(max(area.size.width * Self.share, Self.scales.lowerBound), Self.scales.upperBound,
+                            (area.size.height - Self.headHeight - Self.onFloor) / Catalogue.size.height)
+            VStack(spacing: 0) {
+                head.frame(height: Self.headHeight)
+                HStack(alignment: .bottom, spacing: 0) {
+                    Catalogue(page: page, scale: scale) { model.settingsPage = $0 }
+                        .padding(.bottom, Self.onFloor)
+                    card.padding(.bottom, Self.margin)
                 }
+                .padding(.trailing, Self.margin)
+                .frame(maxHeight: .infinity, alignment: .bottom)
             }
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background {
+            ZStack(alignment: .bottom) {
+                RoomWall()
+                RoomFloor()
+            }
+        }
         .tint(GuideView.clay)
         .navigationTitle("Settings")
         .onExitCommand { model.settingsPage = nil }
+        .animation(reducesMotion ? nil : .smooth(duration: 0.38), value: page)
     }
 
-    private var banner: some View {
-        Color.clear
-            .frame(height: Self.bannerHeight)
-            .overlay(alignment: .bottom) { Image(nsImage: Brand.guideArt).resizable().scaledToFill() }
-            .clipped()
-            .accessibilityHidden(true)
-    }
-
-    private var pages: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Settings").font(.system(size: 24, weight: .semibold, design: .serif)).padding(.bottom, 12)
-            ForEach(SettingsPage.allCases, id: \.self) { item in
-                Button { model.settingsPage = item } label: { PageLabel(page: item, isChosen: item == page) }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(item == page ? .isSelected : [])
-            }
+    private var head: some View {
+        HStack {
+            Text("Settings").font(.system(size: 28, weight: .semibold, design: .serif))
             Spacer()
-            Button { model.settingsPage = nil } label: {
-                Label("Back to the Books", systemImage: "books.vertical").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .keyboardShortcut(.defaultAction)
+            Button("Back to the Books", systemImage: "books.vertical") { model.settingsPage = nil }
+                .roomButtons()
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
         }
-        .padding(20)
-        .frame(width: 236, alignment: .leading)
-        .frame(maxHeight: .infinity)
-        .background(.background.secondary)
+        .padding(.horizontal, Self.margin)
+    }
+
+    /// Comes out of the cabinet, and goes back into it.
+    private var card: some View {
+        SettingsCard(title: page.title, number: (SettingsPage.allCases.firstIndex(of: page) ?? 0) + 1) {
+            switch page {
+            case .library: LibrarySettings()
+            case .look: LookSettings()
+            case .updates: UpdateSettings()
+            case .meaning: MeaningSettings()
+            case .language: LanguageSettings()
+            case .help: HelpSettings()
+            }
+        }
+        .id(page)
+        .transition(reducesMotion ? .opacity : .asymmetric(
+            insertion: .offset(x: -90, y: 26).combined(with: .scale(scale: 0.94, anchor: .leading)).combined(with: .opacity),
+            removal: .opacity))
     }
 }
 
-private struct PageLabel: View {
-    let page: SettingsPage
-    let isChosen: Bool
+/// A card of the catalogue, as large as a page: its heading over a red line, and the hole for the drawer's rod.
+private struct SettingsCard<Content: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let title: LocalizedStringKey
+    let number: Int
+    @ViewBuilder let content: Content
+
+    private var widest: Double { 760 }
+    private var hole: Double { 17 }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .frame(width: 30, height: 30)
-                .foregroundStyle(isChosen ? .white : GuideView.clay)
-                .background(RoundedRectangle(cornerRadius: 7).fill(isChosen ? GuideView.clay : GuideView.clay.opacity(0.12)))
-            Text(title).fontWeight(isChosen ? .semibold : .regular)
-            Spacer(minLength: 0)
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.system(size: 13, weight: .semibold, design: .serif))
+                Spacer()
+                Text(number, format: .number).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(Paper.thread)
+            }
+            .padding(.horizontal, 28)
+            .frame(height: 40)
+            Paper.thread.opacity(0.55).frame(height: 1)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) { content }
+                    .padding(28)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            rod
         }
-        .padding(6)
-        .background(RoundedRectangle(cornerRadius: 10).fill(isChosen ? GuideView.clay.opacity(0.12) : .clear))
-        .contentShape(Rectangle())
+        .frame(maxWidth: widest, maxHeight: .infinity)
+        .background(face)
+        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(.black.opacity(0.1), lineWidth: 0.5) }
+        .compositingGroup()
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.24), radius: 18, y: 10)
+        .frame(maxWidth: .infinity)
     }
 
-    private var icon: String {
-        switch page {
-        case .library: "books.vertical.fill"
-        case .updates: "arrow.triangle.2.circlepath"
-        case .meaning: "sparkle.magnifyingglass"
-        case .language: "globe"
-        case .help: "questionmark"
-        }
+    private var rod: some View {
+        Circle().fill(.black.opacity(colorScheme == .dark ? 0.5 : 0.2)).frame(width: hole, height: hole)
+            .overlay { Circle().strokeBorder(.white.opacity(colorScheme == .dark ? 0.12 : 0.7), lineWidth: 1) }
+            .frame(height: 38)
+            .accessibilityHidden(true)
     }
 
-    private var title: LocalizedStringKey {
-        switch page {
-        case .library: "Library"
-        case .updates: "Updates"
-        case .meaning: "Search by Meaning"
-        case .language: "Language"
-        case .help: "Help"
-        }
+    private var face: some ShapeStyle {
+        colorScheme == .dark ? AnyShapeStyle(Color(.sRGB, red: 0.165, green: 0.132, blue: 0.108))
+            : AnyShapeStyle(LinearGradient(colors: Paper.sheet, startPoint: .top, endPoint: .bottom))
     }
 }
 

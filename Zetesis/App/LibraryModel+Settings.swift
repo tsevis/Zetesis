@@ -1,8 +1,8 @@
 import Foundation
 
-/// The pages of Settings, which take the main window.
+/// The pages of Settings, which take the main window: a drawer of the card catalogue for each.
 enum SettingsPage: CaseIterable {
-    case library, updates, meaning, language, help
+    case library, look, updates, meaning, language, help
 }
 
 extension LibraryModel {

@@ -19,6 +19,15 @@ struct Book: Identifiable, Hashable, Sendable {
     let pages: Int
     let added: Date
 
+    /// A person said what it is about: by choosing its topic, or by putting it in a folder of that name.
+    /// The engine's rule (Engine/witnesses.py, is_placed).
+    var isPlaced: Bool {
+        guard !Topic.isUnsorted(topic) else { return false }
+        return !autoTopic || key.split(separator: "/").dropLast().contains {
+            $0.compare(topic, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        }
+    }
+
     var mainPDF: String? { files.first { $0.lowercased().hasSuffix(".pdf") } }
 
     /// The same book filed under another topic, by hand unless `auto`.

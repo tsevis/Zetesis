@@ -1,6 +1,6 @@
 import Foundation
 
-/// Topics made by hand in the sidebar, kept per library. The engine learns of a topic only when a
+/// Topics made by hand, kept per library. The engine learns of a topic only when a
 /// book is filed under it (topics.json), so the empty ones are remembered here.
 enum DeclaredTopics {
     private static let key = "declaredTopics"
