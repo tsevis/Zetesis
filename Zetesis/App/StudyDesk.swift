@@ -2,20 +2,25 @@ import Foundation
 import Observation
 import os
 
-/// The room of the papers: which there are, which of them stand on its wall, and in what order.
+/// The room of the papers: which there are, which of them are in its list, and in what order.
 @MainActor @Observable
 final class StudyDesk {
     private(set) var catalog = PaperCatalog.empty { didSet { revision += 1 } }
     /// The engine has looked for papers in this library.
     private(set) var isReady = false
-    var record = StudyRecord() { didSet { if record.kinds != oldValue.kinds { revision += 1 } } }
-    var place = PaperWall.Place.all
-    var order = PaperWall.Order(rawValue: UserDefaults.standard.string(forKey: StudyDesk.orderKey) ?? "") ?? .essential {
+    var record = StudyRecord() { didSet { if (record.kinds, record.corrections) != (oldValue.kinds, oldValue.corrections) { revision += 1 } } }
+    var place = PaperList.Place.all
+    /// The room shows what is under its plants: the works that are missing.
+    var showsRoots = false
+    /// The missing works of one topic, and only those the person wants.
+    var rootsTopic: String?
+    var showsOnlyWanted = false
+    var order = PaperList.Order(rawValue: UserDefaults.standard.string(forKey: StudyDesk.orderKey) ?? "") ?? .essential {
         didSet { UserDefaults.standard.set(order.rawValue, forKey: Self.orderKey) }
     }
     /// What is looked for among the papers.
     var find = ""
-    /// The paper the wall must be moved to.
+    /// The paper the list must be moved to.
     var sought: Int64?
     /// Papers stand only in their own room, not on the shelves with the books.
     var keepsPapersApart = UserDefaults.standard.object(forKey: StudyDesk.apartKey) as? Bool ?? true {
@@ -31,6 +36,7 @@ final class StudyDesk {
     func clear() {
         (catalog, isReady, record) = (.empty, false, StudyRecord())
         (place, find, sought, asked) = (.all, "", nil, nil)
+        (showsRoots, rootsTopic, showsOnlyWanted) = (false, nil, false)
     }
 
     /// The papers, worked out once for each state of the books and of what was decided.

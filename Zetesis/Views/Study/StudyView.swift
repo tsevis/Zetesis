@@ -1,20 +1,21 @@
 import SwiftUI
 
-/// The room of the papers: all of them on the shelves of a wall, their first pages to the reader, as a reading room
-/// shows its journals.
+/// The room of the papers, a greenhouse: what grew from a paper is its shoots, and what it rests on is its roots.
 struct StudyView: View {
     @Environment(LibraryModel.self) private var model
 
     var body: some View {
-        Group {
-            if model.papers.ids.isEmpty { empty } else {
-                ZStack(alignment: .top) {
-                    if model.study.place == .missing { MissingPapers() } else { PaperRack() }
-                    PaperStrip()
-                }
+        if model.papers.ids.isEmpty && model.papers.doubtful.isEmpty {
+            empty.background { Greenhouse(part: .bench) }
+        } else if model.study.showsRoots {
+            MissingRootsView().overlay(alignment: .top) { StudyStrip() }
+        } else {
+            VStack(spacing: 0) {
+                StudyStrip()
+                PaperTable()
             }
+            .background { Greenhouse(part: .bench) }
         }
-        .background { RoomWall() }
     }
 
     private var empty: some View {

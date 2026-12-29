@@ -601,22 +601,33 @@ Zetesis tells papers from books at each update, and they leave the book
 shelves; a search still finds both. A topic's shelf says when it has papers too. To keep them with the books as well,
 switch off **Keep Papers off the Book Shelves** in the menu at the top right.
 
-**The wall.** Your papers stand on shelves, their first pages to you. **The Essential** puts first those that most of your
-others build on; the orange number says how many do. **The Newest** goes by year. A paper you have more than once stands
-there once. At the top you find a paper by words of its title, its authors or its year, and choose a topic.
+The room is a greenhouse. What grew from a paper, the later papers of yours that build on it, are its **shoots**. What it
+rests on, the papers it cites, are its **roots**. At the top left you go from **My Papers** to **Missing Roots**.
 
-**One paper.** Click it, and at the right you see what it is about, in the words of its own abstract; which of your papers it
-builds on; and which build on it. Click one of these to go to it, or **See All on the Wall** to have them all before
-you. Double-click a paper to read it. The arrow keys go from one to the next, and Return opens it.
+**The list.** **The Essential** puts first the papers that most of your others build on; the number beside the leaf says how many
+do. **The Newest** goes by year. A paper you have more than once is there once. At the left you choose a topic, or how far
+you are with your papers; in a narrow window the same choices are in a menu over the list. The field at the top finds a paper by words of
+its title, its authors or its year. Double-click a paper to read it. The arrow keys go from one to the next, and Return opens it.
 
-**Keep for Later** puts a bookmark on a paper; **For Later**, at the top, shows those that have one. **Cite** copies the
-citation, or BibTeX for your bibliography; the menu at the top right copies all that stand on the wall.
+**One paper.** Click it, and at the right you see its plant: the shoots over the wood, the roots under it. Click one
+to go to it. When there are many, **See All** shows the rest. Under the plant is what the paper is about, in the words of
+its own abstract. **Cite** copies the citation, or BibTeX for your bibliography; the menu at the top right copies all that
+are in the list.
 
-**You Lack.** A card for each work that three or more of your papers cite and you do not have. Click one to
-look for it on Google Scholar in your browser, to copy its title, or to go to a paper that cites it.
+**How far you are.** The button beside **Cite** says it: **Unread**, **For Later**, **Reading** or **Read Already**. The list shows
+it too, and at the left you have the papers of each apart.
 
-**Paper or book?** When Zetesis is not sure, it asks you in the menu at the top right. **This Is a Book** and **This Is a Paper** in
-the menu of any item put it right at any time.
+**A wrong label.** Zetesis reads the title, the authors and the year from the paper's own pages, and sometimes reads them badly.
+**Correct the Details…** under the title puts them right, in the citations as well. The file does not change, and
+**As Zetesis Read It** takes your correction back.
+
+**Missing Roots.** A card for each work that three or more of your papers cite and you do not have. **Look for It**
+opens Google Scholar in your browser with its title; nothing leaves your Mac until you click it. **I Want It** marks the card, and
+the menu at the top shows only those you want, or only one topic. **No** takes the card away for good; ⌘Z brings it back. Click
+the line that says how many of your papers rest on it to see which they are.
+
+**Paper or book?** When Zetesis is not sure, it asks you under **To Check**, at the left, where the papers without
+authors or a year are too. **This Is a Book** and **This Is a Paper** in the menu of any item put it right at any time.
 
 ## 22. The shop window
 

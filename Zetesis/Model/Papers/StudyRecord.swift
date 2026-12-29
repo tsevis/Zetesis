@@ -1,30 +1,46 @@
 import Foundation
 
-/// What a person decided in the Study, kept per library by the items' keys.
+/// What a person decided about the papers, kept per library by the items' keys.
 struct StudyRecord: Codable, Equatable, Sendable {
-    /// The trays papers were once sorted into; what lies in the first two is what one keeps for later.
+    /// How far one is with a paper. In none of them it was not read.
     enum Tray: String, Codable, CaseIterable, Identifiable, Sendable {
         case toRead, reading, done
         var id: Self { self }
+    }
+
+    /// What a paper's label must say, where its own pages were read badly. An empty part is one that is not known.
+    struct Correction: Codable, Hashable, Sendable {
+        var title: String, author: String, year: String
+    }
+
+    /// What was said to a work that the papers cite and the library lacks.
+    enum Answer: String, Codable, Sendable {
+        case wanted, no
     }
 
     /// Items the person called a paper (true) or a book (false), against what the engine thinks.
     private(set) var kinds: [String: Bool] = [:]
     /// The papers in the trays, by key, the latest first.
     private(set) var trays: [Tray: [String]] = [:]
+    private(set) var corrections: [String: Correction] = [:]
+    /// By the work's id.
+    private(set) var answers: [String: Answer] = [:]
 
-    /// What the person keeps to read later, the latest first.
-    var later: [String] { trays[.toRead, default: []] + trays[.reading, default: []] }
+    init() {}
+
+    /// What an older version kept has no corrections and no answers.
+    init(from decoder: any Decoder) throws {
+        let kept = try decoder.container(keyedBy: CodingKeys.self)
+        kinds = try kept.decodeIfPresent([String: Bool].self, forKey: .kinds) ?? [:]
+        trays = try kept.decodeIfPresent([Tray: [String]].self, forKey: .trays) ?? [:]
+        corrections = try kept.decodeIfPresent([String: Correction].self, forKey: .corrections) ?? [:]
+        answers = try kept.decodeIfPresent([String: Answer].self, forKey: .answers) ?? [:]
+    }
 
     func calling(_ keys: [String], paper: Bool) -> StudyRecord {
         var next = self
         next.kinds = kinds.merging(keys.map { ($0, paper) }) { $1 }
         return next
-    }
-
-    /// Keeps papers for later, or no longer.
-    func keeping(_ keys: [String], _ isKept: Bool) -> StudyRecord {
-        keys.reversed().reduce(self) { $0.putting($1, in: isKept ? .toRead : nil) }
     }
 
     /// The paper goes on top of a tray, out of the one it was in; nil takes it out of the trays.
@@ -34,4 +50,47 @@ struct StudyRecord: Codable, Equatable, Sendable {
         if let tray { next.trays[tray] = [key] + next.trays[tray, default: []] }
         return next
     }
+
+    /// The same for a paper the library has more than once: its copies leave the trays.
+    func placing(_ key: String, in tray: Tray?, copies: [String]) -> StudyRecord {
+        copies.reduce(self) { $0.putting($1, in: nil) }.putting(key, in: tray)
+    }
+
+    /// The tray that holds one of these copies of a paper.
+    func tray(ofAny copies: [String]) -> Tray? {
+        Tray.allCases.first { tray in trays[tray, default: []].contains(where: copies.contains) }
+    }
+
+    /// Nil goes back to what the engine read.
+    func correcting(_ key: String, _ correction: Correction?) -> StudyRecord {
+        var next = self
+        next.corrections[key] = correction
+        return next
+    }
+
+    /// The same for a paper the library has more than once. Copies are told by the `title` they share: when that was
+    /// wrong, the others may be other papers, and they stay as they are.
+    func correcting(_ key: String, _ correction: Correction?, title: String, copies: [String]) -> StudyRecord {
+        let written = corrections[key]
+        let alike = copies.filter { correction.map { $0.title == title } ?? (corrections[$0] == written) }
+        return alike.reduce(correcting(key, correction)) { $0.correcting($1, correction) }
+    }
+
+    /// Nil takes the answer back.
+    func answering(_ work: String, _ answer: Answer?) -> StudyRecord {
+        var next = self
+        next.answers[work] = answer
+        return next
+    }
+}
+
+extension StudyRecord.Correction {
+    /// Without line breaks and spaces that say nothing.
+    var tidy: Self {
+        let plain = { (text: String) in text.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        return Self(title: plain(title), author: plain(author), year: plain(year))
+    }
+
+    /// It has a title, and its year is a year or is not known.
+    var isFit: Bool { !title.isEmpty && (year.isEmpty || year.wholeMatch(of: /[0-9]{4}/) != nil) }
 }

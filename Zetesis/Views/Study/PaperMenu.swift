@@ -8,7 +8,7 @@ struct PaperMenu: View {
 
     var body: some View {
         OpenBookButtons(book: book, read: read)
-        LaterButton(book: book)
+        ReadingMenu(book: book)
         Divider()
         CiteButtons(book: book)
         Divider()
@@ -17,17 +17,41 @@ struct PaperMenu: View {
     }
 }
 
-/// Keeps a paper to read later, or no longer.
-struct LaterButton: View {
+/// How far one is with a paper.
+struct ReadingMenu: View {
     @Environment(LibraryModel.self) private var model
     let book: Book
 
     var body: some View {
-        let isKept = model.isKeptForLater(book)
-        Button(isKept ? "Kept for Later" : "Keep for Later", systemImage: isKept ? "bookmark.fill" : "bookmark") {
-            model.keepForLater(book, !isKept)
+        let tray = model.tray(of: book)
+        Menu {
+            Picker("Reading Progress", selection: Binding { tray } set: { model.put(book, in: $0) }) {
+                Text("Unread").tag(StudyRecord.Tray?.none)
+                ForEach(StudyRecord.Tray.allCases) { Label($0.title, systemImage: $0.symbol).tag(StudyRecord.Tray?.some($0)) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            if let tray { Label(tray.title, systemImage: tray.symbol) } else { Label("Unread", systemImage: "circle") }
         }
-        .help(isKept ? "Click when you no longer need it there" : "It waits for you under For Later")
+    }
+}
+
+extension StudyRecord.Tray {
+    var title: LocalizedStringKey {
+        switch self {
+        case .toRead: "For Later"
+        case .reading: "Reading"
+        case .done: "Read Already"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .toRead: "bookmark.fill"
+        case .reading: "circle.lefthalf.filled"
+        case .done: "checkmark.circle"
+        }
     }
 }
 

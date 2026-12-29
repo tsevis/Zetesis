@@ -2,7 +2,7 @@
 
 The day's wall is warmed to the limestone of the app's own colours, the night's cooled a little, and the
 shade that a piece throws fades out before the edge of its picture. FOLDER holds them all as wall-day.png,
-wall-night.png, rest-day.png, rest-night.png, floor-day.png, floor-night.png, rack-day.png and rack-night.png of rack.py, shelf-day.png
+wall-night.png, rest-day.png, rest-night.png, floor-day.png, floor-night.png, shelf-day.png
 and shelf-night.png of shelf.py, sky.png, table.png,
 top.png and foot.png. With names after RESOURCES, only those.
 """
@@ -18,8 +18,6 @@ QUALITY = 86
 MIDDLE = {
     "wall-day": (0.888, 0.852, 0.790),
     "wall-night": (0.172, 0.122, 0.090),
-    "rack-day": (0.900, 0.868, 0.812),
-    "rack-night": (0.215, 0.152, 0.108),
     "rest-day": (0.868, 0.832, 0.772),
 }
 SAME_LIGHT = {"floor-day": "wall-day", "floor-night": "wall-night"}
@@ -28,8 +26,6 @@ NAMES = {
     "wall-night": "RoomWallNight.jpg",
     "floor-day": "RoomFloorDay.jpg",
     "floor-night": "RoomFloorNight.jpg",
-    "rack-day": "RackDay.jpg",
-    "rack-night": "RackNight.jpg",
     "shelf-day": "ShelfDay.jpg",
     "shelf-night": "ShelfNight.jpg",
     "rest-day": "RoomRestDay.jpg",

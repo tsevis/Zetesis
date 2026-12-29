@@ -9,8 +9,9 @@ struct PaperCitation: Sendable {
     let arxiv: String
 
     init(book: Book, entry: PaperCatalog.Entry?) {
-        title = entry?.title ?? book.title
-        author = [book.author, entry?.author ?? ""].first { !$0.isEmpty } ?? ""
+        title = entry.map(\.title).flatMap { $0.isEmpty ? nil : $0 } ?? book.title
+        let authors = entry?.isCorrected == true ? [entry?.author ?? ""] : [book.author, entry?.author ?? ""]
+        author = authors.first { !$0.isEmpty } ?? ""
         (year, doi, arxiv) = (entry?.year ?? "", entry?.doi ?? "", entry?.arxiv ?? "")
     }
 
