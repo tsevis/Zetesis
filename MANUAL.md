@@ -653,9 +653,9 @@ takes the lesson back. For a topic with many meanings, click its words at the to
 about, as *ornament, textile design*. The same card lists the books you said no to, each with a button that takes it back. Zetesis remembers all this. Without the model of
 search by meaning a "no" takes out that one book only.
 
-**The next books.** Ring the bell on the wall, at the right under the window (or press ⌘]). The blind comes down, the
-shadow of the shop assistant passes behind it with a pile of books, and it rises with the next ones. Under the bell you
-read how many still wait. No book comes twice before every book of the topic has been in the window, not even when it is found under
+**The next books.** Ring the bell on the wall, at the right under the window (or press ⌘]). The blind comes down, and
+behind it you see the shadow of the shop assistant: she sets down a pile of books, waves to you, and pulls the cord that
+raises it on the next ones as she leaves. Under the bell you read how many still wait. No book comes twice before every book of the topic has been in the window, not even when it is found under
 another entry; then the bell says **From the beginning**. Books that arrive from the internet while you look take the free places or wait: those in
 the window stay where they are. Zetesis remembers for each topic which you have seen, also after you quit. **Previous Books**, at the top right, brings back those that
 were there before. With **Reduce Motion** on in macOS the books only change.
