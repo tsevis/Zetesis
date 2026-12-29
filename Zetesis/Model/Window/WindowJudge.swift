@@ -21,9 +21,12 @@ struct WindowJudge: Sendable {
         let vote: TopicVote?
         /// Librarians file it under the topic's own heading, and what it says agrees (`SubjectHeadings`).
         let isOfHeading: Bool
+        /// The words it was compared by, and what they mean; nil where there is no model.
+        let about: String, vector: [Float]?
 
-        init(book: WindowBook, mentions: [LibraryReport.Mention], vote: TopicVote?, isOfHeading: Bool = false) {
+        init(book: WindowBook, mentions: [LibraryReport.Mention], vote: TopicVote?, isOfHeading: Bool = false, about: String = "", vector: [Float]? = nil) {
             (self.book, self.mentions, self.vote, self.isOfHeading) = (book, mentions, vote, isOfHeading)
+            (self.about, self.vector) = (about, vector)
             self.book.citedBy = mentions.count
         }
     }
@@ -43,11 +46,11 @@ struct WindowJudge: Sendable {
     static let sureByHeading = 0.75
     private static let citedWeight = 1.3, taughtWeight = 0.35, mostCourses = 300
 
-    /// The books for a topic's window, best first.
-    func window(_ topic: String, of books: [Evidence]) -> [WindowBook] {
+    /// The books for a topic's window, best first, without those the person said are not about it.
+    func window(_ topic: String, of books: [Evidence], without refused: RefusedBooks = .none) -> [WindowBook] {
         let defining = words.defining(topic)
         var kept: [WindowBook] = []
-        let ranked = books.compactMap { one in score(one, in: topic, defining: defining).map { (one.book, $0) } }
+        let ranked = books.filter { !refused.takes($0) }.compactMap { one in score(one, in: topic, defining: defining).map { (one.book, $0) } }
             .sorted { ($0.1, $1.0.id) > ($1.1, $0.0.id) }
         for (book, _) in ranked where !kept.contains(where: book.isSameWork) { kept.append(book) }
         return kept

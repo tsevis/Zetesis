@@ -6,6 +6,8 @@ struct Papers: Sendable {
     let ids: Set<Int64>
     /// Items that may be papers; the person has not said.
     let doubtful: [Int64]
+    /// Papers without authors or without a year, which the person has not put right.
+    let unlabelled: Set<Int64>
     private let entries: [Int64: PaperCatalog.Entry]
     /// The works of the library, by the title without what copies of a paper spell differently; and who cites each.
     private let names: [Int64: String]
@@ -16,11 +18,19 @@ struct Papers: Sendable {
     static let none = Papers(catalog: .empty, record: StudyRecord(), books: [:])
 
     init(catalog: PaperCatalog, record: StudyRecord, books: [Int64: Book]) {
-        entries = Dictionary(catalog.papers.map { ($0.book, $0) }) { first, _ in first }
+        let read = Dictionary(catalog.papers.map { ($0.book, $0) }) { first, _ in first }
+        let labels = record.corrections.isEmpty ? [:] : Dictionary(books.values.compactMap { book in record.corrections[book.key].map { (book.id, $0) } }) { first, _ in first }
+        let entries = read.merging(labels.map { ($0.key, PaperCatalog.Entry.corrected(read[$0.key], of: $0.key, $0.value)) }) { $1 }
+        self.entries = entries
         let told = Dictionary(books.values.compactMap { book in record.kinds[book.key].map { (book.id, $0) } }) { first, _ in first }
         let sure = catalog.papers.filter { $0.sure && books[$0.book] != nil }.map(\.book)
         let papers = Set(sure).union(told.filter(\.value).keys).subtracting(told.filter { !$0.value }.keys)
         ids = papers
+        unlabelled = papers.filter { id in
+            guard let book = books[id], entries[id]?.isCorrected != true else { return false }
+            let label = PaperCitation(book: book, entry: entries[id])
+            return label.author.isEmpty || label.year.isEmpty
+        }
         doubtful = catalog.papers.filter { !$0.sure && books[$0.book] != nil && told[$0.book] == nil }.map(\.book)
         let names = entries.mapValues { $0.title.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter(\.isLetter) }
             .filter { !$0.value.isEmpty }

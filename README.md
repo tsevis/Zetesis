@@ -49,9 +49,9 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   as Acrobat writes them. Books with notes show it on the shelves.
 - **[The rack of duplicates](MANUAL.md#12-duplicates).** The copies of each book side by side, compared file by
   file, with a ribbon on the one to keep. Setting the others aside moves no file.
-- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, on a wall of their own with their first pages to
-  you: first those that most of the others build on, each with its abstract, the papers it builds on and those that
-  build on it, BibTeX, and the works your papers cite that you do not have.
+- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, in a greenhouse of their own: first those that
+  most of the others build on, each with its abstract, the papers that grew from it and those it rests on, how far you
+  are with it, BibTeX, and the works your papers cite that you do not have.
 - **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
   season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
   of them from Open Library and free scans of old ones.

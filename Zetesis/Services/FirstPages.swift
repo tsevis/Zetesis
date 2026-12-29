@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import os
 
-/// Makes the first pages of papers and keeps them, one at a time: the wall asks for many at once, and the library's
+/// Makes the first pages of papers and keeps them, one at a time: the room may ask for several at once, and the library's
 /// disk serves the engine too.
 actor FirstPages {
     private static let log = Logger(subsystem: "com.tsevis.zetesis", category: "covers")

@@ -62,7 +62,15 @@ struct SubjectHeadings: Sendable {
     private static let sure: Float = 0.79, likely: Float = 0.76, lead: Float = 0.08
     static let mostNames = 3
     /// Headings that librarians use one for the other.
-    private static let also = ["product design": "industrial design", "industrial design": "product design", "color": "color theory"]
+    private static let also = ["product design": "industrial design", "industrial design": "product design", "color": "color theory",
+                               "pattern": "decoration and ornament"]
+    /// Words that give a heading's own word another sense in a subject: "Pattern recognition systems" is not about
+    /// patterns, nor "Computer architecture" about buildings. Read from Open Library's subjects: documents/shop-window.md.
+    private static let otherSenses: [String: Set<String>] = [
+        "pattern": plain("recognition perception computer software design dressmaking tailoring making formation settlement"),
+        "architecture": plain("computer software network system"),
+        "mosaics": plain("virus viruses"),
+    ]
     /// So many of a book's subjects have the heading's words, or such a share of them.
     private static let leastSubjects = 3.0, leastShare = 1.0 / 3
     /// Of all the headings, the one asked about is the book's nearest; or among the first, where most of its subjects say so.
@@ -114,8 +122,11 @@ struct SubjectHeadings: Sendable {
     }
 
     private static func count(of heading: String, in subjects: [String]) -> Double {
-        let wanted = plain(heading)
-        return Double(subjects.count { wanted.isSubset(of: plain($0)) })
+        let wanted = plain(heading), others = otherSenses[heading, default: []]
+        return Double(subjects.count { subject in
+            let words = plain(subject)
+            return wanted.isSubset(of: words) && others.isDisjoint(with: words)
+        })
     }
 
     /// Also short words, which `TopicWords` leaves out: "art".
@@ -127,7 +138,7 @@ struct SubjectHeadings: Sendable {
         zip(Self.all, vectors).map { ($0, Self.likeness($1, vector)) }.sorted { $0.score > $1.score }
     }
 
-    private static func likeness(_ one: [Float], _ other: [Float]) -> Float {
+    static func likeness(_ one: [Float], _ other: [Float]) -> Float {
         guard one.count == other.count else { return 0 }
         let size = (vDSP.sumOfSquares(one) * vDSP.sumOfSquares(other)).squareRoot()
         return size > 0 ? vDSP.dot(one, other) / size : 0

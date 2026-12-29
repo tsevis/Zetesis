@@ -35,11 +35,21 @@ struct WindowSearch: Sendable {
 
     private func knownHeadings() async throws -> SubjectHeadings? { try await embed(SubjectHeadings.all).map(SubjectHeadings.init) }
 
+    /// What the refused books say they are about, by their words; none without a model.
+    func meanings(of refusals: [TopicLessons.Refusal]) async throws -> [String: [Float]] {
+        let texts = Array(Set(refusals.map(\.about))).filter { !$0.isEmpty }.sorted()
+        guard !texts.isEmpty, let vectors = try await embed(texts) else { return [:] }
+        return Dictionary(zip(texts, vectors)) { first, _ in first }
+    }
+
     /// The books the report misses, which need no internet.
     func weigh(_ missing: [LibraryReport.MissingBook]) async throws -> [Evidence] {
         let books = missing.map(WindowBook.init)
-        let votes = try await compare(books.map { "\($0.title). \($0.author)" })
-        return zip(books, missing).enumerated().map { n, one in Evidence(book: one.0, mentions: one.1.books, vote: votes?[n]) }
+        let texts = books.map { "\($0.title). \($0.author)" }
+        let votes = try await compare(texts), vectors = votes == nil ? nil : try await embed(texts)
+        return zip(books, missing).enumerated().map { n, one in
+            Evidence(book: one.0, mentions: one.1.books, vote: votes?[n], about: texts[n], vector: vectors?[n])
+        }
     }
 
     /// What the open services propose about `words`. One that does not answer does not keep the other out.
@@ -97,11 +107,13 @@ struct WindowSearch: Sendable {
         let named = try await EngineQuestion.ask("vouch.py", asked, library: library, as: [Vouched].self)
             .compactMap { vouched in known[vouched.id].map { (candidate: $0, mentions: vouched.books) } }
         await reached(.choosing)
-        let votes = try await compare(named.map(\.candidate.description))
+        let texts = named.map(\.candidate.description)
+        let votes = try await compare(texts), vectors = votes == nil ? nil : try await embed(texts)
         let filed = named.map(\.candidate).filter { !$0.filed.isEmpty }
         let ofHeading = try await about(filed)
         return named.enumerated().map { n, one in
-            Evidence(book: one.candidate.book, mentions: one.mentions, vote: votes?[n], isOfHeading: ofHeading.contains(one.candidate.book.id))
+            Evidence(book: one.candidate.book, mentions: one.mentions, vote: votes?[n], isOfHeading: ofHeading.contains(one.candidate.book.id),
+                     about: texts[n], vector: vectors?[n])
         }
     }
 

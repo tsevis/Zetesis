@@ -22,6 +22,11 @@ final class WindowDesk {
         let seen: [WindowBook], standing: [WindowBook]
     }
 
+    /// One book that is not about a topic, and how many like it left the window with it.
+    struct Learned: Equatable {
+        let topic: String, book: WindowBook, others: Int
+    }
+
     /// Running: the part of the file that came, once its size is known.
     enum Download: Equatable {
         case running(Double?), done(URL), failed(String)
@@ -29,7 +34,7 @@ final class WindowDesk {
     }
 
     /// The topic the person chose; nil for the topic of the week.
-    var topic: String? { didSet { if topic != oldValue { chosen = nil } } }
+    var topic: String? { didSet { if topic != oldValue { (chosen, learned) = (nil, nil) } } }
     /// The books that were in the window already, by topic; and what these were before each ring of the bell.
     private(set) var seen: [String: [WindowBook]] = [:]
     private(set) var before: [String: [Round]] = [:]
@@ -37,8 +42,11 @@ final class WindowDesk {
     private(set) var standing: [String: [WindowBook]] = [:]
     let service = ShopService()
     var chosen: WindowBook?
-    /// The words the person asks with, by topic, when they are not the ones Zetesis picks.
-    var ownWords: [String: [String]] = [:]
+    /// What the person taught the window, by topic; and what the refused books say they are about, by their words.
+    private(set) var lessons: [String: TopicLessons] = [:] { didSet { revision += 1 } }
+    private(set) var meanings: [String: [Float]] = [:] { didSet { revision += 1 } }
+    /// What the last "no" did, until it is read.
+    var learned: Learned?
     /// The headings that the topics' names stand for.
     private(set) var headings: [String: [String]] = [:]
     /// What is known of the books the report misses; nil until they are weighed.
@@ -110,14 +118,24 @@ final class WindowDesk {
 
     func clear() {
         errands.values.forEach { $0.cancel() }
-        (topic, chosen, ownWords, found, missing, headings) = (nil, nil, [:], [:], nil, [:])
+        (topic, chosen, found, missing, headings) = (nil, nil, [:], nil, [:])
+        (lessons, meanings, learned) = ([:], [:], nil)
         (seen, before, standing) = ([:], [:], [:])
         service.stop()
         (covers, trouble, downloads) = ([:], nil, [:])
         (freeCopies, sought, seeking, downloaded) = ([:], [], nil, [])
     }
 
-    func open(_ library: URL) { seen = SeenBooks.load(for: library) }
+    func open(_ library: URL) { (seen, lessons) = (SeenBooks.load(for: library), LessonStore.load(for: library)) }
+
+    /// Keeps what the person taught, with what its books mean where that is known.
+    func learn(_ taught: [String: TopicLessons], meaning: [String: [Float]] = [:], in library: URL) {
+        meanings.merge(meaning) { _, new in new }
+        lessons = taught
+        LessonStore.save(taught, for: library)
+    }
+
+    func refused(in topic: String) -> RefusedBooks { RefusedBooks(lessons[topic]?.refused ?? [], vectors: meanings) }
 
     /// Puts away the books that are in a topic's window, for the next ones.
     func turn(_ topic: String, from plan: WindowPlan, in library: URL?) {
@@ -162,7 +180,10 @@ final class WindowDesk {
     func weigh(_ books: [LibraryReport.MissingBook], topics: [String], with search: WindowSearch) async {
         do {
             let named = try await search.headings(of: topics), weighed = try await search.weigh(books)
-            if !Task.isCancelled { (headings, missing) = (named, weighed) }
+            let known = try await search.meanings(of: lessons.values.flatMap(\.refused))
+            guard !Task.isCancelled else { return }
+            meanings.merge(known) { _, new in new }
+            (headings, missing) = (named, weighed)
         } catch {
             guard !Task.isCancelled else { return }
             (missing, trouble) = ([], error.localizedDescription)
