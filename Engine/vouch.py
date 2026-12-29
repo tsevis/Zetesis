@@ -17,6 +17,7 @@ from pathlib import Path
 
 import duplicates
 import isbn
+import ownership
 import report
 from citations import main_title, words
 from config import current_db, read_only
@@ -53,11 +54,12 @@ def work_of(book: dict) -> tuple:
 
 
 def lacking(books: list, own: list, isbns: frozenset) -> list:
-    """Without the books the library has, by title and author or by ISBN, in any entry of theirs."""
-    indexed = report.by_word(own)
+    """Without the books the library has, by title and author, by ISBN or by the number of the scan, in any entry of theirs."""
+    indexed, library = report.by_word(own), ownership.Library(own)
     has = {work_of(b) for b in books
            if any(isbn.full(number) in isbns for number in b["isbns"])
-           or report.owned(report.may_be(indexed, b["title"]), surname_of(b["author"]), b["title"])}
+           or report.owned(report.may_be(indexed, b["title"]), surname_of(b["author"]), b["title"])
+           or library.has(b["title"], surname_of(b["author"]), b["id"])}
     return [b for b in books if work_of(b) not in has]
 
 
