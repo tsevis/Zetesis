@@ -65,7 +65,7 @@ private struct ClerkShadow: View {
     let lift: Double
     let scale: Double
 
-    private static let shade = Color(.sRGB, red: 0.27, green: 0.17, blue: 0.10)
+    private static let shade = Color(.sRGB, red: 0.16, green: 0.16, blue: 0.165)
     private static let depth = 0.58
     /// How soft the edge is, in points of the photograph, far from the cloth and near it.
     private static let far = 3.0, near = 1.8

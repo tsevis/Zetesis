@@ -92,7 +92,7 @@ struct GuideNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: icon).font(.title2).foregroundStyle(GuideView.clay).accessibilityHidden(true)
+            Image(systemName: icon).font(.title2).foregroundStyle(House.accent).accessibilityHidden(true)
             Text(title).font(.headline)
             Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }

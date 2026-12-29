@@ -86,7 +86,7 @@ struct WindowStage<Cover: View, Bell: View>: View {
         .mask(alignment: .top) { Rectangle().frame(height: WindowPlace.cartEdge * scale) }
         if !plan.free.isEmpty {
             Text("Free").font(ShopType.face(WindowPlace.freeSize * scale)).tracking(WindowPlace.freeSize * scale * 0.04)
-                .foregroundStyle(isNight ? Color(hex: 0xFFF0D6).opacity(0.92) : Color(hex: 0x2E1C0E).opacity(0.9))
+                .foregroundStyle(isNight ? Color(hex: 0xF7F5F0).opacity(0.92) : Color(hex: 0x1D1E20).opacity(0.9))
                 .position(x: place.midX * scale, y: WindowPlace.cartFront * scale)
         }
     }

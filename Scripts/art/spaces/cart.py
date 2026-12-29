@@ -18,29 +18,22 @@ from mathutils import Matrix, Vector
 from studio import *
 
 PIECES = ("deck", "end", "band", "wheel", "handle", "grip")
-WOOD = ("#5f3b22", "#7a4e30", "#946540")
-
-
-def brass(rough=0.2):
-    m = mat("#c39a55", rough, 1, name="brass", Anisotropic=0.4)
-    bump(m, noise(m, coords(m, (4, 260, 260)), 1, 3), 0.05, 0.0006)
-    return m
 
 
 def tyre():
-    return mat("#262423", 0.55, name="tyre", Sheen_Weight=0.2)
+    return mat("#262525", 0.55, name="tyre", Sheen_Weight=0.2)
 
 
 def leathered():
-    """Saddle leather for the hand; the app tints a pale copy of it under the pointer."""
-    m = mat("#7a3f22", 0.42, name="saddle", Coat_Weight=0.25, Coat_Roughness=0.3)
+    """Black leather for the hand; the app tints a pale copy of it under the pointer."""
+    m = mat("#1f1f20", 0.42, name="saddle", Coat_Weight=0.25, Coat_Roughness=0.3)
     bump(m, noise(m, coords(m), 70, 6, 0.7), 0.35, 0.003)
     return m
 
 
 def deck(x0, x1, open_end=True):
-    """A walnut board in a brass tray, and a rail behind the books."""
-    metal, wood = brass(), oak("x", WOOD, 0.3)
+    """A board of ash in a steel tray, and a rail behind the books."""
+    metal, wood = steel(), oak("x", ASH, 0.3)
     box(x0, x1, FRONT, BACK, -PLATE, -0.012, metal, 0.008, 5)
     box(x0 + 0.012 * open_end, x1, FRONT + 0.022, BACK - 0.012, -0.02, 0.0, wood, 0.004, 3)
     box(x0, x1, FRONT, FRONT + 0.016, -0.02, 0.012, metal, 0.004, 4)
@@ -57,7 +50,7 @@ def deck(x0, x1, open_end=True):
 
 
 def fascia(x0, x1, metal):
-    """The front edge of the tray: a drawn brass moulding, round enough to carry the light along it."""
+    """The front edge of the tray: a drawn steel moulding, round enough to carry the light along it."""
     low, high, steps = -PLATE, 0.012, 24
     swell = [0.026 * math.sin(math.pi * k / steps) ** 0.6 for k in range(steps)]
     line = [(-out, low + (high - low) * k / steps) for k, out in enumerate(swell)] + [(0.0, high)]
@@ -74,8 +67,8 @@ def post(x, y, z0, z1, r, m):
 
 
 def end():
-    """The closed end: a walnut panel between two brass posts, which the handle stands on."""
-    metal = brass()
+    """The closed end: a panel of ash between two steel posts, which the handle stands on."""
+    metal = steel()
     deck(-JOIN, 0.07, False)
     band(-JOIN)
     box(
@@ -85,7 +78,7 @@ def end():
         BACK - 0.03,
         0,
         PANEL,
-        oak("z", WOOD, 0.3),
+        oak("z", ASH, 0.3),
         0.006,
         4,
     )
@@ -99,7 +92,7 @@ def end():
 
 def band(x=0.0):
     """The clamp that holds two sections of the cart where they meet."""
-    metal = brass(0.14)
+    metal = steel(0.18)
     box(x - 0.022, x + 0.022, FRONT - 0.032, BACK, -PLATE - 0.008, 0.006, metal, 0.005, 4)
     turn = lathe(
         [(0, 0), (0.016, 0), (0.016, 0.014), (0.012, 0.018), (0, 0.018)],
@@ -131,19 +124,19 @@ def ring(outer, inner, half, m, soft=0.012):
 
 
 def wheel(turn):
-    """A caster: plate, fork and a wheel with orange spokes, `turn` radians on its way to the right."""
-    metal, orange = brass(), mat(ACCENT, 0.34, Coat_Weight=0.5)
+    """A caster: plate, fork and a wheel with dark spokes, `turn` radians on its way to the right."""
+    metal, spoke = steel(), mat("#1d1e20", 0.34, Coat_Weight=0.5)
     hub = Vector((0, 0, AXLE))
     for part in (
         ring(WHEEL, WHEEL * 0.76, 0.034, tyre()),
-        ring(WHEEL * 0.78, WHEEL * 0.66, 0.026, orange),
-        ring(0.036, 0.0, 0.03, orange),
+        ring(WHEEL * 0.78, WHEEL * 0.66, 0.026, spoke),
+        ring(0.036, 0.0, 0.03, spoke),
     ):
         part.location = hub
     for k in range(SPOKES):
         a = turn + 2 * math.pi * k / SPOKES
         reach = Vector((math.sin(a), 0, math.cos(a)))
-        tube([hub + reach * 0.02, hub + reach * WHEEL * 0.7], 0.011, orange, smooth=False)
+        tube([hub + reach * 0.02, hub + reach * WHEEL * 0.7], 0.011, spoke, smooth=False)
     box(-0.085, 0.085, -0.06, 0.06, -PLATE - 0.022, -PLATE + 0.01, metal, 0.005, 4)
     lathe([(0, 0), (0.045, 0), (0.045, 0.03), (0, 0.03)], metal, (0, 0, -PLATE - 0.05), 48)
     for y in (-0.05, 0.05):
@@ -181,7 +174,7 @@ def handle(degrees, only_grip=False):
     collar = [(FOOT + k * math.sin(tilt), POST + k * math.cos(tilt)) for k in (-0.02, 0.03)]
     x, z = line[-1]
     y0, y1 = FRONT + 0.03, BACK - 0.03
-    metal = mat("#000000") if only_grip else brass()
+    metal = mat("#000000") if only_grip else steel()
     for y in (y0, y1):
         parts = [tube([(px, y, pz) for px, pz in line], 0.032, metal, smooth=False)]
         parts.append(
@@ -222,9 +215,9 @@ def lean():
 
 
 def light():
-    world(power=0.75, hdr="interior.exr", turn=2.2)
-    area((-3, -4, 4.5), (0, 0, 0), 330, 2.6, col=(1, 0.95, 0.87))
-    area((3.5, -3, 1.2), (0, 0, 0), 60, 1.6, col=(1, 0.86, 0.68))
+    world(power=0.75, hdr="studio.exr", turn=2.2)
+    area((-3, -4, 4.5), (0, 0, 0), 330, 2.6, col=(1, 0.978, 0.942))
+    area((3.5, -3, 1.2), (0, 0, 0), 60, 1.6, col=(1, 0.937, 0.856))
 
 
 def picture_of(out, frame, build):

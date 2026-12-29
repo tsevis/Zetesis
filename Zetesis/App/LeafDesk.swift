@@ -45,7 +45,7 @@ final class LeafDesk {
     var isWaiting: Bool { book != nil && isCollecting && wanted > turned }
     var isAtEnd: Bool { !isCollecting && turned >= Double(LeafPlan.sheets(leaves.count, isWhole: true)) }
     /// The pages keep up with a hand; an arrow turns them at their ease.
-    var pace: Animation { .smooth(duration: isHeld ? 0.22 : 0.45) }
+    var pace: Animation { .smooth(duration: isHeld ? 0.18 : 0.36) }
 
     /// The page on the right, or on the left where the book ends; nil while it is closed.
     var page: Int? {

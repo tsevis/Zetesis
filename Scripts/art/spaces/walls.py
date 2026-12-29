@@ -18,7 +18,6 @@ import reading
 import shopfit as fit
 from studio import *
 
-DARK = ("#543420", "#6b452c", "#83583a")
 WIDE = 4.0  # metres of wall in the picture
 CABINET = 2.722  # metres: 980 points
 EYE = 1.5
@@ -26,7 +25,7 @@ EYE = 1.5
 
 def limewash(night):
     """Lime brushed on by hand: broad clouds of two tones, and the marks of the brush."""
-    low, mid, high = ("#5a4335", "#634b3b", "#6c5342") if night else ("#dfd4c1", "#e8decd", "#efe7d8")
+    low, mid, high = ("#36373a", "#3d3e41", "#45464a") if night else ("#dfdad2", "#e8e4dd", "#efece5")
     m = mat(mid, 0.95, name="limewash")
     _n, l, b = nodes(m)
     v = coords(m)
@@ -45,7 +44,7 @@ def through_a_window():
         for x in (-0.9, -0.28, 0.34, 0.96)
         for low in (0.9, 1.82, 2.74, 3.66)
     ]
-    shade = fit.slab([fit.rectangle(-14, 14, -4, 9), *panes], 0, 0.04, mat("#d8d0c4", 0.9), 0)
+    shade = fit.slab([fit.rectangle(-14, 14, -4, 9), *panes], 0, 0.04, mat("#d8d5d0", 0.9), 0)
     shade.parent, shade.visible_camera = root, False
     for at, tall, seed in (((-3.9, -3.5, 1.0), 2.3, 11), ((-3.0, -4.1, 0.6), 2.6, 15)):
         plants.tree(at, tall, "summer", seed, pot=False, leaf=1.6, levels=4)
@@ -54,12 +53,12 @@ def through_a_window():
 
 def light(night):
     if night:
-        world("#c9b7a4", 0.13)
-        area((-1.5, -1.7, 3.9), (-0.9, 0, 0.9), 34, 0.5, col=(1, 0.78, 0.55))
-        area((2.8, -4.5, 3.0), (1.0, 0, 1.0), 44, 2, col=(1, 0.78, 0.58))
+        world("#c9c1b9", 0.13)
+        area((-1.5, -1.7, 3.9), (-0.9, 0, 0.9), 34, 0.5, col=(1, 0.901, 0.797))
+        area((2.8, -4.5, 3.0), (1.0, 0, 1.0), 44, 2, col=(1, 0.901, 0.811))
         return
-    world("#f7f2ea", 0.95)
-    area((-3, -4, 4), (0, 0, 1), 90, 3, col=(1, 0.97, 0.92))
+    world("#f7f5f2", 0.95)
+    area((-3, -4, 4), (0, 0, 1), 90, 3, col=(1, 0.986, 0.964))
 
 
 def wall(night):
@@ -73,8 +72,8 @@ def wall(night):
 def floor(night):
     front(WIDE, 0, -0.12, EYE, 9)
     box(-9, 9, 0, 0.1, -1, 5, limewash(night), 0)
-    box(-9, 9, -0.018, 0, 0, 0.1, mat("#4d382b" if night else "#e9e0d1", 0.6), 0.004)
-    box(-9, 9, -8, 0, -0.1, 0, reading.boards(("#a8825c", "#bb966d", "#cba981"), 0.36, 0.15), 0)
+    box(-9, 9, -0.018, 0, 0, 0.1, mat("#2f3033" if night else "#e9e5df", 0.6), 0.004)
+    box(-9, 9, -8, 0, -0.1, 0, reading.boards(ASH, 0.36, 0.15), 0)
     light(night)
 
 
@@ -86,38 +85,38 @@ def clear():
 
 
 def catcher(*sides):
-    box(*sides, mat("#cdbfa8", 0.95), 0).is_shadow_catcher = True
+    box(*sides, mat("#cdc7bd", 0.95), 0).is_shadow_catcher = True
 
 
 def studio_light():
-    world("#f4f0e8", 0.95)
-    area((-2.6, -3.4, 3.2), (0, 0, 0), 150, 1.7, col=(1, 0.94, 0.85))
+    world("#f4f2ef", 0.95)
+    area((-2.6, -3.4, 3.2), (0, 0, 0), 150, 1.7, col=(1, 0.973, 0.932))
 
 
 def table():
     front(5.4, 0, -0.045, EYE, 9)
     catcher(-9, 9, 0.62, 0.7, -3, 4)
-    box(-9, 9, 0, 0.62, -0.05, 0, oak("x", DARK, 0.34), 0.005, 5)
+    box(-9, 9, 0, 0.62, -0.05, 0, oak("x", ASH, 0.34), 0.005, 5)
     studio_light()
 
 
 def lamp(x, y, is_lit=False):
     """Lit by a light of its own, which stands in the globe: then the globe throws no shade."""
-    brass = fit.metal()
+    metal = steel()
     lathe(
         [(0, 0), (0.075, 0), (0.078, 0.006), (0.07, 0.014), (0.007, 0.02), (0.006, 0.33), (0, 0.33)],
-        brass,
+        metal,
         (x, y, 0),
     )
     before = set(bpy.context.scene.objects)
-    fit.globe((x, y, 0.415), 0.085, 1.15, brass, 0.5)
+    fit.globe((x, y, 0.415), 0.085, 1.15, metal, 0.5)
     # What catches the shade takes light for darkness: the globe is seen lit, and lights nothing.
     for o in set(bpy.context.scene.objects) - before:
         o.visible_diffuse = False
         o.visible_shadow = not is_lit
     if is_lit:
         glow = bpy.data.lights.new("lamp", "POINT")
-        glow.energy, glow.color, glow.shadow_soft_size = 15, (1, 0.76, 0.50), 0.085
+        glow.energy, glow.color, glow.shadow_soft_size = 15, (1, 0.892, 0.775), 0.085
         link(bpy.data.objects.new("lamp", glow)).location = (x, y, 0.415)
 
 
@@ -131,7 +130,7 @@ def papers(x, y, count, seed):
             0.1485,
             0,
             0.0022,
-            mat(R.choice(("#f3ede0", "#f8f4ea", "#ebe3d3")), 0.95),
+            mat(R.choice(("#f3f0eb", "#f8f6f2", "#ebe8e1")), 0.95),
             0.0002,
             1,
         )
@@ -144,7 +143,7 @@ def top():
     front(3.2, 0, 0.352, 0.95, 9)
     half, back = CABINET / 2 + 0.022, 0.46
     catcher(-9, 9, back + 0.01, back + 0.1, -3, 4)
-    box(-half, half, -0.018, back, -0.032, 0, oak("x", DARK, 0.34), 0.005, 5)
+    box(-half, half, -0.018, back, -0.032, 0, oak("x", ASH, 0.34), 0.005, 5)
     lamp(-1.02, 0.2)
     papers(-0.62, 0.2, 16, 3)
     books = fit.Books(17)
@@ -157,36 +156,34 @@ def top():
 def foot():
     """The rail under the last drawer and the four feet, with the shade between them."""
     front(3.2, 0, -0.12, 1.2, 9)
-    half, walnut = CABINET / 2, oak("x", DARK, 0.38)
+    half, wood = CABINET / 2, oak("x", ASH, 0.38)
     catcher(-9, 9, -5, 0.46, -0.21, -0.15)
-    box(-half, half, 0, 0.44, -0.028, 0.0, walnut, 0.003, 4)
+    box(-half, half, 0, 0.44, -0.028, 0.0, wood, 0.003, 4)
     for x in (-half + 0.07, half - 0.07):
         for y in (0.05, 0.39):
-            lathe([(0, 0), (0.011, 0), (0.021, 0.122), (0, 0.122)], oak("z", DARK, 0.38), (x, y, -0.15))
+            lathe([(0, 0), (0.011, 0), (0.021, 0.122), (0, 0.122)], oak("z", ASH, 0.38), (x, y, -0.15))
     studio_light()
 
 
 def tray(x, y):
     """Where the books wait that have no topic yet: empty."""
     wide, deep, side, high = 0.27, 0.13, 0.012, 0.055
-    walnut = oak("x", ("#7a5234", "#946746", "#ad7d57"), 0.36)
-    felt = mat("#d9c6a3", 1, Sheen_Weight=0.4)
-    box(x - wide, x + wide, y - deep, y + deep, 0.001, 0.010, walnut, 0.002)
+    wood = oak("x", ASH, 0.36)
+    felt = mat("#d9d1c2", 1, Sheen_Weight=0.4)
+    box(x - wide, x + wide, y - deep, y + deep, 0.001, 0.010, wood, 0.002)
     box(x - wide + side, x + wide - side, y - deep + side, y + deep - side, 0.010, 0.012, felt, 0)
     for low, sign in ((0.62, -1), (1, 1)):
         edge = y + sign * (deep - side / 2)
-        box(x - wide, x + wide, edge - side / 2, edge + side / 2, 0.001, high * low, walnut, 0.003, 4)
+        box(x - wide, x + wide, edge - side / 2, edge + side / 2, 0.001, high * low, wood, 0.003, 4)
         end = x + sign * (wide - side / 2)
-        box(
-            end - side / 2, end + side / 2, y - deep + side, y + deep - side, 0.001, high * 0.8, walnut, 0.002
-        )
+        box(end - side / 2, end + side / 2, y - deep + side, y + deep - side, 0.001, high * 0.8, wood, 0.002)
 
 
 def rest(night):
     """The long table when every book is in its place. The app writes on the wall, over the tray."""
     front(3.0, 0, 0.64, 0.86, 9)
     box(-9, 9, 0.62, 0.72, -3, 8, limewash(night), 0)
-    box(-9, 9, 0, 0.62, -0.05, 0, oak("x", DARK, 0.34), 0.005, 5)
+    box(-9, 9, 0, 0.62, -0.05, 0, oak("x", ASH, 0.34), 0.005, 5)
     lamp(-1.06, 0.3, night)
     papers(-0.66, 0.24, 9, 3)
     books = fit.Books(23)
@@ -195,8 +192,8 @@ def rest(night):
     plants.tree((1.14, 0.26, 0), 0.5, "summer", 8, leaf=1.0, levels=3)
     tray(0.06, 0.28)
     if night:
-        world("#c9b7a4", 0.2)
-        area((0.6, -3.4, 3.0), (0.3, 0.6, 0.5), 95, 1.8, col=(1, 0.80, 0.60))
+        world("#c9c1b9", 0.2)
+        area((0.6, -3.4, 3.0), (0.3, 0.6, 0.5), 95, 1.8, col=(1, 0.91, 0.82))
         return
     light(False)
     through_a_window()
@@ -257,7 +254,7 @@ def milky_way(m, turned):
     lanes = math_(m, "POWER", math_(m, "SUBTRACT", noise(m, turned, 3.4, 13, 0.66, 0.35), 0.52), 2)
     dust = math_(m, "SUBTRACT", 1, product(m, math_(m, "EXPONENT", product(m, lanes, -190)), 0.85))
     glowing = product(m, band, dust, math_(m, "POWER", clouds, 1.7), 0.62)
-    light = times(m, ramp(m, clouds, [(0.3, "#5a76b8"), (0.52, "#a9a4c4"), (0.72, "#ffd9b0")]), glowing)
+    light = times(m, ramp(m, clouds, [(0.3, "#5a76b8"), (0.52, "#a9a4c4"), (0.72, "#ffefde")]), glowing)
     dark = ramp(m, noise(m, turned, 1.3, 4), [(0.2, "#05070d"), (0.8, "#0c111d")])
     return plus(m, light, times(m, dark, math_(m, "ADD", 0.75, 0.0))), band
 
@@ -274,7 +271,7 @@ def stars(m, turned, band, scale, reach, bright, share):
     spot = math_(m, "POWER", math_(m, "MAXIMUM", away, 0), 2)
     lit = product(m, math_(m, "GREATER_THAN", dice.outputs[0], share), math_(m, "POWER", dice.outputs[1], 3))
     amount = product(m, spot, lit, bright, math_(m, "ADD", 0.45, band))
-    return times(m, ramp(m, dice.outputs[2], [(0, "#ffd2a0"), (0.5, "#ffffff"), (1, "#b8ccff")]), amount)
+    return times(m, ramp(m, dice.outputs[2], [(0, "#ffecd7"), (0.5, "#ffffff"), (1, "#b8ccff")]), amount)
 
 
 def sky():

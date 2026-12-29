@@ -65,6 +65,7 @@ struct ReaderView: View {
                     .transition(.move(edge: .trailing))
             }
         }
+        .tint(House.accent)
         .background { RoomBackdrop(scene: scene, picture: picture) }
         .ignoresSafeArea()
         .navigationTitle(book?.title ?? "Zetesis")
@@ -278,7 +279,7 @@ struct TextPage: View {
             var searchRange = raw.startIndex..<raw.endIndex
             while let found = raw.range(of: term, options: [.caseInsensitive, .diacriticInsensitive], range: searchRange) {
                 if let range = Range(found, in: result) {
-                    result[range].backgroundColor = Color.yellow.opacity(0.4)
+                    result[range].backgroundColor = House.accent.opacity(0.18)
                     result[range].inlinePresentationIntent = .stronglyEmphasized
                 }
                 searchRange = found.upperBound..<raw.endIndex

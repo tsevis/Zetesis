@@ -20,10 +20,10 @@ final class Way {
     func pace(isStill: Bool) -> Animation {
         guard !isStill else { return .easeInOut(duration: 0.2) }
         return switch last {
-        case .nearer, .farther: .smooth(duration: 0.5)
-        case .left, .right: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.72)
-        case .up, .down: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.72)
-        case .toRoof, .fromRoof: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.95)
+        case .nearer, .farther: .smooth(duration: 0.38)
+        case .left, .right: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.44)
+        case .up, .down: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.44)
+        case .toRoof, .fromRoof: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.6)
         }
     }
 }
@@ -38,7 +38,7 @@ struct Passage: Transition {
     let isStill: Bool
     private static let near = 1.18
     /// A little more than the longest of them takes.
-    private static let over = Duration.milliseconds(1050)
+    private static let over = Duration.milliseconds(660)
 
     /// Waits until one stands in the room: what changes a room as it comes in cuts its way short.
     /// - Returns: false when the room was left meanwhile.

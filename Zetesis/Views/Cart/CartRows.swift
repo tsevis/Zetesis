@@ -21,13 +21,13 @@ struct SelectionCart: View {
                 .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
             }
         }
-        .animation(.snappy, value: books.map(\.id))
+        .animation(.snappy(duration: 0.3), value: books.map(\.id))
         .task(id: "\(model.selectedBookIDs.sorted())|\(model.desk.hasVectors)") { await fill() }
     }
 
     private func header(_ books: [Book]) -> some View {
         HStack(spacing: 8) {
-            CartGlyph().fill(Color.accentColor).frame(width: 19, height: 17)
+            CartGlyph().fill(House.accent).frame(width: 19, height: 17)
             Text("Books Like These · \(books.count)").fontWeight(.semibold).fixedSize()
             if let pointed { Text(verbatim: pointed.title).foregroundStyle(.secondary).lineLimit(1) }
             Spacer(minLength: 8)

@@ -1,6 +1,6 @@
 """Makes the pictures of walls.py ready for the app: python3 develop.py FOLDER RESOURCES
 
-The day's wall is warmed to the limestone of the app's own colours, the night's cooled a little, and the
+The day's wall is brought to the white of the app's own colours, the night's to its graphite, and the
 shade that a piece throws fades out before the edge of its picture. FOLDER holds them all as wall-day.png,
 wall-night.png, rest-day.png, rest-night.png, floor-day.png, floor-night.png, shelf-day.png
 and shelf-night.png of shelf.py, sky.png, table.png,
@@ -16,10 +16,12 @@ from PIL import Image
 QUALITY = 86
 # The middle colour each of these is brought to, as shares of 255.
 MIDDLE = {
-    "wall-day": (0.888, 0.852, 0.790),
-    "wall-night": (0.172, 0.122, 0.090),
-    "rest-day": (0.868, 0.832, 0.772),
+    "wall-day": (0.905, 0.902, 0.892),
+    "wall-night": (0.128, 0.130, 0.136),
+    "rest-day": (0.885, 0.882, 0.872),
 }
+# How much of its colour a picture keeps, where the lamp makes the wood yellow.
+COLOUR = {"floor-night": 0.3}
 SAME_LIGHT = {"floor-day": "wall-day", "floor-night": "wall-night"}
 NAMES = {
     "wall-day": "RoomWallDay.jpg",
@@ -49,6 +51,8 @@ def developed(folder: Path, name: str) -> Image.Image:
     if light not in MIDDLE:
         return source.convert("RGB")
     picture = np.asarray(source.convert("RGB"), np.float32) / 255 * gains(folder, light)
+    grey = picture.mean(axis=2, keepdims=True)
+    picture = grey + (picture - grey) * COLOUR.get(name, 1.0)
     return Image.fromarray((np.clip(picture, 0, 1) * 255).round().astype(np.uint8))
 
 

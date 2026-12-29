@@ -18,7 +18,7 @@ struct PaperDetailView: View {
                         Text(model.paperTitle(book)).font(.system(size: 19, weight: .semibold, design: .serif)).textSelection(.enabled)
                         let byline = model.paperByline(book)
                         if !byline.isEmpty { Text(byline).foregroundStyle(.secondary).textSelection(.enabled) }
-                        Button("Correct the Details…") { isCorrecting = true }.buttonStyle(.link).font(.callout)
+                        Button("Correct the Details…") { isCorrecting = true }.buttonStyle(.houseLink).font(.callout)
                             .popover(isPresented: $isCorrecting, arrowEdge: .leading) { PaperLabelEditor(book: book, citation: model.paperCitation(book)) }
                     }
                 }

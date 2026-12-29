@@ -6,7 +6,7 @@ struct ShopWindowView: View {
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
-        content.task(id: Weighing(books: model.booksRevision, library: model.library, isReady: model.desk.hasLooked, hasVectors: model.desk.hasVectors)) {
+        content.task(id: Weighing(books: model.booksRevision, report: model.reportDesk.revision, library: model.library, isReady: model.desk.hasLooked, hasVectors: model.desk.hasVectors)) {
             guard await Passage.isOver() else { return }
             await model.weighTheWindow()
         }
@@ -33,7 +33,7 @@ struct ShopWindowView: View {
     }
 
     private struct Weighing: Hashable {
-        let books: Int, library: URL?, isReady: Bool, hasVectors: Bool
+        let books: Int, report: Int, library: URL?, isReady: Bool, hasVectors: Bool
     }
 
     private struct Question: Hashable {
@@ -70,7 +70,7 @@ struct ShopWindowView: View {
                 WindowNotices(emptyText: plan.books.isEmpty ? "Nothing for this topic that Zetesis is sure of." : nil)
             }
         }
-        .animation(.smooth(duration: 0.4), value: plan)
+        .animation(.smooth(duration: 0.3), value: plan)
     }
 }
 
@@ -106,7 +106,7 @@ private struct WindowInvitation<Buttons: View>: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "globe").font(.title2).foregroundStyle(Paper.thread).accessibilityHidden(true)
+            Image(systemName: "globe").font(.title2).foregroundStyle(House.accent).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

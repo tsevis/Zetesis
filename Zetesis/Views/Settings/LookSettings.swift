@@ -34,11 +34,11 @@ private struct StyleCard: View {
             StylePicture(style: style, books: books)
                 .aspectRatio(0.86, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(isChosen ? Paper.thread : .black.opacity(0.15), lineWidth: isChosen ? 3 : 0.5) }
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(isChosen ? House.accent : .black.opacity(0.15), lineWidth: isChosen ? 3 : 0.5) }
                 .shadow(color: .black.opacity(isHovered ? 0.35 : 0.2), radius: isHovered ? 9 : 4, y: isHovered ? 5 : 2)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(style.title).font(.system(size: 15, weight: .semibold, design: .serif))
-                if isChosen { Image(systemName: "checkmark.circle.fill").foregroundStyle(Paper.thread) }
+                if isChosen { Image(systemName: "checkmark.circle.fill").foregroundStyle(House.accent) }
             }
             Text(style.text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
@@ -82,7 +82,7 @@ private struct StylePicture: View {
                 }
             }
         }
-        .background(Color(.sRGB, red: 0.2, green: 0.16, blue: 0.13))
+        .background(Color(.sRGB, red: 0.16, green: 0.162, blue: 0.168))
         .task(id: colorScheme) { photograph = await .read(style, isDark: colorScheme == .dark) }
         .accessibilityHidden(true)
     }
@@ -99,7 +99,7 @@ extension LibraryStyle {
 
     var text: LocalizedStringKey {
         switch self {
-        case .national: "Carved walnut, galleries behind iron and brass, a lamp over every bay."
+        case .national: "Smoked oak, galleries behind black iron and steel, a lamp over every bay."
         case .university: "A university’s oak shelves under limestone arches, with the card catalogue below."
         case .dexion: "The stacks behind the reading room: slotted steel, archive boxes, strip lights."
         }

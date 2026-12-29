@@ -175,7 +175,7 @@ struct NoteFoot: View {
         HStack(spacing: 8) {
             Divider().frame(height: 14)
             Button { notes.isPlacing.toggle() } label: {
-                Image(systemName: "note.text.badge.plus").foregroundStyle(notes.isPlacing ? Color.accentColor : .primary)
+                Image(systemName: "note.text.badge.plus").foregroundStyle(notes.isPlacing ? House.accent : .primary)
             }
             .disabled(!notes.canWrite)
             .help(notes.canWrite ? String(localized: "Stick a note on the page") : String(localized: "This file cannot be changed"))

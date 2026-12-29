@@ -59,11 +59,11 @@ def panes():
 
 
 def earth():
-    m = mat("#3a2c22", 1, name="earth")
+    m = mat("#332e2b", 1, name="earth")
     v = coords(m)
     _n, l, b = nodes(m)
     l.new(
-        ramp(m, noise(m, v, 14, 10, 0.7), [(0.3, "#2a1f18"), (0.55, "#43332a"), (0.75, "#5a4637")]),
+        ramp(m, noise(m, v, 14, 10, 0.7), [(0.3, "#25211f"), (0.55, "#3b3532"), (0.75, "#504843")]),
         b.inputs["Base Color"],
     )
     bump(m, noise(m, v, 60, 8, 0.7), 0.7, 0.01)
@@ -94,7 +94,7 @@ def bed(R):
         m,
         smooth=True,
     )
-    stones = [mat(c, 0.9) for c in ("#6b5d50", "#7d6e5f", "#584b40")]
+    stones = [mat(c, 0.9) for c in ("#66615c", "#78726c", "#544f4b")]
     for _ in range(130):
         r = R.uniform(0.003, 0.010)
         bpy.ops.mesh.primitive_ico_sphere_add(
@@ -103,7 +103,7 @@ def bed(R):
         o = bpy.context.object
         o.scale = (R.uniform(0.8, 1.5), 0.35, R.uniform(0.7, 1))
         o.data.materials.append(R.choice(stones))
-    wood = oak("x", ("#b08a60", "#c6a47c", "#d8ba94"))
+    wood = oak("x")
     box(-SIDE, SIDE, -0.035, -0.012, TOP - 0.035, TOP + 0.012, wood, 0.003)
 
 
@@ -141,7 +141,7 @@ def grow(R):
     for x, y, h, seed in YOUNG:
         plants.tree((x, y, TOP - 0.03), h, "summer", seed, pot=False, leaf=0.95, levels=2, scale=0.95)
     plants.leafmat = leaf
-    pale = mat("#cdb994", 0.8)
+    pale = mat("#cfcac0", 0.8)
     for x, *_ in TALL + YOUNG:
         for a in (-1.5, -0.5, 0.3, 1.4):
             way = Vector((a, 0, -1)).normalized()
@@ -150,12 +150,12 @@ def grow(R):
 
 def light(is_night):
     if is_night:
-        area((-1.1, -1.6, 2.7), (-0.3, 0.3, 1.0), 42, 0.9, 0.9, (1, 0.74, 0.48))
-        area((0, -3.0, 3.0), (0, 0, 0.2), 80, 5, 3, (1, 0.80, 0.60))
+        area((-1.1, -1.6, 2.7), (-0.3, 0.3, 1.0), 42, 0.9, 0.9, (1, 0.95, 0.89))
+        area((0, -3.0, 3.0), (0, 0, 0.2), 80, 5, 3, (1, 0.96, 0.91))
         world("#2a3038", 0.6)
     else:
         sun((0.55, 0.75, -0.95), 2.6, 1.2)
-        area((0, -3.0, 3.6), (0, 0, 0.8), 120, 5, 2, (1, 0.97, 0.92))
+        area((0, -3.0, 3.6), (0, 0, 0.8), 120, 5, 2, (1, 0.98, 0.95))
         area((0, 1.3, 3.2), (0, 0.2, 1), 60, 5, 1, (0.97, 1, 0.95))
         world("#f3f4ee", 0.55)
 

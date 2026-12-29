@@ -1,31 +1,26 @@
 import SwiftUI
 
-/// The metal of the rack of duplicates, and the orange of Zetesis, for light and dark windows.
+/// The steel of the rack of duplicates, for light and dark windows.
 struct CartLook {
     /// The metal in the light, as it is, and in the shade.
     let shine, steel, shade: Color
-    let rubber, rim: Color
 
     init(_ scheme: ColorScheme) { self = scheme == .dark ? Self.dark : Self.light }
 
-    private init(shine: RGB, steel: RGB, shade: RGB, rubber: RGB, rim: RGB) {
-        (self.shine, self.steel, self.shade) = (shine.color, steel.color, shade.color)
-        (self.rubber, self.rim) = (rubber.color, rim.color)
+    private init(_ shine: Double, _ steel: Double, _ shade: Double) {
+        // A trace of blue, as steel has.
+        func grey(_ light: Double) -> Color { Color(.sRGB, red: light, green: light * 1.005, blue: light * 1.02) }
+        (self.shine, self.steel, self.shade) = (grey(shine), grey(steel), grey(shade))
     }
 
-    private static let light = CartLook(shine: RGB(r: 0.95, g: 0.82, b: 0.56), steel: RGB(r: 0.68, g: 0.47, b: 0.20),
-                                        shade: RGB(r: 0.36, g: 0.22, b: 0.08), rubber: RGB(r: 0.17, g: 0.16, b: 0.15),
-                                        rim: RGB(r: 0.90, g: 0.36, b: 0.17))
-    private static let dark = CartLook(shine: RGB(r: 0.72, g: 0.56, b: 0.34), steel: RGB(r: 0.50, g: 0.32, b: 0.13),
-                                       shade: RGB(r: 0.25, g: 0.14, b: 0.06), rubber: RGB(r: 0.30, g: 0.27, b: 0.25),
-                                       rim: RGB(r: 0.88, g: 0.38, b: 0.20))
+    private static let light = CartLook(0.88, 0.60, 0.34), dark = CartLook(0.60, 0.38, 0.17)
 
     /// A metal tube, lit along its length.
     var tube: Gradient { Gradient(stops: [.init(color: shade, location: 0), .init(color: shine, location: 0.3),
                                           .init(color: steel, location: 0.62), .init(color: shade, location: 1)]) }
 }
 
-/// A librarian's cart: a walnut platform in a brass tray, on wheels with orange spokes, open at the left and
+/// A librarian's cart: a platform of ash in a steel tray, on black wheels, open at the left and
 /// closed at the right by the panel its handle stands on (CartHandle). It draws out like a telescope,
 /// as long as its books need, and every section that comes out lets down wheels of its own.
 struct CartFrame: View, Animatable {
@@ -73,7 +68,7 @@ struct CartFrame: View, Animatable {
 
     var body: some View {
         Canvas { context, _ in draw(context) }
-            .colorMultiply(colorScheme == .dark ? CartPicture.dusk : .white)
+            .colorMultiply(colorScheme == .dark ? House.dusk : .white)
             .frame(height: Self.height(bookHeight))
             .accessibilityHidden(true)
     }
@@ -174,7 +169,7 @@ struct CartMark: View {
             CartGlyph().frame(width: 13, height: 12)
             Text(count, format: .number).font(.caption2.weight(.semibold)).monospacedDigit()
         }
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(House.accent)
         .help("\(count) books wait on the cart")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(count) books wait on the cart")

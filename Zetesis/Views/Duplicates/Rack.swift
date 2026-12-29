@@ -29,9 +29,9 @@ struct RackLook {
     init(_ scheme: ColorScheme) {
         steel = CartLook(scheme)
         if scheme == .dark {
-            (card, ink) = (RGB(r: 0.87, g: 0.86, b: 0.82).color, RGB(r: 0.12, g: 0.12, b: 0.13).color)
+            (card, ink) = (Color(white: 0.85), House.ink)
         } else {
-            (card, ink) = (RGB(r: 0.99, g: 0.985, b: 0.96).color, RGB(r: 0.16, g: 0.16, b: 0.18).color)
+            (card, ink) = (Paper.sheet[0], House.ink)
         }
     }
 }
@@ -45,11 +45,11 @@ struct Bookend: View {
         let look = RackLook(colorScheme)
         Canvas { context, size in
             let plate = CGRect(x: isLeading ? size.width - 5 : 0, y: size.height * 0.2, width: 5, height: size.height * 0.8)
-            context.fill(Path(roundedRect: plate, cornerRadius: 2), with: .color(look.steel.rubber))
+            context.fill(Path(roundedRect: plate, cornerRadius: 2), with: .color(House.ink))
             context.fill(Path(CGRect(x: plate.minX + 1, y: plate.minY + 2, width: 1, height: plate.height - 4)),
                          with: .color(look.steel.shine.opacity(0.35)))
             let foot = CGRect(x: 0, y: size.height - 3, width: size.width, height: 3)
-            context.fill(Path(roundedRect: foot, cornerRadius: 1), with: .color(look.steel.rubber))
+            context.fill(Path(roundedRect: foot, cornerRadius: 1), with: .color(House.ink))
         }
         .frame(width: Rack.bookend, height: Rack.bookHeight * 0.8)
     }
@@ -78,7 +78,7 @@ struct RackCard: View {
 
 /// The ribbon that stands out of the copy to keep.
 struct KeepRibbon: View {
-    static let colour = Color(.sRGB, red: 0.13, green: 0.62, blue: 0.36)
+    static let colour = Color(.sRGB, red: 0.15, green: 0.44, blue: 0.33)
 
     var body: some View {
         RibbonShape()

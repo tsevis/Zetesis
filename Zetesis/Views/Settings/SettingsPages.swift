@@ -164,7 +164,7 @@ struct LanguageSettings: View {
                         HStack {
                             Text(verbatim: language.name).font(.headline)
                             Spacer()
-                            if language == chosen { Image(systemName: "checkmark.circle.fill").foregroundStyle(GuideView.clay) }
+                            if language == chosen { Image(systemName: "checkmark.circle.fill").foregroundStyle(House.accent) }
                         }
                     }
                     .contentShape(Rectangle())

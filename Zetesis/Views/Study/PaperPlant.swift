@@ -4,8 +4,8 @@ import SwiftUI
 enum Plant {
     static let leaf = Color(.sRGB, red: 0.50, green: 0.66, blue: 0.33)
     static let stem = Color(.sRGB, red: 0.42, green: 0.58, blue: 0.28)
-    static let root = Color(.sRGB, red: 0.70, green: 0.56, blue: 0.36)
-    static let wood = [Color(.sRGB, red: 0.86, green: 0.75, blue: 0.61), Color(.sRGB, red: 0.77, green: 0.64, blue: 0.49)]
+    static let root = Color(.sRGB, red: 0.62, green: 0.605, blue: 0.58)
+    static let wood = [Color(.sRGB, red: 0.855, green: 0.835, blue: 0.80), Color(.sRGB, red: 0.77, green: 0.745, blue: 0.705)]
 }
 
 /// One paper as a plant: over the ground the papers of the library that grew from it, under it those it rests on.
@@ -30,7 +30,7 @@ struct PaperPlant: View {
                         Text("Shoots").font(.headline)
                         Text("Your papers that build on it: \(shoots.count)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         Spacer(minLength: 4)
-                        if shoots.count > Self.most { Button("See All") { model.showPapers(.buildingOn(book.id)) }.buttonStyle(.link).font(.caption) }
+                        if shoots.count > Self.most { Button("See All") { model.showPapers(.buildingOn(book.id)) }.buttonStyle(.houseLink).font(.caption) }
                     }
                     .padding(.bottom, 8)
                     // The most built on is nearest to the ground.
@@ -43,7 +43,7 @@ struct PaperPlant: View {
                         Text("Roots").font(.headline)
                         Text("Of your papers, it builds on: \(roots.count)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         Spacer(minLength: 4)
-                        if roots.count > Self.most && !showsAllRoots { Button("See All") { showsAllRoots = true }.buttonStyle(.link).font(.caption) }
+                        if roots.count > Self.most && !showsAllRoots { Button("See All") { showsAllRoots = true }.buttonStyle(.houseLink).font(.caption) }
                     }
                     .padding(.top, 8)
                 }

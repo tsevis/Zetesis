@@ -371,7 +371,7 @@ library's disk is away.
 
 ![The rack of duplicates: copies between bookends, a green ribbon on the one to keep, and a balloon comparing three scans of one book](documents/screenshots/duplicates.jpg)
 
-On the ordinary shelves the copies of one book stand together with a band of yellow tape round them, which
+On the ordinary shelves the copies of one book stand together with a band of white paper round them, which
 carries their number; a copy whose others stand on another shelf wears a band alone. Point at the tape, or click
 it, for the same balloon.
 
@@ -417,8 +417,8 @@ filed far from its cloud is easy to see.
 turns it on or off with a click:
 
 - **Alike in meaning**: a faint thread from each book to the books most like it.
-- **Same author**: a gold constellation through the books of an author who has two or more.
-- **One cites the other**: an amber streak that grows brighter towards the book cited.
+- **Same author**: a rose constellation through the books of an author who has two or more.
+- **One cites the other**: a red streak that grows brighter towards the book cited.
 - **Shared sources**: a teal arc between books that cite the same works your library does not have.
 - **Rare tags in common**: a dashed green thread through the few books that share a tag.
 - **Same publisher**: a dashed violet thread, where the books that cite them name the publisher.

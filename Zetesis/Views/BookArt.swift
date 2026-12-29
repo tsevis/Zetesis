@@ -14,8 +14,10 @@ struct BookArt {
 
     private static let faces = ["AvenirNextCondensed-DemiBold", "Didot-Bold", "HelveticaNeue-CondensedBold",
                                 "Baskerville-SemiBold", "Futura-Medium", "AvenirNext-Medium"]
+    /// A word of fewer letters fits on any cover.
+    private static let shortWord = 9
     private static let stampFace = "Didot-Bold"
-    private static let gilt = Color(.sRGB, red: 0.90, green: 0.79, blue: 0.55)
+    private static let foil = Color(.sRGB, red: 0.90, green: 0.90, blue: 0.89)
     /// Spines narrower than this, in points, stay without a title: it could not be read.
     private static let narrowestTitled = 8.5
     private static let widestPlain = 17.0
@@ -25,7 +27,7 @@ struct BookArt {
 
     init(book: Book, traits: CoverTraits, picture: CGImage?) {
         id = book.id
-        title = traits.label ?? (ShelfLabel.isCode(book.title) ? "" : ShelfLabel.short(book.title))
+        title = traits.label ?? ShelfLabel.onSpine(book.title)
         self.traits = traits
         self.picture = picture
     }
@@ -57,13 +59,21 @@ struct BookArt {
     }
 
     private func stamp(_ context: GraphicsContext, in rect: CGRect) {
-        let ink = traits.mean.luminance > 0.55 ? Color.black.opacity(0.72) : Self.gilt
+        let ink = traits.mean.luminance > 0.55 ? Color.black.opacity(0.72) : Self.foil
         let inset = rect.width * 0.06
         context.stroke(Path(rect.insetBy(dx: inset, dy: inset)), with: .color(ink.opacity(0.55)), lineWidth: 0.6)
         guard !title.isEmpty else { return }
-        let text = context.resolve(Text(title).font(font(Self.stampFace, size: max(7, rect.width * 0.105))).foregroundStyle(ink))
+        let size = max(7, rect.width * 0.105), width = rect.width * 0.76
+        func set(_ words: String, _ size: Double) -> GraphicsContext.ResolvedText {
+            context.resolve(Text(verbatim: words).font(font(Self.stampFace, size: size)).foregroundStyle(ink))
+        }
+        // As small as its longest word needs to stand on one line.
+        let words: [String] = title.components(separatedBy: " ")
+        let longest = words.max { $0.count < $1.count } ?? ""
+        let needed = longest.count < Self.shortWord ? 0 : set(longest, size).measure(in: CGSize(width: Double.infinity, height: .infinity)).width
+        let text = set(title, needed > width ? size * width / needed * 0.98 : size)
         context.draw(text, in: CGRect(x: rect.minX + rect.width * 0.12, y: rect.minY + rect.height * 0.16,
-                                      width: rect.width * 0.76, height: rect.height * 0.55))
+                                      width: width, height: rect.height * 0.55))
     }
 
     // MARK: - Spine
@@ -107,26 +117,25 @@ struct BookArt {
     }
 
     private func letter(_ context: GraphicsContext, _ ink: Color, in rect: CGRect) {
-        let face = Self.faces[Int(id.magnitude % UInt64(Self.faces.count))], room = rect.height - 20
-        func set(_ size: Double) -> (text: GraphicsContext.ResolvedText, size: CGSize) {
-            let text = context.resolve(Text(title).font(font(face, size: size)).foregroundStyle(ink))
-            return (text, text.measure(in: CGSize(width: CGFloat.infinity, height: .infinity)))
-        }
+        let scale = max(context.environment.displayScale, 1)
         let size = min(max(rect.width * 0.56, Self.letterSizes.lowerBound), Self.letterSizes.upperBound)
-        var (text, measured) = set(size)
-        if measured.width > room, size > Self.smallestShrunk {
-            (text, measured) = set(max(size * room / measured.width * 0.98, Self.smallestShrunk))
-        }
+        // To a quarter of a point and a whole one: backs that are nearly alike share their letters.
+        let style = SpineLetters.Style(text: title, face: isLatin ? Self.faces[Int(id.magnitude % UInt64(Self.faces.count))] : nil,
+                                       size: (size * 4).rounded() / 4, smallest: Self.smallestShrunk, room: (rect.height - 20).rounded(), scale: scale)
+        guard let title = SpineLetters.title(style) else { return }
+        func whole(_ x: Double) -> Double { (x * scale).rounded() / scale }
         var turned = context
-        turned.translateBy(x: rect.midX, y: rect.minY + 9)
+        turned.translateBy(x: whole(rect.midX + title.size.height / 2), y: whole(rect.minY + 9))
         turned.rotate(by: .degrees(90))
-        // One line high, so a title too long for the spine ends in "…".
-        turned.draw(text, in: CGRect(x: 0, y: -measured.height / 2, width: room, height: measured.height))
+        let place = CGRect(origin: .zero, size: title.size)
+        turned.clipToLayer { $0.draw(Image(decorative: title.image, scale: scale), in: place) }
+        turned.fill(Path(place), with: .color(ink))
     }
 
     /// The Latin faces have no Greek, Cyrillic or Chinese letters to match; those titles get the system's serif.
+    private var isLatin: Bool { title.unicodeScalars.allSatisfy { $0.value < 0x250 || (0x2000..<0x2070).contains($0.value) } }
+
     private func font(_ face: String, size: CGFloat) -> Font {
-        let isLatin = title.unicodeScalars.allSatisfy { $0.value < 0x250 || (0x2000..<0x2070).contains($0.value) }
-        return isLatin ? .custom(face, fixedSize: size) : .system(size: size, weight: .semibold, design: .serif)
+        isLatin ? .custom(face, fixedSize: size) : .system(size: size, weight: .semibold, design: .serif)
     }
 }

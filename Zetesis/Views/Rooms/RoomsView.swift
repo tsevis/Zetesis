@@ -5,6 +5,7 @@ import SwiftUI
 struct RoomsView: View {
     @Environment(LibraryModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var way = Way()
     @State private var width = 0.0
     /// The part of the window where the rooms are.
@@ -36,6 +37,7 @@ struct RoomsView: View {
             BesideView()
         }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+        .task(id: colorScheme) { await Stage.prepare(colorScheme) }
         .navigationTitle(model.shelfTitle)
         .toolbar(removing: .title)
         .toolbar {

@@ -13,7 +13,7 @@ struct SeasonFall: View {
         case .winter: Look(count: 90, size: 1.6...4.6, speed: 0.045, colour: .white, isRound: true)
         case .spring: Look(count: 14, size: 5...9, speed: 0.035, colour: Color(.sRGB, red: 0.95, green: 0.76, blue: 0.8), isRound: false)
         case .summer: nil
-        case .autumn: Look(count: 12, size: 7...12, speed: 0.05, colour: Color(.sRGB, red: 0.79, green: 0.4, blue: 0.16), isRound: false)
+        case .autumn: Look(count: 12, size: 7...12, speed: 0.05, colour: Color(.sRGB, red: 0.74, green: 0.29, blue: 0.18), isRound: false)
         }
     }
 

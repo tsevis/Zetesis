@@ -138,7 +138,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   together between two bookends. Pointing at them brings up a balloon that compares the files (typeset or
   scanned and how finely, pages, size, year) and marks the copy to keep with a green ribbon, with the reason.
   Keeping one sets the others aside: they leave the shelves and the search, and no file is moved or deleted.
-  On the ordinary shelves copies stand together with a band of yellow tape round them.
+  On the ordinary shelves copies stand together with a band of white paper round them.
 - **The round table.** One book in the middle of a table seen from above, and round it its company: the books it
   cites, those that cite it, the author's others, and those alike in meaning. Click one and it takes the middle,
   while its own company comes. `Company` finds who sits where and `RoundTable` where they lie.

@@ -47,9 +47,9 @@ struct CartBookView: View {
     var body: some View {
         let isSelected = model.selectedBookIDs.contains(book.id)
         VStack(spacing: 2) {
-            HStack(spacing: 5) { ForEach(actions, id: \.symbol) { button($0) } }
+            // Made for the one book under the pointer, and not for all that wait.
+            ZStack { if isHovered { HStack(spacing: 5) { ForEach(actions, id: \.symbol) { button($0) } }.transition(.opacity) } }
                 .frame(height: Self.buttonSide)
-                .opacity(isHovered ? 1 : 0)
             CartCover(book: book, height: height, isSelected: isSelected)
                 .overlay(alignment: .topLeading) { if isFiledByHand { pin } }
                 // Where the cover is in the window, for the way from here to the shelf.
@@ -88,7 +88,7 @@ struct CartBookView: View {
             Image(systemName: action.symbol).font(.system(size: 11, weight: .bold))
                 .foregroundStyle(action.isMain ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                 .frame(width: Self.buttonSide, height: Self.buttonSide)
-                .background(action.isMain ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.regularMaterial), in: Circle())
+                .background(action.isMain ? AnyShapeStyle(House.accent) : AnyShapeStyle(.regularMaterial), in: Circle())
                 .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                 .contentShape(Circle())
         }

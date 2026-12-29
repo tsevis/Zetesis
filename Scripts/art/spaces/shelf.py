@@ -52,20 +52,23 @@ def shelf(foot, wood, glow, warmth):
 def main(out, samples, is_night):
     start(out, int(WIDE * 2000), int(HIGH * 2000), samples)
     if is_night:
-        planks(("#46311f", "#503a29", "#5a4330"), 0.4)
-        board = oak("x", ("#4f311f", "#633f29", "#775036"), 0.36)
+        planks(("#262525", "#2d2c2b", "#343332"), 0.4)
+        board = oak("x", SMOKED, 0.36)
     else:
-        planks(("#d8bd92", "#ddc49b", "#e3cca6"), 0.16)
-        board = oak("x", ("#5d3b26", "#744a30", "#8a5b3c"), 0.34)
+        planks(("#dcdad7", "#e1dfdc", "#e7e5e2"), 0.16)
+        board = oak("x", ASH, 0.34)
     for n in range(-1, 3):
         shelf(
-            (n - 0.5) * PITCH, board, 11 if is_night else 9, (1, 0.76, 0.52) if is_night else (1, 0.90, 0.70)
+            (n - 0.5) * PITCH,
+            board,
+            11 if is_night else 9,
+            (1, 0.892, 0.784) if is_night else (1, 0.955, 0.865),
         )
     if is_night:
-        area((0, -1.8, 1.6), (0, 0, 0), 40, 7, 0.8, (1, 0.80, 0.60))
-        area((0, -3.4, -0.2), (0, 0, 0), 26, 7, 2.0, (1, 0.82, 0.64))
+        area((0, -1.8, 1.6), (0, 0, 0), 40, 7, 0.8, (1, 0.91, 0.82))
+        area((0, -3.4, -0.2), (0, 0, 0), 26, 7, 2.0, (1, 0.919, 0.838))
     else:
-        area((0, -1.5, 2.6), (0, 0, 0), 185, 7, 0.9, (1, 0.96, 0.86))
+        area((0, -1.5, 2.6), (0, 0, 0), 185, 7, 0.9, (1, 0.982, 0.937))
         area((0, -3.4, -0.2), (0, 0, 0), 74, 7, 2.5, (1, 0.985, 0.95))
     camera = bpy.data.cameras.new("c")
     camera.type, camera.ortho_scale = "ORTHO", WIDE

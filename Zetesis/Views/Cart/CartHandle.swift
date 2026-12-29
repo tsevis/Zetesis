@@ -11,13 +11,13 @@ struct CartTotal {
     let run: () -> Void
 }
 
-/// The handle a cart is pushed by, on its closed end. While the cart waits the handle dips now and
-/// then, as under a hand about to press it down and let the brakes go.
+/// The handle a cart is pushed by, on its closed end. When a cart has come the handle dips a few times, as under
+/// a hand about to press it down and let the brakes go; then it is still, so as not to draw the eye from the books.
 struct CartHandle: View {
     enum Mood {
         /// Nothing to do with the cart as a whole.
         case still
-        /// The cart can be emptied: the handle dips now and then.
+        /// The cart can be emptied: the handle dips a few times.
         case waiting
         /// The pointer is on it.
         case pointed
@@ -31,21 +31,18 @@ struct CartHandle: View {
     static var size: CGSize { CartPicture.handle.size }
     /// Degrees the handle goes down when it is pressed, and when it only dips.
     private static let pressed = 13.0, dip = 6.0
-    /// Seconds from one dip to the next. Counted from a fixed moment, so that drawing the handle again
-    /// does not start a dip.
-    private static let beat = 2.8
-    private static let firstBeat = Date(timeIntervalSinceReferenceDate: 0)
+    private static let beat = Duration.milliseconds(1600)
+    private static let mostDips = 3
+    @State private var dips = 0
 
     var body: some View {
         Group {
             if mood == .waiting && !reduceMotion {
-                TimelineView(.periodic(from: Self.firstBeat, by: Self.beat)) { timeline in
-                    Color.clear.keyframeAnimator(initialValue: 0.0, trigger: timeline.date) { _, degrees in
-                        CartHandlePicture(degrees: degrees, isLit: false)
-                    } keyframes: { _ in
-                        CubicKeyframe(Self.dip, duration: 0.16)
-                        SpringKeyframe(0, duration: 0.55, spring: .bouncy)
-                    }
+                Color.clear.keyframeAnimator(initialValue: 0.0, trigger: dips) { _, degrees in
+                    CartHandlePicture(degrees: degrees, isLit: false)
+                } keyframes: { _ in
+                    CubicKeyframe(Self.dip, duration: 0.16)
+                    SpringKeyframe(0, duration: 0.55, spring: .bouncy)
                 }
             } else {
                 CartHandlePicture(degrees: mood == .pressed ? Self.pressed : 0, isLit: mood == .pointed || mood == .pressed)
@@ -53,10 +50,16 @@ struct CartHandle: View {
         }
         .animation(.spring(duration: 0.25, bounce: 0.45), value: mood)
         .frame(width: Self.size.width, height: Self.size.height)
+        .task(id: mood == .waiting) {
+            while mood == .waiting, dips < Self.mostDips {
+                do { try await Task.sleep(for: Self.beat) } catch { return }
+                dips += 1
+            }
+        }
     }
 }
 
-/// Two brass tubes bent over to a grip of saddle leather, which lights up under the pointer. It is photographed
+/// Two steel tubes bent over to a grip of saddle leather, which lights up under the pointer. It is photographed
 /// at every degree it goes down: its far tube turns about its own foot, which no turned picture shows.
 struct CartHandlePicture: View, Animatable {
     @Environment(\.colorScheme) private var colorScheme
@@ -76,11 +79,11 @@ struct CartHandlePicture: View, Animatable {
     var body: some View {
         ZStack {
             Canvas { context, size in CartPicture.handle.draw(index, in: context, over: CGRect(origin: .zero, size: size)) }
-                .colorMultiply(colorScheme == .dark ? CartPicture.dusk : .white)
+                .colorMultiply(colorScheme == .dark ? House.dusk : .white)
             if isLit {
                 Canvas { context, size in CartPicture.grip.draw(index, in: context, over: CGRect(origin: .zero, size: size)) }
-                    .colorMultiply(.accentColor)
-                    .shadow(color: .accentColor.opacity(0.8), radius: 5)
+                    .colorMultiply(House.accent)
+                    .shadow(color: House.accent.opacity(0.8), radius: 5)
             }
         }
     }

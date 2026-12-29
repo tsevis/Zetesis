@@ -29,8 +29,8 @@ extension Bond {
     var colour: Color {
         switch self {
         case .meaning: Color(red: 0.86, green: 0.9, blue: 1)
-        case .author: Color(red: 1, green: 0.84, blue: 0.45)
-        case .cites: Color(red: 1, green: 0.55, blue: 0.25)
+        case .author: Color(red: 1, green: 0.66, blue: 0.76)
+        case .cites: Color(red: 1, green: 0.42, blue: 0.32)
         case .sources: Color(red: 0.35, green: 0.85, blue: 0.85)
         case .tags: Color(red: 0.55, green: 0.9, blue: 0.5)
         case .publisher: Color(red: 0.76, green: 0.6, blue: 1)

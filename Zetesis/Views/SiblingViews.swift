@@ -41,7 +41,7 @@ struct QuotedIn: View {
                         Button { AnaZetesis.open(Sibling.research(research.folder)) } label: {
                             Text(verbatim: research.title).multilineTextAlignment(.leading)
                         }
-                        .buttonStyle(.link)
+                        .buttonStyle(.houseLink)
                         .help("Open the report in AnaZetesis")
                     }
                 }

@@ -113,7 +113,7 @@ struct OpenBook: View, Animatable {
     /// One page; the end paper where the book has no more.
     private func paper(_ index: Int, isLeft: Bool) -> some View {
         ZStack {
-            Color(.sRGB, red: 0.97, green: 0.95, blue: 0.91)
+            Color(.sRGB, red: 0.975, green: 0.973, blue: 0.965)
             if leaves.indices.contains(index) { LeafPicture(content: leaves[index].content, page: page) }
         }
         .frame(width: page.width, height: page.height)

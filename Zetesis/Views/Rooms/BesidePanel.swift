@@ -34,7 +34,7 @@ struct BesidePanel<Room: View, Beside: View>: View {
                         .transition(reducesMotion ? .opacity : .move(edge: .trailing))
                 }
             }
-            .animation(.smooth(duration: 0.3), value: isOpen)
+            .animation(.smooth(duration: 0.22), value: isOpen)
         }
     }
 

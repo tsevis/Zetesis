@@ -7,14 +7,14 @@ extension Snippet {
             var piece = AttributedString(part.text)
             if part.isMatch {
                 piece.inlinePresentationIntent = .stronglyEmphasized
-                piece.backgroundColor = Color.yellow.opacity(0.35)
+                piece.backgroundColor = House.accent.opacity(0.16)
             }
             result += piece
         }
     }
 }
 
-/// A small coloured label with the book's topic; "auto" when the engine guessed it.
+/// A small quiet label with the book's topic; "auto" when the engine guessed it.
 struct TopicChip: View {
     let book: Book
 
@@ -28,7 +28,7 @@ struct TopicChip: View {
         .font(.caption)
         .padding(.horizontal, 6)
         .padding(.vertical, 1)
-        .background(Capsule().fill(Color.accentColor.opacity(0.14)))
-        .foregroundStyle(Color.accentColor)
+        .background(Capsule().fill(.primary.opacity(0.06)))
+        .foregroundStyle(.secondary)
     }
 }

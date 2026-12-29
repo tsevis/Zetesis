@@ -16,7 +16,7 @@ struct TopicCart: View {
     @State private var hasCome = false
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
     /// The shelf is seen first, and then the cart coming.
-    private static let wait: Duration = .milliseconds(280)
+    private static let wait: Duration = .milliseconds(90)
 
     static let bookHeight = 96.0
 
@@ -37,12 +37,12 @@ struct TopicCart: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy, value: books.map(\.id))
-        .animation(.snappy, value: isOpen)
+        .animation(.snappy(duration: 0.3), value: books.map(\.id))
+        .animation(.snappy(duration: 0.3), value: isOpen)
         .onChange(of: books.isEmpty, initial: true) { _, isEmpty in isOut = isOut || !isEmpty }
         .task {
             try? await Task.sleep(for: Self.wait)
-            withAnimation(reducesMotion ? nil : .spring(duration: 0.65, bounce: 0.14)) { hasCome = true }
+            withAnimation(reducesMotion ? nil : .spring(duration: 0.45, bounce: 0.12)) { hasCome = true }
         }
         .task(id: books.isEmpty) { await close(if: books.isEmpty) }
         .task(id: books.map(\.key)) { wantCovers(of: books) }
@@ -55,12 +55,12 @@ struct TopicCart: View {
         guard isEmpty, isOut else { return }
         if isOpen { try? await Task.sleep(for: .seconds(CartRoll.time)) }
         guard !Task.isCancelled else { return }
-        withAnimation(.snappy) { isOut = false }
+        withAnimation(.snappy(duration: 0.3)) { isOut = false }
     }
 
     private func header(_ count: Int) -> some View {
         HStack(spacing: 8) {
-            CartGlyph().fill(Color.accentColor).frame(width: 19, height: 17)
+            CartGlyph().fill(House.accent).frame(width: 19, height: 17)
             Text("On the Cart · \(count)").fontWeight(.semibold).fixedSize()
             caption.foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 8)

@@ -222,12 +222,14 @@ struct ShelfBar: View {
                 .help("The whole library on one wall")
             Slider(value: $zoom, in: 0...1).frame(width: 130).labelsHidden()
                 .accessibilityLabel("Distance from the shelves")
+                .tint(.secondary)
             Button("Nearer", systemImage: "book.closed.fill") { step(1) }
                 .keyboardShortcut("+")
                 .help("Covers facing out")
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
     }
 
     private func step(_ direction: Double) {

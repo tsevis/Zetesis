@@ -11,7 +11,7 @@ enum ShopType {
     }
 }
 
-/// The topic over the glass, in small flat letters of metal: dark bronze by day, lit from inside at night.
+/// The topic over the glass, in small flat letters of metal: graphite by day, lit from inside at night.
 struct ShopSign: View {
     let text: String
     let size: Double
@@ -20,8 +20,8 @@ struct ShopSign: View {
     var body: some View {
         Text(verbatim: text).font(ShopType.face(size)).tracking(ShopType.tracking(of: text, at: size))
             .lineLimit(1).minimumScaleFactor(0.5)
-            .foregroundStyle(isNight ? Color(hex: 0xFFF3DC) : Color(hex: 0x2A231C))
-            .shadow(color: isNight ? Color(hex: 0xFFB45A).opacity(0.55) : .black.opacity(0.22), radius: size * (isNight ? 0.16 : 0.02),
+            .foregroundStyle(isNight ? Color(hex: 0xFBFAF7) : Color(hex: 0x1D1E20))
+            .shadow(color: isNight ? Color.white.opacity(0.4) : .black.opacity(0.22), radius: size * (isNight ? 0.16 : 0.02),
                     x: isNight ? 0 : size * 0.02, y: isNight ? 0 : size * 0.03)
     }
 }
@@ -37,7 +37,7 @@ struct LedgeNote: View {
         Text(book.citedBy > 0 ? "\(book.citedBy) citations" : "\(book.courses) courses")
             .help(book.citedBy > 0 ? "How many of your books cite it" : "University courses that assign it: \(book.courses)")
             .font(.system(size: size, weight: .medium)).monospacedDigit().lineLimit(1).fixedSize()
-            .foregroundStyle(isNight ? Color(hex: 0xFFF0D6).opacity(0.92) : Color(hex: 0x24190F).opacity(0.88))
+            .foregroundStyle(isNight ? Color(hex: 0xF7F5F0).opacity(0.92) : Color(hex: 0x1D1E20).opacity(0.88))
     }
 }
 

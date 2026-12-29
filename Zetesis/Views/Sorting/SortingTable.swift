@@ -21,7 +21,7 @@ struct SortingTable: View {
                             .transition(.asymmetric(insertion: .offset(x: -50).combined(with: .opacity),
                                                     removal: .offset(x: 90).combined(with: .scale(scale: 0.94)).combined(with: .opacity)))
                     }
-                    .animation(.smooth(duration: 0.34), value: book.id)
+                    .animation(.smooth(duration: 0.24), value: book.id)
                 }
                 if !carts.isEmpty {
                     heading("On the Carts")
@@ -107,7 +107,7 @@ private struct BookInFront: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Which Topic? · \(deck.advice.count)").font(.callout.weight(.semibold)).foregroundStyle(Paper.thread).monospacedDigit()
+            Text("Which Topic? · \(deck.advice.count)").font(.callout.weight(.semibold)).foregroundStyle(House.accent).monospacedDigit()
             Text(book.title).font(.system(size: 25, weight: .semibold, design: .serif)).lineLimit(3).padding(.top, 8)
             if !book.author.isEmpty { Text(book.author).font(.title3).foregroundStyle(.secondary).lineLimit(1).padding(.top, 3) }
             choices.padding(.top, 20)

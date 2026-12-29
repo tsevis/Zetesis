@@ -3739,7 +3739,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beschreiben Sie, was Sie suchen"
+            "value": "Was suchen Sie?"
           }
         },
         "el": {
@@ -3757,7 +3757,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Décrivez ce que vous cherchez"
+            "value": "Que cherchez-vous ?"
           }
         },
         "it": {
@@ -9747,13 +9747,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesamte Bibliothek durchsuchen"
+            "value": "Bibliothek durchsuchen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αναζήτηση σε όλη τη βιβλιοθήκη"
+            "value": "Αναζήτηση στη βιβλιοθήκη"
           }
         },
         "es": {
@@ -9765,7 +9765,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher dans toute la bibliothèque"
+            "value": "Rechercher partout"
           }
         },
         "it": {
@@ -9783,7 +9783,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pesquisar em toda a biblioteca"
+            "value": "Pesquisar na biblioteca"
           }
         },
         "uk": {
@@ -27731,54 +27731,54 @@
         }
       }
     },
-    "Carved walnut, galleries behind iron and brass, a lamp over every bay.": {
+    "Smoked oak, galleries behind black iron and steel, a lamp over every bay.": {
       "localizations": {
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Σκαλιστή καρυδιά, εξώστες με σίδερο και μπρούντζο, μια λάμπα πάνω από κάθε βιβλιοθήκη."
+            "value": "Καπνιστή δρυς, εξώστες με μαύρο σίδερο και ατσάλι, μια λάμπα πάνω από κάθε βιβλιοθήκη."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geschnitzter Nussbaum, Galerien hinter Eisen und Messing, eine Lampe über jedem Regal."
+            "value": "Geräucherte Eiche, Galerien hinter schwarzem Eisen und Stahl, eine Lampe über jedem Regal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nogal tallado, galerías tras hierro y latón, una lámpara sobre cada estantería."
+            "value": "Roble ahumado, galerías tras hierro negro y acero, una lámpara sobre cada estantería."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noyer sculpté, galeries derrière le fer et le laiton, une lampe au-dessus de chaque travée."
+            "value": "Chêne fumé, galeries derrière le fer noir et l’acier, une lampe au-dessus de chaque travée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noce intagliato, gallerie dietro ferro e ottone, una lampada sopra ogni scaffale."
+            "value": "Rovere affumicato, gallerie dietro ferro nero e acciaio, una lampada sopra ogni scaffale."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesneden notenhout, galerijen achter ijzer en messing, een lamp boven elke kast."
+            "value": "Gerookt eikenhout, galerijen achter zwart ijzer en staal, een lamp boven elke kast."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nogueira talhada, galerias atrás de ferro e latão, um candeeiro sobre cada estante."
+            "value": "Carvalho fumado, galerias atrás de ferro preto e aço, um candeeiro sobre cada estante."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Різьблений горіх, галереї за залізом і латунню, лампа над кожною шафою."
+            "value": "Копчений дуб, галереї за чорним залізом і сталлю, лампа над кожною шафою."
           }
         }
       }

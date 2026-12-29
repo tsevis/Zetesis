@@ -30,6 +30,9 @@ COV = HERE.parent / "textures"
 WORLD = Path(bpy.utils.resource_path("LOCAL")) / "datafiles/studiolights/world"
 S = None
 ACCENT = "#e2592b"
+# The two woods of the house, from their dark to their light grain: ash limed almost white, and oak smoked almost black.
+ASH = ("#bfb09b", "#cdc0ad", "#dacfbf")
+SMOKED = ("#282523", "#35312e", "#433e3a")
 
 
 def start(out, W, H, spp, exposure=0.0, look="AgX - Medium High Contrast"):
@@ -142,7 +145,12 @@ def bump(m, height, strength=0.1, dist=0.002, prev=None):
     return u.outputs[0]
 
 
-def plaster(col="#ebe8e3"):
+def steel(rough=0.27, col="#b4b7ba"):
+    """The one metal of the house, drawn. There is nothing golden in it."""
+    return mat(col, rough, 1, name="steel", Anisotropic=0.3)
+
+
+def plaster(col="#ebeae8"):
     m = mat(col, 0.92, name="plaster")
     v = coords(m)
     _n, _l, _b = nodes(m)
@@ -151,7 +159,7 @@ def plaster(col="#ebe8e3"):
     return m
 
 
-def stone(col="#d9d4cb", dark="#c6c0b5", light="#e6e2da", rough=0.62):
+def stone(col="#d9d7d3", dark="#c6c3bf", light="#e6e4e1", rough=0.62):
     m = mat(col, rough, name="stone")
     v = coords(m)
     n, l, b = nodes(m)
@@ -162,14 +170,14 @@ def stone(col="#d9d4cb", dark="#c6c0b5", light="#e6e2da", rough=0.62):
     mx.blend_type = "MULTIPLY"
     mx.inputs["Factor"].default_value = 0.55
     l.new(ramp(m, big, [(0.3, dark), (0.5, col), (0.72, light)]), mx.inputs[6])
-    l.new(ramp(m, fine, [(0.25, "#d8d4cc"), (0.6, "#ffffff")]), mx.inputs[7])
+    l.new(ramp(m, fine, [(0.25, "#d8d6d3"), (0.6, "#ffffff")]), mx.inputs[7])
     l.new(mx.outputs[2], b.inputs["Base Color"])
     bump(m, fine, 0.16, 0.001)
     return m
 
 
-def oak(axis="x", tone=("#b98f62", "#cda87c", "#dcbc94"), rough=0.48):
-    m = mat("#cda87c", rough, name="oak")
+def oak(axis="x", tone=ASH, rough=0.48):
+    m = mat("#d3cabd", rough, name="oak")
     n, l, b = nodes(m)
     s = {"x": (0.55, 9, 9), "y": (9, 0.55, 9), "z": (9, 9, 0.55)}[axis]
     f = {"x": (2.2, 150, 150), "y": (150, 2.2, 150), "z": (150, 150, 2.2)}[axis]
@@ -180,7 +188,7 @@ def oak(axis="x", tone=("#b98f62", "#cda87c", "#dcbc94"), rough=0.48):
     mx.blend_type = "MULTIPLY"
     mx.inputs["Factor"].default_value = 0.5
     l.new(ramp(m, a, [(0.28, tone[0]), (0.5, tone[1]), (0.72, tone[2])]), mx.inputs[6])
-    l.new(ramp(m, g, [(0.3, "#a88c6c"), (0.52, "#ffffff")]), mx.inputs[7])
+    l.new(ramp(m, g, [(0.3, "#b4ada3"), (0.52, "#ffffff")]), mx.inputs[7])
     l.new(mx.outputs[2], b.inputs["Base Color"])
     bump(m, g, 0.16, 0.0008)
     return m
@@ -333,7 +341,7 @@ def book(path, h, t=0.022, rough=0.45, coat=0.15, loc=(0, 0, 0), lean=0, yaw=0):
     """A hardback standing on z=0, its cover to the viewer (-y), centred on x. Returns its empty and its width."""
     w = h * size(path)[0] / size(path)[1]
     e = empty(loc, (-lean, 0, yaw))
-    pg = mat("#ece4d3", 0.95, name="pages")
+    pg = mat("#ece9e2", 0.95, name="pages")
     bump(pg, noise(pg, coords(pg, (1, 900, 1)), 1, 1), 0.5, 0.0006)
     cl = mat(mean(path), rough, name="cloth")
     bt = 0.0024
@@ -362,7 +370,7 @@ def spine(path, h, d=0.17, loc=(0, 0, 0), roll=0, rough=0.5, r=0.35):
     w = h * size(path)[0] / size(path)[1] * 1.12
     e = empty(loc, (0, roll, 0))
     cl = mat(mean(path), rough)
-    pg = mat("#ece4d3", 0.95)
+    pg = mat("#ece9e2", 0.95)
     N = 14
     v = []
     uv = []
@@ -414,7 +422,7 @@ def area(loc, target, power, sx, sy=None, col=(1, 1, 1), spread=math.pi, cam=Fal
     return o
 
 
-def sun(direction, power, angle=0.6, col=(1, 0.95, 0.88)):
+def sun(direction, power, angle=0.6, col=(1, 0.978, 0.946)):
     L = bpy.data.lights.new("s", "SUN")
     L.energy = power
     L.angle = math.radians(angle)

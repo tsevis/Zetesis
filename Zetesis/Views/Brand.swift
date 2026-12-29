@@ -26,7 +26,8 @@ enum Brand {
     }
 
     static func resource(_ name: String, _ ext: String) -> NSImage {
-        Bundle.main.url(forResource: name, withExtension: ext)
-            .flatMap(NSImage.init(contentsOf:)) ?? NSImage()
+        file(name, ext).flatMap(NSImage.init(contentsOf:)) ?? NSImage()
     }
+
+    static func file(_ name: String, _ ext: String) -> URL? { Bundle.main.url(forResource: name, withExtension: ext) }
 }

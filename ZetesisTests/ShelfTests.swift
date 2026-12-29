@@ -81,4 +81,12 @@ final class ShelfTests: XCTestCase {
         XCTAssertEqual(ShelfLabel.short("[Old lace : a handbook"), "Old lace")
         XCTAssertEqual(ShelfLabel.short("larivista-1925-vol2"), "larivista 1925 vol2")
     }
+
+    /// The panel of a book read "A quilters album  4050 pieced blocks", and "Unknown" stood as its author.
+    func testNamesTakenFromFilesAreReadAsNames() {
+        XCTAssertEqual(["Tile art  a history of tiles", "Ornament  The Politics of Architecture", "Mix  Match Recipes", "Lace  ", "The 1718 coverlet  69 blocks  a guide"]
+            .map(BookNames.title), ["Tile art: a history of tiles", "Ornament: The Politics of Architecture", "Mix  Match Recipes", "Lace", "The 1718 coverlet: 69 blocks  a guide"])
+        XCTAssertEqual(["Author Unknown", "etc.", "z-library.sk, 1lib.sk, z-lib.sk", "Day, Lewis Foreman", "Unknown Fields Division", "swift.org"]
+            .map(BookNames.author), ["", "", "", "Day, Lewis Foreman", "Unknown Fields Division", "swift.org"])
+    }
 }

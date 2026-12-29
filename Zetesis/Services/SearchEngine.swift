@@ -33,7 +33,7 @@ final class SearchEngine: Sendable {
             var books: [Book] = []
             try reader.query("SELECT id, key, title, author, topic, tags, auto_topic, files, md, folder, images, "
                              + "pages, added FROM books") { r in
-                books.append(Book(id: r.int(0), key: r.text(1), title: r.text(2), author: r.text(3),
+                books.append(Book(id: r.int(0), key: r.text(1), title: BookNames.title(r.text(2)), author: BookNames.author(r.text(3)),
                                   topic: r.text(4), tags: Self.tags(r.text(5)), autoTopic: r.int(6) != 0,
                                   files: Self.strings(r.text(7)), markdown: Self.strings(r.text(8)),
                                   folder: r.optionalText(9), images: Int(r.int(10)), pages: Int(r.int(11)),

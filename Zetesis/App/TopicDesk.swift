@@ -45,7 +45,7 @@ final class TopicDesk {
             return
         }
         work = Task { [weak self] in
-            try? await Task.sleep(for: Self.pause)
+            if self?.hasLooked == true { try? await Task.sleep(for: Self.pause) }
             guard !Task.isCancelled else { return }
             let computing = Task.detached(priority: .utility) { () -> Findings? in
                 guard let block = try? BookVectorStore.load(database, books: Array(books.values)) else { return nil }

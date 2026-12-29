@@ -29,9 +29,9 @@ struct PaperSheet: View {
 
 /// The colours of the paper and of the thread.
 enum Paper {
-    static let sheet = [Color(.sRGB, red: 0.985, green: 0.98, blue: 0.965), Color(.sRGB, red: 0.94, green: 0.932, blue: 0.912)]
-    static let ink = Color(.sRGB, red: 0.13, green: 0.12, blue: 0.11)
-    static let thread = Color(.sRGB, red: 0.886, green: 0.349, blue: 0.169)
+    static let sheet = [Color(.sRGB, red: 0.995, green: 0.995, blue: 0.992), Color(.sRGB, red: 0.955, green: 0.954, blue: 0.948)]
+    static let ink = House.ink
+    static let thread = Color(.sRGB, red: 0.80, green: 0.23, blue: 0.13)
 }
 
 /// Two columns of print, for a paper whose first page has no picture yet.

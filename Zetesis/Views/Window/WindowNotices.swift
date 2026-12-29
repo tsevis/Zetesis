@@ -19,8 +19,8 @@ struct WindowNotices: View {
             if let trouble = window.trouble { Label(trouble, systemImage: "wifi.exclamationmark").font(.callout).notice() }
         }
         .padding(14)
-        .animation(.smooth(duration: 0.3), value: window.isLooking)
-        .animation(.smooth(duration: 0.3), value: window.seeking == nil)
+        .animation(.smooth(duration: 0.22), value: window.isLooking)
+        .animation(.smooth(duration: 0.22), value: window.seeking == nil)
     }
 }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A topic's name on the rail before its bays: engraved in brass, written on a card, or enamelled, as the library is.
+/// A topic's name on the rail before its bays: white letters on black steel, written on a card, or enamelled, as the library is.
 struct HallPlate: View {
     let style: LibraryStyle
     let name: String
@@ -42,7 +42,7 @@ struct HallPlate: View {
 
     private var ink: Color {
         switch style {
-        case .national: Color(.sRGB, red: 0.17, green: 0.10, blue: 0.03)
+        case .national: House.chalk
         case .university: Paper.ink
         case .dexion: Color(.sRGB, red: 0.10, green: 0.15, blue: 0.19)
         }
@@ -54,20 +54,18 @@ struct HallPlate: View {
         let shape = RoundedRectangle(cornerRadius: corner)
         switch style {
         case .national:
-            shape.fill(LinearGradient(colors: Self.brass, startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay { shape.inset(by: letters * 0.16).stroke(ink.opacity(0.35), lineWidth: max(letters * 0.045, 0.5)) }
-                .overlay { shape.stroke(.white.opacity(0.35), lineWidth: 0.5) }
+            shape.fill(LinearGradient(colors: Self.blackened, startPoint: .top, endPoint: .bottom))
+                .overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 0.5) }
         case .university:
             shape.fill(LinearGradient(colors: Paper.sheet, startPoint: .top, endPoint: .bottom))
-                .overlay { shape.strokeBorder(LinearGradient(colors: Self.brass, startPoint: .top, endPoint: .bottom), lineWidth: max(letters * 0.17, 1.2)) }
+                .overlay { shape.strokeBorder(LinearGradient(colors: House.steel, startPoint: .top, endPoint: .bottom), lineWidth: max(letters * 0.08, 0.8)) }
         case .dexion:
-            shape.fill(Color(.sRGB, red: 0.95, green: 0.95, blue: 0.92))
-                .overlay(alignment: .top) { Color(.sRGB, red: 0.78, green: 0.58, blue: 0.16).frame(height: max(letters * 0.2, 1.5)) }
+            shape.fill(House.chalk)
+                .overlay(alignment: .top) { House.steel[1].frame(height: max(letters * 0.14, 1)) }
                 .clipShape(shape)
                 .overlay { shape.stroke(.black.opacity(0.25), lineWidth: 0.5) }
         }
     }
 
-    static let brass = [Color(.sRGB, red: 0.93, green: 0.80, blue: 0.51), Color(.sRGB, red: 0.79, green: 0.61, blue: 0.29),
-                                Color(.sRGB, red: 0.89, green: 0.74, blue: 0.43)]
+    private static let blackened = [Color(.sRGB, red: 0.20, green: 0.203, blue: 0.21), Color(.sRGB, red: 0.125, green: 0.127, blue: 0.133)]
 }

@@ -29,7 +29,8 @@ struct TableAtRest: View {
                 ProgressView(value: Double(comparing.done), total: Double(max(comparing.total, 1))).frame(width: 220)
                 say(Text("Book \(min(comparing.done + 1, comparing.total)) of \(comparing.total)")).monospacedDigit()
             }
-        } else {
+        } else if model.desk.hasLooked {
+            // Not a word before it is known.
             VStack(spacing: 10) {
                 title("Everything Is in Its Place")
                 say(Text("Suggestions appear here as books are added and compared."))

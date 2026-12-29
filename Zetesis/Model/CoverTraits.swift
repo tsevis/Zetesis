@@ -62,9 +62,16 @@ struct CoverTraits: Codable, Hashable, Sendable {
         return CoverTraits(kind: .missing, aspect: defaultAspect, height: nil, mean: colour, spine: colour, label: nil)
     }
 
+    /// The same book in the cloths of today: what the disk keeps may have been dyed by an earlier version.
+    func dyed(seed: Int64) -> CoverTraits {
+        guard kind == .missing else { return self }
+        let colour = Self.cloth(seed: seed).spine
+        return CoverTraits(kind: kind, aspect: aspect, height: height, mean: colour, spine: colour, label: label)
+    }
+
     private static let cloths = [
         RGB(r: 0.42, g: 0.16, b: 0.14), RGB(r: 0.14, g: 0.26, b: 0.34), RGB(r: 0.22, g: 0.31, b: 0.22),
-        RGB(r: 0.55, g: 0.42, b: 0.22), RGB(r: 0.27, g: 0.22, b: 0.32), RGB(r: 0.60, g: 0.32, b: 0.20),
+        RGB(r: 0.40, g: 0.42, b: 0.44), RGB(r: 0.27, g: 0.22, b: 0.32), RGB(r: 0.58, g: 0.24, b: 0.17),
     ]
 }
 

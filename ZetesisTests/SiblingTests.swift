@@ -18,6 +18,12 @@ final class SiblingTests: XCTestCase {
         XCTAssertNil(asked("title=Gold&author=Lee")?.find(in: books, library: library))
     }
 
+    /// AnaZetesis has a title as its file does, with two spaces for a colon.
+    func testATitleReadAnotherWayIsStillItsBook() {
+        let books = [book(1, "Lace: a history", by: "", file: "a.pdf")]
+        XCTAssertEqual(asked("title=Lace%20%20a%20history&author=Unknown&file=/gone.pdf")?.find(in: books, library: library)?.id, 1)
+    }
+
     func testOnlyAWholeRequestIsTaken() {
         XCTAssertEqual(asked("title=A&page=7")?.page, 7)
         XCTAssertNil(asked("title=A&page=-3")?.page)

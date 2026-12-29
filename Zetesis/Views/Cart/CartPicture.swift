@@ -15,8 +15,6 @@ enum CartPicture: String {
     static let join = 34.0
     /// What a handle's pictures go from and to, a degree apart.
     static let degrees = -4...16
-    /// What a dark window leaves of the brass and the wood.
-    static let dusk = Color(.sRGB, red: 0.74, green: 0.66, blue: 0.58)
 
     /// The frame of one picture: its left, its top and its size.
     private var frame: (left: Double, up: Double, size: CGSize) {

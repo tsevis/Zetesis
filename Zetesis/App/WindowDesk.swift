@@ -17,6 +17,11 @@ final class WindowDesk {
         let books: Int, report: Int, evidence: Int
     }
 
+    /// The library for which the missing books were weighed.
+    struct Weighed: Equatable {
+        let books: Int, report: Int, hasVectors: Bool
+    }
+
     /// What a topic's window had, and what had been in it.
     struct Round {
         let seen: [WindowBook], standing: [WindowBook]
@@ -91,6 +96,7 @@ final class WindowDesk {
     /// Called when the person allowed that, or took it back.
     @ObservationIgnored var onOwnBooks: (() -> Void)?
 
+    @ObservationIgnored private(set) var weighed: Weighed?
     @ObservationIgnored let web = OpenWeb()
     @ObservationIgnored let vectors = TextVectors()
     @ObservationIgnored private var counted: (revision: Int, words: TopicWords)?
@@ -120,7 +126,7 @@ final class WindowDesk {
         errands.values.forEach { $0.cancel() }
         (topic, chosen, found, missing, headings) = (nil, nil, [:], nil, [:])
         (lessons, meanings, learned) = ([:], [:], nil)
-        (seen, before, standing) = ([:], [:], [:])
+        (seen, before, standing, weighed) = ([:], [:], [:], nil)
         service.stop()
         (covers, trouble, downloads) = ([:], nil, [:])
         (freeCopies, sought, seeking, downloaded) = ([:], [], nil, [])
@@ -177,13 +183,13 @@ final class WindowDesk {
     }
 
     /// Weighs the books the report misses.
-    func weigh(_ books: [LibraryReport.MissingBook], topics: [String], with search: WindowSearch) async {
+    func weigh(_ books: [LibraryReport.MissingBook], topics: [String], as state: Weighed, with search: WindowSearch) async {
         do {
             let named = try await search.headings(of: topics), weighed = try await search.weigh(books)
             let known = try await search.meanings(of: lessons.values.flatMap(\.refused))
             guard !Task.isCancelled else { return }
             meanings.merge(known) { _, new in new }
-            (headings, missing) = (named, weighed)
+            (headings, missing, self.weighed) = (named, weighed, state)
         } catch {
             guard !Task.isCancelled else { return }
             (missing, trouble) = ([], error.localizedDescription)
@@ -231,7 +237,7 @@ final class WindowDesk {
     }
 
     /// The books changed: what was weighed among the old ones is weighed again.
-    func forgetEvidence() { (missing, found) = (nil, [:]) }
+    func forgetEvidence() { (missing, found, weighed) = (nil, [:], nil) }
 
     /// The covers of the books cited by the library, which only their titles are known of.
     func lookForCovers(of books: [WindowBook]) async {

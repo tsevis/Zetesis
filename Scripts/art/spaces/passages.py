@@ -4,7 +4,7 @@ blender -b --factory-startup --python-exit-code 1 -P passages.py -- OUT WIDTH HE
 door       the wall between two rooms with the casings of its two doors, 0.832 x 3.2 m
 roof       the parapet over the rooms, against the night, 4 x 0.8 m, transparent above
 storey     the floor of one storey and the ceiling of the one under it, 4 x 0.5 m
-catalogue  an oak cabinet, two drawers across and three down, 1.0 x 1.2 m, transparent
+catalogue  an ash cabinet, two drawers across and three down, 1.0 x 1.2 m, transparent
 drawer     one of its drawers pulled out, 0.5 x 0.42 m, transparent
 The app draws a metre of the last two as 360 points (CatalogueSize).
 """
@@ -18,15 +18,29 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hallparts as part
 import shopfit as fit
 import walls
-from studio import area, box, front, lathe, mat, shoot, start, stone, tube, world
+from studio import (
+    ASH,
+    SMOKED,
+    area,
+    box,
+    front,
+    lathe,
+    mat,
+    shoot,
+    start,
+    steel,
+    stone,
+    tube,
+    world,
+)
 
 WIDE, TALL = 0.36, 0.27  # a drawer of the catalogue
 ACROSS, DOWN, FOOT = 2, 3, 0.17
 
 
 def soft_light(power=120):
-    world("#f6efe4", 0.8)
-    area((-2.4, -3.6, 3.4), (0, 0, 1), power, 1.6, col=(1, 0.93, 0.83))
+    world("#f6f3ee", 0.8)
+    area((-2.4, -3.6, 3.4), (0, 0, 1), power, 1.6, col=(1, 0.969, 0.923))
 
 
 def casing(x, side, wood):
@@ -40,18 +54,18 @@ def casing(x, side, wood):
 
 def door():
     front(0.832, 0, 1.6, 1.6, 9).sensor_fit = "HORIZONTAL"
-    wood = part.wood("z", part.WALNUT)
+    wood = part.wood("z", SMOKED)
     box(-0.4, 0.4, 0, 0.1, -1, 5, walls.limewash(False), 0)
     for side in (-1, 1):
         casing(side * 0.376, side, wood)
     box(-0.25, 0.25, -0.016, 0, -0.3, 0.16, wood, 0.004)
-    brass = fit.metal()
+    metal = steel()
     lathe(
-        [(0, 0), (0.045, 0), (0.045, 0.008), (0.03, 0.014), (0, 0.016)], brass, (0, 0, 1.98)
+        [(0, 0), (0.045, 0), (0.045, 0.008), (0.03, 0.014), (0, 0.016)], metal, (0, 0, 1.98)
     ).rotation_euler = (math.pi / 2, 0, 0)
-    tube([(0, 0, 1.98), (0, -0.09, 1.97), (0, -0.13, 2.02)], 0.007, brass)
-    fit.globe((0, -0.13, 2.13), 0.075, 1.6, brass, 2.2)
-    area((0, -0.4, 2.13), (0, 0, 2.0), 3, 0.15, col=(1, 0.76, 0.5))
+    tube([(0, 0, 1.98), (0, -0.09, 1.97), (0, -0.13, 2.02)], 0.007, metal)
+    fit.globe((0, -0.13, 2.13), 0.075, 1.6, metal, 2.2)
+    area((0, -0.4, 2.13), (0, 0, 2.0), 3, 0.15, col=(1, 0.892, 0.775))
     soft_light(150)
 
 
@@ -73,7 +87,7 @@ def baluster(m, x):
 def roof():
     walls.clear()
     front(4, 0, 0.4, 0.4, 9)
-    pale = stone("#cfc6b6", "#b8ae9c", "#e0d8ca")
+    pale = stone("#cfcbc4", "#b8b4ac", "#e0ddd7")
     for out, low, high in (
         (0, -0.2, 0.1),
         (0.05, 0.1, 0.13),
@@ -91,12 +105,12 @@ def roof():
         for k in range(1, 8):
             baluster(pale, i + 0.07 + k * 0.86 / 8)
     world("#aebbd6", 0.55)
-    area((-2.4, -3.6, 3.4), (0, 0, 0.4), 130, 1.6, col=(1, 0.9, 0.78))
+    area((-2.4, -3.6, 3.4), (0, 0, 0.4), 130, 1.6, col=(1, 0.955, 0.901))
 
 
 def storey():
     front(4, 0, 0.25, 0.25, 9)
-    wood, pale = part.wood("x", part.OAK), mat("#e9e1d3", 0.85, name="ceiling")
+    wood, pale = part.wood("x", ASH), mat("#e9e6e0", 0.85, name="ceiling")
     box(-3, 3, -0.06, 0.3, 0.38, 0.5, wood, 0.004)
     box(-3, 3, -0.075, 0.3, 0.35, 0.38, wood, 0.006, 4)
     box(-3, 3, 0, 0.3, 0.16, 0.35, stone(), 0.002)
@@ -105,8 +119,8 @@ def storey():
     soft_light(130)
 
 
-def drawer_front(x, z, y, wood, brass, card):
-    """Its middle at x, z; a brass holder with an empty card, and the pull under it."""
+def drawer_front(x, z, y, wood, metal, card):
+    """Its middle at x, z; a steel holder with an empty card, and the pull under it."""
     box(
         x - WIDE / 2 + 0.004,
         x + WIDE / 2 - 0.004,
@@ -119,12 +133,12 @@ def drawer_front(x, z, y, wood, brass, card):
         5,
     )
     up = z + 0.035
-    box(x - 0.145, x + 0.145, y - 0.006, y, up - 0.055, up + 0.055, brass, 0.004, 4)
+    box(x - 0.145, x + 0.145, y - 0.006, y, up - 0.055, up + 0.055, metal, 0.004, 4)
     box(x - 0.134, x + 0.134, y - 0.0085, y, up - 0.044, up + 0.044, card, 0.001)
     for side in (-1, 1):
         o = lathe(
             [(0, 0), (0.005, 0), (0.004, 0.003), (0, 0.0035)],
-            fit.metal(),
+            steel(),
             (x + side * 0.1395, y - 0.006, up),
             20,
         )
@@ -138,23 +152,23 @@ def drawer_front(x, z, y, wood, brass, card):
             (x + 0.045, y, low),
         ],
         0.0065,
-        brass,
+        metal,
     )
 
 
-def oak_and_brass():
-    return part.wood("x", part.OAK, 0.42), fit.metal(), mat("#f1e8d4", 0.92, name="card")
+def ash_and_steel():
+    return part.wood("x", ASH, 0.42), steel(), mat("#f1ede5", 0.92, name="card")
 
 
 def catalogue():
     walls.clear()
     front(1.0, 0, 0.56, 0.8, 9).sensor_fit = "HORIZONTAL"
-    wood, brass, card = oak_and_brass()
-    upright, half = part.wood("z", part.OAK, 0.42, 2), WIDE * ACROSS / 2
+    wood, metal, card = ash_and_steel()
+    upright, half = part.wood("z", ASH, 0.42, 2), WIDE * ACROSS / 2
     top = FOOT + TALL * DOWN
     walls.catcher(-9, 9, 0.47, 0.5, -3, 4)
     walls.catcher(-9, 9, -5, 0.5, -0.05, 0)
-    box(-half, half, 0.012, 0.44, FOOT, top, part.wood("z", ("#4a3120", "#5b3d28", "#6b4a32"), 0.6), 0)
+    box(-half, half, 0.012, 0.44, FOOT, top, part.wood("z", ("#8d8985", "#9b9793", "#a9a5a1"), 0.6), 0)
     for side in (-1, 1):
         a, b = sorted((side * half, side * (half + 0.028)))
         box(a, b, -0.012, 0.44, FOOT, top, upright, 0.004)
@@ -165,20 +179,20 @@ def catalogue():
     box(-half - 0.05, half + 0.05, -0.04, 0.45, top, top + 0.03, wood, 0.007, 5)
     for i in range(ACROSS):
         for j in range(DOWN):
-            each = part.wood("x", part.OAK, 0.42, 3 + i + 2 * j)
-            drawer_front(-half + (i + 0.5) * WIDE, top - (j + 0.5) * TALL, -0.004, each, brass, card)
+            each = part.wood("x", ASH, 0.42, 3 + i + 2 * j)
+            drawer_front(-half + (i + 0.5) * WIDE, top - (j + 0.5) * TALL, -0.004, each, metal, card)
     soft_light()
 
 
 def drawer():
     walls.clear()
     front(0.5, 0, 0, 0.12, 9)
-    wood, brass, card = oak_and_brass()
+    wood, metal, card = ash_and_steel()
     walls.catcher(-3, 3, 0, 0.02, -3, 3)
     box(-WIDE / 2 + 0.02, WIDE / 2 - 0.02, -0.16, 0, -TALL / 2 + 0.03, TALL / 2 - 0.03, wood, 0.002)
-    drawer_front(0, 0, -0.19, wood, brass, card)
-    world("#f6efe4", 0.8)
-    area((-0.7, -2.6, 2.4), (0, 0, 0), 60, 1.6, col=(1, 0.93, 0.83))
+    drawer_front(0, 0, -0.19, wood, metal, card)
+    world("#f6f3ee", 0.8)
+    area((-0.7, -2.6, 2.4), (0, 0, 0), 60, 1.6, col=(1, 0.969, 0.923))
 
 
 PIECES = {"door": door, "roof": roof, "storey": storey, "catalogue": catalogue, "drawer": drawer}

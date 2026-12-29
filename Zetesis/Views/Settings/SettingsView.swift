@@ -34,10 +34,10 @@ struct SettingsView: View {
                 RoomFloor()
             }
         }
-        .tint(GuideView.clay)
+        .tint(House.accent)
         .navigationTitle("Settings")
         .onExitCommand { model.settingsPage = nil }
-        .animation(reducesMotion ? nil : .smooth(duration: 0.38), value: page)
+        .animation(reducesMotion ? nil : .smooth(duration: 0.26), value: page)
     }
 
     private var head: some View {
@@ -86,11 +86,11 @@ private struct SettingsCard<Content: View>: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.system(size: 13, weight: .semibold, design: .serif))
                 Spacer()
-                Text(number, format: .number).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(Paper.thread)
+                Text(number, format: .number).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(House.accent)
             }
             .padding(.horizontal, 28)
             .frame(height: 40)
-            Paper.thread.opacity(0.55).frame(height: 1)
+            House.accent.opacity(0.55).frame(height: 1)
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) { content }
                     .padding(28)
@@ -116,7 +116,7 @@ private struct SettingsCard<Content: View>: View {
     }
 
     private var face: some ShapeStyle {
-        colorScheme == .dark ? AnyShapeStyle(Color(.sRGB, red: 0.165, green: 0.132, blue: 0.108))
+        colorScheme == .dark ? AnyShapeStyle(Color(.sRGB, red: 0.142, green: 0.144, blue: 0.150))
             : AnyShapeStyle(LinearGradient(colors: Paper.sheet, startPoint: .top, endPoint: .bottom))
     }
 }

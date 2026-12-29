@@ -21,7 +21,8 @@ struct ContentView: View {
                 RoomsView { exportError = $0 }
             }
         }
-        .animation(.smooth(duration: 0.4), value: model.settingsPage == nil)
+        .animation(.smooth(duration: 0.28), value: model.settingsPage == nil)
+        .tint(House.accent)
         .background(WindowTint())
         .onChange(of: undoManager, initial: true) { _, manager in model.undoManager = manager }
         .onChange(of: model.reading, initial: true) { _, target in

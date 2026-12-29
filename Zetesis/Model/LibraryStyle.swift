@@ -2,7 +2,7 @@ import Foundation
 
 /// Which library the books of the first room stand in.
 enum LibraryStyle: String, CaseIterable, Identifiable, Sendable {
-    /// An old national library, in walnut and brass; a university's reading room, in oak and limestone;
+    /// An old national library, in smoked oak and black iron; a university's reading room, in pale ash and white stone;
     /// the stacks behind it, on slotted steel.
     case national, university, dexion
 

@@ -4,11 +4,9 @@ import SwiftUI
 @MainActor
 enum Stage {
     private static var read: [String: NSImage] = [:]
-    /// What a dark window leaves of a photograph's colour that has no picture of its own by night.
-    static let dusk = Color(.sRGB, red: 0.68, green: 0.60, blue: 0.52)
 
     static func wood(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(.sRGB, red: 0.19, green: 0.125, blue: 0.08) : Color(.sRGB, red: 0.40, green: 0.26, blue: 0.165)
+        scheme == .dark ? Color(.sRGB, red: 0.17, green: 0.165, blue: 0.16) : Color(.sRGB, red: 0.80, green: 0.765, blue: 0.71)
     }
 
     static func photograph(_ name: String, _ ext: String = "jpg") -> NSImage {
@@ -16,5 +14,24 @@ enum Stage {
         let image = Brand.resource(name, ext)
         read[name] = image
         return image
+    }
+
+    /// Reads the photographs of the rooms one has not been in yet, away from the main thread: a large one takes longer
+    /// than a step of the walk into its room.
+    static func prepare(_ scheme: ColorScheme) async {
+        let light = scheme == .dark ? "Night" : "Day", season = Season(.now).rawValue.capitalized
+        let rooms = ["Shelf", "RoomWall", "RoomFloor", "Rack", "Window\(season)", "RoundTable", "RoomRest"].map { ($0 + light, "jpg") }
+        let between = [("PassageDoor", "jpg"), ("PassageStorey", "jpg"), ("PassageRoof", "png")]
+        for (name, ext) in between + rooms where read[name] == nil {
+            guard !Task.isCancelled, let file = Brand.file(name, ext) else { continue }
+            let made = await Task.detached(priority: .utility) { decoded(file) }.value
+            // The room may have been entered meanwhile.
+            if let made, read[name] == nil { read[name] = NSImage(cgImage: made, size: NSSize(width: made.width, height: made.height)) }
+        }
+    }
+
+    private nonisolated static func decoded(_ file: URL) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
     }
 }

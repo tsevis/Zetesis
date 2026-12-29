@@ -21,14 +21,14 @@ BAYS = 2
 ROUND, OVER = 2, 1
 LIGHTS = {
     # The sky and its colour, the sun, the light from the room, the lamps' own brightness, what each throws on its books.
-    ("national", False): (0.8, "#fff3e0", 2.3, 0.6, 6, 7),
-    ("national", True): (0.1, "#c9a27a", 0, 0.75, 14, 13),
-    ("university", False): (0.8, "#fbf6ec", 1.7, 0.3, 1.5, 1.6),
-    ("university", True): (0.08, "#cfb08a", 0, 0.42, 3.2, 8),
+    ("national", False): (0.8, "#fffaf2", 2.3, 0.6, 6, 7),
+    ("national", True): (0.1, "#c4c0bc", 0, 0.75, 14, 13),
+    ("university", False): (0.8, "#fbf9f5", 1.7, 0.3, 1.5, 1.6),
+    ("university", True): (0.08, "#c4c2c0", 0, 0.42, 3.2, 8),
     ("dexion", False): (0.66, "#eef3f1", 1.0, 0.4, 6, 5),
     ("dexion", True): (0.05, "#9db2b8", 0, 0.3, 9, 8),
 }
-WARM, TUBE = (1, 0.74, 0.46), (0.9, 1, 0.93)
+WARM, TUBE = (1, 0.93, 0.86), (0.9, 1, 0.93)
 
 
 def seen(width, height, cx, cz):
@@ -79,9 +79,9 @@ def hall(style, night, books):
             if storey or pair:
                 again(first, pair * BAYS, storey * part.STOREY)
     world(tint, sky)
-    sun((0.12, 1, -0.16), room, 40, WARM if night and style != "dexion" else (1, 0.96, 0.9))
+    sun((0.12, 1, -0.16), room, 40, WARM if night and style != "dexion" else (1, 0.982, 0.955))
     if day:
-        sun((0.42, 0.8, -0.52), day, 9, (1, 0.94, 0.84) if style != "dexion" else (0.94, 0.98, 1))
+        sun((0.42, 0.8, -0.52), day, 9, (1, 0.973, 0.928) if style != "dexion" else (0.94, 0.98, 1))
 
 
 if __name__ == "__main__":
