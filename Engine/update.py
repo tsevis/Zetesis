@@ -5,7 +5,7 @@ indexed half-way), then: inventory → extract new/changed books → classify ne
 index → topic folders, if kept → which items are papers
 → one vector per book, for topics → the report on
 what the library lacks and has twice → text recognition of scanned books, a
-slice at a time → page vectors for search by meaning, if switched on. Does nothing when the folder is unchanged. Repeats if books were added
+slice at a time, then of pages whose own text is garbled → page vectors for search by meaning, if switched on. Does nothing when the folder is unchanged. Repeats if books were added
 while it was working. Only one copy runs at a time.
 
 Started by the app when it opens and when the folder changes, and by the LaunchAgent (install_watcher.py)
@@ -26,6 +26,7 @@ import embed
 import extract
 import inventory
 import make_topic_folders
+import mend
 import ocr
 import papers
 import places
@@ -186,6 +187,10 @@ def recognise_scans(since: float) -> bool:
     ocr.main(changed, book_done)
     if waiting:
         index()
+    if not changed():
+        mend.main(changed, book_done)
+        if waiting:
+            index()
     return changed()
 
 

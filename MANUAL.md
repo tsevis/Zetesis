@@ -491,6 +491,11 @@ brew install tesseract tesseract-lang
 
 Until then, scanned books with Greek titles wait, and Zetesis says how many: click the foot of the window.
 
+Some pages look fine but carry text that cannot be searched: letters set apart, wrong letters from an old font, or an
+old scan read badly. After the scanned books, Zetesis reads a few such pages of each book again, and the rest if that
+helped. It keeps a new reading only when it has clearly more real words. This changes what search finds, never the
+PDF, so copying from the PDF gives the old text. It needs a library large enough to know the words by, about 20,000 pages.
+
 ## 17. Settings
 
 Choose **Settings…** in the **…** menu at the top right, or choose **Zetesis → Settings…** in the menu bar (⌘,). Settings take the main window: a card

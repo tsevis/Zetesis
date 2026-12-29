@@ -167,7 +167,10 @@ final class IndexUpdater {
                 if numbers.count == 2 { recognition = (numbers[0], numbers[1]) }
             } else if line.hasPrefix("@meaning ") || line.hasPrefix("@books ") {
                 let numbers = line.split(separator: " ").dropFirst().compactMap { Int($0) }
-                if numbers.count == 2 { describing = (numbers[0], numbers[1]) }
+                if numbers.count == 2 {
+                    describing = (numbers[0], numbers[1])
+                    recognition = nil  // Pages with garbled text are read after the scanned books, in the same phase.
+                }
             } else if line == "@indexed" || line.hasPrefix("@done ") {
                 // The index changed while the run goes on (text recognition can take hours).
                 onFinish?()
