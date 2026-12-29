@@ -7,8 +7,8 @@ struct WindowStage<Cover: View, Bell: View>: View {
     /// The topic's name, over the glass.
     let name: String
     let plan: WindowPlan
-    /// What the shop's assistant does; nil while the window is open.
-    var step: ShopService.Step?
+    /// When the shop's assistant was rung for; nil while the window is open.
+    var began: Date?
     /// A book as tall and as wide as it may be.
     @ViewBuilder let cover: (WindowBook, CGSize) -> Cover
     /// The bell on the wall, for the scale and whether it is night.
@@ -43,7 +43,7 @@ struct WindowStage<Cover: View, Bell: View>: View {
             row(plan.shelf.enumerated().filter { $0.offset % 2 == 0 }.map(\.element).reversed(), in: WindowPlace.left, from: .trailing, scale)
             row(plan.shelf.enumerated().filter { $0.offset % 2 == 1 }.map(\.element), in: WindowPlace.right, from: .leading, scale)
             if let hero = plan.hero { standing(hero, in: WindowPlace.hero, front: WindowPlace.heroFront, scale) }
-            WindowBlind(step: step, season: season, isNight: isNight, photograph: photograph, scale: scale)
+            WindowBlind(began: began, season: season, isNight: isNight, photograph: photograph, scale: scale)
             bell(scale, isNight)
             cart(scale)
         }

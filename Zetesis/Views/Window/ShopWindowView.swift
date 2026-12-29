@@ -42,7 +42,7 @@ struct ShopWindowView: View {
 
     private func stage(_ topic: String, _ plan: WindowPlan) -> some View {
         let service = model.window.service
-        return WindowStage(season: Season(.now), name: Topic.displayName(topic), plan: plan, step: service.step) { book, room in
+        return WindowStage(season: Season(.now), name: Topic.displayName(topic), plan: plan, began: service.began) { book, room in
             LiveCover(book: book, room: room)
         } bell: { scale, isNight in
             if !plan.books.isEmpty {

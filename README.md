@@ -147,7 +147,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   one book citing another, sources two books share, rare tags, a publisher, copies circling each other like
   double stars. Flat or in depth, turned with a drag; come near and the stars become the books' covers.
 - **A bell for the next books.** Ring it in the Shop Window: the blind comes down, the shadow of the shop assistant
-  passes with a pile of books, and it rises with others. None comes twice before all have been there (`WindowPlan`).
+  sets down a pile of books, waves, and raises it on others (`ClerkPlay`). None comes twice before all have been there (`WindowPlan`).
 - **What is missing, and what is there twice.** Cards in the Shop Window name the books that several of yours
   cite in their notes and bibliographies but the library does not have, the most cited first, with every
   passage that names them, and say which can be had for free (`FreeCopies`). *Copies*, in Sorting, finds the same book in several files by the text they share, whatever they
@@ -315,3 +315,6 @@ somewhere else, so two things are yours to keep:
 
 The code is released under the [MIT License](LICENSE). The name Zetesis and its icon are not covered by it: a modified
 version should go by another name and icon.
+
+The walk and the wave of the shop's assistant come from motion that was recorded at Carnegie Mellon University. The data used
+in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
