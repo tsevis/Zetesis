@@ -160,6 +160,9 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   (`brew install tesseract tesseract-lang`): pages Vision is unsure of and that Tesseract sees as
   Greek are read by Tesseract, and so is every page of a book with a Greek title. Without it, books
   with Greek titles wait for it instead of getting garbled text.
+- **Garbled text.** A page can look fine and carry text that finds nothing: letters set apart, a font that names
+  the wrong letters, an old and bad OCR. Pages whose words the rest of the library does not have are read again from
+  their picture, and a new reading is kept only when it has clearly more real words. The PDF is not changed.
 - **First steps.** A guide opens at the first launch: choose the folders, see what is in them, and learn what
   Zetesis does while it reads them. It is in the Help menu afterwards.
 - **Several folders.** A library can have more than one folder, on more than one disk.
@@ -191,7 +194,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   `Zetesis/Resources/Localizable.xcstrings`.
 - `OCRTool/` (Swift, PDFKit and Vision). `zetesis-ocr`, embedded in `Contents/MacOS`, recognises the
   pages of a PDF that have no text of their own, handing Greek pages to Tesseract when it is
-  installed; the engine runs it one book at a time.
+  installed; the engine runs it one book at a time. With `--pages` it reads the given pages whatever text they
+  have, for `mend.py`, which finds the garbled ones and judges the new reading.
 - Search by meaning. The engine (`embed.py`) runs `llama-server` with bge-m3 and stores one vector per
   page in the index (int8 with a scale, about 1 KB a page), keeping them across full rebuilds for
   books whose text did not change. The app embeds the query with its own `llama-server`, stopped

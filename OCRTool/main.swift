@@ -3,11 +3,13 @@ import Foundation
 import PDFKit
 import Vision
 
-/// zetesis-ocr <file.pdf> [--min-chars N] [--tesseract PATH [--greek]] [--page-deadline SECONDS]
+/// zetesis-ocr <file.pdf> [--min-chars N | --pages N,N,…] [--tesseract PATH [--greek]] [--page-deadline SECONDS]
 ///
 /// Recognises the text of the pages of a PDF that have (almost) none of their own, with macOS Vision,
 /// and prints one JSON line per such page: {"page": n, "text": "...", "engine": "vision"} (pages
 /// counted from 1). The engine (Engine/ocr.py) runs it in the background, one book at a time.
+///
+/// With --pages it reads those pages, whatever text they have of their own (Engine/mend.py).
 ///
 /// Vision reads no Greek. With --tesseract, a page Vision is unsure of goes to Tesseract's script
 /// detection, and if that says Greek, Tesseract reads it; with --greek, Tesseract reads every page.
@@ -40,6 +42,7 @@ func fail(_ message: String) -> Never {
 struct Options {
     var url: URL
     var minChars = 20
+    var pages: Set<Int>?
     var tesseract: String?
     var greek = false
     var pageDeadline = defaultPageDeadline
@@ -55,17 +58,23 @@ func value(after flag: String, in args: inout [String]) -> String? {
 func arguments() -> Options {
     var args = Array(CommandLine.arguments.dropFirst())
     let minChars = value(after: "--min-chars", in: &args)
+    let pages = value(after: "--pages", in: &args)
     let tesseract = value(after: "--tesseract", in: &args)
     let greek = args.contains("--greek")
     args.removeAll { $0 == "--greek" }
     let pageDeadline = value(after: "--page-deadline", in: &args)
     guard args.count == 1 else {
-        fail("usage: zetesis-ocr <file.pdf> [--min-chars N] [--tesseract PATH [--greek]] [--page-deadline SECONDS]")
+        fail("usage: zetesis-ocr <file.pdf> [--min-chars N | --pages N,N,…] [--tesseract PATH [--greek]] [--page-deadline SECONDS]")
     }
     var options = Options(url: URL(filePath: args[0]), tesseract: tesseract, greek: greek)
     if let minChars {
         guard let n = Int(minChars) else { fail("--min-chars needs a number") }
         options.minChars = n
+    }
+    if let pages {
+        let numbers = pages.split(separator: ",", omittingEmptySubsequences: false).map { Int($0) ?? 0 }
+        guard numbers.allSatisfy({ $0 > 0 }) else { fail("--pages needs page numbers, separated by commas") }
+        options.pages = Set(numbers)
     }
     if let pageDeadline {
         guard let seconds = TimeInterval(pageDeadline), seconds > 0 else { fail("--page-deadline needs seconds") }
@@ -73,6 +82,10 @@ func arguments() -> Options {
     }
     if greek && tesseract == nil { fail("--greek needs --tesseract") }
     return options
+}
+
+func ownText(of page: PDFPage) -> String {
+    (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
 func image(of page: PDFPage) -> CGImage? {
@@ -229,12 +242,11 @@ guard let document = PDFDocument(url: options.url) else { fail("cannot open \(op
 if document.isLocked { fail("encrypted: \(options.url.path)") }
 var (tried, failed) = (0, 0)
 let watchdog = Watchdog(deadline: options.pageDeadline)
-for index in 0..<document.pageCount {
+for index in 0..<document.pageCount where options.pages?.contains(index + 1) ?? true {
     autoreleasepool {
         watchdog.begin(page: index + 1)
         guard let page = document.page(at: index) else { return }
-        let own = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard own.count < options.minChars, let picture = image(of: page) else { return }
+        guard options.pages != nil || ownText(of: page).count < options.minChars, let picture = image(of: page) else { return }
         tried += 1
         do {
             let found = try read(picture, options)
