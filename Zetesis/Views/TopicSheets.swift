@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the sidebar is asked to do with a topic, each shown before it happens.
+/// What is asked of a topic, each shown before it happens.
 enum TopicTask: Identifiable {
     case rename(String)
     case merge(String, into: String)

@@ -14,7 +14,7 @@ struct GuideTopics: View {
                 GuideNote(icon: "sparkles", title: "By itself",
                           text: "Folders that hold several books become topics, and books alike go together. This mark says Zetesis chose.")
                 GuideNote(icon: "hand.draw", title: "By hand",
-                          text: "Drag a book onto a topic in the sidebar. What you set never changes by itself.")
+                          text: "File a book in the drawer of its topic. What you set never changes by itself.")
                 GuideNote(icon: "lightbulb", title: "Suggestions",
                           text: "Books it is not sure about wait there for your yes or no.")
             }
@@ -25,7 +25,8 @@ struct GuideTopics: View {
 
     private func example(_ name: LocalizedStringKey, _ picture: NSImage) -> some View {
         VStack(spacing: 8) {
-            Image(nsImage: picture).resizable().scaledToFit().accessibilityHidden(true)
+            Image(nsImage: picture).resizable().scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 10)).accessibilityHidden(true)
             Text(name).font(.headline)
         }
         .frame(maxWidth: .infinity)
@@ -53,8 +54,8 @@ struct GuideFeatures: View {
                           text: "A book opens at the page that matched, with the words highlighted.")
                 GuideNote(icon: "books.vertical", title: "Shelves",
                           text: "Every cover and spine, as in a real library. Zoom in and out.")
-                GuideNote(icon: "checklist", title: "My Library",
-                          text: "The books that yours cite and you lack, and those you have twice.")
+                GuideNote(icon: "storefront", title: "Shop Window",
+                          text: "The books that yours cite and you lack, and free ones to bring home.")
                 GuideNote(icon: "square.and.arrow.up", title: "Export",
                           text: "Every passage a search found, in one Markdown file.")
             }
@@ -97,7 +98,7 @@ struct GuideNote: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(.background.secondary))
+        .background(RoundedRectangle(cornerRadius: 10).fill(RoomCard()))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.primary.opacity(0.08)))
     }
 }

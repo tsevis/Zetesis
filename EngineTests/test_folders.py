@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
+os.environ["ZETESIS_LIBRARY"] = tempfile.mkdtemp()  # never the library the shell names: tests write in it
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
 import classify_new

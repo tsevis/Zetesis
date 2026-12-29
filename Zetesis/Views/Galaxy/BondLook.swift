@@ -41,10 +41,10 @@ extension Bond {
     /// How strong its lines are among all the others, and when a star is looked at.
     var faint: Double {
         switch self {
-        case .meaning: 0.13
+        case .meaning: 0.12
         case .sources, .tags: 0.3
         case .cites: 0.55
-        case .author, .publisher, .copies: 0.7
+        case .author, .publisher, .copies: 0.34
         }
     }
 
@@ -54,7 +54,7 @@ extension Bond {
         case .tags: StrokeStyle(lineWidth: 0.8, dash: [2, 3])
         case .publisher: StrokeStyle(lineWidth: 0.9, dash: [7, 3])
         case .sources: StrokeStyle(lineWidth: 0.7)
-        case .author, .cites, .copies: StrokeStyle(lineWidth: 1, lineCap: .round)
+        case .author, .cites, .copies: StrokeStyle(lineWidth: 0.8, lineCap: .round)
         }
     }
 
@@ -88,7 +88,12 @@ extension Bond {
 
 /// A topic's colour in the sky, far from its neighbours' on the wheel.
 enum CloudColour {
-    static func of(_ cloud: Int) -> Color {
-        Color(hue: (Double(cloud) * 0.381_966 + 0.58).truncatingRemainder(dividingBy: 1), saturation: 0.52, brightness: 1)
+    static func of(_ cloud: Int) -> Color { colour(cloud, saturation: 0.52) }
+
+    /// For its name: nearly white, with a breath of its colour.
+    static func name(_ cloud: Int) -> Color { colour(cloud, saturation: 0.1) }
+
+    private static func colour(_ cloud: Int, saturation: Double) -> Color {
+        Color(hue: (Double(cloud) * 0.381_966 + 0.58).truncatingRemainder(dividingBy: 1), saturation: saturation, brightness: 1)
     }
 }

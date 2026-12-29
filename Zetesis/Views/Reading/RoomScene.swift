@@ -23,7 +23,7 @@ enum RoomScene: String, CaseIterable, Identifiable {
         switch self {
         case .plain: 0
         case .picture: 0.022
-        default: 0.012
+        default: 0.0035
         }
     }
 
@@ -31,8 +31,9 @@ enum RoomScene: String, CaseIterable, Identifiable {
     var dim: Double {
         switch self {
         case .evening, .plain: 0
-        case .library, .picture: 0.12
-        case .beach, .room, .garden: 0.03
+        case .picture: 0.12
+        case .library: 0.06
+        case .beach, .room, .garden: 0
         }
     }
 }
@@ -79,7 +80,7 @@ struct RoomBackdrop: View {
 private struct RoomShade: View {
     var body: some View {
         GeometryReader { geometry in
-            RadialGradient(colors: [.clear, .black.opacity(0.3)], center: .center,
+            RadialGradient(colors: [.clear, .black.opacity(0.22)], center: .center,
                            startRadius: min(geometry.size.width, geometry.size.height) * 0.45,
                            endRadius: max(geometry.size.width, geometry.size.height) * 0.75)
         }

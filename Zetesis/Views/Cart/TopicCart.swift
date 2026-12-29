@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The cart beside a topic's shelf: books of other topics that are like this one's, waiting to be put
-/// on the shelf or sent back. It stands under the topic's books, in the list and on the shelves alike.
+/// on the shelf or sent back. It comes from below once the shelf is on show, and stands under the topic's books,
+/// in the list and on the shelves alike.
 /// A cart left empty rolls away to the left, and then the room it stood in closes.
 struct TopicCart: View {
     @Environment(LibraryModel.self) private var model
@@ -12,6 +13,10 @@ struct TopicCart: View {
     @State private var pointed: Book?
     /// The cart has been out with books on it, and has not rolled away since.
     @State private var isOut = false
+    @State private var hasCome = false
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    /// The shelf is seen first, and then the cart coming.
+    private static let wait: Duration = .milliseconds(280)
 
     static let bookHeight = 96.0
 
@@ -19,10 +24,13 @@ struct TopicCart: View {
         let books = model.cart(for: topic, withFiledByHand: showsFiledByHand)
         VStack(spacing: 0) {
             // An empty cart is here only for as long as it takes to roll away.
-            if !books.isEmpty || isOut {
+            if hasCome, !books.isEmpty || isOut {
                 VStack(spacing: 0) {
                     header(books.count)
-                    if isOpen { tray(books) }
+                    if isOpen {
+                        TopicTray(topic: topic, books: books) { pointed = $0 }
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
                 .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
                 .overlay(alignment: .top) { Divider() }
@@ -32,6 +40,10 @@ struct TopicCart: View {
         .animation(.snappy, value: books.map(\.id))
         .animation(.snappy, value: isOpen)
         .onChange(of: books.isEmpty, initial: true) { _, isEmpty in isOut = isOut || !isEmpty }
+        .task {
+            try? await Task.sleep(for: Self.wait)
+            withAnimation(reducesMotion ? nil : .spring(duration: 0.65, bounce: 0.14)) { hasCome = true }
+        }
         .task(id: books.isEmpty) { await close(if: books.isEmpty) }
         .task(id: books.map(\.key)) { wantCovers(of: books) }
         .onDisappear { model.covers.want([], shelf: CoverDesk.cartShelf()) }
@@ -96,13 +108,26 @@ struct TopicCart: View {
         .fixedSize()
     }
 
-    private func tray(_ books: [Book]) -> some View {
-        CartTray(books: books, bookHeight: Self.bookHeight, total: total) { book in
-            CartBookView(book: book, height: Self.bookHeight, actions: actions,
+    /// The covers of the books on the cart are made before those of the rest of the library.
+    private func wantCovers(of books: [Book]) {
+        model.covers.want(books.map(\.key), shelf: CoverDesk.cartShelf())
+        if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
+    }
+}
+
+/// A topic's cart with its books, and what can be done with each and with all of them.
+struct TopicTray: View {
+    @Environment(LibraryModel.self) private var model
+    let topic: String
+    let books: [Book]
+    let pointed: (Book?) -> Void
+
+    var body: some View {
+        CartTray(books: books, bookHeight: TopicCart.bookHeight, total: total) { book in
+            CartBookView(book: book, height: TopicCart.bookHeight, actions: actions,
                          isFiledByHand: !book.autoTopic && !Topic.isUnsorted(book.topic),
-                         picked: { model.selectedBookIDs = [$0.id] }) { pointed = $0 }
+                         picked: { model.selectedBookIDs = [$0.id] }, pointed: pointed)
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     /// The handle puts on the shelf what waits for it; books a person filed elsewhere stay on the cart.
@@ -111,24 +136,18 @@ struct TopicCart: View {
         guard !waiting.isEmpty else { return nil }
         return CartTotal(title: "Put All on the Shelf", help: "They stay marked as sorted automatically",
                          books: Set(waiting.map(\.id)), isShelved: true) {
-            pointed = nil
+            pointed(nil)
             model.shelveCart(of: topic)
         }
     }
 
     private var actions: [CartAction] {
         [CartAction(symbol: "arrow.uturn.backward", help: "Not for This Shelf") { book in
-            pointed = nil
+            pointed(nil)
             model.sendBack(book, from: topic)
         }, CartAction(symbol: "plus", help: "Put on the Shelf", isMain: true) { book in
-            pointed = nil
+            pointed(nil)
             model.shelve(book, on: topic)
         }]
-    }
-
-    /// The covers of the books on the cart are made before those of the rest of the library.
-    private func wantCovers(of books: [Book]) {
-        model.covers.want(books.map(\.key), shelf: CoverDesk.cartShelf())
-        if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
     }
 }

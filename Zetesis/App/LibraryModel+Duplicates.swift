@@ -2,9 +2,6 @@ import Foundation
 
 /// The copies of one book: where they are shown, which to keep, and keeping it.
 extension LibraryModel {
-    /// The rack of duplicates is its own view, like Suggestions and My Library.
-    var isShowingRack: Bool { shelf == .duplicates && !isQuerying && engine != nil }
-
     var twins: Twins { reportDesk.twins(books: booksByID, revision: booksRevision) }
 
     func copies(of group: LibraryReport.DuplicateGroup) -> [Book] { group.books.compactMap { booksByID[$0] } }

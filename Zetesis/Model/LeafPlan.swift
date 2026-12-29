@@ -26,6 +26,11 @@ enum LeafPlan {
         min(max(start + distance / stride, 0), Double(limit) / 2)
     }
 
+    /// Sheets turned after `sheets` more, or fewer, one whole sheet at a time.
+    static func turned(from start: Double, sheets: Int) -> Double {
+        min(max((sheets > 0 ? start.rounded(.down) : start.rounded(.up)) + Double(sheets), 0), Double(limit) / 2)
+    }
+
     // A sheet has a page on each side. The first is the cover: its back is the first page shown.
 
     /// The page on the front of a sheet; the cover's is none.

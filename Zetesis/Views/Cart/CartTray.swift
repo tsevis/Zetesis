@@ -62,7 +62,7 @@ struct CartTray<BookView: View>: View {
     var body: some View {
         let length = length
         ZStack(alignment: .bottomLeading) {
-            CartFrame(length: length, bookHeight: bookHeight)
+            CartFrame(length: length, bookHeight: bookHeight, rolled: books.isEmpty ? -CartRoll.way(length) : 0)
             shelf.frame(width: length - 2 * Self.inset)
                 .padding(.leading, CartFrame.left + Self.inset)
                 .padding(.bottom, CartFrame.under)
@@ -119,7 +119,7 @@ struct CartTray<BookView: View>: View {
     }
 
     private func handle(_ length: Double) -> some View {
-        let foot = CartFrame.handleFoot(length: length, bookHeight: bookHeight)
+        let place = CartFrame.handlePlace(length: length, bookHeight: bookHeight)
         return Button {
             isOffered = true
             presses += 1
@@ -132,7 +132,7 @@ struct CartTray<BookView: View>: View {
         .allowsHitTesting(total != nil && stage == .standing)
         .accessibilityLabel(total?.title ?? "")
         .accessibilityHidden(total == nil)
-        .offset(x: foot.x - CartHandle.foot.x, y: foot.y - CartHandle.foot.y)
+        .offset(x: place.x, y: place.y)
     }
 
     private var handleMood: CartHandle.Mood {

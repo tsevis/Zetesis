@@ -1,11 +1,20 @@
 """The studio every space of Zetesis is photographed in: one set of materials, one light, one way to look.
 
-First the drawn covers and papers, once: python3 covers.py; python3 papers.py (they go in tex/, which git ignores)
-blender -b --factory-startup -P window.py -- OUT.png WIDTH HEIGHT SAMPLES winter|spring|summer|autumn mosaic|weave
-blender -b --factory-startup -P desk.py -- OUT.png WIDTH HEIGHT SAMPLES
-blender -b --factory-startup -P furniture.py -- OUT.png WIDTH HEIGHT SAMPLES shelves|cart|rack|drawers|splash|guide [dark]
-blender -b --factory-startup -P rooms.py -- OUT.png WIDTH HEIGHT SAMPLES library|beach|room|evening|garden|galaxy|icon
-The app's rooms are 1920x1200, the splash 1520x620, the guide 3000x600; ../icon.py puts the icon on its tile.
+First the drawn covers and spines, once: python3 covers.py; python3 spines.py (in tex/, which git ignores). Then blender -b --factory-startup -P SCENE -- OUT.png WIDTH HEIGHT SAMPLES and:
+bookshop.py   winter|spring|summer|autumn [night] [sides] [twigs]    the shop window, 3840x2580; sides: what is beside it, for sides.py to join;
+              twigs: the trees alone, for twigs.py
+shade.py      SAMPLES blind|hook|bell                                the shop's blind and its bell: see there
+roundtable.py the round table from above: see there
+reading.py    library|room|evening|garden|beach                      the places round an open book, 3200x2000
+household.py  desk [night]                                           the study's desk, 3840x2580
+household.py  tray 960x1280, drawer 4200x428, splash 3040x1240, guide 4800x960
+household.py  file 1440x480                                           a drawer of the cabinet of topics
+household.py  topic COVER COVER COVER                                the guide's three shelves, 1120x560
+walls.py      PIECE [night]                                          the walls, the floor, the long table, also at rest, the cabinet and the sky,
+              for develop.py to finish: see there
+rack.py       SAMPLES day|night                                      the wall of the papers, one shelf of it: see there
+shelf.py      SAMPLES day|night                                      the bookcase of the shelves, one shelf of it: see there
+emblem.py     the icon, for ../icon.py; cart.py  the cart in pieces, for cartsheet.py: see there
 The letters are of PF Centro, which has to be installed.
 """
 
@@ -52,6 +61,17 @@ def start(out, W, H, spp, exposure=0.0, look="AgX - Medium High Contrast"):
 
 def shoot():
     bpy.ops.render.render(write_still=True)
+
+
+def shoot_sides(middle, overlap):
+    """What is left and right of the middle part of the view, each in a picture of its own."""
+    r, out = S.render, Path(S.render.filepath)
+    r.use_border = r.use_crop_to_border = True
+    edge = (1 - middle) / 2 + overlap
+    for name, x0, x1 in (("left", 0, edge), ("right", 1 - edge, 1)):
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 0, 1
+        r.filepath = str(out.with_name(f"{out.stem}-{name}.png"))
+        shoot()
 
 
 def lin(h):
@@ -163,12 +183,6 @@ def oak(axis="x", tone=("#b98f62", "#cda87c", "#dcbc94"), rough=0.48):
     l.new(ramp(m, g, [(0.3, "#a88c6c"), (0.52, "#ffffff")]), mx.inputs[7])
     l.new(mx.outputs[2], b.inputs["Base Color"])
     bump(m, g, 0.16, 0.0008)
-    return m
-
-
-def alu(col="#d4d5d7", rough=0.3):
-    m = mat(col, rough, 1, name="alu", Anisotropic=0.35)
-    bump(m, noise(m, coords(m), 1400, 2), 0.05, 0.0003)
     return m
 
 
@@ -315,9 +329,6 @@ def size(path):
     return bpy.data.images.load(str(path), check_existing=True).size[:]
 
 
-PAGE = None
-
-
 def book(path, h, t=0.022, rough=0.45, coat=0.15, loc=(0, 0, 0), lean=0, yaw=0):
     """A hardback standing on z=0, its cover to the viewer (-y), centred on x. Returns its empty and its width."""
     w = h * size(path)[0] / size(path)[1]
@@ -368,29 +379,6 @@ def spine(path, h, d=0.17, loc=(0, 0, 0), roll=0, rough=0.5, r=0.35):
         box(x, x + 0.0024, 0, d, 0, h, cl, 0.0006, 2, e)
     box(-w / 2 + 0.0024, w / 2 - 0.0024, 0.001, d - 0.004, 0.003, h - 0.004, pg, 0, 1, e)
     return e, w
-
-
-def vase(m, loc):
-    """A small vase whose outline is one smooth curve."""
-    import mathutils
-
-    key = [
-        (0.05, 0),
-        (0.066, 0.035),
-        (0.07, 0.085),
-        (0.056, 0.145),
-        (0.033, 0.178),
-        (0.029, 0.2),
-        (0.034, 0.212),
-    ]
-    pts = []
-    for i in range(len(key) - 1):
-        a, b, c, d = (Vector((*key[max(0, min(len(key) - 1, j))], 0)) for j in (i - 1, i, i + 1, i + 2))
-        pts += [
-            (q.x, q.y)
-            for q in mathutils.geometry.interpolate_bezier(b, b + (c - a) / 6, c - (d - b) / 6, c, 12)[:-1]
-        ]
-    return lathe([(0, 0)] + pts + [key[-1], (0.03, 0.211), (0.025, 0.19), (0, 0.18)], m, loc)
 
 
 def text(s, h, depth, m, loc, font, align="CENTER", rot=(math.pi / 2, 0, 0), bev=0.0006):

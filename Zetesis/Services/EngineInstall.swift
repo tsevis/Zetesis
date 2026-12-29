@@ -22,11 +22,20 @@ enum EngineInstall {
     /// The installed engine, once copied in this launch.
     private static let installed = Mutex<URL?>(nil)
 
-    /// Copies the bundled engine over the installed one, once per launch, and returns its folder.
+    /// The engine inside the app.
+    static func bundled() throws -> URL {
+        guard let bundled = Bundle.main.url(forResource: "Engine", withExtension: nil) else {
+            throw Missing(errorDescription: String(localized: "The indexing engine is missing from the app."))
+        }
+        return bundled
+    }
+
+    /// Copies the bundled engine over the installed one, once per launch, and returns its folder. Once more when what is
+    /// there is no longer it: another version of Zetesis, opened meanwhile, puts its own there.
     /// Serialised: two topic changes at once used to race on Engine.new and fail one of them.
     static func prepare() throws -> URL {
         try installed.withLock { done in
-            if let done { return done }
+            if let done, let own = try? bundled(), FileManager.default.contentsEqual(atPath: own.path, andPath: done.path) { return done }
             let url = try install()
             done = url
             return url
@@ -34,10 +43,7 @@ enum EngineInstall {
     }
 
     private static func install() throws -> URL {
-        guard let bundled = Bundle.main.url(forResource: "Engine", withExtension: nil) else {
-            throw Missing(errorDescription: String(localized: "The indexing engine is missing from the app."))
-        }
-        let fm = FileManager.default
+        let bundled = try bundled(), fm = FileManager.default
         try fm.createDirectory(at: LibraryLocation.supportFolder, withIntermediateDirectories: true)
         let staging = LibraryLocation.supportFolder.appending(path: "Engine.new", directoryHint: .isDirectory)
         try? fm.removeItem(at: staging)

@@ -1,0 +1,114 @@
+import Foundation
+
+/// The shop window over the library: what stands in it now.
+extension LibraryModel {
+    /// The topics that can have a window, with how many missing books each has.
+    var windowTopics: [(name: String, count: Int)] {
+        topics.filter { !Topic.isUnsorted($0.name) }.map { ($0.name, windowShelves(for: $0.name).toBuy.count) }
+    }
+
+    /// What is known of the missing books is ready to be shown.
+    var isWindowReady: Bool { window.missing != nil }
+
+    var windowTopic: String? {
+        if let chosen = window.topic, topics.contains(where: { $0.name == chosen }) { return chosen }
+        let counts = Dictionary(windowTopics.map { ($0.name, $0.count) }) { first, _ in first }
+        return WindowPlan.topicOfTheWeek(counts.filter { $0.value > 0 }, on: .now) ?? topics.first?.name
+    }
+
+    func windowPlan(for topic: String) -> WindowPlan {
+        let shelves = windowShelves(for: topic)
+        return WindowPlan(toBuy: shelves.toBuy, scans: shelves.free, seen: window.seen[topic] ?? [], standing: window.standing[topic] ?? [])
+    }
+
+    /// Rings the shop's bell: the assistant brings the next books of the topic.
+    func ringForBooks(isStill: Bool) {
+        guard let topic = windowTopic else { return }
+        let plan = windowPlan(for: topic)
+        // While others are on their way, the round does not begin again with those that were seen.
+        guard !plan.isAll, plan.hasNext || !window.isLooking else { return }
+        window.service.ring(isStill: isStill) { [weak self] in
+            guard let self, topic == windowTopic else { return }
+            window.turn(topic, from: windowPlan(for: topic), in: library)
+        }
+    }
+
+    /// The words that are sent when the window asks about a topic.
+    func windowWords(for topic: String) -> [String] { 
+        window.ownWords[topic] ?? wordsOfTitles.asking(about: topic, headings: window.headings[topic] ?? [])
+    }
+
+    /// The report's missing books, weighed once the books' vectors are read.
+    func weighTheWindow() async {
+        guard desk.hasLooked, let search = windowSearch else { return }
+        window.forgetEvidence()
+        await window.weigh(reportDesk.report.missing, topics: topics.map(\.name).filter { !Topic.isUnsorted($0) }, with: search)
+    }
+
+    func lookInTheWindow(for topic: String) async {
+        guard isWindowReady, let search = windowSearch else { return }
+        await window.look(for: topic, asked: windowWords(for: topic), with: search)
+    }
+
+    /// The books the report misses, as the shops and the archive know books.
+    func seekFreeCopies() async {
+        guard let search = windowSearch else { return }
+        await window.seekCopies(of: shownReport.missing.map(WindowBook.init), with: search)
+    }
+
+    /// Asks for the librarians' numbers of the books that have not been asked about; when they are here, the engine
+    /// judges its guesses by them.
+    func askLibrarians() {
+        guard window.isOnline, window.asksAboutOwnBooks == true else { return catalogue.stop() }
+        guard let library, libraryIsReachable, !updater.isRunning else { return }
+        catalogue.ask(about: library, through: window.web) { [weak self] in
+            if self?.library == library { self?.updater.run(now: true) }
+        }
+    }
+
+    /// Where the library's books name a book of the window, as the report tells it of its own.
+    func citation(of book: WindowBook) -> LibraryReport.MissingBook? {
+        if let own = reportDesk.report.missing.first(where: { $0.id == book.id }) { return own }
+        guard let mentions = evidence.first(where: { $0.book.id == book.id })?.mentions else { return nil }
+        return .init(id: book.id, title: book.title, author: book.author, place: "", publisher: "", year: book.year, count: mentions.count, books: mentions)
+    }
+
+    /// Takes a book out of the window, in every entry it has.
+    func hideFromWindow(_ book: WindowBook) {
+        let same = evidence.map(\.book).filter { $0.id == book.id || $0.isSameWork(as: book) }.map(\.id)
+        hideFindings(Set(same + [book.id]))
+        window.chosen = nil
+    }
+
+    private var evidence: [WindowJudge.Evidence] {
+        (window.missing ?? []) + window.found.values.flatMap { $0.answer.toBuy + $0.answer.free }
+    }
+
+    private func windowShelves(for topic: String) -> WindowDesk.Shelves {
+        let state = WindowDesk.State(books: booksRevision, report: reportDesk.revision, evidence: window.revision)
+        return window.shelves(for: topic, state: state) {
+            let judge = WindowJudge(topics: booksByID.mapValues(\.topic), words: wordsOfTitles)
+            let hidden = reportDesk.hidden, answer = window.found[topic]?.answer ?? .init()
+            let shown = { (books: [WindowJudge.Evidence]) in judge.window(topic, of: books.filter { !hidden.contains($0.book.id) }) }
+            let free = shown(answer.free)
+            // What can be had for free is not sent to the shops.
+            return .init(toBuy: shown((window.missing ?? []) + answer.toBuy).filter { book in !free.contains(where: book.isSameWork) }, free: free)
+        }
+    }
+
+    private var windowSearch: WindowSearch? {
+        guard let library else { return nil }
+        let books = booksByID, desk = desk, embedder = embedder, vectors = window.vectors
+        return WindowSearch(web: window.web, library: library, compare: { texts in
+            guard await desk.hasVectors, let tools = EmbeddingTools.find() else { return nil }
+            return await desk.votes(on: try await vectors.of(texts, with: tools, by: embedder), books: books)
+        }, embed: { texts in
+            guard let tools = EmbeddingTools.find() else { return nil }
+            return try await vectors.of(texts, with: tools, by: embedder)
+        })
+    }
+
+    private var wordsOfTitles: TopicWords {
+        window.words(revision: booksRevision) { booksByID.values.sorted { $0.id < $1.id }.map { .init(text: $0.title, topic: $0.topic) } }
+    }
+}

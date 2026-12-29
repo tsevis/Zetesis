@@ -49,7 +49,13 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   as Acrobat writes them. Books with notes show it on the shelves.
 - **[The rack of duplicates](MANUAL.md#12-duplicates).** The copies of each book side by side, compared file by
   file, with a ribbon on the one to keep. Setting the others aside moves no file.
-- **[The galaxy](MANUAL.md#13-the-galaxy).** The library as a night sky in two or three dimensions: every book a
+- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, on a wall of their own with their first pages to
+  you: first those that most of the others build on, each with its abstract, the papers it builds on and those that
+  build on it, BibTeX, and the works your papers cite that you do not have.
+- **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
+  season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
+  of them from Open Library and free scans of old ones.
+- **[The galaxy](MANUAL.md#13-the-round-table-and-the-galaxy).** The library as a night sky in two or three dimensions: every book a
   star, every topic a cloud, and lines for everything that ties one book to another. Near enough, the stars
   are the books' covers.
 
@@ -79,7 +85,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   they use other words, or another language: a Greek question finds English pages. Every page is read
   once by the [bge-m3](https://huggingface.co/BAAI/bge-m3) model through llama.cpp, in the background,
   newest books first; for a large library this takes hours, and each book can be searched by meaning
-  as soon as it is done. The ✨ magnifier in the toolbar adds meaning to the search by words: the two
+  as soon as it is done. **Search by Meaning** in the … menu adds meaning to the search by words: the two
   rankings are merged (reciprocal rank fusion), so books with the exact words keep their highlighted
   passages and books found only by meaning list their “Nearest Pages by Meaning”, in the book
   view and in the reader. Only pages close to the question count, so a book unrelated to it stays
@@ -98,23 +104,27 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   the shelves a book with notes wears a slip of yellow paper on its cover.
 - **Titles from the books.** A file named `Title (Author)` is read as such. Otherwise the title and
   author come from the book itself: Calibre's `metadata.opf`, the EPUB's package or the PDF's info.
-- **Topics.** The sidebar groups books by topic. A new book takes the topic of the other books in its
+- **Six rooms, one bar.** Library, Shelves, Papers, Shop Window, Round Table and Sorting stand side by side; ⌘1 to ⌘6 go
+  from one to the other: through a door, up over the roof, or down a floor. There is no sidebar.
+- **The library.** Every book on one wall of shelves without end, to walk along and go near to, in a national library,
+  a university's reading room or steel stacks. A click goes near: the same books grow to their places on the shelves, and go back when you do.
+- **Topics.** Every topic has its own bays in the library, its own shelf, and a label over the shelves. A new book takes the topic of the other books in its
   folder, or the folder's name when it holds several books; otherwise the topic the books most like it
   clearly agree on. When they do not agree it stays unsorted and the app offers the likeliest topics.
-  Automatic topics are marked ✨ until you confirm or change them. The **+** beside Topics makes a new,
-  empty topic. To file books, drag them from the list onto a topic in the sidebar (⌘- or ⇧-click selects
-  several), or use a book's topic menu. Right-click a topic, or use its … button, to rename it, merge it into another, or
+  Automatic topics are marked ✨ until you confirm or change them. **New Topic** in the library makes a new,
+  empty one. To file books, lift them off the shelf with ⌥-drag and drop them on a label (⌘-click selects
+  several), or use a book's topic menu. Right-click a label to rename the topic, merge it into another, or
   remove it: you see first where its books would go. ⌘Z undoes any of these. On request, a `_Topics/`
   folder in the library holds the same grouping as symlinks. Nothing is moved.
-- **Shelves.** The switch in the toolbar puts the books on shelves. One slider (or a pinch, or ⌘+ and ⌘−)
+- **Shelves.** The books stand on shelves. One slider (or a pinch, or ⌘+ and ⌘−)
   goes from the whole library as a wall of covers, in colour order within each topic, to spines as thick as
   the books have pages, to covers facing out. A search turns the books with the most matching pages to
   show their covers, with the number of pages, and dims the rest. Click a book to open it beside the
-  shelves, double-click to read it, drag across it to leaf through its pages, ⌥-drag it onto a topic to file it. Covers come from the PDFs, are made
+  shelves, double-click to read it, drag across it or press Space to leaf through its pages (the button *Leaf Through* does it in every room), ⌥-drag it onto a topic's label to file it. Covers come from the PDFs, are made
   once in the background and kept in `~/Library/Caches/com.tsevis.zetesis`; a book without one gets a
-  cloth binding with its title.
-- **Suggestions.** One place for what Zetesis would change: automatic topics the neighbouring books
-  disagree with, unsorted books with up to three topics each, and groups of books inside a topic that
+  cloth binding with its title. A switch (⌘L) shows the same books as a plain list.
+- **Sorting.** The room for what Zetesis would change: one book at a time, beside the drawers it could go in,
+  when the neighbouring books disagree with its automatic topic or it has none, and groups of books inside a topic that
   could have a topic of their own, with the words their titles share. Nothing happens until you say so,
   and a topic you chose or confirmed is never questioned. Each book also lists its **similar books**.
   These need llama.cpp and the bge-m3 model (see Search by meaning), but not the hours that describing
@@ -124,18 +134,23 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   A topic is known by the books filed under it by hand, so a small topic gathers the books that were
   guessed into a larger one, which the vote of their neighbours never moves. Choosing a few books
   brings a cart of the books most like them, to start a topic from.
-- **The rack of duplicates.** Every book the library has more than once stands on a steel rack, its copies
+- **The rack of duplicates.** Every book the library has more than once stands on a rack of its own, its copies
   together between two bookends. Pointing at them brings up a balloon that compares the files (typeset or
   scanned and how finely, pages, size, year) and marks the copy to keep with a green ribbon, with the reason.
   Keeping one sets the others aside: they leave the shelves and the search, and no file is moved or deleted.
   On the ordinary shelves copies stand together with a band of yellow tape round them.
-- **The galaxy.** The library as a night sky: every book a star that stands by what it says, every topic a cloud
+- **The round table.** One book in the middle of a table seen from above, and round it its company: the books it
+  cites, those that cite it, the author's others, and those alike in meaning. Click one and it takes the middle,
+  while its own company comes. `Company` finds who sits where and `RoundTable` where they lie.
+- **The galaxy.** At the same table, the library as a night sky: every book a star that stands by what it says, every topic a cloud
   of light in its own colour. Lines show what ties one book to another: meaning, an author's constellation,
   one book citing another, sources two books share, rare tags, a publisher, copies circling each other like
   double stars. Flat or in depth, turned with a drag; come near and the stars become the books' covers.
-- **My Library.** What the library lacks and what it has twice. *Missing* lists the books that several of yours
+- **A bell for the next books.** Ring it in the Shop Window: the blind comes down, the shadow of the shop assistant
+  passes with a pile of books, and it rises with others. None comes twice before all have been there (`WindowPlan`).
+- **What is missing, and what is there twice.** Cards in the Shop Window name the books that several of yours
   cite in their notes and bibliographies but the library does not have, the most cited first, with every
-  passage that names them. *Duplicates* finds the same book in several files by the text they share, whatever they
+  passage that names them, and say which can be had for free (`FreeCopies`). *Copies*, in Sorting, finds the same book in several files by the text they share, whatever they
   are called: the same file, another scan or edition, or one book inside another. Files are only shown, never moved
   or deleted. The bibliographies are read by rules, so a few entries are wrong: “Not Interested” hides them.
 - **Scanned books.** PDFs whose pages are mostly images are read with macOS's text recognition, in
@@ -157,7 +172,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   to the exact PDF pages. The JSON file names each book's files on this Mac.
 - **AnaZetesis.** [AnaZetesis](https://github.com/tsevis/AnaZetesis) is the app for questions that one
   search does not answer: it reads the pages of the same library that speak about a question and writes
-  a report with the quotations, the books and the pages. A button in the toolbar opens it, and during a
+  a report with the quotations, the books and the pages. The … menu opens it, and during a
   search hands it the words as a question. A book that its reports quote lists them, and AnaZetesis opens
   a book here at the page it quotes. It reads the index and never writes to it.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
@@ -184,15 +199,26 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   kept when its cosine similarity is at least 0.45 and within 0.12 of the best page's
   (`VectorSearch.relevant`); both limits were set on a labelled sample of the library.
 - Topics. The engine (`book_vectors.py`) keeps one bge-m3 vector per book, made from its title, its author
-  and passages from six places in its text, in a small database beside the index. The fifteen nearest
-  sorted books vote; a book is filed when one topic has at least 0.6 of the vote and the nearest book's
-  similarity is at least 0.7. On the 1,114 hand-checked books of a 1,771-book library, filing each from
-  the others, this filed 648 and got 616 right. The app applies the same rule (`TopicAdvisor`) and finds
-  the groups with k-means inside each topic (`TopicGroups`).
-- My Library. `report.py` reads each book once for its citations (`citations.py`: a place, a publisher and a year,
+  and passages from six places in its text, in a small database beside the index. Three witnesses are
+  heard together (`witnesses.py`): the fifteen nearest books that a person placed, the topic's own name, and the
+  numbers librarians gave the books, which `catalogue.py` learns from Open Library through the app when the person lets
+  it. A guess does not vouch for the next one, and is judged again when more is known. How this was measured:
+  [documents/topics.md](documents/topics.md). The app's suggestions hear the first of them (`TopicAdvisor`), and
+  its groups are found with k-means inside each topic (`TopicGroups`).
+- Missing books and copies. `report.py` reads each book once for its citations (`citations.py`: a place, a publisher and a year,
   then the author and title before them) and for a sketch of its phrases (`duplicates.py`), and keeps both beside
   the index, so only new or changed books are read again. A title that two bibliographies agree on is counted through
   the full-text index, near its author's name.
+- The papers. `papers.py` tells papers from books by their marks (an abstract, a DOI or arXiv number, a list of works,
+  no ISBN) and leaves the uncertain ones to the reader. `references.py` cuts their lists into works and
+  `paper_title.py` and `paper_facts.py` read its title, authors, year and abstract. A paper cites another when the letters of the other's title
+  stand in its list, however the lines break. The result stays beside the index.
+- The shop window. A book is shown when the library lacks it (by title, author and ISBN), its own pages name it
+  (`vouch.py`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite
+  it (`WindowJudge`), or by the heading librarians file it under (`SubjectHeadings`). Open Library
+  and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the app's only door to the internet: off until it is
+  switched on, open to openlibrary.org and archive.org alone, without cookies. A download is asked for, checked to be a
+  PDF, and marked for macOS as a file from the internet.
 - The reading room and notes. `Spread` says which pages are seen together in each layout. Notes are PDF
   annotations, made and read with PDFKit (`NoteBook`; `NoteKind` tells a reader's notes from what a publisher
   put in the file). A change is written to a new file beside the book, read back, and only then moved into its
@@ -254,6 +280,7 @@ code (`EngineTests/fixture_index.py`), so they need Python 3.10 or later. The en
 
 ```bash
 python3 EngineTests/test_engine.py
+python3 EngineTests/test_catalogue.py
 python3 EngineTests/test_report.py
 python3 EngineTests/test_folders.py
 python3 EngineTests/test_untrusted_library.py

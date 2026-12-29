@@ -36,7 +36,7 @@ final class TopicAdvisorTests: XCTestCase {
     func testAStrangerIsNotClearlyTheOnlyTopic() {
         let books = indexed([book(1, "Textiles"), book(2, "", auto: true)])
         let advice = TopicAdvisor.advise(on: [2], books: books,
-                                         matrix: matrix([1: [1, 0, 0, 0], 2: [0.65, 0, 0.76, 0]]))
+                                         matrix: matrix([1: [1, 0, 0, 0], 2: [0.55, 0, 0.84, 0]]))
         XCTAssertEqual(advice.first?.isClear, false)
     }
 
@@ -46,6 +46,28 @@ final class TopicAdvisorTests: XCTestCase {
         let advice = TopicAdvisor.advise(on: [1], books: books, matrix: matrix(
             [1: [1, 0, 0, 0], 2: [1, 0, 0, 0], 3: [1, 0.1, 0, 0]]), without: "Old")
         XCTAssertEqual(advice.first?.choices.map(\.topic), ["Textiles"])
+    }
+
+    /// Books on type filled Human Machine Interface, each voted there by the ones before it.
+    func testGuessesDoNotVouchForOneAnother() {
+        let right = (1...3).map { book(Int64($0), "HCI") }, wrong = (4...9).map { book(Int64($0), "HCI", auto: true) }
+        let type = (10...12).map { book(Int64($0), "Type") }
+        let vectors = Dictionary(uniqueKeysWithValues: (1...12).map { n -> (Int64, [Float]) in
+            (Int64(n), n < 4 ? [0, 1, 0, 0] : n < 10 ? [1, 0, 0, 0] : [1, 0.3, 0, 0])
+        })
+        let found = TopicAdvisor.suggestions(books: indexed(right + wrong + type), matrix: matrix(vectors))
+        XCTAssertEqual(Set(found.map(\.book)), Set(4...9))
+        XCTAssertEqual(found.first?.choices.first?.topic, "Type")
+    }
+
+    func testAFolderOfTheTopicsNameIsAPersonsWord() {
+        func filed(_ key: String) -> Book {
+            Book(id: 1, key: key, title: "", author: "", topic: "Τυπογραφία", tags: [], autoTopic: true, files: [], markdown: [],
+                 folder: nil, images: 0, pages: 1, added: .distantPast)
+        }
+        XCTAssertTrue(filed("Books/ΤΥΠΟΓΡΑΦΙΑ/Ruder").isPlaced)
+        XCTAssertFalse(filed("Books/Ruder").isPlaced)
+        XCTAssertFalse(filed("Books/Τυπογραφία").isPlaced)
     }
 
     func testOnlyGuessedTopicsAreQuestioned() {
@@ -105,7 +127,7 @@ final class TopicAdvisorTests: XCTestCase {
 
     func testRenamingLeavesGuessesAsGuesses() {
         let moves = TopicMove.renaming("Old", to: "New", books: [book(1, "Old"), book(2, "Old", auto: true), book(3, "Else")])
-        XCTAssertEqual(moves, [TopicMove(key: "1", topic: "New", auto: false), TopicMove(key: "2", topic: "New", auto: true)])
+        XCTAssertEqual(moves, [TopicMove(key: "1", topic: "New", auto: false, isRename: true), TopicMove(key: "2", topic: "New", auto: true, isRename: true)])
     }
 
     func testDissolvingMarksNothingAsChecked() {

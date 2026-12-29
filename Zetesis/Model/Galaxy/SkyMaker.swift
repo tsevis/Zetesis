@@ -12,7 +12,7 @@ enum SkyMaker {
     static let largeBook: Float = 700
     private static let smallest: Float = 0.18
 
-    /// `topics` are the library's, in the order the sidebar lists them; `matrix` is nil for a library
+    /// `topics` are the library's, in the order the library has them; `matrix` is nil for a library
     /// whose books were never described, and the books then stand by topic and by their other ties.
     static func make(books: [Book], topics: [String], report: LibraryReport, matrix: VectorMatrix?,
                      forces: SkyLayout.Forces = SkyLayout.Forces()) -> Sky {

@@ -7,5 +7,5 @@ Zetesis.xcodeproj/
 .ruff_cache/
 # The app's own Python, from Scripts/fetch-python.sh
 Vendor/
-# Drawn by Scripts/art/spaces/covers.py and papers.py
+# Drawn by Scripts/art/spaces/covers.py and spines.py
 Scripts/art/spaces/tex/

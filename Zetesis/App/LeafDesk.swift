@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Observation
+import SwiftUI
 
 /// The book being leafed through where it stands: dragging across it opens it, and its pages turn with the pointer.
 @MainActor @Observable
@@ -23,6 +24,8 @@ final class LeafDesk {
     private(set) var isCollecting = false
     /// ⌥ is held: a drag carries the book to a topic instead.
     var isFiling = false
+    /// Asked for from a menu or a key: the shelf where this book stands opens it there.
+    var asked: Int64?
 
     /// How many sheets the pointer has turned; between two whole numbers one is on its way over.
     private var wanted = 0.0
@@ -38,6 +41,11 @@ final class LeafDesk {
     /// Sheets turned, as far as pages are drawn: the rest of the way is made up when they are.
     var turned: Double { min(wanted, Double(LeafPlan.sheets(leaves.count, isWhole: !isCollecting))) }
     var isHeld: Bool { hold != nil }
+    /// Pages were asked for that are not drawn yet.
+    var isWaiting: Bool { book != nil && isCollecting && wanted > turned }
+    var isAtEnd: Bool { !isCollecting && turned >= Double(LeafPlan.sheets(leaves.count, isWhole: true)) }
+    /// The pages keep up with a hand; an arrow turns them at their ease.
+    var pace: Animation { .smooth(duration: isHeld ? 0.22 : 0.45) }
 
     /// The page on the right, or on the left where the book ends; nil while it is closed.
     var page: Int? {
@@ -45,17 +53,31 @@ final class LeafDesk {
         return (leaf(LeafPlan.front(of: sheets)) ?? leaf(LeafPlan.back(of: sheets - 1)))?.page
     }
 
+    /// The page that lies open on one side.
+    func shown(isLeft: Bool) -> Leaf? {
+        let sheets = Int(turned.rounded())
+        return leaf(isLeft ? LeafPlan.back(of: sheets - 1) : LeafPlan.front(of: sheets))
+    }
+
     func leaf(_ index: Int) -> Leaf? { leaves.indices.contains(index) ? leaves[index] : nil }
 
     /// Across a book on its shelf, or across the open one.
     func drag(from start: CGPoint, by width: Double, over book: Book, at place: Place? = nil, model: LibraryModel) {
-        if self.book?.id != book.id { open(book, at: place ?? Place(), model: model) }
+        if self.book?.id != book.id { begin(book, at: place ?? Place(), model: model) }
         if hold?.point != start {
             forward = LeafPlan.forward(width, turned: turned, before: forward)
             hold = (start, turned)
         }
         wanted = LeafPlan.turned(from: hold?.turned ?? 0, by: width * forward)
     }
+
+    /// Opens a book at its first pages, with no hand on it.
+    func open(_ book: Book, at place: Place = Place(), model: LibraryModel) {
+        begin(book, at: place, model: model)
+        wanted = 1
+    }
+
+    func turn(by sheets: Int) { wanted = LeafPlan.turned(from: turned, sheets: sheets) }
 
     /// A sheet let go halfway falls to the nearer side.
     func letGo() {
@@ -68,7 +90,7 @@ final class LeafDesk {
         (book, leaves, wanted, hold, isCollecting) = (nil, [], 0, nil, false)
     }
 
-    private func open(_ book: Book, at place: Place, model: LibraryModel) {
+    private func begin(_ book: Book, at place: Place, model: LibraryModel) {
         close()
         (self.book, self.place, isCollecting) = (book, place, true)
         collecting = Task {

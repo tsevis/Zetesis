@@ -3,14 +3,15 @@
 For each book in the inventory that has no entry in topics.json, in this order:
 1. the topic most of the other books in its folder have;
 2. the folder's name, when the folder holds several books (a category, not one book's own folder);
-3. the topic of the books it resembles. With llama-server and bge-m3 (book_vectors.py), its nearest books
-   vote, and it is filed only when the vote is clear: otherwise it stays unsorted and the app offers the
-   likeliest topics. Without them, the most distinctive words of its title and first pages (tf-idf
+3. the topic of the books it resembles. With llama-server and bge-m3 (book_vectors.py), its nearest books and the
+   topics' names speak (witnesses.py), and it is filed only when they are sure: otherwise it stays unsorted and the
+   app offers the likeliest topics. Without them, the most distinctive words of its title and first pages (tf-idf
    against the current index) become an OR query, and the best matches vote, weighted by rank;
 4. without the model, the first subject in its metadata (Calibre's tags, an EPUB's subjects), so a library
    that is already sorted is not given new topics by whoever catalogued the files.
 Otherwise it stays unsorted. Results are stored with "auto": true so they can be told apart from
-hand-checked ones, and are never overwritten once set. A Calibre library's folders are authors, so
+hand-checked ones. Those are never overwritten; a guess is judged once more when the rule gets better,
+or when the librarians' number of the book comes (reconsider). A Calibre library's folders are authors, so
 steps 1 and 2 are skipped there.
 """
 import fcntl
@@ -20,14 +21,13 @@ import math
 import re
 import sqlite3
 import sys
-from array import array
 from collections import Counter
-from heapq import nlargest
-from operator import mul
 
 import book_vectors
+import catalogue
 import places
 import safewrite
+import witnesses
 from config import (
     APP_SUPPORT,
     INVENTORY,
@@ -44,20 +44,20 @@ from embed import ServerError
 from extract import cache_path
 from ranking import books_by_size, ranked_books
 from textfold import fold
+from witnesses import RULE, is_sorted
 
 SAMPLE_PAGES = 40
 QUERY_WORDS = 14
-NEIGHBOURS = 15
+NEIGHBOURS = 15  # pages' books, in the vote by words
 TITLE_WEIGHT = 3
 MIN_WORD = 4
 MIN_FOLDER_BOOKS = 3
-# The vote of the nearest books. The app votes with the same rule (Zetesis/Model/TopicAdvisor.swift).
-CLOSENESS_POWER = 12
-AUTO_WEIGHT = 0.5  # a topic nobody checked counts for less
-CLEAR_VOTE = 0.6
-# The nearest book must be this close, or the book is about something the library has no topic for. On the
-# 1.114 checked books of a 1.771-book library, filing each from the others: 648 filed, 616 of them right.
-CLOSE_ENOUGH = 0.7
+# The witnesses together must be so sure of a topic, and the nearest book so close, or the book is about something the
+# library has no topic for. How these were chosen: documents/topics.md.
+SURE_ENOUGH = 0.7
+CLOSE_ENOUGH = 0.65
+# A guess that they are no surer of than this does not stay where it is.
+LOST = 0.1
 # Each is compared with every sorted book; in a larger batch the rest wait for the app's suggestions.
 MAX_COMPARED = 500
 log = logging.getLogger("library-update")
@@ -164,32 +164,90 @@ def from_folders(inventory: list, topics: dict) -> dict:
     return result
 
 
-def is_sorted(entry: dict) -> bool:
-    return entry.get("topic", UNSORTED) not in (UNSORTED, LEGACY_UNSORTED)
+def sureness(key: str, known: witnesses.Known) -> dict:
+    """How sure the witnesses (witnesses.py) are of each topic; {} when no book of the library is near enough."""
+    sure, closeness = witnesses.hear(key, known)
+    return sure if closeness >= CLOSE_ENOUGH else {}
 
 
-def _product(one: array, other: array) -> int:
-    return sum(map(mul, one, other))
+def surest(key: str, known: witnesses.Known) -> str:
+    """The topic that the witnesses are sure of, or UNSORTED."""
+    sure = sureness(key, known)
+    best = max(sure, key=sure.__getitem__, default=UNSORTED)
+    return best if sure.get(best, 0) >= SURE_ENOUGH else UNSORTED
 
 
-# Python 3.12 has it built in, and faster. The app also runs with an older one (EngineInstall.swift).
-product = getattr(math, "sumprod", _product)
+def resembling(key: str, vectors: dict, topics: dict, names: dict | None = None, numbers: dict | None = None) -> str:
+    return surest(key, witnesses.knowing(topics, vectors, names, numbers))
 
 
-def resembling(key: str, vectors: dict, topics: dict) -> str:
-    """The topic the nearest sorted books clearly agree on, or UNSORTED."""
-    scale, book = vectors[key]
-    near = nlargest(NEIGHBOURS, ((scale * other_scale * product(book, other), other_key)
-                                 for other_key, (other_scale, other) in vectors.items()
-                                 if other_key != key and is_sorted(topics.get(other_key, {}))))
-    if not near or near[0][0] < CLOSE_ENOUGH:
-        return UNSORTED
-    votes = Counter()
-    for similarity, other_key in near:
-        entry = topics[other_key]
-        votes[entry["topic"]] += max(similarity, 0) ** CLOSENESS_POWER * (AUTO_WEIGHT if entry.get("auto") else 1)
-    topic, share = votes.most_common(1)[0]
-    return topic if share >= CLEAR_VOTE * votes.total() else UNSORTED
+def is_alone(key: str, known: witnesses.Known) -> bool:
+    """No other book speaks for the topic of this one, so the witnesses' silence about it says nothing."""
+    entry = known.topics[key]
+    return is_sorted(entry) and not any(known.topics[other]["topic"] == entry["topic"] for other in known.speaking if other != key)
+
+
+def better_topic(entry: dict, sure: dict) -> str:
+    """Where a guess belongs: where the witnesses are sure of, or the likeliest when nothing speaks for where it is."""
+    before = entry.get("topic", UNSORTED)
+    if not sure:
+        return before
+    best = max(sure, key=sure.__getitem__)
+    is_lost = is_sorted(entry) and sure.get(before, 0) <= LOST
+    return best if sure[best] >= SURE_ENOUGH or is_lost else before
+
+
+def named_topics(topics: dict) -> list:
+    return sorted({entry["topic"] for entry in topics.values() if is_sorted(entry)})
+
+
+def is_judged(key: str, entry: dict, numbers: dict) -> bool:
+    """By this rule, and with the number of the book if it has one."""
+    return entry.get("rule") == RULE and (entry.get("numbered", False) or key not in numbers)
+
+
+def judged_entry(entry: dict, better: str, numbered: bool) -> dict:
+    """The guess, judged. The topic it had before it was first moved stays under "was", until it is back there."""
+    first = entry.get("was", entry.get("topic", UNSORTED))
+    kept = {field: value for field, value in entry.items() if field not in ("was", "numbered")}
+    return {**kept, "topic": better, "rule": RULE, **({"numbered": True} if numbered else {}),
+            **({"was": first} if first != better else {})}
+
+
+def reconsidered(topics: dict, vectors: dict, names: dict, numbers: dict | None = None) -> dict:
+    """The guesses that no rule as good as this one has judged, judged by it: {key: entry}.
+
+    One is judged once more when the librarians' number of the book comes. What a person chose, or put in a folder of
+    the topic's name, is not touched."""
+    known, judged = witnesses.knowing(topics, vectors, names, numbers), {}
+    for key, entry in topics.items():
+        if key not in vectors or not entry.get("auto") or is_judged(key, entry, known.numbers) or witnesses.is_placed(key, entry):
+            continue
+        if len(judged) >= MAX_COMPARED:
+            break  # the rest at the next update
+        better = entry.get("topic", UNSORTED) if is_alone(key, known) else better_topic(entry, sureness(key, known))
+        judged[key] = judged_entry(entry, better, key in known.numbers)
+    return judged
+
+
+def reconsider() -> int:
+    """Judges the older guesses again; how many went to another topic."""
+    if not book_vectors.available() or not TOPICS.exists():
+        return 0
+    topics, vectors = json.loads(TOPICS.read_text()), book_vectors.load()
+    judged = reconsidered(topics, vectors, book_vectors.names(named_topics(topics)), catalogue.numbers_in_use())
+    if not judged:
+        return 0
+    with open(TOPICS_LOCK, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        # Re-read: a topic may have been set by hand meanwhile, and that one stays.
+        current = json.loads(TOPICS.read_text())
+        fresh = {key: entry for key, entry in judged.items() if current.get(key) == topics[key]}
+        safewrite.write_text(TOPICS, json.dumps({**current, **fresh}, ensure_ascii=False, indent=1))
+    moved = {key: entry for key, entry in fresh.items() if entry["topic"] != topics[key].get("topic", UNSORTED)}
+    for key, entry in moved.items():
+        print(f"moved: {key}: {topics[key].get('topic') or 'unsorted'} → {entry['topic']}", file=sys.stderr)
+    return len(moved)
 
 
 def from_vectors(new: list, topics: dict, unsorted_name: str) -> dict:
@@ -199,13 +257,17 @@ def from_vectors(new: list, topics: dict, unsorted_name: str) -> dict:
         if not any(is_sorted(topics.get(key, {})) for key in book_vectors.load()):
             return {}
         book_vectors.refresh([b for b in book_vectors.books_of_library() if b["key"] in wanted])
-        vectors = book_vectors.load()
+        vectors, names = book_vectors.load(), book_vectors.names(named_topics(topics))
     except (ServerError, OSError, sqlite3.Error) as error:
         log.warning("sorting by meaning failed, sorting by words: %s", error)
         return {}
-    found = {key: resembling(key, vectors, topics) for key in wanted if key in vectors}
+    # Its number is asked for after it is in the index; then it is judged once more (reconsider).
+    known = witnesses.knowing(topics, vectors, names)
+    found = {key: surest(key, known) for key in wanted if key in vectors}
     left = {b["key"]: UNSORTED for b in new[MAX_COMPARED:]}
-    return {key: {"topic": topic or unsorted_name, "tags": [], "auto": True} for key, topic in {**found, **left}.items()}
+    # Those that wait are judged once their turn comes (reconsider).
+    return {**{key: {"topic": topic or unsorted_name, "tags": [], "auto": True, "rule": RULE} for key, topic in found.items()},
+            **{key: {"topic": unsorted_name, "tags": [], "auto": True} for key in left}}
 
 
 def from_subjects(book: dict, found: dict, unsorted_name: str) -> dict:

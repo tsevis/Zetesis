@@ -28,6 +28,7 @@ final class CoverDesk {
     @ObservationIgnored private var books: Set<String> = []
     /// Keys of the books on screen, shelf by shelf: their covers are made first.
     @ObservationIgnored private var wanted: [Int: [String]] = [:]
+    @ObservationIgnored private let firstPages = FirstPages()
     @ObservationIgnored private let pictures: NSCache<NSString, CGImage> = {
         let cache = NSCache<NSString, CGImage>()
         cache.totalCostLimit = cacheLimit
@@ -59,6 +60,10 @@ final class CoverDesk {
     static func cartShelf(_ cart: Int = 0) -> Int { -1 - cart }
     /// The decks of the rack of duplicates, apart from the carts.
     static func rackShelf(_ deck: Int) -> Int { -10_000 - deck }
+    /// The book in front in the sorting room.
+    static let tableShelf = -900_000
+    /// Each row of the list of books that is in view.
+    static func listShelf(_ book: Int64) -> Int { -2_000_000_000 - Int(book) }
 
     /// The books on a shelf that came into view; none when it has left.
     func want(_ keys: [String], shelf: Int) { wanted[shelf] = keys.isEmpty ? nil : keys }
@@ -72,6 +77,17 @@ final class CoverDesk {
         let image = await Task.detached(priority: .userInitiated) { store.picture(for: key, side: size.rawValue) }.value
         guard let image, store.folder == self.store?.folder else { return nil }
         pictures.setObject(image, forKey: Self.name(key, size), cost: image.bytesPerRow * image.height)
+        return image
+    }
+
+    /// The first page of a paper, made when it is first asked for; nil when the file is out of reach.
+    func firstPage(of book: Book, number: Int, library: URL) async -> CGImage? {
+        let key = "\(book.key)#\(number)"
+        if let cached = cached(key, .full) { return cached }
+        let store = CoverStore(library: library)
+        guard let pdf = book.mainPDF,
+              let image = await firstPages.picture(key, page: number, of: LibraryLocation.url(pdf, in: library), store) else { return nil }
+        pictures.setObject(image, forKey: Self.name(key, .full), cost: image.bytesPerRow * image.height)
         return image
     }
 

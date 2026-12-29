@@ -11,12 +11,17 @@ struct ShelfView: View {
     @State private var pinchStart: Double?
     /// Measured inside the scroll view: where the scroll bar is always shown, the shelves are narrower than the view.
     @State private var width = 0.0
+    /// How tall the window leaves the shelves: under the last with books, empty ones go on to the foot of the room.
+    @State private var height = 0.0
     @FocusState private var isFocused: Bool
     /// The books a cart sends to their places here, and where the shelves are in the window for them.
     @State private var flights = BookFlights()
     @State private var balloon = CopyBalloonDesk()
     @State private var wall = ShelfPlace()
+    @Environment(BookJourney.self) private var journey: BookJourney?
     static let margin = 28.0
+    /// Where a scroll bar stands that never goes away: the boards run on under it, to the side of the room.
+    static let gutter = 20.0
     /// Above the first shelf and under the last.
     static let padding = 12.0
 
@@ -32,11 +37,20 @@ struct ShelfView: View {
                             .onDisappear { model.covers.want([], shelf: row.id) }
                     }
                 }
-                .padding(.vertical, Self.padding)
+                .padding(.top, Self.padding)
+                .background(alignment: .top) { if zoom.level != .wall { ShelfTop(height: Self.padding) } }
+                .padding(.bottom, foot(rows.count, zoom))
+                .background(alignment: .bottom) {
+                    if zoom.level != .wall {
+                        EmptyShelves(floor: Self.floor(zoom)).frame(height: foot(rows.count, zoom))
+                    }
+                }
                 .frame(maxWidth: .infinity)
                 .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wall.frame = $0 }
             }
+            .scrollClipDisabled()
+            .onGeometryChange(for: Double.self) { $0.size.height } action: { height = $0 }
             // The arrow keys go to the shelves once a book is clicked, rather than staying with the search field.
             .focusable()
             .focused($isFocused)
@@ -49,19 +63,36 @@ struct ShelfView: View {
             })
             .onChange(of: model.searchGeneration) { scroll(scroller, rows, to: bestMatch(in: rows)) }
             // A book that opens beside the shelves makes them narrower and moves every book, itself too.
-            .onChange(of: width) { scroll(scroller, rows, to: model.selectedBook?.id, isAnimated: false) }
+            .onChange(of: width) {
+                scroll(scroller, rows, to: journey?.wanted ?? model.selectedBook?.id, isAnimated: false)
+                journey?.wanted = nil
+            }
+            // Those who go back to the library take the books in view along, from where they stand now.
+            .onChange(of: rows, initial: true) { journey?.places[.shelves] = .init(stands: stands(rows, zoom), corner: wall) }
             .onChange(of: zoom.level) { scroll(scroller, rows, to: model.selectedBookIDs.first) }
+            .onKeyPress(.space) {
+                guard let id = pointer.book ?? model.selectedBookIDs.first else { return .ignored }
+                leaves.asked = id
+                return .handled
+            }
             .onMoveCommand { direction in
+                // The arrows turn the pages of a book in hand.
+                guard leaves.book == nil else {
+                    if direction == .left || direction == .right { leaves.turn(by: direction == .right ? 1 : -1) }
+                    return
+                }
                 if let id = neighbour(direction, in: rows) {
                     model.selectedBookIDs = [id]
                     scroll(scroller, rows, to: id)
                 }
             }
         }
+        .clipped()
         .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty) }
         .leafsThrough(leaves)
-        .background(LinearGradient(colors: ShelfLook(colorScheme).wall, startPoint: .top, endPoint: .bottom))
+        .background { RoomWall() }
         .gesture(pinch)
+        .safeAreaInset(edge: .top, spacing: 0) { PapersElsewhere() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 // Each topic has a cart of its own: one topic's cart does not roll away for another's.
@@ -79,12 +110,29 @@ struct ShelfView: View {
         }
     }
 
+    private static func floor(_ zoom: ShelfZoom) -> Double { ShelfRowView.headroom(zoom.level) + zoom.rowHeight }
+
+    /// The room left under the last shelf.
+    private func foot(_ rows: Int, _ zoom: ShelfZoom) -> Double {
+        guard zoom.level != .wall else { return Self.padding }
+        return max(0, height - Self.padding - Double(rows) * (Self.floor(zoom) + ShelfRowView.footroom(zoom.level)))
+    }
+
     @ViewBuilder
     private func emptyMessage(isEmpty: Bool) -> some View {
         if isEmpty { ContentUnavailableView("No Books Here", systemImage: "books.vertical") }
     }
 
     // MARK: - Moving about
+
+    /// Where the books stand, counted from the corner of all the shelves.
+    private func stands(_ rows: [ShelfRow], _ zoom: ShelfZoom) -> [Int64: BookJourney.Stand] {
+        Dictionary(rows.enumerated().flatMap { index, row in
+            row.slots.map { slot in
+                (slot.item.id, .init(frame: BookFlightsView.standing(row: index, slot, zoom: zoom, wall: .zero), isCover: slot.item.pose == .cover))
+            }
+        }) { first, _ in first }
+    }
 
     private func keys(_ row: ShelfRow) -> [String] { row.slots.compactMap { model.booksByID[$0.item.id]?.key } }
 
@@ -144,7 +192,7 @@ struct ShelfBar: View {
     @Binding var zoom: Double
 
     var body: some View {
-        HStack(spacing: 12) {
+        FootBar {
             if let book = leaves.book ?? pointer.book.flatMap({ model.booksByID[$0] }) {
                 Text(book.title).fontWeight(.semibold).lineLimit(1)
                 if !book.author.isEmpty { Text(book.author).foregroundStyle(.secondary).lineLimit(1) }
@@ -153,7 +201,8 @@ struct ShelfBar: View {
                 if let page = leaves.page {
                     Text("p. \(page)").monospacedDigit().fontWeight(.semibold).fixedSize()
                 } else {
-                    Text("Drag to leaf through").foregroundStyle(.tertiary).lineLimit(1).layoutPriority(-1)
+                    Label("Drag across it, or press Space, to leaf through", systemImage: "book.pages")
+                        .foregroundStyle(.secondary).lineLimit(1).layoutPriority(-1)
                 }
             } else if let progress = model.covers.progress {
                 ProgressView().controlSize(.small)
@@ -161,12 +210,9 @@ struct ShelfBar: View {
             }
             Spacer(minLength: 12)
             distance
+            // During a search the strip above chooses between the passages and the shelves.
+            if !model.isQuerying { ShelvesOrList() }
         }
-        .font(.callout)
-        .padding(.horizontal, 14)
-        .frame(height: 38)
-        .background(.bar)
-        .overlay(alignment: .top) { Divider() }
     }
 
     private var distance: some View {

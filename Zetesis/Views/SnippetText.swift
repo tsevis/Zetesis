@@ -20,7 +20,7 @@ struct TopicChip: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            Text(Topic.displayName(book.topic))
+            Text(Topic.displayName(book.topic)).lineLimit(1)
             if book.autoTopic {
                 Image(systemName: "sparkles").help("The topic was given automatically")
             }

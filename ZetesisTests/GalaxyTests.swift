@@ -102,4 +102,21 @@ struct GalaxyTests {
         let near = Nearby.nearest(in: matrix, count: 1, batch: 3)
         #expect(near.map { $0.map(\.row) } == [[1], [0], [3], [2]])
     }
+
+    @Test("Every book in view gets its cover, however many there are, those nearest the middle first")
+    func covers() {
+        let stars = (0..<1200).map { n in
+            let at = SIMD2<Float>(Float(n % 40) / 60 - 0.33, Float(n / 40) / 60 - 0.25)
+            return Sky.Star(book: Int64(n), at: at, deep: 0, cloud: 0, size: 0.5, fame: 0)
+        }
+        let size = CGSize(width: 2400, height: 1400), camera = SkyCamera().zoomed(by: 2, about: CGPoint(x: 1200, y: 700), in: CGSize(width: 2400, height: 1400))
+        let wanted = SkyCovers.wanted(in: Sky(stars: stars, clouds: [], lines: [:], names: []), camera: camera, size: size)
+        #expect(wanted.count == 1200)
+        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+        let far = wanted.map { n in
+            let point = camera.place(stars[n].at, depth: stars[n].deep, in: size).point
+            return hypot(point.x - middle.x, point.y - middle.y)
+        }
+        #expect(zip(far, far.dropFirst()).allSatisfy { $0 <= $1 })
+    }
 }

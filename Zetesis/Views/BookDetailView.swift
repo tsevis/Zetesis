@@ -16,6 +16,7 @@ struct BookDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BookHeader(book: book, open: { open(page: 1, rowid: nil) })
+                LeafThrough(book: book).id(book.id)
                 QuotedIn(book: book)
                 Divider()
                 if model.isQuerying {
@@ -226,7 +227,7 @@ struct PageHitCard: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
+        .background(RoundedRectangle(cornerRadius: 8).fill(RoomCard()))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: open)
     }

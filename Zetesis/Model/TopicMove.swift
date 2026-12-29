@@ -6,10 +6,12 @@ struct TopicMove: Codable, Hashable, Sendable {
     let topic: String
     /// The topic is still a guess: nobody chose or confirmed it.
     let auto: Bool
+    /// The book stays in its topic, which has another name: a guess is still what it was.
+    var isRename = false
 
     /// The moves that rename `topic` (or merge it into another).
     static func renaming(_ topic: String, to name: String, books: [Book]) -> [TopicMove] {
-        books.filter { $0.topic == topic }.map { TopicMove(key: $0.key, topic: name, auto: $0.autoTopic) }
+        books.filter { $0.topic == topic }.map { TopicMove(key: $0.key, topic: name, auto: $0.autoTopic, isRename: true) }
     }
 
     /// The moves that put `books` back where they are now.

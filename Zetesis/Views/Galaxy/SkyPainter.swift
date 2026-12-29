@@ -1,7 +1,7 @@
 import SwiftUI
 import simd
 
-/// Draws the sky: space, a cloud of light for each topic, the lines that tie books, and the stars.
+/// Draws what is over the photographed night (SkyBackdrop): a cloud of light for each topic, the lines that tie books, and the stars.
 struct SkyPainter {
     let sky: Sky
     let camera: SkyCamera
@@ -29,22 +29,20 @@ struct SkyPainter {
     }
 
     static let space = Color(red: 0.022, green: 0.024, blue: 0.03)
-    private static let core = Color(red: 0.125, green: 0.13, blue: 0.15)
     private static let card = Color(red: 0.13, green: 0.135, blue: 0.15)
     /// A cover this tall has room for its book's title, where it has no picture.
     private static let roomForTitle: CGFloat = 44
     private static let longestTitle = 42
-    /// About how wide a letter of a topic's name is drawn.
-    private static let letter: CGFloat = 7.6
+    /// The air round a topic's name.
+    private static let air = CGSize(width: 10, height: 3)
     /// Titles are written beside the stars once so few are in view.
     private static let fewEnoughToName = 70
     private static let mostNamedTies = 16
     /// A star this large, in points, is drawn as a marble; a smaller one is a point of light.
     private static let marble: CGFloat = 3
-    private static let dust: [(at: SIMD2<Float>, light: Double)] = {
-        var dice = SkyDice(seed: 11)
-        return (0..<420).map { _ in (SIMD2(dice.next() * 4 - 2, dice.next() * 4 - 2), Double(dice.next()) * 0.5 + 0.1) }
-    }()
+    /// The strengths a halo comes in.
+    private static let steps = 10.0
+    private static let halo: [(CGFloat, Double)] = [(3.4, 0.07), (2.1, 0.16)]
 
     func draw(_ context: inout GraphicsContext, size: CGSize) {
         let view = CGRect(origin: .zero, size: size)
@@ -54,7 +52,6 @@ struct SkyPainter {
         let near = view.insetBy(dx: -max(60, cover), dy: -max(60, cover))
         let inView = points.indices.filter { near.contains(points[$0]) }.sorted { (seen[$0].near, $0) < (seen[$1].near, $1) }
         let scene = Scene(view: view, seen: seen, points: points, inView: inView, cover: cover, covers: SkyCovers.showing(cover))
-        drawSpace(&context, view)
         if showsClouds { drawClouds(&context, scene) }
         for bond in Bond.allCases where shown.contains(bond) {
             drawLines(&context, sky.lines[bond] ?? [], of: bond, points, view, strength: bond.faint * (focus == nil ? 1 : 0.3))
@@ -65,22 +62,7 @@ struct SkyPainter {
         nameStars(&context, scene)
     }
 
-    // MARK: - Space
-
-    private func drawSpace(_ context: inout GraphicsContext, _ view: CGRect) {
-        let middle = camera.place(.zero, depth: 0, in: view.size).point
-        let reach = CGFloat(camera.unit(in: view.size)) * 1.3
-        context.fill(Path(view), with: .radialGradient(Gradient(colors: [Self.core, Self.space]), center: middle,
-                                                       startRadius: 0, endRadius: reach))
-        // Far dust moves less than the stars as the sky is moved: it lies behind them.
-        var behind = camera
-        (behind.centre, behind.zoom) = (camera.centre * 0.4, pow(camera.zoom, 0.35))
-        for mote in Self.dust {
-            let point = behind.place(mote.at, depth: -1, in: view.size).point
-            guard view.contains(point) else { continue }
-            context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: 1, height: 1)), with: .color(.white.opacity(mote.light)))
-        }
-    }
+    // MARK: - Clouds
 
     /// Each star lights the dust round it in its topic's colour; together they are the topic's cloud.
     private func drawClouds(_ context: inout GraphicsContext, _ scene: Scene) {
@@ -100,20 +82,23 @@ struct SkyPainter {
     private func nameClouds(_ context: inout GraphicsContext, _ size: CGSize, light: Double) {
         var named = context
         named.opacity = light
-        named.addFilter(.shadow(color: .black.opacity(0.9), radius: 3))
+        named.addFilter(.shadow(color: Self.space.opacity(0.95), radius: 5))
         // The largest topics first: a name that would lie over one already written is left out.
         var taken: [CGRect] = []
         for n in sky.clouds.indices.sorted(by: { (sky.clouds[$1].count, $0) < (sky.clouds[$0].count, $1) }) {
             let cloud = sky.clouds[n]
             guard cloud.count > 0 else { continue }
-            let name = Topic.displayName(cloud.name).uppercased()
             let middle = camera.place(cloud.at, depth: cloud.deep, in: size).point
-            let width = CGFloat(name.count) * Self.letter
-            let box = CGRect(x: middle.x - width / 2, y: middle.y - 8, width: width, height: 16)
+            let name = context.resolve(Text(Topic.displayName(cloud.name)).font(.system(size: 14.5, weight: .semibold, design: .serif))
+                .foregroundStyle(CloudColour.name(n).opacity(focus == nil ? 0.96 : 0.5)))
+            let wide = name.measure(in: size)
+            let box = CGRect(x: middle.x - wide.width / 2, y: middle.y - wide.height / 2, width: wide.width, height: wide.height)
+                .insetBy(dx: -Self.air.width, dy: -Self.air.height)
             guard !taken.contains(where: box.intersects) else { continue }
             taken.append(box)
-            named.draw(Text(name).font(.system(size: 10, weight: .semibold)).kerning(1.4)
-                .foregroundStyle(CloudColour.of(n).opacity(focus == nil ? 0.9 : 0.45)), at: middle)
+            // Twice, for its shade: over a crowd of stars one is too thin to read it by.
+            named.draw(name, at: middle)
+            named.draw(name, at: middle)
         }
     }
 
@@ -169,9 +154,12 @@ struct SkyPainter {
 
     private func drawStars(_ context: inout GraphicsContext, _ scene: Scene) {
         let tied = focus.map { star in Set(sky.touching[star].compactMap { sky.other(end: $0, from: star) }) } ?? []
+        let light = { (n: Int) in
+            light(of: n) * (focus == nil || n == focus || tied.contains(n) ? 1 : 0.45) * air(of: n, scene)
+        }
+        if scene.covers < 1 { drawHalos(&context, scene, light: light) }
         for n in scene.inView {
-            let isLit = focus == nil || n == focus || tied.contains(n)
-            let light = light(of: n) * (isLit ? 1 : 0.45) * air(of: n, scene)
+            let light = light(n)
             if scene.covers < 1 { drawStar(n, &context, scene, light: light * (1 - scene.covers)) }
             if scene.covers > 0 { drawCover(of: n, &context, scene, light: light * scene.covers) }
         }
@@ -181,6 +169,26 @@ struct SkyPainter {
                 : disc(at: scene.points[star], radius(of: star, scene) + ring)
             context.stroke(round, with: .color(.white.opacity(0.9)), lineWidth: 1.2)
         }
+    }
+
+    /// The light round the stars, as the eye sees it: those of one topic that shine alike are filled at once.
+    private func drawHalos(_ context: inout GraphicsContext, _ scene: Scene, light: (Int) -> Double) {
+        let alike = Dictionary(grouping: scene.inView) { n in
+            Glow(cloud: sky.stars[n].cloud, step: Int((light(n) * Self.steps).rounded()))
+        }
+        for (glow, stars) in alike where glow.step > 0 {
+            let colour = CloudColour.of(glow.cloud).opacity(Double(glow.step) / Self.steps * (1 - scene.covers))
+            for (reach, faint) in Self.halo {
+                let discs = Path { path in
+                    for n in stars { path.addPath(disc(at: scene.points[n], radius(of: n, scene) * reach)) }
+                }
+                context.fill(discs, with: .color(colour.opacity(faint)))
+            }
+        }
+    }
+
+    private struct Glow: Hashable {
+        let cloud: Int, step: Int
     }
 
     private func drawStar(_ n: Int, _ context: inout GraphicsContext, _ scene: Scene, light: Double) {

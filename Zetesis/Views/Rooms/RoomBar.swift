@@ -1,0 +1,172 @@
+import SwiftUI
+
+extension Room {
+    var title: LocalizedStringKey {
+        switch self {
+        case .library: "Library"
+        case .shelves: "Shelves"
+        case .study: "Papers"
+        case .window: "Shop Window"
+        case .galaxy: "Round Table"
+        case .sorting: "Sorting"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .library: "building.columns"
+        case .shelves: "books.vertical"
+        case .study: "doc.richtext"
+        case .window: "storefront"
+        case .galaxy: "circle.hexagongrid"
+        case .sorting: "tray.2"
+        }
+    }
+
+    var hint: LocalizedStringKey {
+        switch self {
+        case .library: "The whole library at once, a bookcase for every topic"
+        case .shelves: "All your books, by topic"
+        case .study: "Your papers, apart from the books, with their first pages to you"
+        case .window: "Books you do not have: those your books cite, and free ones"
+        case .galaxy: "One book in the middle and round it those that have to do with it; or the whole library as a galaxy"
+        case .sorting: "Books that wait for your word: which topic, and which copy to keep"
+        }
+    }
+
+    /// ⌘1 is the first room.
+    var key: KeyEquivalent { KeyEquivalent(Character("\(rawValue + 1)")) }
+}
+
+/// The rooms in one row, always there: the only way about that the window needs.
+struct RoomBar: View {
+    let room: Room
+    /// Something waits for the person in the room where books are sorted.
+    let isWaiting: Bool
+    /// In a narrow window only the room on screen is named.
+    let isNarrow: Bool
+    let enter: (Room) -> Void
+    @Namespace private var mark
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Room.allCases) { item in
+                Button { enter(item) } label: { label(item) }
+                    .buttonStyle(.plain)
+                    .help(item.hint)
+                    .accessibilityLabel(item.title)
+                    .accessibilityAddTraits(item == room ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 3)
+        .animation(.smooth(duration: 0.3), value: room)
+    }
+
+    private func label(_ item: Room) -> some View {
+        let isHere = item == room
+        return HStack(spacing: 6) {
+            Image(systemName: item.symbol)
+                .font(.system(size: 13))
+                .overlay(alignment: .topTrailing) {
+                    if item == .sorting && isWaiting { Circle().fill(Color.accentColor).frame(width: 5, height: 5).offset(x: 4, y: -2) }
+                }
+            if isHere || !isNarrow { Text(item.title).font(.system(size: 13, weight: isHere ? .semibold : .regular)).fixedSize() }
+        }
+        .foregroundStyle(isHere ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.75)))
+        .padding(.horizontal, 11)
+        .frame(height: 26)
+        .background {
+            if isHere { Capsule().fill(Color.accentColor.opacity(0.13)).matchedGeometryEffect(id: "here", in: mark) }
+        }
+        .contentShape(Capsule())
+    }
+}
+
+/// Where in the room one stands. On the shelves it goes back to the whole library; in the shop window it chooses the topic.
+struct PlacePlate: View {
+    @Environment(LibraryModel.self) private var model
+    /// How wide the window is: a long name gives way before the search field does.
+    let window: Double
+    private static let widths = 124.0...260.0
+    /// What the rest of the bar takes in a narrow window.
+    private static let others = 834.0
+
+    private var widest: Double { min(max(window - Self.others, Self.widths.lowerBound), Self.widths.upperBound) }
+
+    var body: some View {
+        if model.engine != nil, model.room == .shelves, !model.isQuerying {
+            Button { model.enter(.library) } label: { plate("chevron.backward", isBefore: true) }
+                .buttonStyle(.plain)
+                .help("Back to the whole library")
+        } else if model.engine != nil, model.shelf == .window {
+            Menu {
+                Button("Topic of the Week") { choose(nil) }
+                Divider()
+                ForEach(model.windowTopics, id: \.name) { topic in
+                    Button(Topic.displayName(topic.name)) { choose(topic.name) }
+                }
+            } label: {
+                plate("chevron.down", isBefore: false)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .help("Choose a topic")
+        } else {
+            plate(nil, isBefore: false)
+        }
+    }
+
+    private func plate(_ arrow: String?, isBefore: Bool) -> some View {
+        HStack(spacing: 7) {
+            if let arrow, isBefore { mark(arrow) }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 5) {
+                    Text(model.shelfTitle).font(.headline).lineLimit(1).truncationMode(.tail)
+                    if let arrow, !isBefore { mark(arrow) }
+                }
+                Text(model.resultsSubtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).monospacedDigit()
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: widest, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private func mark(_ arrow: String) -> some View {
+        Image(systemName: arrow).font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
+    }
+
+    private func choose(_ topic: String?) {
+        model.window.topic = topic
+        model.window.chosen = nil
+    }
+}
+
+/// ⌘1–⌘6 for the rooms, and the keys for the topics.
+struct RoomCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+    let model: LibraryModel
+
+    var body: some Commands {
+        CommandMenu("Go") {
+            ForEach(Room.allCases) { room in
+                Button(room.title) { model.enter(room) }.keyboardShortcut(room.key)
+            }
+            Divider()
+            Button("Search the Library") {
+                openWindow(id: "main")
+                model.searchCalls += 1
+            }
+            .keyboardShortcut("f")
+            .disabled(model.library == nil)
+            Divider()
+            Button("Topics") { model.showsAllTopics.toggle() }.keyboardShortcut("t").disabled(model.room != .shelves)
+            Button("Next Topic") { model.walk(by: 1) }.keyboardShortcut("]").disabled(model.room != .shelves)
+            Button("Previous Topic") { model.walk(by: -1) }.keyboardShortcut("[").disabled(model.room != .shelves)
+            Divider()
+            Button(model.listsBooks ? "Books on the Shelves" : "Books as a List") { model.listsBooks.toggle() }
+                .keyboardShortcut("l").disabled(model.room != .shelves || model.isQuerying)
+        }
+    }
+}

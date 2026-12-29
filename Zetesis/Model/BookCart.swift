@@ -76,10 +76,10 @@ enum BookCarts {
             .map { CartBook(book: matrix.ids[$0], score: scores[$0]) })
     }
 
-    /// The books that say what a topic is about: those a person filed, where there are enough of them.
+    /// The books that say what a topic is about: those a person placed, where there are enough of them.
     /// The engine's guesses are what the carts question, so they are not asked.
     private static func seeds(among members: [Int], books: [Book?]) -> [Int]? {
-        let filed = members.filter { books[$0]?.autoTopic == false }
+        let filed = members.filter { books[$0]?.isPlaced == true }
         let seeds = filed.count >= fewestSeeds ? filed : members
         return seeds.count >= fewestSeeds ? seeds : nil
     }

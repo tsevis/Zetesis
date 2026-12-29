@@ -21,6 +21,14 @@ struct LeafPlanTests {
         #expect(LeafPlan.turned(from: 2, by: 9000) == Double(LeafPlan.limit) / 2)
     }
 
+    /// The arrows turn whole sheets, also from a sheet let go halfway, and stop at the cover and at the end.
+    @Test func anArrowTurnsOneSheet() {
+        #expect(LeafPlan.turned(from: 0, sheets: 1) == 1)
+        #expect(LeafPlan.turned(from: 2.4, sheets: 1) == 3)
+        #expect(LeafPlan.turned(from: 0, sheets: -1) == 0)
+        #expect(LeafPlan.turned(from: Double(LeafPlan.limit) / 2, sheets: 1) == Double(LeafPlan.limit) / 2)
+    }
+
     /// Every page is met once, in order, and the last sheet turns only when nothing more is coming.
     @Test func sheetsCarryThePagesInOrder() {
         #expect((0..<3).flatMap { [LeafPlan.back(of: $0), LeafPlan.front(of: $0 + 1)] } == Array(0..<6))

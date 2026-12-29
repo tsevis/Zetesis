@@ -2,7 +2,8 @@
 
 Waits until nothing in the folder has changed for SETTLE_S seconds (so a copy in progress is not
 indexed half-way), then: inventory → extract new/changed books → classify new books → rebuild the
-index → topic folders, if kept → one vector per book, for topics → the report on
+index → topic folders, if kept → which items are papers
+→ one vector per book, for topics → the report on
 what the library lacks and has twice → text recognition of scanned books, a
 slice at a time → page vectors for search by meaning, if switched on. Does nothing when the folder is unchanged. Repeats if books were added
 while it was working. Only one copy runs at a time.
@@ -26,6 +27,7 @@ import extract
 import inventory
 import make_topic_folders
 import ocr
+import papers
 import places
 import report
 import safewrite
@@ -201,7 +203,14 @@ def describe_books(since: float) -> None:
         return
     phase("books")
     try:
-        if book_vectors.main(lambda: moved_on(since)):
+        described = book_vectors.main(lambda: moved_on(since))
+        # Judged by half of the books, a guess would not be judged again by all of them.
+        moved = 0 if moved_on(since) else classify_new.reconsider()
+        if moved:
+            build_index.main(False)
+            if TOPIC_FOLDERS:
+                make_topic_folders.main()
+        if described or moved:
             print("@indexed", flush=True)
     except Exception:
         log.exception("describing books for topics failed")
@@ -215,6 +224,16 @@ def report_library() -> None:
             print("@indexed", flush=True)
     except Exception:
         log.exception("the report on the library failed")
+
+
+def find_papers() -> None:
+    """Which items are papers, for the app's Study. Its failure is logged and costs only the Study."""
+    phase("papers")
+    try:
+        if papers.main():
+            print("@indexed", flush=True)
+    except Exception:
+        log.exception("finding the papers failed")
 
 
 def make_private(folder) -> None:
@@ -269,6 +288,7 @@ def main() -> int:
             log.info("index updated" if did else "no change")
             print(f"@done {int(did)}", flush=True)
             if not moved_on(started):
+                find_papers()
                 describe_books(started)
                 report_library()
                 try:

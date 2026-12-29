@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-os.environ.setdefault("ZETESIS_LIBRARY", tempfile.mkdtemp())
+os.environ["ZETESIS_LIBRARY"] = tempfile.mkdtemp()  # never the library the shell names: tests write in it
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Engine"))
 
 import build_index
@@ -67,6 +67,15 @@ def _library(books: dict) -> tuple:
     out = folder / "report.json"
     report.make(folder / "index.db", folder / "scan.db", out)
     return folder, json.loads(out.read_text())
+
+
+def test_books_about_a_person_do_not_cite_a_book_named_after_that_person():
+    cite = "Widmaier Picasso, Diana. Picasso: Art Can Only Be Erotic. Munich: Prestel, 2005."
+    citing = {n: (f"Book {_prose(n, 2)}", f"Writer{n}", [_prose(n), f"Notes 1999 {cite} 2001"]) for n in range(1, 4)}
+    about = {n: (f"Book {_prose(n, 2)}", f"Writer{n}", [f"{_prose(n)} Diana Widmaier Picasso on Picasso (1937) in Paris 1950"])
+             for n in range(4, 9)}
+    [picasso] = _library({**citing, **about})[1]["missing"]
+    assert sorted(b["book"] for b in picasso["books"]) == [1, 2, 3]
 
 
 def test_a_book_cited_by_several_is_missing_until_it_is_in_the_library():

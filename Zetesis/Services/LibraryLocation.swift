@@ -48,6 +48,13 @@ enum LibraryLocation {
         return FileManager.default.fileExists(atPath: report.path) ? report : nil
     }
 
+    /// Which of the library's items are papers (Engine/papers.py, PAPERS), named after the pointer file.
+    static func papers(for library: URL) -> URL? {
+        guard let (file, _) = pointer(for: library) else { return nil }
+        let papers = file.deletingPathExtension().appendingPathExtension("papers.json")
+        return FileManager.default.fileExists(atPath: papers.path) ? papers : nil
+    }
+
     private static func pointer(for library: URL) -> (file: URL, info: Pointer)? {
         let wanted = normalized(library)
         let files = (try? FileManager.default.contentsOfDirectory(at: supportFolder, includingPropertiesForKeys: nil)) ?? []

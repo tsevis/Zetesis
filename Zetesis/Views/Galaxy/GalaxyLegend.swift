@@ -36,9 +36,9 @@ struct GalaxyLegend: View {
                 }
             }
         }
-        .padding(10)
-        .frame(width: 236, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .padding(12)
+        .frame(width: 240, alignment: .leading)
+        .floating(in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func shows(_ bond: Bond) -> Binding<Bool> {
@@ -110,9 +110,9 @@ struct StarCard: View {
                 }
             }
         }
-        .padding(10)
-        .frame(width: 290, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .padding(12)
+        .frame(width: 294, alignment: .leading)
+        .floating(in: RoundedRectangle(cornerRadius: 16))
         .allowsHitTesting(false)
     }
 

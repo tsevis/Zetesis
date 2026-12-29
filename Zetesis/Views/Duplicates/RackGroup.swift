@@ -27,7 +27,7 @@ struct RackGroup: View {
                 Bookend(isLeading: false)
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(CopyBalloonDesk.space)) } action: { place.frame = $0 }
-            RackCard(text: group.kind.label, count: books.count).frame(height: Rack.beam)
+            RackCard(text: group.kind.label, count: books.count).frame(height: ShelfCase.front).frame(height: ShelfCase.foot, alignment: .bottom)
         }
         .contentShape(Rectangle())
         .onHover { isOver in

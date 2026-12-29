@@ -22,10 +22,12 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing
 from dataclasses import astuple
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import citations
 import duplicates
+import isbn
 from build_index import PAGE_BITS, page_range, unz
 from citations import Citation, fold, main_title, words
 from config import APP_SUPPORT, LIBRARY_ID, ROOT, current_db, read_only
@@ -34,7 +36,7 @@ REPORT = APP_SUPPORT / f"{LIBRARY_ID}.report.json"
 # Its name must not match the index files' (LIBRARY_ID-*.db).
 SCAN = APP_SUPPORT / f"{LIBRARY_ID}.citations.db"
 VERSION = 2  # raise it when books must be read again, or the report made again
-REPORT_VERSION = 3  # raise it when only the report must be made again, from what was read
+REPORT_VERSION = 6  # raise it when only the report must be made again, from what was read
 WORKERS = 4
 MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
 CHUNK = 8
@@ -44,6 +46,8 @@ MIN_BOOKS, MIN_BOOKS_SMALL, SMALL_LIBRARY = 5, 3, 500
 FIRST_FOUND_BY = 2  # bibliographies that must agree on a title
 MIN_PHRASES = 20  # a book's own files must give this many before its Markdown is left out of its sketch
 NEAR = 25  # words between an author and a title that belong together
+BY_AUTHOR = 60  # letters between an author and a title of theirs: other names, a year
+QUOTE = r"[\"“”‘’'*_«»]*"
 SHORT_TITLE = 2  # words; such a title is also an ordinary phrase, so its mentions must look like citations
 CITED_WITHIN = 120  # characters after a short title in which its year must come
 AROUND = 90  # characters of a passage on each side of the title
@@ -52,6 +56,12 @@ MOST_WORDS = 0.75  # of a title's words, for a book to be that title
 SAME_PAGES = 0.5  # one title under two authors is one book when they share this much of their pages
 
 # Markdown's own signs, which a passage is read without: emphasis, headings, and the address of a link.
+# What is left of a title cut at its number: "der Kunst des 12. Jahrhunderts".
+CENTURY = re.compile(r"(?:jahrhunderts?|siecles?|century|centuries|secolo|siglo)$")
+VOLUME = re.compile(r"[,.]?\s*(?:\b(?:vols?|volume|band|tome?)\b\.?\s*(?:\d+|[ivxl]+)\b|\b\d+(?:st|nd|rd|th) ed\b).*$", re.IGNORECASE)
+NO_AUTHOR = re.compile(r"z-lib|1lib\.|unknown|^\d*$|^etc\.?$", re.IGNORECASE)  # what a file's name gives in place of one
+SHORTEST_STEM = 4
+MISSPELT = 0.8  # how alike two names are when one is the other with a wrong letter: Anthony, Anthiny
 MARKDOWN = re.compile(r"\*+|(?<!\S)#+ |(?<=\])\([^()\s]*\)")
 
 log = logging.getLogger("library-update")
@@ -164,18 +174,46 @@ def is_person(c: Citation, title_words: Counter, names: set) -> bool:
     return first in names or (title_words[c.surname] < 2 and not title_words[first])
 
 
+def stem(word: str) -> str:
+    """One form for "design", "designs", "designer's" as files write it, and "designing"."""
+    for ending in ("ing", "s"):
+        if word.endswith(ending) and not word.endswith("ss") and len(word) - len(ending) >= SHORTEST_STEM:
+            return word[:-len(ending)]
+    return word
+
+
+def stems(text: str) -> list:
+    return [stem(w) for w in words(text)]
+
+
+def name_words(text: str) -> set:
+    """Also the name in "Prusinkiewicz1990_Algorithmic_Beauty"."""
+    found = words(text)
+    return {*found, *(re.sub(r"\d+$", "", w) for w in found)} - {""}
+
+
 def by_word(books: list) -> dict:
     """{word: the books with it in their title or file name}."""
     holders = defaultdict(list)
     for book in books:
-        for word in book["words"]:
+        for word in book["stems"]:
             holders[word].append(book)
     return holders
 
 
+def whole_work(title: str) -> str:
+    """The title without its volume or edition."""
+    return VOLUME.sub("", title)
+
+
+def bare_title(title: str) -> str:
+    """The main title without its volume or edition."""
+    return main_title(whole_work(title))
+
+
 def may_be(holders: dict, title: str) -> list:
     """The books worth comparing with a title: a book with MOST_WORDS of its words has one of its rarest."""
-    rarest = sorted(set(words(main_title(title))), key=lambda w: len(holders.get(w, ())))
+    rarest = sorted(set(stems(bare_title(title))), key=lambda w: len(holders.get(w, ())))
     enough = len(rarest) - math.ceil(MOST_WORDS * len(rarest)) + 1
     return list({b["id"]: b for w in rarest[:enough] for b in holders.get(w, ())}.values())
 
@@ -187,18 +225,23 @@ def owned(books: list, surname: str, title: str) -> bool:
 
 def holders(books: list, surname: str, title: str):
     """The books that may be it: a title's first words and its author are enough to say the library has it."""
-    wanted = words(main_title(title))
-    full = set(words(title))
+    wanted = stems(bare_title(title))
+    full = set(stems(title))
     name = set(words(surname)) or {surname}
     for book in books:
-        shared = len(set(wanted) & book["words"])
-        most = shared == len(set(wanted)) or (len(full & book["words"]) >= 3 and shared >= MOST_WORDS * len(set(wanted)))
+        shared = len(set(wanted) & book["stems"])
+        most = shared == len(set(wanted)) or (len(full & book["stems"]) >= 3 and shared >= MOST_WORDS * len(set(wanted)))
         if not most:
             continue
-        starts = book["title_words"][:len(wanted)] == wanted
+        starts = [stem(w) for w in book["title_words"][:len(wanted)]] == wanted
         nameless = not book["author"] and (len(wanted) >= 4 or (len(wanted) >= 2 and shared >= 0.8 * len(book["title_words"])))
-        if name <= book["names"] or (len(wanted) >= 3 and starts) or nameless:
+        whole = len(wanted) >= 2 and {stem(w) for w in book["title_words"]} == set(wanted)
+        if name <= book["names"] or (len(wanted) >= 3 and starts) or nameless or (whole and is_misspelt(name, book["names"])):
             yield book
+
+
+def is_misspelt(name: set, names: set) -> bool:
+    return all(any(SequenceMatcher(None, one, other).ratio() >= MISSPELT for other in names) for one in name)
 
 
 def the_one(books: list, surname: str, title: str, copies: duplicates.Groups) -> int | None:
@@ -228,30 +271,49 @@ def the_one(books: list, surname: str, title: str, copies: duplicates.Groups) ->
     return works.pop() if len(works) == 1 else None
 
 
-def passage(text: str, title: str) -> str | None:
-    """The words around the title, with it marked as the index marks matches; None when it is only a phrase."""
+def phrase_of(title: str, author: str) -> str | None:
+    """What to look for in the texts: the title without its subtitle.
+
+    The name of its own author says too little: every book on Picasso has "Picasso" near Picasso, and once they
+    all "cited" *Picasso: art can only be erotic*, by a Picasso. Such a title is looked for whole; without a
+    subtitle it cannot be told from the name, and None says so."""
+    main = main_title(title)
+    if not set(words(main)) <= set(words(author)):
+        return main
+    return title if len(words(title)) > len(words(main)) else None
+
+
+def passage(text: str, phrase: str, author: str = "") -> str | None:
+    """The words around the phrase, with it marked as the index marks matches; None when it is only a phrase.
+
+    With an author, the phrase must stand as a title of theirs: "London, Barbara. Photography." and not
+    "A Philosophy of Photography. London"."""
     line = citations.one_line(text)
-    parts = re.findall(r"[^\W_]+", main_title(title))[:MAX_PHRASE]
+    parts = re.findall(r"[^\W_]+", phrase)[:MAX_PHRASE]
     # Without accents where that keeps every letter in its place, which is nearly always.
     line = unicodedata.normalize("NFC", line)
     plain = fold(line)
     searched, parts = (plain, [fold(p) for p in parts]) if len(plain) == len(line) else (line, parts)
-    m = re.search(r"[\W_]+".join(map(re.escape, parts)), searched, re.IGNORECASE)
+    between = r"[\W_]+"
+    named = rf"(?P<title>{between.join(map(re.escape, parts))})"
+    whole = rf"\b{re.escape(author)}\b.{{0,{BY_AUTHOR}}}?[.,:;)]\s*{QUOTE}{named}{QUOTE}\s*[.,:;(]" if author else named
+    m = re.search(whole, searched, re.IGNORECASE)
     if not m:
         return None
-    named = line[m.start():m.end()]
-    is_cited = named[0].isupper() and re.search(citations.YEAR, line[m.end():m.end() + CITED_WITHIN])
-    if len(words(main_title(title))) <= SHORT_TITLE and not is_cited:
+    start, end = m.span("title")
+    named = line[start:end]
+    is_cited = named[0].isupper() and re.search(citations.YEAR, line[end:end + CITED_WITHIN])
+    if len(words(phrase)) <= SHORT_TITLE and not is_cited:
         return None
-    before, after = line[max(0, m.start() - AROUND):m.start()], line[m.end():m.end() + AROUND]
+    before, after = line[max(0, start - AROUND):start], line[end:end + AROUND]
     return f"…{before}\x02{named}\x03{after}…"
 
 
-def mentions(con: sqlite3.Connection, surname: str, title: str) -> dict:
-    """{book: [(page rowid, page, passage)]}: the pages that name the title near its author."""
-    phrase = " ".join(re.findall(r"[^\W_]+", fold(main_title(title)))[:MAX_PHRASE])
+def mentions(con: sqlite3.Connection, surname: str, phrase: str, near: int = NEAR, strict: bool = False) -> dict:
+    """{book: [(page rowid, page, passage)]}: the pages that name the title near its author, or right after (`strict`)."""
+    searched = " ".join(re.findall(r"[^\W_]+", fold(phrase))[:MAX_PHRASE])
     found = defaultdict(list)
-    query = f'NEAR("{surname}" "{phrase}", {NEAR})'
+    query = f'NEAR("{surname}" "{searched}", {near})'
     hits = con.execute("SELECT rowid FROM pages_fts WHERE pages_fts MATCH ?", (query,)).fetchall()
     rows = [(src == "md", rowid) for rowid, in hits
             for src, in con.execute("SELECT src FROM pages WHERE id = ?", (rowid,))]
@@ -263,21 +325,39 @@ def mentions(con: sqlite3.Connection, surname: str, title: str) -> dict:
             continue
         page, z = con.execute("SELECT page, z FROM pages WHERE id = ?", (rowid,)).fetchone()
         text = unz(z) or ""
-        around = passage(MARKDOWN.sub("", text) if is_markdown else text, title)
+        around = passage(MARKDOWN.sub("", text) if is_markdown else text, phrase, surname if strict else "")
         if around:
             found[book].append((rowid, page, around))
     return {book: pages for book, pages in found.items() if pages}
 
 
+def once_per_copy(found: dict, copies: duplicates.Groups) -> list:
+    """What `mentions` found, as the report tells it, with copies of one book counted once."""
+    by_copy = {}
+    for book, pages in sorted(found.items(), key=lambda item: -len(item[1])):
+        by_copy.setdefault(copies.of(book), (book, pages))
+    return [{"book": book, "rowid": pages[0][0], "page": pages[0][1], "passage": pages[0][2]} for book, pages in by_copy.values()]
+
+
+def is_same_work(a: dict, b: dict) -> bool:
+    """One author, and every word of one title in the other: "Meggs' History of Graphic Design"."""
+    surname = a["id"].split("|")[0]
+    if surname != b["id"].split("|")[0]:
+        return False
+    names = {surname, stem(surname)}
+    one, other = set(stems(a["title"])) - names, set(stems(b["title"])) - names
+    return min(len(one), len(other)) >= 2 and (one <= other or other <= one)
+
+
 def one_entry_per_book(titles: list) -> list:
-    """Drops a title that a surer entry already has, under another author ("The End of Print")."""
+    """Drops a title that a surer entry already has, also under another author ("The End of Print")."""
     kept = []
     for title in sorted(titles, key=lambda t: (-t["count"], -t["cited"])):
         name = words(main_title(title["title"]))
         twin = any(words(main_title(k["title"])) == name
                    and len(k["pages"] & title["pages"]) >= SAME_PAGES * min(len(k["pages"]), len(title["pages"]))
                    for k in kept)
-        if not twin:
+        if not twin and not any(is_same_work(k, title) for k in kept):
             kept.append(title)
     return kept
 
@@ -315,10 +395,11 @@ def missing(con: sqlite3.Connection, books: list, cited_titles: list, copies: du
         author = most_common(c.author for _, c in group)
         if owned(may_be(indexed, title), surname, title):
             continue
-        found = mentions(con, surname, title)
-        by_copy = {}
-        for book, pages in sorted(found.items(), key=lambda item: -len(item[1])):
-            by_copy.setdefault(copies.of(book), (book, pages))
+        phrase = phrase_of(title, author)
+        if phrase is None or CENTURY.match(fold(phrase)):
+            continue
+        found = mentions(con, surname, phrase)
+        by_copy = once_per_copy(found, copies)
         if len(by_copy) < enough:
             continue
         titles.append({
@@ -326,17 +407,17 @@ def missing(con: sqlite3.Connection, books: list, cited_titles: list, copies: du
             "place": most_common(c.place for _, c in group), "publisher": most_common(c.publisher for _, c in group),
             "year": most_common(c.year for _, c in group), "count": len(by_copy),
             "cited": len({book for book, _ in group}), "pages": {row[0] for pages in found.values() for row in pages},
-            "books": [{"book": book, "rowid": pages[0][0], "page": pages[0][1], "passage": pages[0][2]}
-                      for book, pages in by_copy.values()],
+            "books": by_copy,
         })
     return [{k: v for k, v in t.items() if k not in ("pages", "cited")} for t in one_entry_per_book(titles)]
 
 
 def load_books(con: sqlite3.Connection) -> list:
-    rows = con.execute("SELECT id, key, title, author, files, pages, text_stamp FROM books ORDER BY id")
+    rows = [(i, key, title, "" if NO_AUTHOR.search(author or "") else author, *rest) for i, key, title, author, *rest in
+            con.execute("SELECT id, key, title, author, files, pages, text_stamp FROM books ORDER BY id")]
     return [{"id": i, "title": title or "", "author": author or "", "files": json.loads(files or "[]"),
              "pages": pages or 0, "stamp": stamp or "", "title_words": words(title), "words": set(words(f"{title} {key}")),
-             "names": set(words(f"{author} {key}"))} for i, key, title, author, files, pages, stamp in rows]
+             "stems": set(stems(f"{title} {key}")), "names": name_words(f"{author} {key}")} for i, key, title, author, files, pages, stamp in rows]
 
 
 def stamp_of(books: list) -> str:
@@ -361,7 +442,7 @@ def make(db: Path, scan_path: Path, out: Path) -> bool:
         titles = cited_titles(books, cited, groups)
         result = {"version": VERSION, "stamp": stamp, "made": time.time(),
                   "missing": missing(con, books, titles, groups), "cited": cited_books(books, titles, groups),
-                  "duplicates": copies}
+                  "duplicates": copies, "isbns": isbn.of_library(con, books)}
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False))
     tmp.replace(out)

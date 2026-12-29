@@ -27,7 +27,7 @@ struct AboutView: View {
             footer
         }
         .frame(width: 760)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(RoomTrim())
     }
 
     private var title: some View {
@@ -64,7 +64,7 @@ struct AboutView: View {
             .padding(.horizontal, 30)
             .padding(.vertical, 14)
         }
-        .background(.bar)
+        .background(RoomTrim())
     }
 
     private func link(_ label: String, _ url: URL?) -> some View {
@@ -81,7 +81,7 @@ struct AboutView: View {
             recognition, and Greek ones with Tesseract. The reader opens at the page that matched, \
             with the words highlighted.
 
-            Nothing leaves this Mac. Your books are never moved, and nothing is written in them but \
+            Nothing leaves this Mac, unless you let the shop window ask the internet. Your books are never moved, and nothing is written in them but \
             the notes you make; the index is kept apart \
             from them and follows the library as it grows.
             """)

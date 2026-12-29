@@ -11,7 +11,7 @@ struct SelectionView: View {
         ContentUnavailableView {
             Label("\(books.count) Books Selected", systemImage: "books.vertical")
         } description: {
-            Text("Drag them onto a topic in the sidebar, or choose one here.")
+            Text("Choose a topic for them, or drop them in its drawer.")
         } actions: {
             Menu("Move to Topic") {
                 ForEach(model.topics, id: \.name) { topic in

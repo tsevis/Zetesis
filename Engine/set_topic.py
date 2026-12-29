@@ -13,12 +13,20 @@ import sys
 
 import safewrite
 from config import APP_SUPPORT, TOPICS, TOPICS_LOCK
+from witnesses import RULE
 
 
 def moved(topics: dict, moves: list[dict]) -> dict:
-    """topics with every move made, keeping each book's tags."""
+    """topics with every move made, keeping each book's tags. An automatic one is the person's wish too and is not judged
+    again; only in a topic that is renamed is a guess what it was."""
+    def judged(move: dict) -> dict:
+        if not move["auto"]:
+            return {}
+        entry = topics.get(move["key"], {}) if move.get("isRename") else {"rule": RULE, "numbered": True}
+        return {"auto": True, **{field: entry[field] for field in ("rule", "numbered") if field in entry}}
+
     entries = {m["key"]: {"topic": m["topic"].strip(), "tags": topics.get(m["key"], {}).get("tags", []),
-                          **({"auto": True} if m["auto"] else {})} for m in moves}
+                          **judged(m)} for m in moves}
     return {**topics, **entries}
 
 
