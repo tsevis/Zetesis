@@ -1,14 +1,15 @@
 import Foundation
 
-/// Which papers stand on the wall, and in what order.
-struct PaperWall {
+/// Which papers are in the list, and in what order.
+struct PaperList {
     enum Place: Hashable, Sendable {
-        case all, later
+        case all, unread
+        case tray(StudyRecord.Tray)
         case topic(String)
+        /// Those whose authors or year nobody knows, and what may be no paper.
+        case unlabelled
         /// The papers whose lists name one.
         case buildingOn(Int64)
-        /// Not papers: the works they cite and the library lacks.
-        case missing
     }
 
     enum Order: String, CaseIterable, Identifiable, Sendable {
@@ -35,6 +36,9 @@ struct PaperWall {
             .sorted { ($0.count, $1.name) > ($1.count, $0.name) }
     }
 
+    /// How far one is with a paper, whichever of its copies was read.
+    func tray(of id: Int64) -> StudyRecord.Tray? { record.tray(ofAny: papers.copies(of: id).compactMap { books[$0]?.key }) }
+
     /// Every word of `find` is in one of the texts, whatever its accents.
     static func has(_ find: String, in texts: [String]) -> Bool {
         let words = plain(find).split(whereSeparator: \.isWhitespace)
@@ -48,10 +52,11 @@ struct PaperWall {
     private func stands(_ id: Int64, in place: Place) -> Bool {
         switch place {
         case .all: true
-        case .later: books[id].map { record.later.contains($0.key) } ?? false
+        case .unread: [nil, .toRead].contains(tray(of: id))
+        case .tray(let tray): self.tray(of: id) == tray
+        case .unlabelled: papers.unlabelled.contains(id)
         case .topic(let name): books[id]?.topic == name
         case .buildingOn(let other): papers.isBuilding(id, on: other)
-        case .missing: false
         }
     }
 

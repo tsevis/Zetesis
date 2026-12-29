@@ -1,6 +1,6 @@
 import Foundation
 
-/// The papers of the library: which they are, which of them stand on the wall, and what is kept for later.
+/// The papers of the library: which they are, which of them are in the list, and what was decided of them.
 extension LibraryModel {
     var papers: Papers { study.papers(books: booksByID, revision: booksRevision) }
 
@@ -13,24 +13,36 @@ extension LibraryModel {
         return papers.ids.count { booksByID[$0]?.topic == topic }
     }
 
-    private var paperWall: PaperWall { PaperWall(papers: papers, books: booksByID, record: study.record) }
+    private var paperList: PaperList { PaperList(papers: papers, books: booksByID, record: study.record) }
 
-    /// The papers on the wall, in their order.
-    var papersOnWall: [Book] { paperWall.papers(study.place, study.order, find: study.find).compactMap { booksByID[$0] } }
+    /// The papers of the list, in their order.
+    var listedPapers: [Book] { paperList.papers(study.place, study.order, find: study.find).compactMap { booksByID[$0] } }
 
     /// The topics that have papers, those with most papers first.
-    var paperTopics: [(name: String, count: Int)] { paperWall.topics }
+    var paperTopics: [(name: String, count: Int)] { paperList.topics }
 
-    /// How many papers are kept for later.
-    var papersKept: Int { paperWall.papers(.later, .essential, find: "").count }
+    /// How many papers a place has, whatever is looked for.
+    func countOfPapers(in place: PaperList.Place) -> Int { paperList.papers(place, .essential, find: "").count }
 
-    /// The works that papers of the library cite and it lacks, with those papers.
-    var missingWorks: [(work: PaperCatalog.MissingWork, citing: [Int64])] {
-        let ids = papers.ids
-        return study.catalog.missing.map { ($0, $0.by.filter(ids.contains)) }.filter { !$0.1.isEmpty }
+    /// The works that papers of the library cite and it lacks.
+    var missingRoots: [MissingRoots.Root] {
+        let study = study
+        return roots.standing(topic: study.rootsTopic, onlyWanted: study.showsOnlyWanted, find: study.find)
     }
 
-    func paperTitle(_ book: Book) -> String { papers.entry(book.id)?.title ?? book.title }
+    /// The topics whose papers cite works that are missing.
+    var topicsOfRoots: [String] {
+        let topics = roots.topics, citing = Set(roots.standing(topic: nil, onlyWanted: false, find: "").flatMap(\.citing))
+        return paperTopics.map(\.name).filter { name in citing.contains { topics[$0] == name } }
+    }
+
+    private var roots: MissingRoots {
+        let ids = papers.ids
+        let topics = Dictionary(ids.compactMap { id in booksByID[id].map { (id, $0.topic) } }) { first, _ in first }
+        return MissingRoots(works: study.catalog.missing, papers: ids, topics: topics, answers: study.record.answers)
+    }
+
+    func paperTitle(_ book: Book) -> String { paperCitation(book).title }
 
     /// "Alejo Hausner · 2001"
     func paperByline(_ book: Book) -> String {
@@ -47,27 +59,33 @@ extension LibraryModel {
         return [people, citation.year].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Goes to a paper on the wall, wherever it stands.
+    /// Goes to a paper in the list, wherever it is.
     func showPaper(_ book: Book) {
         let papers = papers
-        // Of a paper's copies only one stands on the wall.
-        let stands: (Book) -> Bool = { papers.isSame($0.id, book.id) }
-        if !papersOnWall.contains(where: stands) { showPapers(.all) }
-        study.sought = papersOnWall.first(where: stands)?.id
+        // Of a paper's copies the list has only one.
+        let isIt: (Book) -> Bool = { papers.isSame($0.id, book.id) }
+        if study.showsRoots || !listedPapers.contains(where: isIt) { showPapers(.all) }
+        study.sought = listedPapers.first(where: isIt)?.id
         selectedBookIDs = [study.sought ?? book.id]
     }
 
-    func showPapers(_ place: PaperWall.Place) { (study.place, study.find) = (place, "") }
+    func showPapers(_ place: PaperList.Place) { (study.showsRoots, study.place, study.find) = (false, place, "") }
 
-    /// A copy of the paper is kept to read later.
-    func isKeptForLater(_ book: Book) -> Bool {
-        let later = study.record.later
-        return !later.isEmpty && copies(of: book).contains(where: later.contains)
+    /// How far the person is with a paper; nil when it was not read.
+    func tray(of book: Book) -> StudyRecord.Tray? { study.record.tray(ofAny: copies(of: book)) }
+
+    func put(_ book: Book, in tray: StudyRecord.Tray?) {
+        decide(study.record.placing(book.key, in: tray, copies: copies(of: book)), named: String(localized: "Reading Progress"))
     }
 
-    func keepForLater(_ book: Book, _ isKept: Bool) {
-        let record = study.record.keeping(copies(of: book), false)
-        decide(isKept ? record.keeping([book.key], true) : record, named: String(localized: "Keep for Later"))
+    /// The person writes the label of a paper; nil goes back to what the engine read.
+    func correct(_ book: Book, _ label: StudyRecord.Correction?) {
+        let record = study.record.correcting(book.key, label, title: paperTitle(book), copies: copies(of: book))
+        decide(record, named: String(localized: "Correct the Details"))
+    }
+
+    func answer(_ root: MissingRoots.Root, _ answer: StudyRecord.Answer?) {
+        decide(study.record.answering(root.id, answer), named: String(localized: "Missing Roots"))
     }
 
     private func copies(of book: Book) -> [String] { papers.copies(of: book.id).compactMap { booksByID[$0]?.key } }
