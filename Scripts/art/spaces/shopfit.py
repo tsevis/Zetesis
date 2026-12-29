@@ -7,14 +7,9 @@ import bpy
 import studio as st
 from sheets import COLUMNS, ROWS, SPINES
 
-WALNUT = ("#6d4629", "#87593a", "#a17049")
-WARM = (1, 0.66, 0.34)
-DAY = (1, 0.9, 0.76)  # the sun through a window
+WARM = (1, 0.847, 0.703)
+DAY = (1, 0.955, 0.892)  # the sun through a window
 LEVELS = (0.5, 0.87, 1.22, 1.57, 1.92, 2.27, 2.6)  # the shelves of a wall of books
-
-
-def metal():
-    return st.mat("#b08645", 0.28, 1, name="brass", Anisotropic=0.3)
 
 
 def glow(color, power):
@@ -42,7 +37,7 @@ def courses(m, block, joint, shift):
     }
     for key, value in sizes.items():
         brick.inputs[key].default_value = value
-    for key, color in (("Color1", "#ffffff"), ("Color2", "#ddd5c9"), ("Mortar", "#6f675b")):
+    for key, color in (("Color1", "#ffffff"), ("Color2", "#dddad5"), ("Mortar", "#6f6c67")):
         brick.inputs[key].default_value = st.lin(color)
     l.new(laid, brick.inputs["Vector"])
     return brick.outputs["Color"], brick.outputs["Fac"]
@@ -62,7 +57,7 @@ def layered(m, base, layers):
 
 
 def ashlar(
-    block=(1.1, 0.55), joint=0.0022, tone=("#cbbfab", "#bfb29d", "#d6cbb9"), rough=0.68, wear=0.35, shift=0.0
+    block=(1.1, 0.55), joint=0.0022, tone=("#cbc6be", "#bfbab1", "#d6d1ca"), rough=0.68, wear=0.35, shift=0.0
 ):
     """Honed limestone in large blocks, each a little different, on the x and y of the object."""
     m = st.mat(tone[0], rough, name="ashlar")
@@ -70,11 +65,11 @@ def ashlar(
     blocks, joints = courses(m, block, joint, shift)
     clouds = st.ramp(m, st.noise(m, v, 1.7, 14, 0.66, 0.4), [(0.32, tone[1]), (0.5, tone[0]), (0.7, tone[2])])
     beds = st.ramp(
-        m, st.noise(m, st.coords(m, (1, 2.6, 1)), 3.2, 14, 0.72, 0.9), [(0.36, "#e6ddcf"), (0.55, "#ffffff")]
+        m, st.noise(m, st.coords(m, (1, 2.6, 1)), 3.2, 14, 0.72, 0.9), [(0.36, "#e6e2dc"), (0.55, "#ffffff")]
     )
     fine = st.noise(m, v, 210, 8, 0.7)
-    grain = st.ramp(m, fine, [(0.3, "#c5baa8"), (0.52, "#ffffff")])
-    pits = st.ramp(m, st.noise(m, v, 34, 10, 0.8, 0.6), [(0.31, "#a3967f"), (0.36, "#ffffff")])
+    grain = st.ramp(m, fine, [(0.3, "#c5c0b9"), (0.52, "#ffffff")])
+    pits = st.ramp(m, st.noise(m, v, 34, 10, 0.8, 0.6), [(0.31, "#a39e94"), (0.36, "#ffffff")])
     layered(m, clouds, ((blocks, 1), (beds, 0.5), (grain, 0.6), (pits, wear)))
     st.bump(m, joints, -1, 0.004, st.bump(m, pits, 0.35, 0.001, st.bump(m, fine, 0.3, 0.0012)))
     return m
@@ -270,7 +265,7 @@ class Books:
                 x += r.choice((0, 0, 0.012, 0.05))
 
     def build(self, parent=None):
-        pages = st.mat("#eae1ce", 0.95, name="pages")
+        pages = st.mat("#eae6de", 0.95, name="pages")
         o = st.mesh(
             self.v,
             self.f,
@@ -296,9 +291,9 @@ def shelf(root, width, depth, top, wood):
 def shelving(at, turn, width, bays, levels, first=0.12, seed=1, depth=0.3, faces=0.12):
     """A wall of lit shelves that faces -y before it is turned about its left end."""
     root = st.empty(at, (0, 0, turn))
-    wood, upright, light = st.oak("x", WALNUT, 0.42), st.oak("z", WALNUT, 0.42), glow(WARM, 17)
+    wood, upright, light = st.oak("x", st.ASH, 0.42), st.oak("z", st.ASH, 0.42), glow(WARM, 17)
     top, side = levels[-1], width / bays
-    st.box(0, width, depth, depth + 0.02, 0, top, st.oak("x", WALNUT, 0.6), 0, parent=root)
+    st.box(0, width, depth, depth + 0.02, 0, top, st.oak("x", st.ASH, 0.6), 0, parent=root)
     st.box(0, width, 0.02, depth, 0, first - BOARD, wood, 0.001, parent=root)
     for k in range(bays + 1):
         st.box(k * side - POST, k * side + POST, -0.012, depth, 0, top, upright, 0.002, parent=root)
@@ -328,7 +323,7 @@ def shelving(at, turn, width, bays, levels, first=0.12, seed=1, depth=0.3, faces
 
 
 def table(x0, x1, y0, y1, height, seed, wood=None):
-    """A plain oak table with piles of new books on it."""
+    """A plain ash table with piles of new books on it."""
     wood = wood or st.oak("x", rough=0.4)
     st.box(x0, x1, y0, y1, height - 0.05, height, wood, 0.006, 4)
     for x in (x0 + 0.05, x1 - 0.05):
@@ -356,21 +351,21 @@ def table(x0, x1, y0, y1, height, seed, wood=None):
 
 def opal():
     """Lit opal glass: bright in the middle, deeper and warmer towards its edge."""
-    m = glow((1, 0.8, 0.55), 1)
+    m = glow((1, 0.91, 0.797), 1)
     n, l, b = st.nodes(m)
     facing = n.new("ShaderNodeLayerWeight")
     facing.inputs["Blend"].default_value = 0.45
     shade = st.ramp(
         m,
         facing.outputs["Facing"],
-        [(0.0, "#fff1d6"), (0.55, "#ffd596"), (1.0, "#d98a3c")],
+        [(0.0, "#ffffff"), (0.55, "#fff3e4"), (1.0, "#e3cfb8")],
     )
     l.new(shade, b.inputs["Emission Color"])
     return m
 
 
-def globe(at, radius, power, brass, hang):
-    """A lamp of opal glass under a brass cap, on a rod from `hang`."""
+def globe(at, radius, power, metal, hang):
+    """A lamp of opal glass under a steel cap, on a rod from `hang`."""
     x, y, z = at
     glass = opal()
     glass.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = power
@@ -390,5 +385,5 @@ def globe(at, radius, power, brass, hang):
         (radius * 0.54, radius * 0.8),
         (radius * 0.5, radius * 0.8),
     ]
-    st.lathe(cap, brass, at)
-    st.tube([(x, y, z + radius), (x, y, hang)], 0.006, brass, smooth=False)
+    st.lathe(cap, metal, at)
+    st.tube([(x, y, z + radius), (x, y, hang)], 0.006, metal, smooth=False)

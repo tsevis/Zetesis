@@ -55,7 +55,7 @@ struct FreeBookActions: View {
                     Button("Stop") { model.window.stopDownload(book) }.controlSize(.small)
                 }
             case .done(let file):
-                Button("Show in Finder", systemImage: "checkmark.circle.fill") { NSWorkspace.shared.activateFileViewerSelecting([file]) }.buttonStyle(.link)
+                Button("Show in Finder", systemImage: "checkmark.circle.fill") { NSWorkspace.shared.activateFileViewerSelecting([file]) }.buttonStyle(.houseLink)
             case .failed(let why): Text(why).foregroundStyle(.red)
             case nil: EmptyView()
             }

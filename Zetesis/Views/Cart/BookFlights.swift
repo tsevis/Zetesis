@@ -26,9 +26,9 @@ final class BookFlights {
     @ObservationIgnored var standing: [Int64: CGRect] = [:]
 
     /// Seconds a book is in the air.
-    static let duration = 0.7
+    static let duration = 0.5
     /// Seconds from the first book's leaving to the last one's, at most, and between two books, at most.
-    private static let spread = 0.45, gap = 0.06
+    private static let spread = 0.32, gap = 0.045
 
     /// Sends the cart's books off, from left to right. Books scrolled out of the cart's ends, which
     /// are `within`, leave from the end they are behind.

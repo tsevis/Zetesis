@@ -20,9 +20,9 @@ final class LibraryModel {
 
     static let recentCount = 200
     static let minimumQueryLength = 2
-    static let typingPause: Duration = .milliseconds(220)
+    static let typingPause: Duration = .milliseconds(120)
     /// A search by meaning reads the whole query, so it waits for a longer pause in the typing.
-    static let meaningTypingPause: Duration = .milliseconds(600)
+    static let meaningTypingPause: Duration = .milliseconds(480)
     static let bestPagesPerRow = 2
 
     private(set) var library: URL?
@@ -228,6 +228,17 @@ final class LibraryModel {
         return booksByID.values.count { isOn(shelf, $0) }
     }
 
+    /// How many books each topic's shelf has, or how many of them the search found.
+    var countsByTopic: [String: Int] {
+        var counts: [String: Int] = [:]
+        if isQuerying {
+            for hit in outcome.hits { counts[hit.book.topic, default: 0] += 1 }
+        } else {
+            for book in booksByTitle where isShelved(book) { counts[book.topic, default: 0] += 1 }
+        }
+        return counts
+    }
+
     func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? shelf.searched : shelf, book) }
 
     private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
@@ -276,31 +287,27 @@ final class LibraryModel {
         isSearching = true
         let meaning = isSearchingByMeaning ? meaningTools : nil
         searchTask = Task { [booksByID, averagePages, embedder] in
-            try? await Task.sleep(for: meaning == nil ? Self.typingPause : Self.meaningTypingPause)
+            try? await Task.sleep(for: Self.typingPause)
             guard !Task.isCancelled else { return }
             do {
-                let result: SearchOutcome
+                var result = try await engine.search(text, books: booksByID, averagePages: averagePages)
                 var meaningError: String?
                 if let meaning {
-                    let words = try await engine.search(text, books: booksByID, averagePages: averagePages)
+                    // What the words found is there at once, and what is near in meaning joins it.
+                    if !(result.hits.isEmpty && result.titleMatches.isEmpty), !Task.isCancelled { found(result, trouble: nil) }
+                    try await Task.sleep(for: Self.meaningTypingPause)
                     do {
                         let vector = try await embedder.embed(text, with: meaning)
                         guard !Task.isCancelled else { return }
                         let near = try await engine.searchByMeaning(text, vector: vector, books: booksByID)
-                        result = Fusion.blend(words: words, meaning: near)
+                        result = Fusion.blend(words: result, meaning: near)
                     } catch let error where !(error is CancellationError) && !Task.isCancelled {
                         // Meaning failed (llama-server would not start…): the words still found what they found.
-                        result = words
                         meaningError = error.localizedDescription
                     }
-                } else {
-                    result = try await engine.search(text, books: booksByID, averagePages: averagePages)
                 }
                 guard !Task.isCancelled else { return }
-                bestPages = [:]
-                searchGeneration += 1
-                outcome = result
-                errorMessage = meaningError
+                found(result, trouble: meaningError)
             } catch is CancellationError {
                 return
             } catch {
@@ -310,6 +317,13 @@ final class LibraryModel {
             }
             isSearching = false
         }
+    }
+
+    private func found(_ result: SearchOutcome, trouble: String?) {
+        bestPages = [:]
+        searchGeneration += 1
+        outcome = result
+        errorMessage = trouble
     }
 
     /// The best passages of a result row, fetched once per search.

@@ -9,10 +9,10 @@ struct RoundTableView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var hovered: Int64?
 
-    /// The oak is as pale by night, under its lamp.
-    private static let ink = Color(.sRGB, red: 0.17, green: 0.115, blue: 0.07)
+    /// The table is as pale by night, under its lamp.
+    private static let ink = House.ink
     /// Its colour in the middle, for a halo that keeps words apart from the grain.
-    private static let oak = Color(.sRGB, red: 0.80, green: 0.69, blue: 0.57)
+    private static let oak = Color(.sRGB, red: 0.84, green: 0.82, blue: 0.79)
 
     /// One of the books on the table.
     private struct Place: Identifiable {
@@ -53,7 +53,7 @@ struct RoundTableView: View {
         if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
         guard let company = await model.companyAtTheTable(), !Task.isCancelled else { return }
         hovered = nil
-        withAnimation(reducesMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.75)) { model.table.lay(company) }
+        withAnimation(reducesMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.5)) { model.table.lay(company) }
         model.table.seat(company.host)
         // What is told of at the side is the book in the middle.
         if !model.selectedBookIDs.isEmpty { model.selectedBookIDs = [company.host] }
@@ -190,7 +190,7 @@ private struct SideWords: View {
             Text(side.name).font(.system(size: size, weight: .semibold, design: .serif)).lineLimit(2).minimumScaleFactor(0.75)
             Text(side.title(count)).font(.system(size: size * 0.72)).opacity(0.75).lineLimit(1).minimumScaleFactor(0.75)
             if count > RoundTable.seats {
-                Button { withAnimation(reducesMotion ? nil : .smooth(duration: 0.6)) { model.table.turn(side) } } label: {
+                Button { withAnimation(reducesMotion ? nil : .smooth(duration: 0.42)) { model.table.turn(side) } } label: {
                     Label("The Next Ones", systemImage: "arrow.clockwise").font(.system(size: size * 0.72, weight: .semibold)).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

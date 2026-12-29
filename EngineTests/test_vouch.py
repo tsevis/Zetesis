@@ -9,6 +9,7 @@ from contextlib import closing
 from test_report import _citing, _library, _prose  # also finds the engine
 
 import isbn  # isort: skip
+import ownership  # isort: skip
 import report  # isort: skip
 import vouch  # isort: skip
 
@@ -54,6 +55,82 @@ def test_a_book_the_library_has_is_known_however_its_name_is_written():
     for title, author in (("Ellen Lupton A Designer s Craft", "Ellen Lupton"), ("A Designers Craft", "Luptan, Ellen"),
                           ("A Designers Craft", "etc."), ("Lupton1985_A_Designers_Craft", "")):
         assert _shown({1: _citing(1, cited), 2: (title, author, [_prose(7)])}, asked) == [], title
+
+
+def test_a_book_the_library_has_is_known_by_its_title_in_a_catalogue_s_longer_words():
+    cited = "Speltz, Alexander. Styles of ornament, exhibited in designs, and arranged in historical order. New York: Grosset, 1936."
+    long = "Styles of ornament, exhibited in designs, and arranged in historical order, with descriptive text"
+    asked = ("s", long, "Speltz, Alexander; O'Conor, David", [])
+    shown = {1: _citing(1, cited)}
+    assert _own_title_is_known(shown, asked, ("Styles of Ornament", "Alexander Speltz"))
+    assert _own_title_is_known(shown, asked, ("Speltz, Styles of ornament", ""))
+    # The same first words go on to another book.
+    assert not _own_title_is_known(shown, asked, ("Styles", "Alexander Speltz"))
+    assert not _own_title_is_known(shown, asked, ("Styles of Ornament in Greek Vases", "Alexander Speltz"))
+    assert not _own_title_is_known(shown, asked, ("Styles of Ornament", "Mary Baker"))
+
+
+def test_a_book_without_an_author_is_known_by_its_whole_title():
+    cited = "Reichardt, Jasia. Cybernetic Serendipity: The Computer and the Arts. London: Studio, 1968."
+    asked = ("c", "Cybernetic Serendipity: The Computer and the Arts", "Reichardt, Jasia", [])
+    shown = {1: _citing(1, cited)}
+    assert _own_title_is_known(shown, asked, ("Cybernetic serendipity  The computer and the arts", ""))
+    assert not _own_title_is_known(shown, asked, ("The computer and the arts", ""))
+
+
+def test_a_book_named_by_a_code_is_known_by_the_code():
+    cited = "Beman, Wooster. Solid Geometry. Boston: Ginn, 1896."
+    asked = ("solidgeometry01bema", "Solid geometry", "Beman, Wooster Woodruff, 1850-", [])
+    shown = {1: _citing(1, cited)}
+    # The Internet Archive's own number, another scan's, and a museum's way to name a file.
+    for name in ("solidgeometry01bema", "solidgeometry00bema", "Beman1896SolidGeometryMET"):
+        assert _own_title_is_known(shown, asked, (name, "")), name
+    assert not _own_title_is_known(shown, asked, ("solidgeometry00went", ""))
+
+
+def test_a_title_a_catalogue_spelt_wrong_is_the_same_title():
+    cited = "Delamotte, Freeman. The book of ornamental alphabets, ancient and medi\u00a9\u0152val. London: Lockwood, 1879."
+    asked = ("d", "The book of ornamental alphabets, ancient and medi\u00a9\u0152val : from the eighth century", "Delamotte, F.", [])
+    shown = {1: _citing(1, cited)}
+    assert _own_title_is_known(shown, asked, ("The book of ornamental alphabets, ancient and mediaeval", "Delamotte, F."))
+    assert not _own_title_is_known(shown, asked, ("The book of initial letters and ancient alphabets", "Delamotte, F."))
+
+
+def test_a_book_is_known_under_the_name_of_its_series():
+    cited = "Goethe, Johann. Theory of Colours. London: Murray, 1840."
+    asked = ("g", "Goethe's Theory of Colours Translated from the German", "Johann Wolfgang von Goethe", [])
+    shown = {1: _citing(1, cited), 3: _citing(3, "Goethe, Johann. Goethe's Theory of Colours Translated from the German. London: Murray, 1840.")}
+    assert _own_title_is_known(shown, asked, ("Johann Goethe Classics: Theory of Colours", "Johann Wolfgang von Goethe"))
+
+
+def test_another_book_of_the_same_author_is_not_taken_for_the_one_asked():
+    has = _has
+    assert not has("Principles of Macroeconomics", "Mankiw", ("Principles of Microeconomics", "Mankiw, N."))
+    assert not has("The elements of Euclid book III", "Todhunter", ("The elements of Euclid book II", "Todhunter, I."))
+    assert not has("Προχωρημένα θέματα σχεδίασης με AutoCAD Architecture", "Παππάς", ("Εισαγωγή στη χρήση του AutoCAD Architecture", "Παππάς, Γ."))
+    assert not has("Introduction to Topology", "Smith", ("Smith_IntroductionToAlgebra", ""))
+    assert not has("Arts and crafts, the Swedish movement", "Crawford", ("Arts and Crafts", "Alan Crawford"))
+    assert not has("Graphis annual: 1960/61", "Herdeg", ("Graphis Annual", "Walter Herdeg"))
+    assert not has("Graphic design", "Smith", ("Bauhaus: Graphic Design", "Anne Smith"))
+
+
+def test_a_scan_s_number_is_the_whole_of_it_with_its_volume():
+    own = ("solidgeometry01bema", "")
+    assert _has("", "", own, "solidgeometry01bema")
+    assert not _has("", "", own, "geometry01")
+    assert not _has("Solid geometry", "Beman", own, "solidgeometry02bema")
+
+
+def _has(title: str, surname: str, own: tuple, number: str = "") -> bool:
+    folder, _ = _library({1: (*own, [_prose(7)])})
+    with closing(sqlite3.connect(folder / "index.db")) as con:
+        return ownership.Library(report.load_books(con)).has(title, surname, number)
+
+
+def _own_title_is_known(shown: dict, asked: tuple, own: tuple) -> bool:
+    """The asked book is shown to a library without it, and no longer when this title and author are in it."""
+    assert _shown(shown, asked), "nothing names it"
+    return _shown({**shown, 2: (*own, [_prose(7)])}, asked) == []
 
 
 def test_a_volume_is_of_the_book_the_library_has():

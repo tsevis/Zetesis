@@ -13,24 +13,29 @@ struct ZetesisApp: App {
     /// The splash screen, shown at every launch and again from About Zetesis.
     /// Not at the first one, which opens the guide.
     @State private var isAboutPresented = LibraryLocation.library != nil
+    /// The splash screen of the launch, which nobody has to put away.
+    @State private var isOpening = true
+    /// Long enough to be seen, and the longest it waits for books that do not come.
+    private static let seen = Duration.milliseconds(900), patience = Duration.seconds(6), step = Duration.milliseconds(50)
 
     var body: some Scene {
         Window("Zetesis", id: "main") {
-            AboutPresentation(isPresented: isAboutPresented, dismiss: { isAboutPresented = false }) {
+            AboutPresentation(isPresented: isAboutPresented, isOpening: isOpening, dismiss: closeAbout) {
                 ContentView()
             }
             .environment(model)
             .frame(minWidth: 960, minHeight: 600)
+            .task { await finishOpening() }
             .onOpenURL { address in
                 guard let request = Sibling.Asked(address) else { return }
-                isAboutPresented = false
+                closeAbout()
                 model.show(request)
             }
         }
         .commands {
             // Replaces the standard About panel with the splash screen.
             CommandGroup(replacing: .appInfo) {
-                Button("About Zetesis") { isAboutPresented = true }
+                Button("About Zetesis") { (isOpening, isAboutPresented) = (false, true) }
             }
             SettingsCommands(model: model, isAboutPresented: $isAboutPresented)
             RoomCommands(model: model)
@@ -61,6 +66,18 @@ struct ZetesisApp: App {
         // An address from AnaZetesis belongs to the main window.
         .handlesExternalEvents(matching: [])
     }
+
+    /// The splash screen gives way to the library as soon as its books are read.
+    private func finishOpening() async {
+        guard isOpening, isAboutPresented else { return }
+        let start = ContinuousClock.now
+        try? await Task.sleep(for: Self.seen)
+        while isAboutPresented, model.engine == nil, .now - start < Self.patience { try? await Task.sleep(for: Self.step) }
+        // By now it may have been put away, and asked for again from the menu.
+        if isOpening { closeAbout() }
+    }
+
+    private func closeAbout() { isAboutPresented = false }
 }
 
 /// Settings open in the main window, which may be closed while a reader is open.

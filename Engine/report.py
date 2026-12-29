@@ -28,15 +28,17 @@ from pathlib import Path
 import citations
 import duplicates
 import isbn
+import ownership
 from build_index import PAGE_BITS, page_range, unz
 from citations import Citation, fold, main_title, words
 from config import APP_SUPPORT, LIBRARY_ID, ROOT, current_db, read_only
+from ownership import stem, stems
 
 REPORT = APP_SUPPORT / f"{LIBRARY_ID}.report.json"
 # Its name must not match the index files' (LIBRARY_ID-*.db).
 SCAN = APP_SUPPORT / f"{LIBRARY_ID}.citations.db"
 VERSION = 2  # raise it when books must be read again, or the report made again
-REPORT_VERSION = 6  # raise it when only the report must be made again, from what was read
+REPORT_VERSION = 7  # raise it when only the report must be made again, from what was read
 WORKERS = 4
 MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
 CHUNK = 8
@@ -60,7 +62,6 @@ SAME_PAGES = 0.5  # one title under two authors is one book when they share this
 CENTURY = re.compile(r"(?:jahrhunderts?|siecles?|century|centuries|secolo|siglo)$")
 VOLUME = re.compile(r"[,.]?\s*(?:\b(?:vols?|volume|band|tome?)\b\.?\s*(?:\d+|[ivxl]+)\b|\b\d+(?:st|nd|rd|th) ed\b).*$", re.IGNORECASE)
 NO_AUTHOR = re.compile(r"z-lib|1lib\.|unknown|^\d*$|^etc\.?$", re.IGNORECASE)  # what a file's name gives in place of one
-SHORTEST_STEM = 4
 MISSPELT = 0.8  # how alike two names are when one is the other with a wrong letter: Anthony, Anthiny
 MARKDOWN = re.compile(r"\*+|(?<!\S)#+ |(?<=\])\([^()\s]*\)")
 
@@ -172,18 +173,6 @@ def is_person(c: Citation, title_words: Counter, names: set) -> bool:
     if not first or first in citations.STOP_WORDS:
         return False
     return first in names or (title_words[c.surname] < 2 and not title_words[first])
-
-
-def stem(word: str) -> str:
-    """One form for "design", "designs", "designer's" as files write it, and "designing"."""
-    for ending in ("ing", "s"):
-        if word.endswith(ending) and not word.endswith("ss") and len(word) - len(ending) >= SHORTEST_STEM:
-            return word[:-len(ending)]
-    return word
-
-
-def stems(text: str) -> list:
-    return [stem(w) for w in words(text)]
 
 
 def name_words(text: str) -> set:
@@ -388,12 +377,12 @@ def cited_books(books: list, cited_titles: list, copies: duplicates.Groups) -> l
 def missing(con: sqlite3.Connection, books: list, cited_titles: list, copies: duplicates.Groups) -> list:
     """The titles most of the library's books cite and the library does not have, most cited first."""
     enough = MIN_BOOKS if len(books) >= SMALL_LIBRARY else MIN_BOOKS_SMALL
-    titles, indexed = [], by_word(books)
+    titles, indexed, library = [], by_word(books), ownership.Library(books)
     for group in candidates(cited_titles):
         surname = group[0][1].surname
         title = most_common(c.title for _, c in group)
         author = most_common(c.author for _, c in group)
-        if owned(may_be(indexed, title), surname, title):
+        if owned(may_be(indexed, title), surname, title) or library.has(title, surname):
             continue
         phrase = phrase_of(title, author)
         if phrase is None or CENTURY.match(fold(phrase)):

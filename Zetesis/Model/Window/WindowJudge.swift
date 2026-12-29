@@ -23,10 +23,14 @@ struct WindowJudge: Sendable {
         let isOfHeading: Bool
         /// The words it was compared by, and what they mean; nil where there is no model.
         let about: String, vector: [Float]?
+        /// The words of its title and what tells its work, kept: every topic asks for them.
+        fileprivate let words: Set<String>
+        let work: WindowBook.Work
 
         init(book: WindowBook, mentions: [LibraryReport.Mention], vote: TopicVote?, isOfHeading: Bool = false, about: String = "", vector: [Float]? = nil) {
             (self.book, self.mentions, self.vote, self.isOfHeading) = (book, mentions, vote, isOfHeading)
             (self.about, self.vector) = (about, vector)
+            (words, work) = (TopicWords.words(book.mainTitle), book.work)
             self.book.citedBy = mentions.count
         }
     }
@@ -48,11 +52,16 @@ struct WindowJudge: Sendable {
 
     /// The books for a topic's window, best first, without those the person said are not about it.
     func window(_ topic: String, of books: [Evidence], without refused: RefusedBooks = .none) -> [WindowBook] {
+        chosen(topic, of: books, without: refused).map(\.book)
+    }
+
+    /// The same, with what is known of them.
+    func chosen(_ topic: String, of books: [Evidence], without refused: RefusedBooks = .none) -> [Evidence] {
         let defining = words.defining(topic)
-        var kept: [WindowBook] = []
-        let ranked = books.filter { !refused.takes($0) }.compactMap { one in score(one, in: topic, defining: defining).map { (one.book, $0) } }
-            .sorted { ($0.1, $1.0.id) > ($1.1, $0.0.id) }
-        for (book, _) in ranked where !kept.contains(where: book.isSameWork) { kept.append(book) }
+        var kept: [Evidence] = []
+        let ranked = books.filter { !refused.takes($0) }.compactMap { one in score(one, in: topic, defining: defining).map { (one, $0) } }
+            .sorted { ($0.1, $1.0.book.id) > ($1.1, $0.0.book.id) }
+        for (one, _) in ranked where !kept.contains(where: { one.work.isSame(as: $0.work) }) { kept.append(one) }
         return kept
     }
 
@@ -70,7 +79,7 @@ struct WindowJudge: Sendable {
         let cited = Double(one.mentions.count { topics[$0.book] == topic }) / Double(one.mentions.count)
         guard let vote = one.vote else { return agrees(one, on: topic) ? cited : nil }
         let closeness = Double(vote.closeness), share = vote.shares[topic, default: 0], isAlone = one.mentions.count == 1
-        let hasWord = !defining.isDisjoint(with: TopicWords.words(one.book.mainTitle))
+        let hasWord = !defining.isDisjoint(with: one.words)
         if hasWord, vote.closeness >= Self.closeByWord, !isAlone || share >= Self.votedByWord {
             return max(share, Self.sureByWord) * closeness
         }

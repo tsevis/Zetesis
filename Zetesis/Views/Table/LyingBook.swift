@@ -11,7 +11,7 @@ struct LyingBook: View {
     var isChosen = false
     @State private var picture: CGImage?
 
-    private static let paper = Color(.sRGB, red: 0.90, green: 0.86, blue: 0.77)
+    private static let paper = Color(.sRGB, red: 0.92, green: 0.915, blue: 0.90)
     /// More copies than these make no higher pile.
     private static let mostUnder = 2
 

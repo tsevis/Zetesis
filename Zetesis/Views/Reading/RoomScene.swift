@@ -56,8 +56,8 @@ struct RoomBackdrop: View {
         }
     }
 
-    private static let linen = LinearGradient(colors: [Color(.sRGB, red: 0.86, green: 0.84, blue: 0.80),
-                                                       Color(.sRGB, red: 0.74, green: 0.72, blue: 0.67)],
+    private static let linen = LinearGradient(colors: [Color(.sRGB, red: 0.86, green: 0.857, blue: 0.85),
+                                                       Color(.sRGB, red: 0.74, green: 0.737, blue: 0.73)],
                                               startPoint: .top, endPoint: .bottom)
 
     @ViewBuilder private var place: some View {

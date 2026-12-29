@@ -5,9 +5,9 @@ import CoreText
 struct SearchPDF {
     private static let page = CGRect(x: 0, y: 0, width: 595, height: 842)
     private static let margin = CGSize(width: 82, height: 78)
-    private static let ink = NSColor(srgbRed: 0.17, green: 0.145, blue: 0.13, alpha: 1)
-    private static let grey = NSColor(srgbRed: 0.42, green: 0.37, blue: 0.33, alpha: 1)
-    private static let accent = NSColor(srgbRed: 0.651, green: 0.282, blue: 0.125, alpha: 1)
+    private static let ink = NSColor(srgbRed: 0.11, green: 0.112, blue: 0.118, alpha: 1)
+    private static let grey = NSColor(srgbRed: 0.40, green: 0.40, blue: 0.42, alpha: 1)
+    private static let accent = NSColor(srgbRed: 0.80, green: 0.23, blue: 0.13, alpha: 1)
     /// The title of a book, or the line under it: neither ends a page.
     private static let heading = NSAttributedString.Key("zetesis.heading")
 

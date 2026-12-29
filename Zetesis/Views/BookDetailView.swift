@@ -204,7 +204,7 @@ struct PageHitCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Button("p. \(page.page)", action: open).buttonStyle(.link).font(.callout.bold())
+                Button("p. \(page.page)", action: open).buttonStyle(.houseLink).font(.callout.bold())
                 if page.source != "pdf" { Text(page.source).font(.caption).foregroundStyle(.tertiary) }
             }
             Text(page.snippet.attributed).font(.callout).textSelection(.enabled)

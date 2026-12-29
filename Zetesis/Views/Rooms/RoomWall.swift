@@ -44,7 +44,7 @@ struct RoomPiece: View {
 
     var body: some View {
         Image(nsImage: Stage.photograph(name, "png")).resizable().interpolation(.high)
-            .colorMultiply(colorScheme == .dark ? Stage.dusk : .white)
+            .colorMultiply(colorScheme == .dark ? House.dusk : .white)
             .accessibilityHidden(true)
     }
 }

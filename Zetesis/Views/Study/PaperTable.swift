@@ -35,7 +35,7 @@ private struct TableHead: View {
         @Bindable var study = model.study
         HStack(spacing: 10) {
             if isNarrow { PaperPlacesMenu() } else { PaperPlaceTitle() }
-            if case .buildingOn = study.place { Button("Show All Papers") { model.showPapers(.all) }.buttonStyle(.link) }
+            if case .buildingOn = study.place { Button("Show All Papers") { model.showPapers(.all) }.buttonStyle(.houseLink) }
             Spacer(minLength: 8)
             Picker("Order", selection: $study.order) { ForEach(PaperList.Order.allCases) { Text($0.title).tag($0) } }
                 .labelsHidden().fixedSize()

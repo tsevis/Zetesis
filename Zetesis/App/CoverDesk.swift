@@ -35,7 +35,7 @@ final class CoverDesk {
         return cache
     }()
 
-    func traits(for book: Book) -> CoverTraits { traits[book.key] ?? .cloth(seed: book.id) }
+    func traits(for book: Book) -> CoverTraits { traits[book.key]?.dyed(seed: book.id) ?? .cloth(seed: book.id) }
 
     /// Makes the covers that are missing. Called whenever shelves are shown or the books change.
     func prepare(_ list: [Book], library: URL) {

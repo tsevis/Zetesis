@@ -7,15 +7,27 @@ brings those of the right. Books stand on boards at SHELF + k * STEP, their face
 import math
 
 import shopfit as fit
-from studio import box, bump, coords, lathe, lin, mat, nodes, noise, ramp, stone, tube
+from studio import (
+    ASH,
+    SMOKED,
+    box,
+    bump,
+    coords,
+    lathe,
+    lin,
+    mat,
+    nodes,
+    noise,
+    ramp,
+    steel,
+    stone,
+    tube,
+)
 
 STOREY, SHELF, STEP, SHELVES = 2.70, 0.50, 0.36, 5
 TOP = SHELF + STEP * SHELVES  # under the last board
 POST = 0.04
 BOARD, DEEP = 0.025, 0.28
-
-WALNUT = ("#3a2013", "#5b351f", "#7a4b2d")
-OAK = ("#a97c4e", "#c1956a", "#d3ad82")
 
 
 def wood(axis, tones, rough=0.38, shift=0.0):
@@ -35,7 +47,7 @@ def wood(axis, tones, rough=0.38, shift=0.0):
     mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
     mix.inputs["Factor"].default_value = 0.55
     l.new(ramp(m, figure, [(0.28, tones[0]), (0.5, tones[1]), (0.74, tones[2])]), mix.inputs[6])
-    l.new(ramp(m, grain, [(0.3, "#8f7355"), (0.54, "#ffffff")]), mix.inputs[7])
+    l.new(ramp(m, grain, [(0.3, "#a39b91"), (0.54, "#ffffff")]), mix.inputs[7])
     l.new(mix.outputs[2], b.inputs["Base Color"])
     bump(m, grain, 0.2, 0.0008)
     return m
@@ -50,7 +62,7 @@ def painted(color, rough=0.42, worn=0.12):
     mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
     mix.inputs["Factor"].default_value = worn * 3
     mix.inputs[6].default_value = lin(color)
-    l.new(ramp(m, noise(m, v, 5, 9, 0.7, 0.8), [(0.3, "#b9b4a8"), (0.6, "#ffffff")]), mix.inputs[7])
+    l.new(ramp(m, noise(m, v, 5, 9, 0.7, 0.8), [(0.3, "#b9b7b2"), (0.6, "#ffffff")]), mix.inputs[7])
     l.new(mix.outputs[2], b.inputs["Base Color"])
     bump(m, noise(m, v, 300, 3), 0.06, 0.0005)
     return m
@@ -91,10 +103,10 @@ def railing(m, rail, top=0.44, every=16, knops=None):
             tube(ring, 0.0035, m, cyclic=True)
 
 
-# The national library: carved walnut, galleries behind iron and brass, a brass lamp over every bay.
+# The national library: carved smoked oak, galleries behind iron and steel, a steel lamp over every bay.
 
 
-def pilaster(m, brass):
+def pilaster(m, metal):
     box(-POST, POST, -0.02, DEEP, 0, 2.34, m, 0.002)
     box(-0.052, 0.052, -0.055, -0.02, 0.1, 2.3, m, 0.004, 4)
     for x in (-0.03, -0.01, 0.01, 0.03):
@@ -106,10 +118,10 @@ def pilaster(m, brass):
         (0.075, 0.062, 2.29, 2.34),
     ):
         box(-wide, wide, -out, 0, low, high, m, 0.005, 4)
-    box(-0.05, 0.05, -0.066, 0, 2.275, 2.29, brass, 0.003)
+    box(-0.05, 0.05, -0.066, 0, 2.275, 2.29, metal, 0.003)
 
 
-def cupboard(m, dark, brass, doors=2, top=SHELF - BOARD):
+def cupboard(m, dark, metal, doors=2, top=SHELF - BOARD):
     """Closed doors with raised panels under the lowest shelf."""
     box(POST, 1 - POST, 0.03, DEEP, 0, top, dark, 0)
     wide = (1 - 2 * POST) / doors
@@ -127,34 +139,34 @@ def cupboard(m, dark, brass, doors=2, top=SHELF - BOARD):
         knob = x1 - 0.028 if d % 2 == 0 else x0 + 0.028
         o = lathe(
             [(0, 0), (0.006, 0), (0.006, 0.012), (0.013, 0.018), (0.011, 0.028), (0, 0.031)],
-            brass,
+            metal,
             (knob, -0.008, 0.27),
             32,
         )
         o.rotation_euler = (math.pi / 2, 0, 0)
 
 
-def picture_lamp(brass, power):
+def picture_lamp(metal, power):
     y, z = -0.27, 2.43
-    tube([(0.5, -0.1, 2.5), (0.5, -0.2, 2.53), (0.5, y, 2.5), (0.5, y, z + 0.02)], 0.006, brass)
+    tube([(0.5, -0.1, 2.5), (0.5, -0.2, 2.53), (0.5, y, 2.5), (0.5, y, z + 0.02)], 0.006, metal)
     o = lathe(
         [(0.0, -0.17), (0.026, -0.17), (0.028, -0.165), (0.028, 0.165), (0.026, 0.17), (0, 0.17)],
-        brass,
+        metal,
         (0.5, y, z),
         48,
     )
     o.rotation_euler = (0, math.pi / 2, 0)
-    box(0.345, 0.655, y - 0.012, y + 0.02, z - 0.03, z - 0.026, fit.glow((1, 0.78, 0.5), power), 0)
+    box(0.345, 0.655, y - 0.012, y + 0.02, z - 0.03, z - 0.026, fit.glow((1, 0.901, 0.775), power), 0)
 
 
 def national(shift, lit):
-    upright, dark = wood("z", WALNUT, shift=shift), wood("z", ("#24130b", "#351f12", "#472b1a"), 0.55, shift)
-    along = [wood("x", WALNUT, shift=shift + k) for k in range(3)]
-    brass, iron = fit.metal(), mat("#17130f", 0.38, 0.85, name="iron")
+    upright, dark = wood("z", SMOKED, shift=shift), wood("z", ("#1b1a1a", "#262524", "#32302f"), 0.55, shift)
+    along = [wood("x", SMOKED, shift=shift + k) for k in range(3)]
+    metal, iron = steel(), mat("#17181a", 0.38, 0.85, name="iron")
     box(0, 1, DEEP, DEEP + 0.02, 0, STOREY, dark, 0)
-    pilaster(upright, brass)
+    pilaster(upright, metal)
     boards(along)
-    cupboard(upright, dark, brass)
+    cupboard(upright, dark, metal)
     steps(
         [(0.03, 2.335, 2.43), (0.05, 2.43, 2.44), (0.1, 2.475, 2.5), (0.13, 2.5, 2.52), (0.17, 2.52, 2.58)],
         along[0],
@@ -162,26 +174,26 @@ def national(shift, lit):
     for i in range(20):
         box(i / 20 + 0.01, i / 20 + 0.036, -0.082, 0, 2.442, 2.475, along[1], 0.002)
     steps([(0.5, 2.58, 2.6), (0.485, 2.6, 2.68), (0.51, 2.68, 2.7)], along[2])
-    box(0, 1, -0.4875, -0.48, 2.636, 2.644, brass, 0.001)
-    railing(iron, brass, knops=brass)
-    picture_lamp(brass, lit)
+    box(0, 1, -0.4875, -0.48, 2.636, 2.644, metal, 0.001)
+    railing(iron, metal, knops=metal)
+    picture_lamp(metal, lit)
 
 
-# The university's reading room: limestone and light oak, an opal globe under every arch.
+# The university's reading room: pale stone and limed ash, an opal globe under every arch.
 
 
-def drawers(m, dark, brass, across=4, down=3, top=SHELF - BOARD):
+def drawers(m, dark, metal, across=4, down=3, top=SHELF - BOARD):
     """The card catalogue under the lowest shelf."""
     box(POST, 1 - POST, 0.03, DEEP, 0, top, dark, 0)
     box(POST, 1 - POST, -0.004, 0.03, 0, 0.05, m, 0.002)
     wide, tall = (1 - 2 * POST) / across, (top - 0.05) / down
-    card = mat("#efe5cf", 0.9, name="card")
+    card = mat("#efebe2", 0.9, name="card")
     for i in range(across):
         for j in range(down):
             x0, z0 = POST + i * wide, 0.05 + j * tall
             box(x0 + 0.004, x0 + wide - 0.004, -0.006, 0.03, z0 + 0.004, z0 + tall - 0.004, m, 0.004, 4)
             cx, cz = x0 + wide / 2, z0 + tall * 0.62
-            box(cx - 0.04, cx + 0.04, -0.009, 0, cz - 0.017, cz + 0.017, brass, 0.002)
+            box(cx - 0.04, cx + 0.04, -0.009, 0, cz - 0.017, cz + 0.017, metal, 0.002)
             box(cx - 0.035, cx + 0.035, -0.0105, 0, cz - 0.012, cz + 0.012, card, 0)
             tube(
                 [
@@ -191,23 +203,23 @@ def drawers(m, dark, brass, across=4, down=3, top=SHELF - BOARD):
                     (cx + 0.02, -0.008, cz - 0.04),
                 ],
                 0.0035,
-                brass,
+                metal,
             )
 
 
 def university(shift, lit):
-    pale = stone("#d8cfbf", "#c5bba9", "#e6dfd2")
-    upright, along = wood("z", OAK, 0.46, shift), [wood("x", OAK, 0.46, shift + k) for k in range(3)]
-    back = wood("z", ("#8a6540", "#a07850", "#b18a60"), 0.6, shift)
-    brass, iron = fit.metal(), mat("#24382f", 0.36, 0.2, name="green iron")
+    pale = stone("#d8d4cd", "#c5c1b9", "#e6e3de")
+    upright, along = wood("z", ASH, 0.46, shift), [wood("x", ASH, 0.46, shift + k) for k in range(3)]
+    back = wood("z", ("#b5b0ab", "#c2beb8", "#cfcbc6"), 0.6, shift)
+    metal, iron = steel(), mat("#1d1e20", 0.36, 0.2, name="green iron")
     box(0, 1, DEEP, DEEP + 0.02, 0, STOREY, back, 0)
     box(-POST, POST, 0, DEEP, 0, 2.32, upright, 0.002)
     box(-0.05, 0.05, -0.09, 0, 0, 2.34, pale, 0.008, 5)
     box(-0.06, 0.06, -0.105, 0, 0, 0.12, pale, 0.006, 4)
     box(-0.062, 0.062, -0.108, 0, 2.27, 2.31, pale, 0.006, 4)
     boards(along)
-    drawers(upright, back, brass)
-    box(0, 1, 0.05, 0.07, 2.3, 2.6, mat("#e9dfcc", 0.9, name="lunette"), 0)
+    drawers(upright, back, metal)
+    box(0, 1, 0.05, 0.07, 2.3, 2.6, mat("#e9e5dd", 0.9, name="lunette"), 0)
     low, high, half = TOP, 2.53, 0.44
     radius = (half**2 + (high - low) ** 2) / (2 * (high - low))
     middle, turn = high - radius, math.asin(half / radius)
@@ -218,7 +230,7 @@ def university(shift, lit):
     fit.slab([fit.rectangle(0, 1, low - 0.02, 2.6), curve], -0.075, 0.05, pale, 0.004)
     steps([(0.5, 2.58, 2.61), (0.47, 2.61, 2.67), (0.51, 2.67, 2.7)], pale)
     railing(iron, along[1], every=10)
-    fit.globe((0.5, -0.03, 2.415), 0.058, lit, brass, 2.52)
+    fit.globe((0.5, -0.03, 2.415), 0.058, lit, metal, 2.52)
 
 
 # The stacks: slotted angle, steel shelves, concrete and tubes of light.
@@ -267,7 +279,7 @@ def steel_shelves(m, bolt):
 def archive_boxes(shift):
     """Grey board, a label and a cloth pull, five to a bay."""
     for i in range(5):
-        tone = ("#8d8a80", "#7f7a6d", "#96805f", "#87857d", "#7a7f80")[(i * 2 + int(shift)) % 5]
+        tone = ("#8d8c88", "#7f7d77", "#8b8a86", "#878683", "#7a7f80")[(i * 2 + int(shift)) % 5]
         x0, tall = 0.055 + i * 0.178, 0.315 + 0.012 * ((i * 3 + int(shift)) % 3)
         box(
             x0,
@@ -289,10 +301,10 @@ def archive_boxes(shift):
             mat(tone, 0.86, name="lid"),
             0.002,
         )
-        box(x0 + 0.045, x0 + 0.125, 0.004, 0.02, 0.22, 0.29, mat("#ece4d2", 0.9, name="label"), 0.0005)
+        box(x0 + 0.045, x0 + 0.125, 0.004, 0.02, 0.22, 0.29, mat("#ece9e1", 0.9, name="label"), 0.0005)
         o = lathe(
             [(0.009, 0), (0.013, 0), (0.013, 0.003), (0.009, 0.003)],
-            fit.metal(),
+            steel(),
             (x0 + 0.085, 0.012, 0.175),
             32,
         )
@@ -300,29 +312,29 @@ def archive_boxes(shift):
 
 
 def dexion(shift, lit):
-    steel, shelf = painted("#6f7d84", 0.36), painted("#aab1af", 0.4, 0.08)
+    frame, shelf = painted("#6b7074", 0.36), painted("#c4c7c7", 0.4, 0.08)
     bolt = mat("#b9bcbb", 0.3, 1, name="zinc")
-    raw = stone("#a19d94", "#89857c", "#b6b2a8", 0.85)
-    box(0, 1, 0.62, 0.7, 0, STOREY, painted("#b3bbaa", 0.75, 0.2), 0)
-    slotted(steel)
+    raw = stone("#a19f9c", "#898784", "#b6b4b0", 0.85)
+    box(0, 1, 0.62, 0.7, 0, STOREY, painted("#c2c4c2", 0.75, 0.2), 0)
+    slotted(frame)
     steel_shelves(shelf, bolt)
     for one, other in (((POST, SHELF), (1 - POST, TOP)), ((1 - POST, SHELF), (POST, TOP))):
-        tube([(one[0], DEEP, one[1]), (other[0], DEEP, other[1])], 0.004, steel, smooth=False)
+        tube([(one[0], DEEP, one[1]), (other[0], DEEP, other[1])], 0.004, frame, smooth=False)
     box(POST, 1 - POST, 0, DEEP, 0.1, 0.103, shelf, 0.001)
     box(POST, 1 - POST, -0.004, 0, 0.07, 0.103, shelf, 0.001)
     archive_boxes(shift)
-    box(0.06, 0.94, -0.3, -0.24, 2.45, 2.49, painted("#e6e6df", 0.4, 0.05), 0.006, 4)
+    box(0.06, 0.94, -0.3, -0.24, 2.45, 2.49, painted("#e6e6e3", 0.4, 0.05), 0.006, 4)
     tube([(0.1, -0.27, 2.432), (0.9, -0.27, 2.432)], 0.013, fit.glow((0.93, 1, 0.94), lit), smooth=False)
     for x in (0.085, 0.915):
-        box(x - 0.015, x + 0.015, -0.287, -0.253, 2.41, 2.45, painted("#e6e6df", 0.4, 0.05), 0.003)
+        box(x - 0.015, x + 0.015, -0.287, -0.253, 2.41, 2.45, painted("#e6e6e3", 0.4, 0.05), 0.003)
     for z, r in ((2.545, 0.011), (2.515, 0.007)):
         tube([(0, -0.14, z), (1, -0.14, z)], r, bolt, smooth=False)
     box(0, 1, -0.5, 0.7, 2.585, 2.7, raw, 0.003)
-    box(0, 1, -0.506, -0.5, 2.64, 2.702, steel, 0.001)
-    yellow = painted("#c79a3a", 0.42, 0.14)
+    box(0, 1, -0.506, -0.5, 2.64, 2.702, frame, 0.001)
+    rail = painted("#e4e4e0", 0.42, 0.14)
     for z in (0.44, 0.24):
-        tube([(0, -0.46, z), (1, -0.46, z)], 0.0125, yellow, smooth=False)
-    tube([(0.0, -0.46, 0), (0.0, -0.46, 0.44)], 0.0125, yellow, smooth=False)
+        tube([(0, -0.46, z), (1, -0.46, z)], 0.0125, rail, smooth=False)
+    tube([(0.0, -0.46, 0), (0.0, -0.46, 0.44)], 0.0125, rail, smooth=False)
 
 
 STYLES = {"national": national, "university": university, "dexion": dexion}

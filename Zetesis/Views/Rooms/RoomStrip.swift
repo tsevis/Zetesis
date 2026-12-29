@@ -23,7 +23,7 @@ struct RoomStrip<Tag: Hashable, Tools: View>: View {
             HStack(spacing: 2) { ForEach(places) { button($0) } }
                 .padding(3)
                 .floating()
-                .animation(.smooth(duration: 0.28), value: place)
+                .animation(.smooth(duration: 0.2), value: place)
             Spacer(minLength: 12)
             tools
         }
@@ -57,7 +57,7 @@ struct StripLabel: View {
             if opens { Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).accessibilityHidden(true) }
         }
         .font(.system(size: 13, weight: isHere ? .semibold : .regular)).monospacedDigit().lineLimit(1).fixedSize()
-        .foregroundStyle(isHere ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.78)))
+        .foregroundStyle(.primary.opacity(isHere ? 1 : 0.7))
         .padding(.horizontal, 13)
         .frame(height: 26)
         .background {
@@ -66,9 +66,9 @@ struct StripLabel: View {
         .contentShape(Capsule())
     }
 
-    /// Paper under the colour: the room behind the glass may be dark green leather.
+    /// Paper under the word: the room behind the glass may be of any colour.
     private var paper: some View {
-        Capsule().fill(colorScheme == .dark ? Color(white: 0.09, opacity: 0.8) : Color(white: 1, opacity: 0.88))
-            .overlay { Capsule().fill(Color.accentColor.opacity(colorScheme == .dark ? 0.24 : 0.13)) }
+        Capsule().fill(colorScheme == .dark ? Color(white: 0.32, opacity: 0.85) : Color(white: 1, opacity: 0.94))
+            .shadow(color: .black.opacity(0.12), radius: 1.5, y: 0.5)
     }
 }

@@ -18,7 +18,7 @@ struct TableRoom: View {
             }
             .environment(\.colorScheme, table.showsGalaxy ? .dark : scheme)
         }
-        .animation(reducesMotion ? nil : .smooth(duration: 0.5), value: table.showsGalaxy)
+        .animation(reducesMotion ? nil : .smooth(duration: 0.34), value: table.showsGalaxy)
     }
 
     @Environment(\.colorScheme) private var scheme

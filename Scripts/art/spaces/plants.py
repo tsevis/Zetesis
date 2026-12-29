@@ -7,6 +7,8 @@ import bpy
 import studio as st
 from mathutils import Euler, Vector
 
+MAPLE = ("#b8432a", "#cb5a36", "#8f2f22")  # the leaves of autumn, red and never yellow
+
 
 def leafmesh(l, w, m, curl=0.25):
     N = 6
@@ -142,7 +144,7 @@ def tree(loc, height=0.8, season="summer", seed=4, pot=True, scale=1, leaf=1, le
     look = {
         "summer": (0.036, 0.011, ["#6f7f58", "#8a9673", "#5c6d4c"], 7),
         "spring": (0.017, 0.015, ["#f7dfe3", "#fbeff0", "#f2c9d2"], 9),
-        "autumn": (0.034, 0.02, ["#c8692c", "#d98f36", "#a9482a"], 4),
+        "autumn": (0.034, 0.02, MAPLE, 4),
     }[season]
     L = [leafmesh(look[0], look[1], leafmat(c, trans=0.35)) for c in look[2]]
     for a, b in tips:
@@ -157,7 +159,7 @@ def tree(loc, height=0.8, season="summer", seed=4, pot=True, scale=1, leaf=1, le
     return root
 
 
-def fallen(area_, n, cols=("#c8692c", "#d98f36", "#a9482a"), size=(0.034, 0.02), z=0.002, seed=1):
+def fallen(area_, n, cols=MAPLE, size=(0.034, 0.02), z=0.002, seed=1):
     R = random.Random(seed)
     L = [leafmesh(size[0], size[1], leafmat(c), 0.12) for c in cols]
     for _ in range(n):

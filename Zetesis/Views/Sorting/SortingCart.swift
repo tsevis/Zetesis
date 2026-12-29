@@ -20,7 +20,7 @@ struct SortingCart: View {
                 }
                 .buttonStyle(.plain)
                 .help("Show the Shelf")
-                Text(books.count, format: .number).foregroundStyle(Paper.thread).fontWeight(.semibold).monospacedDigit()
+                Text(books.count, format: .number).foregroundStyle(House.accent).fontWeight(.semibold).monospacedDigit()
                 Spacer(minLength: 8)
                 if let pointed { Text(verbatim: pointed.title).font(.callout).foregroundStyle(.secondary).lineLimit(1) }
             }

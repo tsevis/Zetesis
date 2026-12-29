@@ -42,7 +42,7 @@ final class BookJourney {
     @ObservationIgnored private var arts: [Int64: BookArt] = [:]
     @ObservationIgnored private var ending: Task<Void, Never>?
 
-    static let duration = 0.72
+    static let duration = 0.5
 
     /// Whether books go along between these two rooms.
     static func joins(_ one: Room, _ other: Room) -> Bool { Set([one, other]) == [.library, .shelves] }
@@ -112,7 +112,14 @@ struct BookJourneyView: View {
         guard rect.width > Self.far else { return BookArt.drawFarSpine(one.traits.spine, context, in: rect) }
         let art = journey.art(of: one)
         let cover = (one.wasCover ? 1 - gone : 0) + (stand?.isCover == true ? gone : 0)
-        if cover < 1 { art.drawSpine(context, in: rect) }
+        if cover < 1 {
+            // As large as it will be, and brought to size as a picture: its letters are written once and not for every step.
+            let whole = from.width > to.width ? from.size : to.size
+            var spine = context
+            spine.translateBy(x: rect.minX, y: rect.minY)
+            spine.scaleBy(x: rect.width / whole.width, y: rect.height / whole.height)
+            art.drawSpine(spine, in: CGRect(origin: .zero, size: whole))
+        }
         if cover > 0 {
             context.opacity *= cover
             art.drawTile(context, in: rect)

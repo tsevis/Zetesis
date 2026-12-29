@@ -47,7 +47,8 @@ enum Sibling {
     private static func isSame(_ book: Book, title: String?, author: String?, file: String?, library: URL, folders: [String: String]) -> Bool {
         if let file { return (book.files + book.markdown).contains { FolderNames.url($0, in: library, folders: folders).path(percentEncoded: false) == file } }
         guard let title else { return false }
-        return book.title == title && book.author == author
+        // The other program has them as the index does.
+        return book.title == BookNames.title(title) && book.author == author.map(BookNames.author)
     }
 
     // MARK: - The researches

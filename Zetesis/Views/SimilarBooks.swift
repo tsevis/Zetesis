@@ -14,7 +14,7 @@ struct SimilarBooks: View {
                     Spacer(minLength: 8)
                     if model.room != .galaxy || model.table.showsGalaxy {
                         Button("Its Company", systemImage: Room.galaxy.symbol) { model.putOnTheTable(book) }
-                            .buttonStyle(.link).help("Put it on the round table, with the books that have to do with it")
+                            .buttonStyle(.houseLink).help("Put it on the round table, with the books that have to do with it")
                     }
                 }
                 ForEach(similar.compactMap { model.booksByID[$0] }) { other in

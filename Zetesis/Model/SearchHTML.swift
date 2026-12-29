@@ -39,8 +39,8 @@ extension SearchRecord {
 
     private static let style = """
 
-        :root { color-scheme: light dark; --ink: #2b2521; --quiet: #75685f; --accent: #a64820; --mark: #a6482026; --paper: #fdfbf8; }
-        @media (prefers-color-scheme: dark) { :root { --ink: #ece6e0; --quiet: #ab9f95; --accent: #f0a27c; --mark: #f0a27c33; --paper: #1d1917; } }
+        :root { color-scheme: light dark; --ink: #1d1e20; --quiet: #6b6c70; --accent: #cc3b21; --mark: #cc3b2126; --paper: #fcfcfb; }
+        @media (prefers-color-scheme: dark) { :root { --ink: #eeeeec; --quiet: #a3a4a8; --accent: #f0664a; --mark: #f0664a33; --paper: #17181a; } }
         body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 ui-serif, "New York", Georgia, serif; }
         main { max-width: 42rem; margin: 0 auto; padding: 3.5rem 1.25rem; overflow-wrap: break-word; }
         h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; text-wrap: balance; }

@@ -5,7 +5,6 @@ import SwiftUI
 struct GuideView: View {
     @Environment(LibraryModel.self) private var model
 
-    static let clay = Color(.sRGB, red: 0.75, green: 0.38, blue: 0.18)
     static let width: CGFloat = 820
 
     var body: some View {
@@ -25,16 +24,20 @@ struct GuideView: View {
             footer(guide)
         }
         .background(RoomTrim())
-        .tint(Self.clay)
+        .tint(House.accent)
     }
 
     private func page(@ViewBuilder _ content: () -> some View) -> some View {
-        ScrollView {
-            content()
-                .frame(maxWidth: Self.width, alignment: .leading)
-                .padding(.horizontal, 40)
-                .padding(.vertical, 34)
-                .frame(maxWidth: .infinity)
+        let inside = content()
+        return GeometryReader { window in
+            ScrollView {
+                inside
+                    .frame(maxWidth: Self.width, alignment: .leading)
+                    .padding(.horizontal, 40)
+                    .padding(.vertical, 34)
+                    // A short page stands in the middle of the window, a long one scrolls.
+                    .frame(maxWidth: .infinity, minHeight: window.size.height)
+            }
         }
     }
 
@@ -42,7 +45,7 @@ struct GuideView: View {
         ZStack {
             HStack(spacing: 8) {
                 ForEach(GuideDesk.Step.allCases, id: \.self) { step in
-                    Capsule().fill(step == guide.step ? Self.clay : Color.secondary.opacity(0.3))
+                    Capsule().fill(step == guide.step ? House.accent : Color.secondary.opacity(0.3))
                         .frame(width: step == guide.step ? 22 : 8, height: 8)
                 }
             }
@@ -126,9 +129,9 @@ struct GuideCard<Content: View>: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10)
-                .fill(isMarked ? AnyShapeStyle(GuideView.clay.opacity(0.10)) : AnyShapeStyle(RoomCard())))
+                .fill(isMarked ? AnyShapeStyle(House.accent.opacity(0.10)) : AnyShapeStyle(RoomCard())))
             .overlay(RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(isMarked ? GuideView.clay.opacity(0.45) : Color.primary.opacity(0.08)))
+                .strokeBorder(isMarked ? House.accent.opacity(0.45) : Color.primary.opacity(0.08)))
     }
 }
 
@@ -143,7 +146,7 @@ struct GuideRow<Trailing: View>: View {
     var body: some View {
         GuideCard(isMarked: isMarked) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.title2).foregroundStyle(GuideView.clay).frame(width: 30)
+                Image(systemName: icon).font(.title2).foregroundStyle(House.accent).frame(width: 30)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     title.font(.headline)

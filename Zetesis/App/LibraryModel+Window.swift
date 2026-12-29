@@ -38,11 +38,13 @@ extension LibraryModel {
         window.lessons[topic]?.words ?? wordsOfTitles.asking(about: topic, headings: window.headings[topic] ?? [])
     }
 
-    /// The report's missing books, weighed once the books' vectors are read.
+    /// The report's missing books, weighed once the books' vectors are read, and again only when the library changes:
+    /// who comes back to the window finds it as it was.
     func weighTheWindow() async {
-        guard desk.hasLooked, let search = windowSearch else { return }
+        let state = WindowDesk.Weighed(books: booksRevision, report: reportDesk.revision, hasVectors: desk.hasVectors)
+        guard desk.hasLooked, window.weighed != state, let search = windowSearch else { return }
         window.forgetEvidence()
-        await window.weigh(reportDesk.report.missing, topics: topics.map(\.name).filter { !Topic.isUnsorted($0) }, with: search)
+        await window.weigh(reportDesk.report.missing, topics: topics.map(\.name).filter { !Topic.isUnsorted($0) }, as: state, with: search)
     }
 
     func lookInTheWindow(for topic: String) async {
@@ -90,10 +92,11 @@ extension LibraryModel {
             let judge = WindowJudge(topics: booksByID.mapValues(\.topic), words: wordsOfTitles)
             let hidden = reportDesk.hidden, answer = window.found[topic]?.answer ?? .init()
             let refused = window.refused(in: topic)
-            let shown = { (books: [WindowJudge.Evidence]) in judge.window(topic, of: books.filter { !hidden.contains($0.book.id) }, without: refused) }
+            let shown = { (books: [WindowJudge.Evidence]) in judge.chosen(topic, of: books.filter { !hidden.contains($0.book.id) }, without: refused) }
             let free = shown(answer.free)
             // What can be had for free is not sent to the shops.
-            return .init(toBuy: shown((window.missing ?? []) + answer.toBuy).filter { book in !free.contains(where: book.isSameWork) }, free: free)
+            let toBuy = shown((window.missing ?? []) + answer.toBuy).filter { one in !free.contains { one.work.isSame(as: $0.work) } }
+            return .init(toBuy: toBuy.map(\.book), free: free.map(\.book))
         }
     }
 

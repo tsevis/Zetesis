@@ -23,7 +23,7 @@ struct PapersElsewhere: View {
                     model.showPapers(.topic(topic))
                     model.go(to: .study)
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.houseLink)
             }
             .font(.callout)
             .padding(.horizontal, 14)

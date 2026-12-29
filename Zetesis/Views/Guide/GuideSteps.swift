@@ -60,14 +60,14 @@ struct GuideFolders: View {
     private var addArea: some View {
         Button { model.guide.add(FolderPicker.chooseFolders()) } label: {
             VStack(spacing: 6) {
-                Label("Add Folder…", systemImage: "plus").font(.title3.bold()).foregroundStyle(GuideView.clay)
+                Label("Add Folder…", systemImage: "plus").font(.title3.bold()).foregroundStyle(House.accent)
                 Text("or drag a folder here from Finder").foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 34)
-            .background(RoundedRectangle(cornerRadius: 12).fill(GuideView.clay.opacity(isTargeted ? 0.18 : 0.07)))
+            .background(RoundedRectangle(cornerRadius: 12).fill(House.accent.opacity(isTargeted ? 0.18 : 0.07)))
             .overlay(RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(GuideView.clay.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5])))
+                .strokeBorder(House.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5])))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

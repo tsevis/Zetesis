@@ -5,6 +5,17 @@ enum ShelfLabel {
     private static let cuts = [" : ", ": ", "  ", " ; ", " ("]
     private static let shortest = 6
 
+    /// What was made of each title. NSCache may be asked from any thread.
+    nonisolated(unsafe) private static let made = NSCache<NSString, NSString>()
+
+    /// What a book's back says: nothing, for a scan's code. Kept, as a shelf asks for it at every drawing.
+    static func onSpine(_ title: String) -> String {
+        if let known = made.object(forKey: title as NSString) { return known as String }
+        let label = isCode(title) ? "" : short(title)
+        made.setObject(label as NSString, forKey: title as NSString)
+        return label
+    }
+
     /// The title without its subtitle. File names used as titles get their spaces back.
     static func short(_ title: String) -> String {
         var text = title.trimmingCharacters(in: CharacterSet(charactersIn: "[] "))

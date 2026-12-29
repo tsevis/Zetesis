@@ -3,6 +3,8 @@ import SwiftUI
 /// The splash screen: shown over the window at every launch and again from
 /// About Zetesis, as in biblioteca, Nino and Philon.
 struct AboutView: View {
+    /// While Zetesis opens, there is only its picture and its name: it goes by itself once the books are here.
+    let isOpening: Bool
     let close: () -> Void
     @Environment(\.openURL) private var openURL
 
@@ -17,14 +19,16 @@ struct AboutView: View {
                 .clipped()
                 .accessibilityHidden(true)
             title
-            Text(verbatim: Self.about)
-                .font(.system(size: 12.5))
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 30)
-                .padding(.bottom, 18)
-            footer
+            if !isOpening {
+                Text(verbatim: Self.about)
+                    .font(.system(size: 12.5))
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 30)
+                    .padding(.bottom, 18)
+                footer
+            }
         }
         .frame(width: 760)
         .background(RoomTrim())
@@ -36,7 +40,7 @@ struct AboutView: View {
             Text(verbatim: "ΖΗΤΗΣΙΣ")
                 .font(.system(size: 36, weight: .bold, design: .serif))
                 .tracking(2)
-                .foregroundStyle(GuideView.clay)
+                .foregroundStyle(House.accent)
                 .accessibilityLabel(Text(Brand.name))
             Text(Brand.tagline).font(.system(size: 14)).foregroundStyle(.secondary)
             Spacer()
@@ -44,7 +48,7 @@ struct AboutView: View {
         }
         .padding(.horizontal, 30)
         .padding(.top, 20)
-        .padding(.bottom, 12)
+        .padding(.bottom, isOpening ? 22 : 12)
     }
 
     private var footer: some View {
@@ -65,13 +69,13 @@ struct AboutView: View {
             .padding(.vertical, 14)
         }
         .background(RoomTrim())
+        .tint(House.accent)
     }
 
     private func link(_ label: String, _ url: URL?) -> some View {
         Button(label) { if let url { openURL(url) } }
-            .buttonStyle(.link)
+            .buttonStyle(.houseLink)
             .font(.system(size: 11))
-            .pointerStyle(.link)
     }
 
     private static var about: String {
@@ -91,6 +95,7 @@ struct AboutView: View {
 /// Blurs and disables the window's content while the splash screen is open.
 struct AboutPresentation<Content: View>: View {
     let isPresented: Bool
+    var isOpening = false
     let dismiss: () -> Void
     @ViewBuilder let content: Content
 
@@ -101,7 +106,7 @@ struct AboutPresentation<Content: View>: View {
                 .disabled(isPresented)
                 .accessibilityHidden(isPresented)
             if isPresented {
-                AboutOverlay(dismiss: dismiss)
+                AboutOverlay(isOpening: isOpening, dismiss: dismiss)
                     .transition(.opacity)
                     .zIndex(1)
             }
@@ -111,6 +116,7 @@ struct AboutPresentation<Content: View>: View {
 }
 
 private struct AboutOverlay: View {
+    let isOpening: Bool
     let dismiss: () -> Void
     @FocusState private var hasKeyboardFocus: Bool
 
@@ -120,7 +126,7 @@ private struct AboutOverlay: View {
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture(perform: dismiss)
-            AboutView(close: dismiss)
+            AboutView(isOpening: isOpening, close: dismiss)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)

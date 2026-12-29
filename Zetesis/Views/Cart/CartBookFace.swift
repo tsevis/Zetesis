@@ -30,7 +30,7 @@ struct CartBookFace: View {
             BookArt(book: book, traits: traits, picture: picture).drawCover(context, in: rect)
             if isSelected {
                 context.stroke(Path(roundedRect: rect.insetBy(dx: -1.5, dy: -1.5), cornerRadius: 3),
-                               with: .color(.accentColor), lineWidth: 3)
+                               with: .color(House.accent), lineWidth: 3)
             }
         }
         .frame(width: size.width + 2 * Self.margin, height: size.height + Self.margin)

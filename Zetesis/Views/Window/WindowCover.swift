@@ -37,7 +37,7 @@ struct WindowCover: View {
     /// A binding of its own for a book without a picture: cloth, stamped or with a paper label.
     private func cloth(_ size: CGSize) -> some View {
         let seed = Self.seed(of: book.id), traits = CoverTraits.cloth(seed: Int64(truncatingIfNeeded: seed))
-        let foil = traits.mean.luminance > 0.5 ? Color(hex: 0x2B241D) : Color(hex: 0xEBD9AE)
+        let foil = traits.mean.luminance > 0.5 ? Color(hex: 0x1D1E20) : Color(hex: 0xEDECE8)
         return ZStack {
             traits.mean.color
             ClothWeave().opacity(0.5)
@@ -64,18 +64,18 @@ struct WindowCover: View {
         .overlay { Rectangle().strokeBorder(foil.opacity(0.6), lineWidth: max(size.height * 0.002, 0.35)).padding(size.width * 0.07) }
     }
 
-    /// The title and the author printed on a label of cream paper.
+    /// The title and the author printed on a label of white paper.
     private func labelled(_ size: CGSize) -> some View {
         VStack(spacing: size.height * 0.035) {
             title(size, 0.072)
             author(size)
         }
-        .foregroundStyle(Color(hex: 0x2B241D))
+        .foregroundStyle(Color(hex: 0x1D1E20))
         .padding(.horizontal, size.width * 0.06)
         .padding(.vertical, size.height * 0.045)
         .frame(width: size.width * 0.76)
-        .background { Rectangle().fill(Color(hex: 0xF4ECDB)).shadow(color: .black.opacity(0.35), radius: 1, y: 0.5) }
-        .overlay { Rectangle().strokeBorder(Color(hex: 0x8A2F22).opacity(0.8), lineWidth: max(size.height * 0.003, 0.4)).padding(size.width * 0.025) }
+        .background { Rectangle().fill(Color(hex: 0xF7F6F3)).shadow(color: .black.opacity(0.35), radius: 1, y: 0.5) }
+        .overlay { Rectangle().strokeBorder(Color(hex: 0x1D1E20).opacity(0.35), lineWidth: max(size.height * 0.003, 0.4)).padding(size.width * 0.025) }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, size.height * 0.16)
     }

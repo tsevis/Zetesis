@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The front of a catalogue drawer: photographed walnut with a brass frame, and the card in it.
+/// The front of a catalogue drawer: photographed ash with a steel frame, and the card in it.
 struct FileDrawer: View {
     @Environment(\.colorScheme) private var colorScheme
     let name: String
@@ -21,7 +21,7 @@ struct FileDrawer: View {
         let isOut = isTargeted || isHovered
         Image(nsImage: Stage.photograph("DrawerFile")).resizable().interpolation(.high)
             .aspectRatio(Self.shape, contentMode: .fit)
-            .colorMultiply(colorScheme == .dark ? Stage.dusk : .white)
+            .colorMultiply(colorScheme == .dark ? House.dusk : .white)
             .overlay { GeometryReader { front in writing(front.size) } }
             .brightness(isHovered ? 0.025 : 0)
             .overlay { if isTargeted { RoundedRectangle(cornerRadius: 3).strokeBorder(Paper.thread, lineWidth: 2) } }
@@ -54,6 +54,8 @@ struct FileDrawer: View {
         .padding(.leading, 13)
         .padding(.trailing, 10)
         .frame(width: card.width, height: card.height)
+        // At night the wood goes dim, and the card stays light enough to read.
+        .background(.white.opacity(colorScheme == .dark ? 0.3 : 0))
         // The card on show has a coloured edge, as the guide cards of a catalogue have.
         .overlay(alignment: .leading) { if isChosen { Paper.thread.frame(width: 4) } }
         .offset(x: card.minX, y: card.minY)

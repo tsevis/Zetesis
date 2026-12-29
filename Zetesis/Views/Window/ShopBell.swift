@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The brass bell on the wall of the shop: a ring, and the assistant brings the next books.
+/// The steel bell on the wall of the shop: a ring, and the assistant brings the next books.
 struct ShopBell: View {
     let plan: WindowPlan
     let isBusy: Bool
@@ -15,7 +15,7 @@ struct ShopBell: View {
 
     /// Where the bell hangs from its arm, in its picture.
     private static let hinge = UnitPoint(x: 0.5, y: 0.2)
-    private static let night = Color(.sRGB, red: 0.74, green: 0.64, blue: 0.56)
+    private static let night = Color(.sRGB, red: 0.72, green: 0.71, blue: 0.70)
 
     private var isEmpty: Bool { plan.isAll || isWaiting }
     private var isWaiting: Bool { !plan.hasNext && isLooking }
@@ -68,6 +68,6 @@ struct ShopBell: View {
         }
         .multilineTextAlignment(.center)
         .lineLimit(2).minimumScaleFactor(0.7)
-        .foregroundStyle(isNight ? Color(hex: 0xFFF0D6) : Color(hex: 0x2A231C))
+        .foregroundStyle(isNight ? Color(hex: 0xF7F5F0) : Color(hex: 0x1D1E20))
     }
 }

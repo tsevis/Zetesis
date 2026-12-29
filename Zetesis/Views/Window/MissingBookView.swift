@@ -53,7 +53,7 @@ struct MentionCards: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
                 Text(citing.title).font(.callout.bold()).lineLimit(2)
-                Button("p. \(mention.page)") { open(mention, in: citing) }.buttonStyle(.link).font(.callout.bold())
+                Button("p. \(mention.page)") { open(mention, in: citing) }.buttonStyle(.houseLink).font(.callout.bold())
             }
             Text(Snippet(marked: mention.passage).attributed).font(.callout).textSelection(.enabled)
         }

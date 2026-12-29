@@ -212,7 +212,7 @@ struct CartTray<BookView: View>: View {
     private func arrow(_ symbol: String, _ help: LocalizedStringKey, by step: Int) -> some View {
         Button {
             let from = books.firstIndex { $0.id == leading } ?? 0
-            withAnimation(.snappy) { leading = books[min(max(from + step, 0), books.count - 1)].id }
+            withAnimation(.snappy(duration: 0.3)) { leading = books[min(max(from + step, 0), books.count - 1)].id }
         } label: {
             Image(systemName: symbol).font(.system(size: 11, weight: .bold))
                 .frame(width: Self.arrowSide, height: Self.arrowSide)
@@ -229,7 +229,7 @@ struct CartTray<BookView: View>: View {
 /// An empty cart rolling out of the window.
 enum CartRoll {
     /// Seconds it takes.
-    static let time = 0.6
+    static let time = 0.45
 
     /// How far a cart of this length goes to be out of sight, its handle and its shadow too.
     static func way(_ length: Double) -> Double { CartFrame.left + length + CartFrame.right + 24 }

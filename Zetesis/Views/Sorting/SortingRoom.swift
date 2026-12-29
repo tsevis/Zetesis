@@ -28,7 +28,7 @@ struct SortingRoom: View {
 
     private func places(_ place: Shelf) -> [RoomPlace<Shelf>] {
         let formats = model.reportDesk.toConvert.convertible.count
-        return [RoomPlace("Topics · \(model.suggestionCount)", .suggestions), RoomPlace("Copies · \(model.twins.groups.count)", .duplicates)]
+        return [RoomPlace(model.desk.hasLooked ? "Topics · \(model.suggestionCount)" : "Topics", .suggestions), RoomPlace("Copies · \(model.twins.groups.count)", .duplicates)]
             + (place == .formats || formats > 0 ? [RoomPlace("Other Formats · \(formats)", .formats)] : [])
     }
 }
@@ -41,7 +41,7 @@ struct HiddenFindingsButton: View {
         let hidden = model.reportDesk.hidden.count
         if hidden > 0 {
             Text("Hidden: \(hidden)").foregroundStyle(.secondary)
-            Button("Show Again") { model.showHiddenFindings() }.buttonStyle(.link)
+            Button("Show Again") { model.showHiddenFindings() }.buttonStyle(.houseLink)
         }
     }
 }

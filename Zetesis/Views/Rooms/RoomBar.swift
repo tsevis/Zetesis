@@ -59,7 +59,7 @@ struct RoomBar: View {
             }
         }
         .padding(.horizontal, 3)
-        .animation(.smooth(duration: 0.3), value: room)
+        .animation(.smooth(duration: 0.22), value: room)
     }
 
     private func label(_ item: Room) -> some View {
@@ -68,15 +68,15 @@ struct RoomBar: View {
             Image(systemName: item.symbol)
                 .font(.system(size: 13))
                 .overlay(alignment: .topTrailing) {
-                    if item == .sorting && isWaiting { Circle().fill(Color.accentColor).frame(width: 5, height: 5).offset(x: 4, y: -2) }
+                    if item == .sorting && isWaiting { Circle().fill(House.accent).frame(width: 5, height: 5).offset(x: 4, y: -2) }
                 }
             if isHere || !isNarrow { Text(item.title).font(.system(size: 13, weight: isHere ? .semibold : .regular)).fixedSize() }
         }
-        .foregroundStyle(isHere ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.75)))
+        .foregroundStyle(.primary.opacity(isHere ? 1 : 0.62))
         .padding(.horizontal, 11)
         .frame(height: 26)
         .background {
-            if isHere { Capsule().fill(Color.accentColor.opacity(0.13)).matchedGeometryEffect(id: "here", in: mark) }
+            if isHere { Capsule().fill(.primary.opacity(0.09)).matchedGeometryEffect(id: "here", in: mark) }
         }
         .contentShape(Capsule())
     }

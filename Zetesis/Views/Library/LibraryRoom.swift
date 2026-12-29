@@ -7,6 +7,8 @@ struct LibraryRoom: View {
     @Environment(BookJourney.self) private var journey
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
+    /// Off while the splash screen stands before the room.
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @AppStorage(LibraryStyle.key) private var style = LibraryStyle.national
     @State private var hall: LibraryHall?
@@ -26,11 +28,11 @@ struct LibraryRoom: View {
     private static var wasPutUp = false
 
     /// Seconds the library takes to fill.
-    private static let filling = 1.8
+    private static let filling = 1.1
     private static let step = 1.6
-    private static let going = Animation.smooth(duration: 0.55)
+    private static let going = Animation.smooth(duration: 0.4)
     /// Fine pictures are made once the wall has rested this long.
-    private static let rest = Duration.milliseconds(110)
+    private static let rest = Duration.milliseconds(80)
 
     private struct Plan: Equatable {
         let books: Int, covers: Int, topics: [String]
@@ -55,7 +57,7 @@ struct LibraryRoom: View {
                 .onChange(of: camera) { keepPlace(area.frame(in: .global)) }
                 .onChange(of: area.frame(in: .global)) { keepPlace(area.frame(in: .global)) }
         }
-        .background(Color(.sRGB, red: 0.12, green: 0.09, blue: 0.07))
+        .background(Color(.sRGB, red: 0.092, green: 0.093, blue: 0.098))
         .overlay(alignment: .bottomTrailing) { HallControls(near: { zoom(Self.step) }, far: { zoom(1 / Self.step) }, whole: { go(to: whole) }).padding(14) }
         .overlay { if hall?.runs.isEmpty == true { ContentUnavailableView("No Books Here", systemImage: "books.vertical").environment(\.colorScheme, .dark) } }
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }
@@ -64,6 +66,7 @@ struct LibraryRoom: View {
         }
         .task(id: Light(style: style, isDark: colorScheme == .dark)) { photograph = await .read(style, isDark: colorScheme == .dark) }
         .task(id: want) { await draw() }
+        .onChange(of: isEnabled) { fill() }
         .sheet(item: $task) { TopicSheet(task: $0) }
         .alert("New Topic", isPresented: $isNamingTopic) {
             TextField("Topic name", text: $newTopic)
@@ -217,7 +220,12 @@ struct LibraryRoom: View {
                 BookArt(book: book, traits: model.covers.traits(for: book), picture: grain == .far ? nil : model.covers.cached(book.key, .tile))
             }
         }
-        guard !Task.isCancelled, filled == 0, pictures.count > 0 else { return }
+        if !Task.isCancelled { fill() }
+    }
+
+    /// The books come to their shelves, once somebody can see them come.
+    private func fill() {
+        guard isEnabled, filled == 0, pictures.count > 0 else { return }
         Self.wasPutUp = true
         withAnimation(reducesMotion ? nil : .easeInOut(duration: Self.filling)) { filled = 1 }
     }

@@ -91,7 +91,7 @@ private struct RootCard: View {
                 Button(model.paperTitle(book)) { model.showPaper(book) }
             }
         } label: {
-            Text("Your papers that rest on it: \(root.citing.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color(.sRGB, red: 0.56, green: 0.35, blue: 0.14))
+            Text("Your papers that rest on it: \(root.citing.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(House.accent)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

@@ -78,7 +78,7 @@ struct RoomMenu: View {
             .frame(height: 42)
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(place == scene ? Color.accentColor : .primary.opacity(0.15), lineWidth: place == scene ? 2.5 : 1))
+                .strokeBorder(place == scene ? House.accent : .primary.opacity(0.15), lineWidth: place == scene ? 2.5 : 1))
             Text(place.name).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
         }
         .contentShape(Rectangle())

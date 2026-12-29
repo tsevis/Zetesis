@@ -15,6 +15,12 @@ final class ShelfPlace {
     var scale = 1.0
 }
 
+/// The covers of a shelf, kept as long as it is on show. Not observed: the shelf counts the times others came.
+@MainActor
+private final class ShelfPictures {
+    var all: [Int64: CGImage] = [:]
+}
+
 /// One shelf, drawn as a single picture: hundreds of separate views would make scrolling stutter.
 struct ShelfRowView: View {
     @Environment(LibraryModel.self) private var model
@@ -29,7 +35,9 @@ struct ShelfRowView: View {
     let pointer: ShelfPointer
     let open: (Book) -> Void
     @State private var hovered: Int64?
-    @State private var pictures: [Int64: CGImage] = [:]
+    @State private var pictures = ShelfPictures()
+    /// How many times covers came that the shelf was drawn without.
+    @State private var arrivals = 0
     @State private var place = ShelfPlace()
 
     /// Room above the books for a raised one and for the number on a match.
@@ -47,7 +55,7 @@ struct ShelfRowView: View {
         return plain.fontDescriptor.withDesign(.serif).flatMap { NSFont(descriptor: $0, size: size) } ?? plain
     }
 
-    private static let badge = Color(.sRGB, red: 1, green: 0.80, blue: 0.30)
+    private static let badge = House.accent
 
     private var floor: Double { Self.headroom(level) + rowHeight }
 
@@ -56,6 +64,7 @@ struct ShelfRowView: View {
     private struct Scene {
         let books: [Int64: (book: Book, traits: CoverTraits)]
         let pictures: [Int64: CGImage]
+        let arrivals: Int
         let selected: Set<Int64>
         let hovered: Int64?
         /// Off the shelf, being leafed through.
@@ -71,10 +80,21 @@ struct ShelfRowView: View {
     private var scene: Scene {
         let books = row.slots.compactMap { model.booksByID[$0.item.id] }
         return Scene(books: Dictionary(books.map { ($0.id, ($0, model.covers.traits(for: $0))) }) { first, _ in first },
-                     pictures: pictures, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id,
+                     pictures: known(books), arrivals: arrivals, selected: model.selectedBookIDs, hovered: hovered, taken: leaves.book?.id,
                      inAir: (flights?.inAir ?? []).union(journey?.onTheWay ?? []), bands: bands,
                      noted: Set(books.filter { model.noteDesk.notes[$0.key] != nil }.map(\.id)))
     }
+
+    /// The covers at hand: who comes back to the shelves finds them as they were, and not first bare.
+    private func known(_ books: [Book]) -> [Int64: CGImage] {
+        let missing = Set(books.map(\.id)).subtracting(pictures.all.keys)
+        for slot in row.slots where missing.contains(slot.item.id) {
+            if let book = model.booksByID[slot.item.id], let picture = model.covers.cached(book.key, size(of: slot)) { pictures.all[book.id] = picture }
+        }
+        return pictures.all
+    }
+
+    private func size(of slot: ShelfRow.Slot) -> CoverDesk.Size { level != .wall && slot.item.pose == .cover ? .full : .tile }
 
     /// No bands on the wall, where a book is a tile, nor while a search picks books out.
     private var bands: [CopyBand] {
@@ -204,14 +224,19 @@ struct ShelfRowView: View {
 
     private func loadPictures() async {
         if let library = model.library { model.noteDesk.read(row.slots.compactMap { model.booksByID[$0.item.id] }, in: library) }
-        var found = pictures
-        for slot in row.slots {
-            guard let book = model.booksByID[slot.item.id] else { continue }
-            let size: CoverDesk.Size = level != .wall && slot.item.pose == .cover ? .full : .tile
-            found[book.id] = await model.covers.picture(book.key, size)
-            guard !Task.isCancelled else { return }
+        let asked = row.slots.compactMap { slot in model.booksByID[slot.item.id].map { (id: slot.item.id, key: $0.key, size: size(of: slot)) } }
+        let covers = model.covers
+        // Side by side: a shelf of forty books would else come one book after another.
+        let found = await withTaskGroup(of: (Int64, CGImage?).self) { group in
+            for one in asked { group.addTask { (one.id, await covers.picture(one.key, one.size)) } }
+            var found: [Int64: CGImage] = [:]
+            for await (book, picture) in group { found[book] = picture }
+            return found
         }
-        pictures = found
+        guard !Task.isCancelled else { return }
+        let isNew = found.contains { pictures.all[$0.key] !== $0.value }
+        pictures.all = found
+        if isNew { arrivals += 1 }
     }
 
     // MARK: - Drawing
@@ -229,7 +254,7 @@ struct ShelfRowView: View {
         for slot in row.slots where slot.item.id != scene.taken && !scene.inAir.contains(slot.item.id) {
             draw(slot, scene, in: context)
         }
-        for band in scene.bands { band.draw(in: context, tape: CartLook(colorScheme).rim) }
+        for band in scene.bands { band.draw(in: context, tape: Paper.sheet[0]) }
     }
 
     /// What throws a shade: the books in their places, and the plates between them. A book in hand and one that a search
@@ -264,7 +289,7 @@ struct ShelfRowView: View {
         }
         if isSelected || (level == .wall && item.id == hovered) {
             context.stroke(Path(roundedRect: rect.insetBy(dx: -1.5, dy: -1.5), cornerRadius: 3),
-                           with: .color(.accentColor), lineWidth: 3)
+                           with: .color(House.accent), lineWidth: 3)
         }
         if item.pose == .cover, level != .wall, case .match(let pages) = item.standing, pages > 0 { drawBadge(context, pages, on: rect) }
         guard scene.noted.contains(item.id) else { return }
@@ -276,7 +301,7 @@ struct ShelfRowView: View {
     }
 
     private func drawBadge(_ context: GraphicsContext, _ pages: Int, on rect: CGRect) {
-        let text = context.resolve(Text(pages, format: .number).font(.system(size: 11, weight: .bold)).foregroundStyle(.black))
+        let text = context.resolve(Text(pages, format: .number).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white))
         let width = text.measure(in: CGSize(width: 100, height: 20)).width + 12
         let place = CGRect(x: rect.maxX - width - 2, y: rect.minY - 9, width: width, height: 18)
         context.fill(Path(roundedRect: place, cornerRadius: 9), with: .color(Self.badge))
