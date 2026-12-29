@@ -115,6 +115,47 @@ import Testing
         #expect(!headings.isAbout("architecture", subjects: ["Travel", "Rome", "Italy", "Guidebooks"], vector: buildings))
     }
 
+    /// Catches a shelf of decorative patterns whose window is full of pattern recognition, dress patterns and software.
+    @Test func aSubjectWithTheWordInAnotherSenseIsNotOfTheHeading() {
+        let others = [["Pattern recognition systems", "Pattern perception"], ["Software patterns", "Java"], ["Dressmaking, pattern design", "Pattern design"]]
+        #expect(others.allSatisfy { !SubjectHeadings.isFiled(under: "pattern", $0) })
+        #expect(SubjectHeadings.isFiled(under: "pattern", ["Repetitive patterns (Decorative arts)", "Textile fabrics"]))
+        #expect(!SubjectHeadings.isFiled(under: "architecture", ["Computer architecture", "Parallel processing"]))
+        #expect(SubjectHeadings.isFiled(under: "architecture", ["Landscape architecture", "Gardens"]))
+    }
+
+    /// One book like another by `likeness`, as the model would have them.
+    private static func meaning(_ likeness: Float) -> [Float] { [likeness, (1 - likeness * likeness).squareRoot()] }
+
+    /// Catches a "no" that takes one book, and leaves the ten others of the same mistake; or one that empties the window.
+    @Test func aNoTakesTheBooksLikeItAndNoOthers() {
+        func one(_ title: String, _ likeness: Float) -> WindowJudge.Evidence {
+            .init(book: Self.book(title, author: title, courses: 90), mentions: [], vote: TopicVote(shares: [:], closeness: 0.7), isOfHeading: true,
+                  about: title, vector: Self.meaning(likeness))
+        }
+        let books = [one("Statistical Recognition", 1), one("Neural Recognition", 0.8), one("Ornament", 0.7)]
+        let taught = TopicLessons().refusing(books[0].book, about: books[0].about)
+        let refused = RefusedBooks(taught.refused, vectors: ["Statistical Recognition": Self.meaning(1)])
+        #expect(Self.judge.window("Type", of: books).count == 3)
+        #expect(Self.judge.window("Type", of: books, without: refused).map(\.title) == ["Ornament"])
+    }
+
+    /// Catches a refused book that comes back under another entry, on a Mac without the model.
+    @Test func aRefusedBookStaysOutUnderAnotherEntry() {
+        let again = Self.evidence("On Weaving", by: "Loomer, Ann", citedIn: [1, 2, 3], votes: ["Looms": 0.9])
+        let refused = RefusedBooks(TopicLessons().refusing(Self.book("Weaving", author: "Ann Loomer"), about: "").refused, vectors: [:])
+        #expect(Self.judge.window("Looms", of: [again]).count == 1)
+        #expect(Self.judge.window("Looms", of: [again], without: refused).isEmpty)
+    }
+
+    /// Catches lessons that are lost when their topic is renamed, or that wipe out those of the topic it is merged into.
+    @Test func aRenamedTopicKeepsItsLessons() {
+        let loom = TopicLessons().refusing(Self.book("Loom"), about: ""), type = TopicLessons().refusing(Self.book("Type"), about: "").asking(with: ["ornament"])
+        let taught = ["Looms": loom, "Type": type].renaming("Looms", to: "Type")
+        #expect(Set(taught["Type"]?.refused.map(\.book.title) ?? []) == ["Loom", "Type"] && taught["Type"]?.words == ["ornament"])
+        #expect(["Looms": loom].renaming("Looms", to: "Weaving")["Weaving"] == loom)
+    }
+
     /// Every heading a direction of its own.
     private static let headings = SubjectHeadings(vectors: SubjectHeadings.all.indices.map { n in
         (0...SubjectHeadings.all.count).map { $0 == n ? 1 : 0 }

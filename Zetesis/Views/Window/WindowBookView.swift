@@ -19,10 +19,7 @@ struct WindowBookView: View {
                 }
                 .foregroundStyle(.secondary)
                 if let scan = book.scan { FreeBookActions(book: book, scan: scan) } else { BookshopLinks(book: book) }
-                Button("Not Interested") {
-                    model.hideFromWindow(book)
-                }
-                .controlSize(.small)
+                HStack { RefusalButtons(book: book) }.controlSize(.small)
                 if let citation = model.citation(of: book), !citation.books.isEmpty {
                     Text("Where Your Books Name It").font(.title3.bold()).padding(.top, 6)
                     MentionCards(book: citation)

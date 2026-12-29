@@ -77,21 +77,17 @@ struct ShopWindowView: View {
 /// Over the window: what is asked about its topic, and the next books.
 struct WindowTools: View {
     @Environment(LibraryModel.self) private var model
-    @State private var isEditingWords = false
-    @State private var draft = ""
+    @State private var isTeaching = false
 
     var body: some View {
         if model.isWindowReady, let topic = model.windowTopic {
             let window = model.window
-            if window.isOnline {
-                Button {
-                    draft = model.windowWords(for: topic).joined(separator: ", ")
-                    isEditingWords = true
-                } label: {
+            if window.isOnline || window.lessons[topic]?.isEmpty == false {
+                Button { isTeaching = true } label: {
                     Label { Text(verbatim: model.windowWords(for: topic).joined(separator: " · ")).lineLimit(1) } icon: { Image(systemName: "globe") }
                 }
-                .help("The words Zetesis asks Open Library and the Internet Archive with")
-                .popover(isPresented: $isEditingWords, arrowEdge: .bottom) { wordsEditor(topic) }
+                .help("What this topic is about: the words Zetesis asks with, and the books you said are not about it")
+                .popover(isPresented: $isTeaching, arrowEdge: .bottom) { TopicLessonsView(topic: topic, isShown: $isTeaching) }
             }
             if window.before[topic]?.isEmpty == false {
                 Button("Previous Books", systemImage: "arrow.uturn.backward") { window.turnBack(topic, in: model.library) }
@@ -100,29 +96,6 @@ struct WindowTools: View {
                     .help("Brings back the books that were in the window before")
             }
         }
-    }
-
-    private func wordsEditor(_ topic: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Words to Ask With").font(.headline)
-            TextField("Words", text: $draft).frame(width: 300).onSubmit { ask(topic) }
-            Text("Part them with commas.").font(.caption).foregroundStyle(.secondary)
-            HStack {
-                Button("Zetesis Picks") {
-                    model.window.ownWords[topic] = nil
-                    isEditingWords = false
-                }
-                Spacer()
-                Button("Ask") { ask(topic) }.keyboardShortcut(.defaultAction)
-            }
-        }
-        .padding(16)
-    }
-
-    private func ask(_ topic: String) {
-        let words = draft.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        model.window.ownWords[topic] = words.isEmpty ? nil : words
-        isEditingWords = false
     }
 }
 
@@ -173,7 +146,7 @@ private struct LiveCover: View {
             .help(Text(verbatim: "\(book.title)\n\(book.byline)"))
             .contextMenu {
                 WindowBookMenu(book: book, copy: book.scan == nil ? nil : book)
-                Button("Not Interested") { model.hideFromWindow(book) }
+                RefusalButtons(book: book)
             }
             .task(id: "\(book.id)#\(model.window.covers[book.id] ?? -1)#\(model.window.isOnline)") { picture = await model.window.picture(of: book) }
     }
