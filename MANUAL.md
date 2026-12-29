@@ -646,6 +646,13 @@ Click a book to see where yours name it, if they do, and to look for it on the w
 book has the same, and for a free one **Download the PDF…**. These links open your browser, and nothing is sent before you click. **Not Interested** takes a book out of the
 window, and one that waits takes its place.
 
+**When a book does not belong.** A topic's name can mean more than one thing: patterns that decorate are not the patterns
+a computer recognises. Choose **Not About This Topic** beside the book, or in its right-click menu. The book leaves the window of this topic, and
+so do those that say much the same of themselves; other topics may still show them. A line at the foot says how many left. ⌘Z
+takes the lesson back. For a topic with many meanings, click its words at the top right and write what it is
+about, as *ornament, textile design*. The same card lists the books you said no to, each with a button that takes it back. Zetesis remembers all this. Without the model of
+search by meaning a "no" takes out that one book only.
+
 **The next books.** Ring the bell on the wall, at the right under the window (or press ⌘]). The blind comes down, the
 shadow of the shop assistant passes behind it with a pile of books, and it rises with the next ones. Under the bell you
 read how many still wait. No book comes twice before every book of the topic has been in the window, not even when it is found under

@@ -34,8 +34,8 @@ extension LibraryModel {
     }
 
     /// The words that are sent when the window asks about a topic.
-    func windowWords(for topic: String) -> [String] { 
-        window.ownWords[topic] ?? wordsOfTitles.asking(about: topic, headings: window.headings[topic] ?? [])
+    func windowWords(for topic: String) -> [String] {
+        window.lessons[topic]?.words ?? wordsOfTitles.asking(about: topic, headings: window.headings[topic] ?? [])
     }
 
     /// The report's missing books, weighed once the books' vectors are read.
@@ -80,16 +80,17 @@ extension LibraryModel {
         window.chosen = nil
     }
 
-    private var evidence: [WindowJudge.Evidence] {
+    var evidence: [WindowJudge.Evidence] {
         (window.missing ?? []) + window.found.values.flatMap { $0.answer.toBuy + $0.answer.free }
     }
 
-    private func windowShelves(for topic: String) -> WindowDesk.Shelves {
+    func windowShelves(for topic: String) -> WindowDesk.Shelves {
         let state = WindowDesk.State(books: booksRevision, report: reportDesk.revision, evidence: window.revision)
         return window.shelves(for: topic, state: state) {
             let judge = WindowJudge(topics: booksByID.mapValues(\.topic), words: wordsOfTitles)
             let hidden = reportDesk.hidden, answer = window.found[topic]?.answer ?? .init()
-            let shown = { (books: [WindowJudge.Evidence]) in judge.window(topic, of: books.filter { !hidden.contains($0.book.id) }) }
+            let refused = window.refused(in: topic)
+            let shown = { (books: [WindowJudge.Evidence]) in judge.window(topic, of: books.filter { !hidden.contains($0.book.id) }, without: refused) }
             let free = shown(answer.free)
             // What can be had for free is not sent to the shops.
             return .init(toBuy: shown((window.missing ?? []) + answer.toBuy).filter { book in !free.contains(where: book.isSameWork) }, free: free)

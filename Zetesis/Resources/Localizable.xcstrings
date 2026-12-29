@@ -8286,58 +8286,6 @@
         }
       }
     },
-    "Part them with commas.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Χώρισέ τις με κόμμα."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Kommas trennen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sepáralas con comas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Séparez-les par des virgules."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separale con virgole."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scheid ze met komma’s."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separe-as com vírgulas."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Розділяйте їх комами."
-          }
-        }
-      }
-    },
     "Passages": {
       "localizations": {
         "el": {
@@ -11870,58 +11818,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вітрина порожня"
-          }
-        }
-      }
-    },
-    "The words Zetesis asks Open Library and the Internet Archive with": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Οι λέξεις με τις οποίες το Zetesis ρωτά την Open Library και το Internet Archive"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Wörter, mit denen Zetesis Open Library und das Internet Archive fragt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las palabras con las que Zetesis pregunta a Open Library y a Internet Archive"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les mots avec lesquels Zetesis interroge Open Library et Internet Archive"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le parole con cui Zetesis interroga Open Library e Internet Archive"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De woorden waarmee Zetesis Open Library en het Internet Archive bevraagt"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As palavras com que o Zetesis pergunta à Open Library e ao Internet Archive"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слова, з якими Zetesis звертається до Open Library та Internet Archive"
           }
         }
       }
@@ -34175,6 +34071,526 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перебіг читання"
+          }
+        }
+      }
+    },
+    "Not About This Topic": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν αφορά αυτό το θέμα"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört nicht zu diesem Thema"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es de este tema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors de ce sujet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non riguarda questo argomento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoort niet bij dit onderwerp"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é deste tema"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не про цю тему"
+          }
+        }
+      }
+    },
+    "Zetesis learns: this book and those like it leave the window of this topic": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Zetesis μαθαίνει: αυτό το βιβλίο και όσα του μοιάζουν φεύγουν από τη βιτρίνα αυτού του θέματος"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis lernt dazu: Dieses Buch und ähnliche verschwinden aus dem Schaufenster dieses Themas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis aprende: este libro y los que se le parecen salen del escaparate de este tema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis apprend : ce livre et ceux qui lui ressemblent quittent la vitrine de ce sujet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis impara: questo libro e quelli simili lasciano la vetrina di questo argomento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis leert: dit boek en boeken die erop lijken verdwijnen uit de etalage van dit onderwerp"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Zetesis aprende: este livro e os semelhantes saem da montra deste tema"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis навчається: ця книга та схожі на неї зникають із вітрини цієї теми"
+          }
+        }
+      }
+    },
+    "What this topic is about: the words Zetesis asks with, and the books you said are not about it": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τι αφορά αυτό το θέμα: οι λέξεις με τις οποίες ρωτά το Zetesis και τα βιβλία που είπατε ότι δεν το αφορούν"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worum es bei diesem Thema geht: die Wörter, mit denen Zetesis fragt, und die Bücher, die laut Ihnen nicht dazugehören"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De qué trata este tema: las palabras con las que pregunta Zetesis y los libros que usted dijo que no son de él"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De quoi parle ce sujet : les mots avec lesquels Zetesis interroge, et les livres que vous avez dits hors sujet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di che cosa tratta questo argomento: le parole con cui Zetesis chiede e i libri che avete detto non riguardarlo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waar dit onderwerp over gaat: de woorden waarmee Zetesis vraagt, en de boeken die er volgens u niet bij horen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De que trata este tema: as palavras com que o Zetesis pergunta e os livros que disse não serem dele"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про що ця тема: слова, з якими Zetesis запитує, і книги, які, за вашими словами, не про неї"
+          }
+        }
+      }
+    },
+    "Part them with commas. If the topic’s name has other meanings too, write here what it is about.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίστε τις με κόμματα. Αν το όνομα του θέματος έχει και άλλες σημασίες, γράψτε εδώ τι αφορά."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen Sie sie mit Kommas. Hat der Name des Themas noch andere Bedeutungen, schreiben Sie hier, worum es geht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepárelas con comas. Si el nombre del tema tiene otros significados, escriba aquí de qué trata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparez-les par des virgules. Si le nom du sujet a d’autres sens, écrivez ici de quoi il parle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separatele con virgole. Se il nome dell’argomento ha anche altri significati, scrivete qui di che cosa tratta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheid ze met komma’s. Heeft de naam van het onderwerp nog andere betekenissen, schrijf hier dan waar het over gaat."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separe-as com vírgulas. Se o nome do tema tiver outros significados, escreva aqui de que trata."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розділяйте їх комами. Якщо назва теми має й інші значення, напишіть тут, про що вона."
+          }
+        }
+      }
+    },
+    "Books like these stay out too.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μένουν έξω και όσα τους μοιάζουν."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch ähnliche Bücher bleiben draußen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los libros parecidos también se quedan fuera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les livres semblables restent dehors aussi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restano fuori anche i libri simili."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken die hierop lijken blijven ook weg."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os livros semelhantes também ficam de fora."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схожі на них книги теж не показуються."
+          }
+        }
+      }
+    },
+    "Take Back": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναίρεση"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücknehmen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terugnemen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anular"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
+          }
+        }
+      }
+    },
+    "The book is about this topic after all": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το βιβλίο τελικά αφορά αυτό το θέμα"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Buch gehört doch zu diesem Thema"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El libro sí es de este tema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce livre relève bien de ce sujet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il libro riguarda davvero questo argomento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het boek hoort toch bij dit onderwerp"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afinal, o livro é deste tema"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга все-таки про цю тему"
+          }
+        }
+      }
+    },
+    "Not about this topic: %@": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν αφορά αυτό το θέμα: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört nicht zu diesem Thema: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es de este tema: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors de ce sujet : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non riguarda questo argomento: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoort niet bij dit onderwerp: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é deste tema: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не про цю тему: %@"
+          }
+        }
+      }
+    },
+    "Others like it that left: %lld": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έφυγαν και όμοιά του: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähnliche, die mit verschwanden: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros parecidos que salieron: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres semblables retirés : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri simili usciti: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere die erop lijken en ook weg zijn: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros semelhantes que saíram: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схожих, що теж зникли: %lld"
+          }
+        }
+      }
+    },
+    "Teach the Window": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διδασκαλία της βιτρίνας"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaufenster anlernen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enseñar al escaparate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instruire la vitrine"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insegnare alla vetrina"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De etalage iets leren"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensinar a montra"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навчання вітрини"
           }
         }
       }

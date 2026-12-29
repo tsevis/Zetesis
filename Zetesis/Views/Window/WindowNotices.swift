@@ -9,6 +9,7 @@ struct WindowNotices: View {
     var body: some View {
         let window = model.window
         VStack(spacing: 8) {
+            if let learned = window.learned { LearnedNotice(learned: learned).notice() }
             if let emptyText, !window.isLooking { Text(emptyText).notice() }
             if let progress = window.progress { WindowPatience(progress: progress).transition(.opacity) }
             if let seeking = window.seeking {
@@ -101,7 +102,8 @@ private struct DownloadNotice: View {
     }
 }
 
-private extension View {
+extension View {
+    /// A line at the foot of the window.
     @ViewBuilder
     func notice(isShown: Bool = true) -> some View {
         if isShown { padding(.horizontal, 14).padding(.vertical, 8).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }

@@ -38,6 +38,10 @@ Architecture* had 0.22 of the votes, and its window showed one book. So a topic 
 - A book is of the heading when its own subjects have the heading's words, or its number is the heading's, and its title and subjects together are
   nearer to it than to the other headings. That keeps *Computer architecture* out.
 
+- A heading's word can have other senses. *Patterns* took the heading *pattern*, and its window held *Statistical Pattern
+  Recognition* and a book of dress patterns. `SubjectHeadings.otherSenses` names the words that give a subject such a sense; those subjects do
+  not count. They were read from Open Library's own subjects, for *pattern*, *architecture* and *mosaics* only.
+
 With it, on 29 December 2026, Architecture showed 162 books and 30 free scans. The windows of Industrial Design,
 Photography, Mosaics, Textiles and Islamic Art were read by eye as well.
 
@@ -45,6 +49,25 @@ Order: how many of the library's books cite it, then how many university courses
 Open Library), times how surely it belongs. The numbers are in `WindowJudge`.
 
 A topic that nothing vouches for has an empty window. That is meant.
+
+## What the person teaches
+
+**Not About This Topic** on a book keeps it out of that topic's window, with every book whose own description is 0.75 or more like
+its own (`RefusedBooks`). The words to ask with, and the refusals, are kept for each topic (`TopicLessons`, `LessonStore`).
+
+On 30 December 2026 one book was refused among the books Open Library lists for a heading with 50 courses or more. The senses were told apart by
+words in the books' titles and subjects.
+
+| Refused | Of the same sense, taken at 0.70 / 0.75 / 0.80 | Others, taken at 0.70 / 0.75 / 0.80 |
+| --- | --- | --- |
+| Statistical pattern recognition | 16 / 12 / 10 of 18 | 9 / 0 / 0 of 51 |
+| Design Patterns (software) | 11 / 6 / 2 of 14 | 2 / 0 / 0 of 55 |
+| Metric pattern cutting | 23 / 23 / 15 of 26 | 3 / 0 / 0 of 43 |
+| Advanced Computer Architecture | 23 / 12 / 7 of 38 | 6 / 1 / 0 of 364 |
+| Residential landscape architecture | 12 / 8 / 4 of 12 | 24 / 5 / 2 of 390 |
+
+What was tried and left out: asking that a book be nearly as close to the topic's own books as to any other of the library. At
+a difference of 0.12 it kept pattern recognition out, but left Weaving 2 of its 7 books and Industrial Design 64 of 84.
 
 ## How it was measured
 
@@ -68,4 +91,5 @@ may do worse. The windows of thirteen topics were also read by eye.
 - Without the bge-m3 model the window is less sure and shows less.
 - Open Syllabus counts mostly English-language courses, so the lists of the headings lean to them too.
 - A small topic whose name is like no heading of the list still gets few books.
+- A word with a sense that `otherSenses` does not list still brings the wrong books, until the person says so.
 - A name printed wrongly in both the library and the catalogue can still hide that a book is owned.
