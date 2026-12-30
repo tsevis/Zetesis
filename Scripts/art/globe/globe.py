@@ -12,7 +12,7 @@ from pathlib import Path
 import geopandas
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from shapely.geometry import Point
 from shapely.prepared import prep
 
@@ -20,12 +20,17 @@ WIDTH, FINE = 8192, 2  # of the pictures, and how much larger they are drawn
 KEYS = 1440  # of the picture that says which country is where
 STEP, WIDER = 1.6, 1.12  # degrees between two piles of books, and how much more in a country that is larger
 MOST_SPOTS = 44
-# How each picture looks: the sea, the lines of the water along the coasts, the land, its borders and the net of degrees.
-DAY = {"sea": (204, 211, 215), "deep": (186, 195, 201), "water": (150, 163, 172), "land": (247, 245, 240), "border": (150, 148, 144),
-       "coast": (92, 98, 104), "net": (176, 186, 192)}
-NIGHT = {"sea": (24, 28, 33), "deep": (17, 20, 24), "water": (62, 74, 84), "land": (66, 70, 76), "border": (112, 117, 124),
-         "coast": (150, 158, 166), "net": (40, 47, 54)}
-WATER_LINES = (7, 15, 25, 38)  # from the coast, in points of the picture
+# How each picture looks. The globe is of wood, as the round table is: the sea of stained staves from pole to pole, the
+# countries laid on it in ash, each cut with its own grain. Every wood goes from its dark to its light.
+DAY = {"sea": ((147, 152, 145), (167, 172, 164), (184, 189, 180)), "land": ((205, 190, 168), (222, 209, 189), (236, 226, 210)),
+       "seam": (134, 115, 92), "stave": (119, 125, 119), "shade": (62, 66, 64), "edge": (252, 247, 238)}
+NIGHT = {"sea": ((30, 31, 33), (41, 42, 44), (53, 54, 56)), "land": ((112, 100, 86), (136, 123, 107), (158, 145, 128)),
+         "seam": (62, 53, 44), "stave": (18, 19, 21), "shade": (6, 6, 7), "edge": (192, 178, 158)}
+ROUND = 128  # points beyond a side of the map, farther than any shade reaches
+CUT = 4  # points at each side of the map without borders
+STAVE = 30  # degrees from one joint of the sea to the next
+GRAIN = 2048  # of the square of grain that all the wood is cut from
+FIBRE = 1100  # points of grain to a radian of the globe
 
 
 def rings(shape):
@@ -57,34 +62,84 @@ def lines(countries, width, thick):
     return picture
 
 
-def net(width, thick):
-    picture = Image.new("L", (width, width // 2), 0)
-    draw = ImageDraw.Draw(picture)
-    for degree in range(-180, 180, 15):
-        x = (degree + 180) / 360 * width
-        draw.line([(x, width / 2 * 10 / 180), (x, width / 2 * 170 / 180)], fill=255, width=thick)
-    for degree in range(-75, 90, 15):
-        y = (90 - degree) / 180 * width / 2
-        draw.line([(0, y), (width, y)], fill=255, width=thick)
-    return picture
-
-
 def small(picture):
     return np.asarray(picture.resize((WIDTH, WIDTH // 2), Image.LANCZOS), dtype=np.float32) / 255
 
 
-def paint(look, land, borders, degrees, away):
+def grain():
+    """A square of wood that joins itself on every side, its fibres upright: broad figure and fine pores."""
+    rng = np.random.default_rng(7)
+
+    def streaks(across, along):
+        rough = gaussian_filter(rng.standard_normal((GRAIN, GRAIN)).astype(np.float32), (along, across), mode="wrap")
+        return rough / rough.std()
+    figure = 0.6 * streaks(26, 330) + 0.4 * streaks(7, 190)
+    pores = 0.6 * streaks(1.1, 46) + 0.4 * streaks(0.7, 14)
+    return np.clip(0.5 + 0.17 * figure + 0.1 * pores, 0, 1)
+
+
+def cut(wood, across, along):
+    return map_coordinates(wood, [along * FIBRE, across * FIBRE], order=1, mode="grid-wrap").astype(np.float32)
+
+
+def laid(countries, wood, longitude, latitude):
+    """How light the wood is at each point of the sea and of the land, and which country is there."""
+    level = np.cos(latitude)
+    stave = np.floor(np.degrees(longitude) / STAVE)
+    middle = np.radians((stave + 0.5) * STAVE)
+    sea = cut(wood, (longitude - middle) * level + stave * 0.37, latitude + stave * 0.61) + (stave % 2) * 0.1 - 0.05
+    number = np.asarray(fill(countries, WIDTH, "I", lambda n: n + 1), dtype=np.int32)
+    chance = np.random.default_rng(3).random((len(countries) + 1, 4)).astype(np.float32)
+    x0 = np.radians(np.array([0, *countries.LABEL_X], dtype=np.float32))[number]
+    turn = (chance[:, 0] * math.pi)[number]
+    # The shorter way round, or the grain of a country on both sides of 180 degrees would break there.
+    x, y = ((longitude - x0 + np.pi) % (2 * np.pi) - np.pi) * level, latitude
+    land = cut(wood, x * np.cos(turn) + y * np.sin(turn) + chance[number, 1], y * np.cos(turn) - x * np.sin(turn) + chance[number, 2])
+    return sea, land + (chance[number, 3] - 0.5) * 0.42
+
+
+def stained(tones, light):
+    return np.stack([np.interp(light, (0.1, 0.5, 0.9), [tone[n] for tone in tones]).astype(np.float32) for n in range(3)], axis=-1)
+
+
+def relief(away, scale):
+    """The land stands a little over the sea, in the light of the upper left: how much each point is lit and how much shaded."""
+    height = gaussian_filter(np.clip(-away / 5, -1, 1), scale, mode=("nearest", "wrap"))
+    across = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / 2
+    slope = np.gradient(height, axis=0) + across
+    return np.clip(slope * 3.2 * scale, 0, 1), np.clip(-slope * 3.2 * scale, 0, 1)
+
+
+def off_the_coast(land):
+    """How far each point is from the coast, on the land less than nothing. The map goes on past its two sides."""
+    round_it = np.pad(land, ((0, 0), (ROUND, ROUND)), mode="wrap")
+    return (distance_transform_edt(round_it < 0.5) - distance_transform_edt(round_it >= 0.5))[:, ROUND:-ROUND]
+
+
+def paint(look, sea, wood, land, seams, staves, away):
     def over(base, colour, much):
         much = much[..., None]
         return base * (1 - much) + np.array(colour, dtype=np.float32) * much
-    coast = np.clip(1.6 - np.abs(away), 0, 1)
-    picture = over(np.full((*land.shape, 3), look["sea"], dtype=np.float32), look["deep"], np.clip(away / 260, 0, 1) * 0.3)
-    picture = over(picture, look["net"], degrees * 0.8)
-    for n, far in enumerate(WATER_LINES):
-        picture = over(picture, look["water"], np.clip(1.1 - np.abs(away - far), 0, 1) * (0.62 - 0.13 * n))
-    picture = over(picture, look["land"], land)
-    picture = over(picture, look["border"], borders * land * 0.85)
-    return over(picture, look["coast"], coast * 0.9)
+    picture = over(stained(look["sea"], sea), look["stave"], staves * 0.7)
+    # What the land throws on the sea: a soft shade all round, and a longer one away from the light.
+    picture = over(picture, look["shade"], np.exp(-np.clip(away, 0, None) / 7) * 0.34)
+    down = np.pad(land, ((9, 0), (0, 0)))[:-9]
+    thrown = gaussian_filter(np.roll(down, 7, 1), 6, mode=("nearest", "wrap"))
+    picture = over(picture, look["shade"], thrown * 0.42 * (1 - land))
+    picture = picture * (1 - land[..., None]) + stained(look["land"], wood) * land[..., None]
+    picture = over(picture, look["seam"], seams * land * 0.75)
+    lit, shaded = relief(away, 1.6)
+    return over(over(picture, look["edge"], lit * land * 0.7), look["shade"], shaded * land * 0.3)
+
+
+def joints():
+    picture = Image.new("L", (WIDTH * FINE, WIDTH * FINE // 2), 0)
+    draw = ImageDraw.Draw(picture)
+    for degree in range(0, 360, STAVE):
+        x = degree / 360 * WIDTH * FINE
+        draw.line([(x, 0), (x, WIDTH * FINE / 2)], fill=255, width=4)
+    draw.line([(0, WIDTH * FINE / 4), (WIDTH * FINE, WIDTH * FINE / 4)], fill=255, width=4)
+    return small(picture)
 
 
 def spots(shape, middle):
@@ -121,11 +176,14 @@ def main():
     codes = [eh if len(eh) == 2 else {"Kosovo": "XK"}.get(name, "") for eh, name in zip(countries.ISO_A2_EH, countries.NAME)]
     wide = WIDTH * FINE
     land = small(fill(countries, wide, "L", lambda n: 255))
-    borders, degrees = small(lines(countries, wide, 3)), small(net(wide, 3))
-    outside, within = distance_transform_edt(land < 0.5), distance_transform_edt(land >= 0.5)
-    away = gaussian_filter(np.where(land < 0.5, outside, -within).astype(np.float32), 0.7)
+    seams, staves = small(lines(countries, wide, 5)), joints()
+    # The shapes are cut where the map ends, and no country ends there.
+    seams = np.pad(seams[:, CUT:-CUT], ((0, 0), (CUT, CUT)))
+    away = gaussian_filter(off_the_coast(land).astype(np.float32), 0.7, mode=("nearest", "wrap"))
+    longitude, latitude = np.meshgrid(((np.arange(WIDTH) + 0.5) / WIDTH - 0.5) * 2 * np.pi, (0.5 - (np.arange(WIDTH // 2) + 0.5) / (WIDTH // 2)) * np.pi)
+    sea, wood = laid(countries, grain(), longitude.astype(np.float32), latitude.astype(np.float32))
     for name, look in (("GlobeDay", DAY), ("GlobeNight", NIGHT)):
-        Image.fromarray(paint(look, land, borders, degrees, away).clip(0, 255).astype(np.uint8)).save(to / f"{name}.jpg", quality=86, optimize=True)
+        Image.fromarray(paint(look, sea, wood, land, seams, staves, away).clip(0, 255).astype(np.uint8)).save(to / f"{name}.jpg", quality=86, optimize=True)
 
     known = sorted({code for code in codes if code})
     keys = fill(countries, KEYS, "L", lambda n: known.index(codes[n]) + 1 if codes[n] else 0)

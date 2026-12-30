@@ -31,11 +31,14 @@ private struct GlobeView: View {
     @State private var hovered: Int64?
     /// The pointer is on the list, which scrolls by itself.
     @State private var isOverList = false
+    @State private var isOverShelf = false
+    /// The book off its pile.
+    @State private var lifted: GlobeBook?
 
     private static let zoomStep = 1.6
-    /// From farther than this a click means a country and not one of its books.
-    private static let closeUp = 0.3
     private static let panel = 236.0
+    /// So near that one book is told from another.
+    private static let beside = 0.6
 
     private var globe: GlobeDesk { model.globe }
 
@@ -43,8 +46,9 @@ private struct GlobeView: View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack {
-                LinearGradient(colors: ShelfLook(scheme).wall, startPoint: .top, endPoint: .bottom)
+                GlobePhotograph(part: .room, camera: globe.camera)
                 GlobeStage(scene: scene, camera: globe.camera).allowsHitTesting(false)
+                GlobePhotograph(part: .stand, camera: globe.camera)
                 hand(size)
                 GlobeNames(names: names(in: size)) { choose($0) }
                 if globe.atlas.placed == 0, model.countries.progress != nil || model.booksByID.isEmpty { waiting }
@@ -60,7 +64,19 @@ private struct GlobeView: View {
                     GlobeCard(book: book).padding(14).padding(.top, RoomStrip<Int, EmptyView>.height - 14)
                 }
             }
-            .overlay(alignment: .bottomTrailing) { controls.padding(14) }
+            .overlay(alignment: .bottomTrailing) {
+                VStack(alignment: .trailing, spacing: 4) {
+                    controls.padding(.trailing, 14)
+                    let books = onShelf
+                    if !books.isEmpty {
+                        GlobeShelf(books: books, choose: show) { read($0) }
+                            .onHover { isOverShelf = $0 }
+                            .onDisappear { isOverShelf = false }
+                            .padding(.leading, Self.panel + 28)
+                    }
+                }
+                .padding(.bottom, 14)
+            }
         }
         .clipped()
         .task(id: scheme) { await paint() }
@@ -75,7 +91,7 @@ private struct GlobeView: View {
 
     private func hand(_ size: CGSize) -> some View {
         Color.clear
-            .background(ScrollWatcher(isOn: !isOverList) { move in
+            .background(ScrollWatcher(isOn: !isOverList && !isOverShelf) { move in
                 globe.hold()
                 switch move {
                 case .slide(let offset): globe.camera = globe.camera.turned(by: offset, in: size)
@@ -96,15 +112,16 @@ private struct GlobeView: View {
             .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { open(at: $0.location, in: size) })
             .onContinuousHover { phase in
                 let now: Int64? = if case .active(let point) = phase { book(at: point, in: size) } else { nil }
-                if now != hovered { hovered = now }
+                if now != hovered { point(at: now) }
             }
+            .pointerStyle(hovered == nil ? nil : .link)
+            .contextMenu { if let book = hovered.flatMap({ model.booksByID[$0] }) { menu(book) } }
             .accessibilityLabel("Globe")
     }
 
     private func book(at point: CGPoint, in size: CGSize) -> Int64? {
-        guard globe.camera.near > Self.closeUp else { return nil }
         let shown = globe.shown
-        return piles.books.lazy.filter { shown?.contains($0.id) ?? true }.book(at: point, camera: globe.camera, in: size)
+        return (piles.books.filter { shown?.contains($0.id) ?? true } + (lifted.map { [$0] } ?? [])).book(at: point, camera: globe.camera, in: size)
     }
 
     private func click(at point: CGPoint, in size: CGSize) {
@@ -118,8 +135,40 @@ private struct GlobeView: View {
     }
 
     private func open(at point: CGPoint, in size: CGSize) {
-        guard let book = book(at: point, in: size).flatMap({ model.booksByID[$0] }) else { return }
+        if let book = book(at: point, in: size).flatMap({ model.booksByID[$0] }) { read(book) }
+    }
+
+    private func read(_ book: Book) {
         openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
+    }
+
+    /// The book under the pointer comes a little out of its pile; the one in the hand stays as it is.
+    private func point(at id: Int64?) {
+        hovered = id
+        let book = id.flatMap { id in id == lifted?.id ? nil : piles.books.first { $0.id == id } }
+        scene.pull(book, sheet: sheet, colour: colour(of: id ?? 0))
+    }
+
+    @ViewBuilder
+    private func menu(_ book: Book) -> some View {
+        OpenBookButtons(book: book, read: { read(book) })
+        AuthorButtons(book: book)
+        Divider()
+        MoveToTopicMenu(books: [book])
+    }
+
+    /// The books that stand before the globe: those of the chosen country, or those that are looked for everywhere.
+    private var onShelf: [Book] {
+        let shown = globe.shown
+        let ids = globe.country.map { code in shown.map(ids(of: code).intersection) ?? ids(of: code) } ?? shown ?? []
+        return ids.compactMap { model.booksByID[$0] }.sorted { ($0.title, $0.id) < ($1.title, $1.id) }
+    }
+
+    /// Takes a book of the shelf off its pile, and turns to it.
+    private func show(_ book: Book) {
+        model.selectedBookIDs = [book.id]
+        guard let own = piles.books.first(where: { $0.id == book.id }) else { return }
+        globe.fly(to: GlobeCamera(place: own.place, near: max(globe.camera.near, Self.beside)), isStill: reducesMotion)
     }
 
     /// Turns to a country, near enough to see its books.
@@ -206,11 +255,16 @@ private struct GlobeView: View {
 
     private func hold() async {
         guard let book = model.selectedBook, let own = piles.books.first(where: { $0.id == book.id }), let library = model.library else {
+            lifted = nil
             return scene.hold(nil, sheet: .empty, colour: colour(of: 0))
         }
         let top = piles.books.lazy.filter { $0.place == own.place }.map(\.top).max() ?? own.top
         let cover = await Self.sheet(of: [(id: book.id, key: book.key)], cell: GlobeSheet.large, library: library)
-        if !Task.isCancelled { scene.hold(own.lifted(over: top), sheet: cover, colour: colour(of: book.id)) }
+        guard !Task.isCancelled else { return }
+        let inHand = own.lifted(over: top)
+        lifted = inHand
+        scene.hold(inHand, sheet: cover, colour: colour(of: book.id))
+        point(at: nil)
     }
 
     /// Made off the main thread; given up when nobody waits for it any more.

@@ -34,7 +34,7 @@ struct GlobeCamera: Equatable, Sendable {
 
     /// From the top of the view to its foot, in radians.
     static let opening = 30 * Double.pi / 180
-    private static let farthest = 4.55, nearest = 0.36
+    private static let farthest = 5.2, nearest = 0.36
     private static let steepest = 58 * Double.pi / 180
     private static let highest = 78 * Double.pi / 180
 
@@ -60,11 +60,26 @@ struct GlobeCamera: Equatable, Sendable {
         return (right, simd_cross(back, right), back)
     }
 
+    /// How large the globe is seen, for its size when it is seen whole.
+    var closeness: Double {
+        func size(_ away: Double) -> Double { 1 / (away * away - 1).squareRoot() }
+        return size(simd_length(eye)) / size(Self.farthest)
+    }
+
+    /// How many points of the view one unit has, so far from the eye.
+    func scale(at away: Double, in size: CGSize) -> Double { size.height / 2 / tan(Self.opening / 2) / max(away, 0.01) }
+
+    /// Where the middle of the globe is in the view.
+    func middle(in size: CGSize) -> CGPoint {
+        let (right, up, back) = axes, eye = eye, unit = scale(at: simd_dot(eye, back), in: size)
+        return CGPoint(x: size.width / 2 - simd_dot(eye, right) * unit, y: size.height / 2 + simd_dot(eye, up) * unit)
+    }
+
     /// Where a point is seen, or nil when it is behind the globe or the eye.
     func seen(_ point: SIMD3<Double>, in size: CGSize) -> CGPoint? {
         let (right, up, back) = axes, eye = eye, offset = point - eye, ahead = -simd_dot(offset, back)
         guard ahead > 0.01, size.height > 0, !Self.isHidden(point, from: eye) else { return nil }
-        let unit = size.height / 2 / tan(Self.opening / 2) / ahead
+        let unit = scale(at: ahead, in: size)
         return CGPoint(x: size.width / 2 + simd_dot(offset, right) * unit, y: size.height / 2 - simd_dot(offset, up) * unit)
     }
 
