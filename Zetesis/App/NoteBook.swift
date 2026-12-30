@@ -133,6 +133,22 @@ final class NoteBook {
         view.window?.makeFirstResponder(view)
     }
 
+    // MARK: - For the voice
+
+    /// Where the chosen words begin.
+    var chosen: SpokenPlace? {
+        guard let view, let document, let selection = view.currentSelection, let page = selection.pages.first,
+              selection.numberOfTextRanges(on: page) > 0 else { return nil }
+        return SpokenPlace(page: document.index(for: page) + 1, offset: selection.range(at: 0, on: page).location)
+    }
+
+    func letGoOfWords() {
+        view?.clearSelection()
+        pick = nil
+    }
+
+    func text(ofPage page: Int) -> String? { document?.page(at: page - 1)?.string }
+
     // MARK: - Choosing words
 
     func selectionChanged() {

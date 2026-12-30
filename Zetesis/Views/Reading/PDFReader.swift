@@ -16,6 +16,10 @@ struct PDFReader: NSViewRepresentable {
     let onStep: (Int) -> Void
     /// A click beside the pages, measured from the view's top left corner.
     let onMargin: (CGPoint) -> Void
+    /// What the voice is saying, to be lit on the page.
+    let light: SpokenLight?
+    /// The space bar, while the voice is on; nil leaves it to the pages.
+    let onSpace: (() -> Void)?
 
     @MainActor final class Coordinator: NSObject, NSGestureRecognizerDelegate, @preconcurrency PDFViewDelegate {
         /// The addresses a book may send the reader to: another kind could start a program.
@@ -103,6 +107,8 @@ struct PDFReader: NSViewRepresentable {
         state.onMargin = onMargin
         state.notes = notes
         view.onStep = layout == .scroll ? nil : onStep
+        view.onSpace = onSpace
+        defer { view.light(light) }
         if state.url != url {
             view.document = PDFDocument(url: url)
             view.clearSurround()
@@ -121,7 +127,7 @@ struct PDFReader: NSViewRepresentable {
         let isTurn = state.page != 0 && !isNewLayout
         state.page = page
         let selections = Self.matches(of: terms, on: pdfPage)
-        view.highlightedSelections = selections
+        view.matches = selections
         if isTurn { view.fade() }
         view.go(to: pdfPage)
         // In the scrolling layout a match may be far down its page; in the others the whole page is in view.
@@ -160,10 +166,19 @@ struct PDFReader: NSViewRepresentable {
 /// window is laid out after updateNSView, and a jump made before that is lost.
 final class ReaderPDFView: PDFView {
     private static let turn = 0.16
+    private static let sentenceInk = NSColor(House.accent).withAlphaComponent(0.2), wordInk = NSColor(House.accent).withAlphaComponent(0.42)
+    /// Where a spoken sentence comes to in the scrolling layout, from the top, and how near an edge it may be before.
+    private static let eyeLine = 0.22, edge = 0.1, glide = 0.6
     private static let leftArrow: UInt16 = 123, rightArrow: UInt16 = 124, space: UInt16 = 49
     private var pending: (match: CGRect, page: PDFPage)?
     /// Set when the arrows and the space bar turn pages; nil leaves them to PDFKit.
     var onStep: ((Int) -> Void)?
+    var onSpace: (() -> Void)?
+    /// The words of the search on the page shown.
+    var matches: [PDFSelection] = [] { didSet { relight() } }
+    /// What the voice is saying.
+    private var lit: SpokenLight?
+    private var sentence: [PDFSelection] = [], word: [PDFSelection] = []
 
     func lay(_ layout: PageLayout) {
         switch layout {
@@ -200,6 +215,52 @@ final class ReaderPDFView: PDFView {
         Task { @MainActor in PDFReader.center(match, on: page, in: self) }
     }
 
+    // MARK: - The voice
+
+    /// Lights the sentence being said, and its word a little more. Where the pages scroll they follow it, unless
+    /// the reader has gone to look elsewhere.
+    func light(_ next: SpokenLight?) {
+        guard next != lit else { return }
+        if next?.sentence != lit?.sentence {
+            let isFollowing = sentence.isEmpty || sentence.contains(where: isInView)
+            sentence = selections(of: next?.sentence, in: Self.sentenceInk)
+            if isFollowing, displayMode == .singlePageContinuous { follow() }
+        }
+        word = selections(of: next?.word, in: Self.wordInk)
+        lit = next
+        relight()
+    }
+
+    private func relight() { highlightedSelections = matches + sentence + word }
+
+    private func selections(of ranges: [Int: NSRange]?, in ink: NSColor) -> [PDFSelection] {
+        (ranges ?? [:]).sorted { $0.key < $1.key }.compactMap { page, range in
+            let selection = document?.page(at: page - 1)?.selection(for: range)
+            selection?.color = ink
+            return selection
+        }
+    }
+
+    private func place(of selection: PDFSelection) -> CGRect? {
+        selection.pages.first.map { convert(selection.bounds(for: $0), from: $0) }
+    }
+
+    private func isInView(_ selection: PDFSelection) -> Bool { place(of: selection)?.intersects(bounds) ?? false }
+
+    private func follow() {
+        guard let place = sentence.first.flatMap(place), let documentView, let clip = documentView.enclosingScrollView?.contentView,
+              !bounds.insetBy(dx: -bounds.width, dy: bounds.height * Self.edge).contains(place) else { return }
+        let target = documentView.convert(place, from: self)
+        var seen = clip.bounds
+        seen.origin.y = documentView.isFlipped ? target.minY - seen.height * Self.eyeLine : target.maxY - seen.height * (1 - Self.eyeLine)
+        let origin = clip.constrainBoundsRect(seen).origin
+        NSAnimationContext.runAnimationGroup { change in
+            change.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : Self.glide
+            clip.animator().setBoundsOrigin(origin)
+        }
+        clip.enclosingScrollView?.reflectScrolledClipView(clip)
+    }
+
     override func layout() {
         super.layout()
         guard let target = pending, bounds.height > 0 else { return }
@@ -213,6 +274,7 @@ final class ReaderPDFView: PDFView {
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == Self.space, let onSpace { return onSpace() }
         guard let onStep else { return super.keyDown(with: event) }
         switch event.keyCode {
         case Self.leftArrow: onStep(-1)

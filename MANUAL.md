@@ -190,6 +190,21 @@ The choices are kept for the next book. Click the margin again, or press Esc, to
 A book opens in the reading room from **Read** on its page, from a page number of a search, with a double
 click on the shelves or in the [galaxy](#13-the-round-table-and-the-galaxy). It opens in a window of its own.
 
+### Reading aloud
+
+The headphones at the foot of the room (⌥⌘R) read the book to you, from the first page in view. To begin elsewhere,
+choose some words and click the headphones that come up beside them. The sentence being said is lit on the page, its
+word a little more, and the pages turn with the voice.
+
+- The bar over the slip pauses the voice and goes on, steps to the sentence before or after, and changes the speed
+  and the voice. While the voice is on, the space bar pauses it and goes on too.
+- You can look at other pages while it reads: **Back to the Voice** returns to where it is.
+- Running heads, page numbers and the numbers of footnotes are left out, and words cut at the end of a line are said
+  whole. Each sentence is read in its own language.
+- A scanned book is read as well as its text was recognised; one with no text in it cannot be read.
+
+The voices are those of your Mac, and nothing leaves it. Choose them in [Settings](#17-settings), under **Language and Voices**.
+
 ## 7. Notes
 
 In the [reading room](#6-the-reading-room) you can write in a book, as with a pencil and a pad of yellow slips.
@@ -527,7 +542,10 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
     switching it off leaves the folder as it is.
   - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
 - **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
-- **Language**: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
+- **Language and Voices**
+  - The language of the buttons: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
+  - **Read books aloud** offers the [voice](#reading-aloud) in the reading room. Under it are its speed and the voice for each language, with a
+    button to hear it. macOS has more natural voices to download, free, in System Settings under Accessibility.
 - **Help** opens the guide and the log, which shows what the updates did.
 
 ## 18. Keyboard and pointer
@@ -558,7 +576,8 @@ In the reading room:
 
 | Keys | Action |
 |---|---|
-| ← → or Space | Turn the pages |
+| ← → or Space | Turn the pages; while the voice reads, Space pauses it and goes on |
+| ⌥⌘R | Read aloud, or stop |
 | ⌥⌘G, or a click on the page number | Type a page and press Return to go to it |
 | Click the margin | The room's choices; again, or Esc, to put them away |
 | Choose words | The markers come up beside them |

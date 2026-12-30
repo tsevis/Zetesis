@@ -60,7 +60,9 @@ struct SettingsView: View {
             case .look: LookSettings()
             case .updates: UpdateSettings()
             case .meaning: MeaningSettings()
-            case .language: LanguageSettings()
+            case .language:
+                LanguageSettings()
+                VoiceSettings()
             case .help: HelpSettings()
             }
         }

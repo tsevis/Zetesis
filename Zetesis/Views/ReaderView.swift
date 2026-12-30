@@ -8,6 +8,8 @@ struct ReaderView: View {
     private static let footRoom: CGFloat = 30
     /// The window's own buttons stand in the top left corner.
     private static let headRoom: CGFloat = 30
+    /// How long a word to the reader stays.
+    private static let notice: Duration = .seconds(4)
     @Environment(LibraryModel.self) private var model
     let target: ReaderTarget
     @State private var hits: [PageHit] = []
@@ -25,6 +27,9 @@ struct ReaderView: View {
     @State private var picture: CGImage?
     @State private var notes = NoteBook()
     @State private var showsNotes = false
+    @State private var voice = ReadingVoice()
+    /// Every page of a book that has no PDF, once the voice has begun to read it.
+    @State private var leaves: [PageHit] = []
     @AppStorage(RoomChoice.layout) private var layout = PageLayout.two
     @AppStorage(RoomChoice.scene) private var scene = RoomScene.library
     @AppStorage(RoomChoice.margin) private var margin = RoomChoice.usualMargin
@@ -38,7 +43,7 @@ struct ReaderView: View {
     }
 
     private var book: Book? { model.booksByID[target.bookID].flatMap { target.key == nil || target.key == $0.key ? $0 : nil } }
-    private var currentHit: PageHit? { hits.first { $0.id == current } }
+    private var currentHit: PageHit? { hits.first { $0.id == current } ?? leaves.first { $0.id == current } }
 
     /// The book's PDF, when the page asked for is one of its pages and the file is there.
     private var pdf: URL? {
@@ -74,7 +79,13 @@ struct ReaderView: View {
             notes.isPlacing = false
             notes.close()
         }
-        .onDisappear { notes.leave() }
+        .onDisappear {
+            notes.leave()
+            voice.stop()
+        }
+        .onChange(of: pdf) { voice.stop() }
+        .onChange(of: model.voices.speed) { voice.again() }
+        .onChange(of: model.voices.chosen) { voice.again() }
         .onChange(of: current) { _, id in
             if let hit = hits.first(where: { $0.id == id }) { page = hit.page }
         }
@@ -96,11 +107,25 @@ struct ReaderView: View {
                     Text("Click the page where the note belongs.").font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
                         .background(.regularMaterial, in: Capsule())
                 }
+                if voice.foundNothing {
+                    Text("There is no text to read on these pages.").font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(.regularMaterial, in: Capsule())
+                        .task {
+                            try? await Task.sleep(for: Self.notice)
+                            voice.forgetNothing()
+                        }
+                }
+                if voice.isActive {
+                    VoiceBar(voice: voice, comeBack: isAwayFromVoice ? { comeBack() } : nil)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
                 RoomFoot(title: book?.title ?? "", place: place, step: pdf != nil && layout != .scroll ? { turn($0) } : nil,
                          go: pdf != nil && count > 0 ? { go(toTyped: $0) } : nil, done: { notes.giveKeysToPages() }) {
                     if pdf != nil { NoteFoot(notes: notes, showsNotes: $showsNotes) }
+                    if canReadAloud { VoiceFoot(voice: voice, start: readAloud) }
                 }
             }
+            .animation(.spring(duration: 0.3), value: voice.isActive)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .padding(.bottom, 9)
             if let menuAt {
@@ -116,16 +141,24 @@ struct ReaderView: View {
     @ViewBuilder private var pages: some View {
         if let book, model.library != nil {
             if let pdf {
-                PDFReader(url: pdf, page: page, terms: target.terms, layout: layout, notes: notes,
-                          onPage: { shown, pages in page = shown; count = pages },
-                          onStep: { turn($0) },
-                          onMargin: { point in
-                              toggleMenu(at: CGPoint(x: point.x + margin, y: point.y + max(margin, Self.headRoom)))
-                          })
-                    .overlay { NoteLayer(notes: notes) }
-                    .onAppear { notes.onSaved = { count, before in wrote(count, in: pdf, of: book, sizedBefore: before) } }
+                Lit(voice: voice) { light in
+                    PDFReader(url: pdf, page: page, terms: target.terms, layout: layout, notes: notes,
+                              onPage: { shown, pages in page = shown; count = pages },
+                              onStep: { turn($0) },
+                              onMargin: { point in
+                                  toggleMenu(at: CGPoint(x: point.x + margin, y: point.y + max(margin, Self.headRoom)))
+                              },
+                              light: light,
+                              onSpace: voice.isActive ? { voice.toggle() } : nil)
+                }
+                .overlay { NoteLayer(notes: notes, read: canReadAloud ? { readAloud() } : nil) }
+                .onAppear { notes.onSaved = { count, before in wrote(count, in: pdf, of: book, sizedBefore: before) } }
             } else if let rowid = current ?? hits.first?.id {
-                Sheet { TextPage(rowid: rowid, terms: target.terms) }
+                Sheet {
+                    Lit(voice: voice) { light in
+                        TextPage(rowid: rowid, terms: target.terms, light: leaves.firstIndex { $0.id == rowid }.flatMap { light?.part(on: $0 + 1) })
+                    }
+                }
             } else if book.pages > 0 {
                 // No PDF and no search (an EPUB opened from its header): its first indexed page.
                 Sheet { TextPage(rowid: PageID.range(of: book.id).lowerBound, terms: target.terms) }
@@ -176,6 +209,62 @@ struct ReaderView: View {
         }
     }
 
+    // MARK: - The voice
+
+    private var canReadAloud: Bool { model.voices.isOn && model.library != nil && (pdf != nil || (book?.pages ?? 0) > 0) }
+
+    /// Reads from the words chosen, or else from the first page in view.
+    private func readAloud() {
+        menuAt = nil
+        guard pdf != nil else { return readLeaves() }
+        let place = notes.chosen ?? SpokenPlace(page: Spread.pages(at: page, of: count, layout: layout).lowerBound, offset: 0)
+        notes.letGoOfWords()
+        notes.giveKeysToPages()
+        voice.onPage = { last, next in
+            // Where the pages scroll they follow the voice by themselves.
+            guard layout != .scroll, last.map({ Spread.pages(at: page, of: count, layout: layout).contains($0) }) ?? true else { return }
+            page = next
+        }
+        voice.start(SpokenBook(count: count) { [notes] in notes.text(ofPage: $0) }, at: place, with: model.voices)
+    }
+
+    /// The same for a book without a PDF, whose pages are the index's.
+    private func readLeaves() {
+        guard let engine = model.engine, let book else { return }
+        Task {
+            let all = (try? await engine.everyPage(of: book.id)) ?? []
+            let source = currentHit?.source ?? all.first?.source
+            leaves = all.filter { $0.source == source }
+            let shown = current ?? hits.first?.id
+            let ids = leaves.map(\.id), start = ids.firstIndex { $0 == shown } ?? 0
+            voice.onPage = { last, next in
+                guard last.map({ ids[$0 - 1] == current }) ?? true else { return }
+                show(leaf: next)
+            }
+            voice.start(SpokenBook(count: ids.count) { try? await engine.pageText(rowid: ids[$0 - 1]) },
+                        at: SpokenPlace(page: start + 1, offset: 0), with: model.voices)
+        }
+    }
+
+    private func show(leaf: Int) {
+        guard leaves.indices.contains(leaf - 1) else { return }
+        current = leaves[leaf - 1].id
+        page = leaves[leaf - 1].page
+    }
+
+    /// The reader has turned to other pages while the voice reads on.
+    private var isAwayFromVoice: Bool {
+        guard let spoken = voice.page else { return false }
+        if pdf == nil { return leaves.indices.contains(spoken - 1) && leaves[spoken - 1].id != current }
+        // In one column the page before or after may well be in view too.
+        return layout == .scroll ? abs(page - spoken) > 1 : !Spread.pages(at: page, of: count, layout: layout).contains(spoken)
+    }
+
+    private func comeBack() {
+        guard let spoken = voice.page else { return }
+        if pdf == nil { show(leaf: spoken) } else { page = spoken }
+    }
+
     private func turn(_ direction: Int) {
         menuAt = nil
         page = Spread.step(from: page, by: direction, of: count, layout: layout)
@@ -211,6 +300,14 @@ struct ReaderView: View {
         wordHits = words.count
         hits = words + ((try? await engine.pages(ids: near)) ?? [])
     }
+}
+
+/// Draws its content again for every word the voice says, and nothing else of the room.
+private struct Lit<Content: View>: View {
+    let voice: ReadingVoice
+    @ViewBuilder let content: (SpokenLight?) -> Content
+
+    var body: some View { content(voice.light) }
 }
 
 /// The pages a search found in the book, in a slip at the side of the room.
@@ -257,20 +354,42 @@ struct TextPage: View {
     @Environment(LibraryModel.self) private var model
     let rowid: Int64
     let terms: [String]
+    /// What the voice is saying on this page.
+    var light: SpokenLight.Part?
     @State private var text = AttributedString()
+    @State private var raw = ""
+    private static let sheet = "sheet"
 
     var body: some View {
-        ScrollView {
-            Text(text)
-                .font(.body)
-                .textSelection(.enabled)
-                .frame(maxWidth: 720, alignment: .leading)
-                .padding(32)
+        ScrollViewReader { scroll in
+            ScrollView {
+                Text(lit)
+                    .font(.body)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: 720, alignment: .leading)
+                    .padding(32)
+                    .id(Self.sheet)
+            }
+            .onChange(of: light?.sentence) { _, sentence in
+                guard let sentence, !raw.isEmpty else { return }
+                // As far down the sheet as down the window: the sentence is in view wherever it stands.
+                let down = Double(sentence.location) / Double(raw.utf16.count)
+                withAnimation(.easeInOut(duration: 0.5)) { scroll.scrollTo(Self.sheet, anchor: UnitPoint(x: 0.5, y: down)) }
+            }
         }
         .task(id: "\(rowid)#\(model.engine?.databaseURL.path ?? "")") {
-            let raw = (try? await model.engine?.pageText(rowid: rowid)) ?? ""
+            raw = (try? await model.engine?.pageText(rowid: rowid)) ?? ""
             text = Self.highlight(raw, terms: terms)
         }
+    }
+
+    private var lit: AttributedString {
+        var result = text
+        for (part, strength) in [(light?.sentence, 0.16), (light?.word, 0.36)] {
+            guard let part, let letters = Range(part, in: raw), let range = Range(letters, in: result) else { continue }
+            result[range].backgroundColor = House.accent.opacity(strength)
+        }
+        return result
     }
 
     static func highlight(_ raw: String, terms: [String]) -> AttributedString {

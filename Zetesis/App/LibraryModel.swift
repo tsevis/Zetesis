@@ -107,6 +107,8 @@ final class LibraryModel {
     let study = StudyDesk()
     let shoots = ShootDesk()
     let window = WindowDesk()
+    /// Reading aloud.
+    let voices = VoiceDesk()
     let catalogue = CatalogueDesk()
     /// The page of Settings on screen; nil while the books are.
     var settingsPage: SettingsPage?

@@ -99,6 +99,9 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   pages or a scrolling column take nearly the whole window, and round them stands a place seen out
   of focus: a library, a beach, a room, an evening by lamplight, a garden, or a picture of your own.
   A click on the margin brings up the room's choices.
+- **Reading aloud.** The voices of the Mac read a book from the page in view or from the words you choose,
+  light the sentence they say and turn the pages. Running heads, page numbers and footnote marks are left
+  out, and every sentence is read in its own language, old Greek spelling included.
 - **Notes in the books.** Choose words in the reading room to mark them in four colours or underline
   them, write a note about them, or stick a note anywhere on a page. The notes are written into the
   PDF itself, as Acrobat writes them, and the ones made in Acrobat or Preview open in Zetesis too. On
