@@ -1,0 +1,39 @@
+/// A JSON value that is written back as it was read: an object keeps the order of its keys, and a whole number
+/// all its digits. Foundation's own does neither, and the engine's files are read by the Python engine too.
+enum JSONValue: Equatable, Sendable {
+    case null
+    case bool(Bool)
+    case integer(String)
+    case double(Double)
+    case text(ExactText)
+    case array([JSONValue])
+    case object(JSONObject)
+
+    static func string(_ string: String) -> JSONValue { .text(ExactText(string)) }
+
+    var string: String? { if case .text(let text) = self { text.string } else { nil } }
+    var bool: Bool? { if case .bool(let bool) = self { bool } else { nil } }
+    var array: [JSONValue]? { if case .array(let array) = self { array } else { nil } }
+    var object: JSONObject? { if case .object(let object) = self { object } else { nil } }
+    var integer: Int64? { if case .integer(let digits) = self { Int64(digits) } else { nil } }
+}
+
+struct JSONObject: Equatable, Sendable {
+    private(set) var keys: [ExactText] = []
+    private var values: [ExactText: JSONValue] = [:]
+
+    init() {}
+
+    init(_ pairs: [(ExactText, JSONValue)]) {
+        for (key, value) in pairs { self[key] = value }
+    }
+
+    /// A new key goes to the end; one that is there keeps its place.
+    subscript(key: ExactText) -> JSONValue? {
+        get { values[key] }
+        set {
+            if newValue == nil { keys.removeAll { $0 == key } } else if values[key] == nil { keys.append(key) }
+            values[key] = newValue
+        }
+    }
+}

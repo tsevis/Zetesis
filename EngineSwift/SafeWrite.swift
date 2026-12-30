@@ -1,0 +1,68 @@
+import Foundation
+
+struct FileError: LocalizedError {
+    let path: PosixPath, code: Int32
+    init(_ path: PosixPath) { self.path = path; code = errno }
+    var errorDescription: String? { "\(path.text): \(String(cString: strerror(code)))" }
+}
+
+/// Writing the engine's working files so that a link left in their folder is never written through. The folder may
+/// be one that an earlier version kept inside the library, on a disk other people write to (Engine/safewrite.py).
+enum SafeWrite {
+    private static let ownerOnly: mode_t = 0o600
+
+    /// Puts data in path in one step: a reader sees the old file or the new one, never half of it. Whatever waited
+    /// under the temporary name (a link, a file left by a crash) is removed first, never opened.
+    static func write(_ data: Data, to path: PosixPath) throws {
+        let beside = PosixPath(path.text + ".tmp")
+        guard unlink(beside.text) == 0 || errno == ENOENT else { throw FileError(beside) }
+        let file = open(beside.text, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, ownerOnly)
+        guard file >= 0 else { throw FileError(beside) }
+        do {
+            defer { close(file) }
+            try put(data, in: file, of: beside)
+            // On the disk before anything that follows, or a power cut could leave an empty file under the new
+            // name. fsync, for a disk that does not know the barrier, does not alone promise that order.
+            guard fcntl(file, F_BARRIERFSYNC) == 0 || fsync(file) == 0 else { throw FileError(beside) }
+        }
+        guard rename(beside.text, path.text) == 0 else { throw FileError(path) }
+    }
+
+    private static func put(_ data: Data, in file: Int32, of path: PosixPath) throws {
+        try data.withUnsafeBytes { bytes in
+            var done = 0
+            while done < bytes.count {
+                let count = Darwin.write(file, bytes.baseAddress! + done, bytes.count - done)
+                if count < 0 && errno == EINTR { continue }
+                guard count > 0 else { throw FileError(path) }
+                done += count
+            }
+        }
+    }
+}
+
+extension PosixPath {
+    func contents() throws -> Data {
+        let file = open(text, O_RDONLY | O_CLOEXEC)
+        guard file >= 0 else { throw FileError(self) }
+        let handle = FileHandle(fileDescriptor: file, closeOnDealloc: true)
+        return try handle.readToEnd() ?? Data()
+    }
+
+    func makeFolder() throws {
+        try FileManager.default.createDirectory(atPath: text, withIntermediateDirectories: true)
+    }
+}
+
+/// A lock that both engines hold on the same file, let go when this one ends, however it ends.
+enum FileLock {
+    static func holding<Result>(_ path: PosixPath, _ work: () throws -> Result) throws -> Result {
+        let file = open(path.text, O_WRONLY | O_CREAT | O_CLOEXEC, 0o600)
+        guard file >= 0 else { throw FileError(path) }
+        defer { close(file) }
+        while flock(file, LOCK_EX) != 0 {
+            guard errno == EINTR else { throw FileError(path) }
+        }
+        return try work()
+    }
+}
