@@ -34,8 +34,40 @@ extension LibraryModel {
         shelf = place
     }
 
-    /// The shelf of the next topic, or of the one before.
-    func walk(by step: Int) { go(to: TopicWalk.shelf(from: shelf, by: step, topics: topics.map(\.name))) }
+    /// The shelf of the next label, a topic or a language, or of the one before.
+    func walk(by step: Int) {
+        let labels = arrangement == .topic ? topics.map { Shelf.topic($0.name) } : languageCodes.map(Shelf.language)
+        go(to: TopicWalk.shelf(from: shelf, by: step, places: [.all] + labels))
+    }
+
+    /// Stands the books by topic or by language. Whoever is at a shelf of the other kind goes back to all the books.
+    func arrange(by new: Arrangement) {
+        guard new != arrangement else { return }
+        showsAllTopics = false
+        arrangement = new
+        switch place(in: .shelves) {
+        case .topic, .language: if room == .shelves { go(to: .all) } else { enter(.shelves); go(to: .all) }
+        default: enter(.shelves)
+        }
+    }
+
+    /// Everything a person wrote, on one shelf. A search is over: it would hide the books without its words.
+    func showBooks(by author: String) {
+        searchText = ""
+        go(to: .author(author))
+    }
+
+    /// How many books there are in each language, or how many of them the search found.
+    var countsByLanguage: [String: Int] {
+        let books = isQuerying ? outcome.hits.map(\.book) : booksByTitle.filter(isShelved)
+        return books.reduce(into: [:]) { $0[languages.code(of: $1), default: 0] += 1 }
+    }
+
+    /// The languages of the library, the one with most books first; last the books whose language is not known.
+    var languageCodes: [String] {
+        let counts = booksByTitle.reduce(into: [String: Int]()) { $0[languages.code(of: $1), default: 0] += 1 }
+        return counts.sorted { ($0.key.isEmpty ? 1 : 0, -$0.value, $0.key) < ($1.key.isEmpty ? 1 : 0, -$1.value, $1.key) }.map(\.key)
+    }
 
     /// How much waits for the person's word in the room where books are sorted.
     var waitingCount: Int { suggestionCount + twins.groups.count }

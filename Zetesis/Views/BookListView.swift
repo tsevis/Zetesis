@@ -84,6 +84,7 @@ private struct BookListLook: ViewModifier {
     private func menu(_ ids: Set<Int64>) -> some View {
         if ids.count == 1, let book = ids.first.flatMap({ model.booksByID[$0] }) {
             OpenBookButtons(book: book, read: { read(ids) })
+            AuthorButtons(book: book)
             Divider()
         }
         MoveToTopicMenu(books: ids.compactMap { model.booksByID[$0] })

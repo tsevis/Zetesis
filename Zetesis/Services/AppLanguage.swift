@@ -16,6 +16,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         return (locale.localizedString(forLanguageCode: rawValue) ?? rawValue).capitalized(with: locale)
     }
 
+    /// The name of any language, in the language of the buttons.
+    static func name(of code: String) -> String {
+        let locale = Locale(identifier: shown.rawValue)
+        return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
+    }
+
     /// The language on screen now.
     static let shown = AppLanguage(rawValue: Bundle.main.preferredLocalizations.first ?? "") ?? .english
 

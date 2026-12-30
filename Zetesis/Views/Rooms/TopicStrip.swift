@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Over the shelves, always there: a label for every topic. One click brings its shelf, and its cart comes from below;
+/// Over the shelves, always there: a label for every topic, or for every language. One click brings its shelf, and its cart comes from below;
 /// a book dropped on a label is filed there. During a search they are the topics that have something of it. All the labels come out for ⌘T, or while a book is held.
 struct TopicStrip: View {
     @Environment(LibraryModel.self) private var model
@@ -11,6 +11,7 @@ struct TopicStrip: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
+            ArrangementMenu().frame(height: Self.height).padding(.leading, 14)
             if model.showsAllTopics { all } else { row }
             Button { model.showsAllTopics.toggle() } label: {
                 Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
@@ -19,9 +20,9 @@ struct TopicStrip: View {
             }
             .buttonStyle(.plain)
             // A book held over it brings out the labels that are out of sight.
-            .dropDestination(for: String.self) { _, _ in false } isTargeted: { if $0 { model.showsAllTopics = true } }
-            .help("All the topics")
-            .accessibilityLabel("Topics")
+            .dropDestination(for: String.self) { _, _ in false } isTargeted: { if $0 { (model.showsAllTopics, model.isFiling) = (true, true) } }
+            .help(isByLanguage ? "All the languages" : "All the topics")
+            .accessibilityLabel(isByLanguage ? "Languages" : "Topics")
         }
         .background(RoomTrim())
         .overlay(alignment: .bottom) { Divider() }
@@ -35,6 +36,9 @@ struct TopicStrip: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// While a book is held the labels are the topics it can be dropped on.
+    private var isByLanguage: Bool { model.arrangement == .language && !model.isFiling }
+
     private var topics: [String] { model.topics.map(\.name) }
 
     /// The shelf on show. A search from another room looks through all the books.
@@ -42,11 +46,34 @@ struct TopicStrip: View {
 
     @ViewBuilder
     private var labels: some View {
-        // Counted once for all the labels.
-        let counts = model.countsByTopic
         label(.all, String(localized: "All Books"))
         label(.recent, String(localized: "Recent"))
         if model.count(on: .unchecked) > 0 { label(.unchecked, String(localized: "Sorted Automatically")) }
+        if case .author = place { label(place, model.shelfTitle) }
+        if isByLanguage { languageLabels } else { topicLabels }
+    }
+
+    @ViewBuilder
+    private var languageLabels: some View {
+        let counts = model.countsByLanguage
+        ForEach(model.languageCodes.filter { counts[$0] != nil || place == .language($0) }, id: \.self) { code in
+            let shelf = Shelf.language(code)
+            Button { model.go(to: shelf) } label: {
+                ShelfTag(name: LanguageDesk.name(of: code), count: counts[code] ?? 0, isChosen: place == shelf)
+            }
+            .buttonStyle(.plain)
+            .id(shelf)
+        }
+        if let progress = model.languages.progress {
+            Text("Recognising languages: \(progress.done) of \(progress.total)")
+                .font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary).fixedSize().frame(height: ShelfTag.height)
+        }
+    }
+
+    @ViewBuilder
+    private var topicLabels: some View {
+        // Counted once for all the labels.
+        let counts = model.countsByTopic
         ForEach(model.isQuerying ? topics.filter { counts[$0] != nil || place == .topic($0) } : topics, id: \.self) { name in
             TopicLabel(name: name, count: counts[name] ?? 0, isChosen: place == .topic(name)) { task = $0 }.id(Shelf.topic(name))
         }
@@ -79,6 +106,56 @@ struct TopicStrip: View {
         return Button { model.go(to: shelf) } label: { ShelfTag(name: name, count: model.count(on: shelf), isChosen: isChosen) }
             .buttonStyle(.plain)
             .id(shelf)
+    }
+}
+
+/// Before the labels: whether the books stand by topic or by language.
+private struct ArrangementMenu: View {
+    @Environment(LibraryModel.self) private var model
+
+    var body: some View {
+        Menu {
+            ArrangementPicker().pickerStyle(.inline).labelsHidden()
+        } label: {
+            HStack(spacing: 5) {
+                Text(model.arrangement == .topic ? "Topics" : "Languages").font(.system(size: 13, weight: .medium)).fixedSize()
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .bold))
+            }
+            .foregroundStyle(.secondary)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Stand the books by topic or by language")
+        .accessibilityLabel(model.arrangement.title)
+    }
+}
+
+struct ArrangementPicker: View {
+    @Environment(LibraryModel.self) private var model
+
+    var body: some View {
+        Picker("Arrangement", selection: Binding { model.arrangement } set: { model.arrange(by: $0) }) {
+            ForEach(Arrangement.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+        }
+    }
+}
+
+extension Arrangement {
+    var title: LocalizedStringKey {
+        switch self {
+        case .topic: "Books by Topic"
+        case .language: "Books by Language"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .topic: "tag"
+        case .language: "globe"
+        }
     }
 }
 

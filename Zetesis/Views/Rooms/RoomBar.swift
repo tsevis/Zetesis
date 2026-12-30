@@ -165,6 +165,10 @@ struct RoomCommands: Commands {
             Button("Next Topic") { model.walk(by: 1) }.keyboardShortcut("]").disabled(model.room != .shelves)
             Button("Previous Topic") { model.walk(by: -1) }.keyboardShortcut("[").disabled(model.room != .shelves)
             Divider()
+            ForEach(Arrangement.allCases) { arrangement in
+                Button(arrangement.title) { model.arrange(by: arrangement) }.disabled(model.arrangement == arrangement || model.engine == nil)
+            }
+            Divider()
             Button(model.listsBooks ? "Books on the Shelves" : "Books as a List") { model.listsBooks.toggle() }
                 .keyboardShortcut("l").disabled(model.room != .shelves || model.isQuerying)
         }

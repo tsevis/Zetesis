@@ -90,7 +90,7 @@ struct BookRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(book.title).font(.headline).lineLimit(2)
                 HStack(spacing: 6) {
-                    if !book.author.isEmpty { Text(book.author).foregroundStyle(.secondary).lineLimit(1) }
+                    if !book.author.isEmpty { AuthorLine(author: book.author).lineLimit(1) }
                     TopicChip(book: book)
                     Spacer(minLength: 0)
                     Text("\(book.pages) pp.").font(.caption).foregroundStyle(.tertiary)
@@ -141,7 +141,7 @@ struct HitRow: View {
             }
             HStack(spacing: 6) {
                 if !hit.book.author.isEmpty {
-                    Text(hit.book.author).foregroundStyle(.secondary).lineLimit(1)
+                    AuthorLine(author: hit.book.author).lineLimit(1)
                 }
                 TopicChip(book: hit.book)
             }

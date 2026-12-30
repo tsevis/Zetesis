@@ -95,7 +95,7 @@ struct StarCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(book?.title ?? "").font(.callout.weight(.semibold)).lineLimit(2)
-            if let author = book?.author, !author.isEmpty { Text(author).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+            if let author = book?.author, !author.isEmpty { AuthorLine(author: author).font(.caption).lineLimit(1) }
             HStack(spacing: 5) {
                 Circle().fill(CloudColour.of(sky.stars[star].cloud)).frame(width: 7, height: 7)
                 Text(Topic.displayName(book?.topic ?? "")).font(.caption).lineLimit(1)
