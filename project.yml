@@ -92,6 +92,28 @@ targets:
         PRODUCT_NAME: zetesis-ocr
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
+  # The engine in Swift, taking over from Engine (Python) job by job. The app does not run it yet, so it is not
+  # copied into the app.
+  zetesis-engine:
+    type: tool
+    platform: macOS
+    sources: [EngineSwift]
+    settings:
+      base:
+        PRODUCT_NAME: zetesis-engine
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+  # Each job run by both engines on the same files, which must come out the same.
+  EngineSwiftTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - EngineSwiftTests
+      - path: EngineSwift
+        excludes: [main.swift]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
   ZetesisTests:
     type: bundle.unit-test
     platform: macOS
@@ -122,6 +144,8 @@ schemes:
     build:
       targets:
         Zetesis: all
+        zetesis-engine: [test]
         ZetesisTests: [test]
+        EngineSwiftTests: [test]
     test:
-      targets: [ZetesisTests]
+      targets: [ZetesisTests, EngineSwiftTests]
