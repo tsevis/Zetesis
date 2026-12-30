@@ -4618,58 +4618,6 @@
         }
       }
     },
-    "How many of your books cite it": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Πόσα από τα βιβλία σου το αναφέρουν"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wie viele Ihrer Bücher es zitieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuántos de tus libros lo citan"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combien de vos livres le citent"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quanti dei tuoi libri lo citano"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoeveel van je boeken het noemen"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quantos dos seus livros o citam"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скільки ваших книг на неї посилаються"
-          }
-        }
-      }
-    },
     "I Have It": {
       "localizations": {
         "de": {
@@ -36203,6 +36151,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваші статті, що це цитують: %lld"
+          }
+        }
+      }
+    },
+    "How many of your books cite it. Click to see which, and where.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viele Ihrer Bücher es zitieren. Klicken Sie, um zu sehen, welche und wo."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πόσα από τα βιβλία σου το αναφέρουν. Κάνε κλικ για να δεις ποια και πού."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuántos de tus libros lo citan. Haz clic para ver cuáles y dónde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de vos livres le citent. Cliquez pour voir lesquels et où."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanti dei tuoi libri lo citano. Fai clic per vedere quali e dove."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoeveel van je boeken het noemen. Klik om te zien welke, en waar."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantos dos seus livros o citam. Clique para ver quais e onde."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки ваших книжок на неї посилаються. Клацніть, щоб побачити, які саме й де."
+          }
+        }
+      }
+    },
+    "Books of your library that mention this one in their text or bibliography. The page number opens the page.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher Ihrer Bibliothek, die dieses im Text oder in der Bibliografie nennen. Die Seitenzahl öffnet die Seite."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βιβλία της βιβλιοθήκης σου που το αναφέρουν στο κείμενο ή στη βιβλιογραφία τους. Ο αριθμός ανοίγει τη σελίδα."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libros de tu biblioteca que mencionan este en su texto o bibliografía. El número abre la página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les livres de votre bibliothèque qui mentionnent celui-ci dans leur texte ou leur bibliographie. Le numéro ouvre la page."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libri della tua biblioteca che menzionano questo nel testo o nella bibliografia. Il numero apre la pagina."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken uit je bibliotheek die dit boek noemen in de tekst of de bibliografie. Het nummer opent de pagina."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livros da sua biblioteca que mencionam este no texto ou na bibliografia. O número abre a página."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжки вашої бібліотеки, які згадують цю в тексті або бібліографії. Номер відкриває сторінку."
           }
         }
       }

@@ -23,7 +23,12 @@ struct WindowPlan: Equatable, Sendable {
         let known = WorkNames(seen), places = WorkNames(standing)
         let new = (toBuy: toBuy.filter { known.place(of: $0) == nil }, scans: scans.filter { known.place(of: $0) == nil })
         isAgain = !seen.isEmpty && new.toBuy.isEmpty && new.scans.isEmpty
-        let (wanted, copies) = isAgain ? (places.first(in: toBuy), places.first(in: scans)) : (places.first(in: new.toBuy), places.first(in: new.scans))
+        // There are fewer free books than others: once all were seen, their round begins again by itself, with those away longest.
+        let isCartAgain = !isAgain && new.scans.isEmpty
+        // One that is found during that round waits for the next: those in the cart stay there.
+        let cart = isCartAgain ? known.first(in: scans) : scans.filter { known.place(of: $0) == nil || places.place(of: $0) != nil }
+        let round = isAgain ? (toBuy: toBuy, scans: scans) : (toBuy: new.toBuy, scans: cart)
+        let wanted = places.first(in: round.toBuy), copies = places.first(in: round.scans)
         // When only free books are left, they have the window too.
         let shown = Array((wanted.isEmpty ? copies : wanted).prefix(Self.shelfCount + 1))
         hero = shown.first
@@ -32,7 +37,7 @@ struct WindowPlan: Equatable, Sendable {
         let others = copies.filter { copy in !shown.contains { $0.isSameWork(as: copy) } }
         free = Array(others.prefix(Self.freeCount))
         let inside = shown + free
-        waiting = (wanted + copies).count { book in !inside.contains { $0.id == book.id || $0.isSameWork(as: book) } }
+        waiting = (wanted + (isCartAgain ? [] : copies)).count { book in !inside.contains { $0.id == book.id || $0.isSameWork(as: book) } }
         isAll = waiting == 0 && (seen.isEmpty || isAgain)
     }
 
@@ -41,7 +46,11 @@ struct WindowPlan: Equatable, Sendable {
     var hasNext: Bool { waiting > 0 && !isAgain }
 
     /// The books that were seen once these have been: none, when these were the last and the round begins again.
-    func seen(after seen: [WindowBook]) -> [WindowBook] { waiting == 0 ? [] : (isAgain ? [] : seen) + books }
+    func seen(after seen: [WindowBook]) -> [WindowBook] {
+        guard waiting > 0 else { return [] }
+        let now = WorkNames(books)
+        return (isAgain ? [] : seen.filter { now.place(of: $0) == nil }) + books
+    }
 
     /// The topic of the week, among those with a whole window to show; the person can choose another.
     static func topicOfTheWeek(_ counts: [String: Int], on date: Date, calendar: Calendar = .current) -> String? {

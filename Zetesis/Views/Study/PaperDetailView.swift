@@ -31,7 +31,7 @@ struct PaperDetailView: View {
                 foot(papers)
             }
             .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .besideWidth()
         }
     }
 

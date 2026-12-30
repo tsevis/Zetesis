@@ -205,6 +205,41 @@ import Testing
         #expect(first.hero?.title == "Book AAA" && first.shelf.count == 6 && first.free.count == 6)
     }
 
+    @Test func theFreeBooksComeAgainInTurnWhileOthersAreStillNew() {
+        // Two rings emptied the cart for good, with dozens of books still to buy.
+        let letters = "ABCDEFGHIJKLMNOPQRSTUV".map { String(repeating: $0, count: 3) }
+        let books = letters.map { Self.book("Book \($0)") }, scans = letters.prefix(8).map { Self.book("Scan \($0)") }
+        let first = WindowPlan(toBuy: books, scans: scans, seen: [])
+        let second = WindowPlan(toBuy: books, scans: scans, seen: first.seen(after: []))
+        let seen = second.seen(after: first.seen(after: [])), third = WindowPlan(toBuy: books, scans: scans, seen: seen)
+        #expect(second.free == Array(scans[6...]))
+        // Those that were away longest come first, and what waits is only what was not seen.
+        #expect(third.free == Array(scans.prefix(6)) && third.waiting == 1 && !third.isAgain)
+        let fourth = WindowPlan(toBuy: books, scans: scans, seen: third.seen(after: seen))
+        #expect(fourth.free.prefix(2) == scans[6...])
+    }
+
+    @Test func theArchiveIsAskedAboutEveryWordByItself() throws {
+        // Together, the shipping registers under "type" left no room for the books on typography.
+        let asked = InternetArchive.questions(about: ["typography", "type"], on: .now).map { $0.absoluteString.removingPercentEncoding ?? "" }
+        #expect(asked.count == 2)
+        #expect(asked.first?.contains("typography") == true && asked.first?.contains("\"type\"") == false && asked.last?.contains("\"type\"") == true)
+    }
+
+    @Test func aFreeBookFoundLaterDoesNotEmptyTheCart() {
+        // The cart is in its second round when an update in the background finds one more.
+        let books = "ABCDEFGHIJ".map { Self.book("Book \(String(repeating: $0, count: 3))") }
+        let scans = "ABCDEF".map { Self.book("Scan \(String(repeating: $0, count: 3))") }, late = Self.book("Scan ZZZ")
+        let plan = WindowPlan(toBuy: books, scans: [late] + scans, seen: Array(books.prefix(7)) + scans, standing: Array(books.suffix(3)) + scans)
+        #expect(plan.free == scans && plan.waiting == 1)
+    }
+
+    @Test func whatPeoplePutInTheArchiveByThemselvesIsNotOfferedAsFree() {
+        // A translation of 1995 stands there as a book of 1928.
+        let asked = InternetArchive.questions(about: ["typography"], on: .now).first?.absoluteString.removingPercentEncoding ?? ""
+        #expect(asked.contains("opensource") && asked.contains("folkscanomy"))
+    }
+
     @Test func aCopyOfABookThatWasSeenDoesNotComeAfterIt() {
         let work = Self.book("Leadless Decorative Tiles: a history"), copy = Self.book("Leadless decorative tiles"), other = Self.book("Roman Pavements")
         let first = WindowPlan(toBuy: [work], scans: [copy] + "ABCDEFG".map { Self.book("Scan \(String(repeating: $0, count: 3))") } + [other], seen: [])
