@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Synchronization
 
-/// The only kind of door Zetesis has to the internet. One leads to Open Library and the Internet Archive, for the shop
+/// The door Zetesis has to the internet for books and papers (`PiperStore` fetches voices). One leads to Open Library and the Internet Archive, for the shop
 /// window and the librarians' numbers of the library's books (`WindowDesk.isOnline`); another to OpenAlex and arXiv, for
 /// the new shoots of the papers (`ShootDesk.isOnline`). Each has its own switch, and lets out only to its own hosts.
 /// Answers and covers are kept, so nothing is asked twice.

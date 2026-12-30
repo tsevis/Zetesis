@@ -1,0 +1,13 @@
+Zetesis reads aloud with Piper when one of its voices is downloaded in Settings. Piper runs as a program of its own,
+beside Zetesis, whose own code stays under the MIT License.
+
+Piper 1.9.3, with espeak-ng inside it: GNU General Public License, version 3 or later.
+  The licence: site/piper_tts-1.9.3.dist-info/licenses/COPYING
+  The source: https://github.com/OHF-Voice/piper1-gpl and https://pypi.org/project/piper-tts/1.9.3/
+Some of its languages and tools that Zetesis does not use are left out (Scripts/fetch-piper.sh); nothing else is changed.
+
+ONNX Runtime (MIT), NumPy (BSD), Protocol Buffers (BSD), FlatBuffers (Apache 2.0), packaging (Apache 2.0 or BSD) and
+pathvalidate (MIT) come with their licences in the folders of the same names in site/.
+
+The voices are not part of Zetesis. They come from https://huggingface.co/rhasspy/piper-voices when asked for, each
+under the licence that Settings shows beside it.

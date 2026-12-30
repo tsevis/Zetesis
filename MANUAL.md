@@ -209,7 +209,8 @@ word a little more, and the pages turn with the voice.
   whole. Each sentence is read in its own language.
 - A scanned book is read as well as its text was recognised; one with no text in it cannot be read.
 
-The voices are those of your Mac, and nothing leaves it. Choose them in [Settings](#17-settings), under **Language and Voices**.
+The voices are those of your Mac, or free ones from the Piper project that you download. Either way the book is read on this
+computer alone. Choose them in [Settings](#17-settings), under **Language and Voices**.
 
 ## 7. Notes
 
@@ -551,7 +552,9 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
 - **Language and Voices**
   - The language of the buttons: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
   - **Read books aloud** offers the [voice](#reading-aloud) in the reading room. Under it are its speed and the voice for each language, with a
-    button to hear it. macOS has more natural voices to download, free, in System Settings under Accessibility.
+    button to hear it. **More Voices…** has two kinds. Where Apple has a more natural voice, it names it and opens the page
+    of System Settings to download it from, free; Zetesis finds it when it comes, and reads with it. Under it are the voices of
+    Piper, with their size and licence: **Download** brings one from huggingface.co and reads with it, **Remove** takes it off the Mac.
 - **Help** opens the guide and the log, which shows what the updates did.
 
 ## 18. Keyboard and pointer
@@ -627,11 +630,12 @@ In the galaxy:
 |---|---|
 | `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, the librarians' numbers, how many notes each book has, and the new papers of your courses |
 | `~/Library/Caches/com.tsevis.zetesis` | The covers, and what the shop window was told; they are made again if deleted |
+| `~/Library/Application Support/Zetesis/Voices` | The voices of Piper you downloaded |
 | `~/Library/Logs/Zetesis.log` | The log |
 
-Everything is done on your Mac. No book, note or search is sent anywhere. Two places ask the internet, each only if you switch it on. [The new papers of
+Everything is done on your Mac. No book, note or search is sent anywhere. The internet is asked only where you say so. [The new papers of
 your courses](#21-the-papers) come from OpenAlex, asked with the numbers of your papers, and the titles of those it does not find by a number. [The shop window](#22-the-shop-window)
-asks with a topic's words and the titles and authors it shows; and Zetesis asks Open Library with
+asks with a topic's words and the titles and authors it shows. A [voice of Piper's](#reading-aloud) is fetched from huggingface.co when you press **Download**. And Zetesis asks Open Library with
 the ISBNs, or the titles and authors, of your own books, to file them by the numbers librarians gave them. Your books are never moved or
 deleted, and nothing is written in them but the notes you make in the reading room.
 

@@ -6,7 +6,7 @@ struct VoiceSettings: View {
 
     var body: some View {
         @Bindable var desk = model.voices
-        GuideTitle(title: "Reading aloud", text: "Your books, read to you by the voices of your Mac. Nothing leaves it.")
+        GuideTitle(title: "Reading aloud", text: "Your books, read to you on your Mac. Nothing of them leaves it.")
             .padding(.top, 26)
         SettingsSwitch(icon: "headphones", title: "Read books aloud",
                        text: "Headphones at the foot of the reading room start the voice, at the page you are on or at the words you chose.",
@@ -33,11 +33,6 @@ struct VoiceSettings: View {
             }
             Text("The language of each sentence is recognised by itself. Other languages take the best voice your Mac has for them.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if let page = VoiceDesk.systemVoices {
-                SettingsAction(icon: "arrow.down.circle", title: "More natural voices",
-                               text: "macOS has better voices to download, free: in System Settings, under Accessibility, where the system voice is chosen. Once downloaded they appear here.",
-                               button: "Open System Settings") { NSWorkspace.shared.open(page) }
-            }
         }
     }
 }
@@ -46,15 +41,21 @@ struct VoiceSettings: View {
 private struct VoiceRow: View {
     @Environment(LibraryModel.self) private var model
     let language: AppLanguage
+    @State private var showsMore = false
 
     var body: some View {
         let desk = model.voices, code = language.rawValue, isSampled = desk.sampled == code
         HStack(spacing: 12) {
-            Text(verbatim: VoicePicker.name(of: code)).font(.headline)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: VoicePicker.name(of: code)).font(.headline)
+                state(of: code)
+            }
             Spacer(minLength: 12)
-            if desk.voices(for: code).isEmpty {
-                Text("No voice on this Mac").foregroundStyle(.secondary)
-            } else {
+            if desk.better(for: code) != nil || !desk.piper.voices(for: code).isEmpty {
+                Button("More Voices…", systemImage: "arrow.down.circle") { showsMore = true }
+                    .popover(isPresented: $showsMore, arrowEdge: .bottom) { MoreVoices(code: code) { showsMore = false } }
+            }
+            if !desk.voices(for: code).isEmpty {
                 VoicePicker(code: code).labelsHidden().fixedSize()
                 Button { desk.sample(language.sample, in: code) } label: {
                     Image(systemName: isSampled ? "stop.circle.fill" : "play.circle.fill").font(.title2)
@@ -66,6 +67,32 @@ private struct VoiceRow: View {
             }
         }
         .padding(.vertical, 7)
+    }
+
+    /// How good the voice is that reads now, or that a better one is waited for or has come.
+    @ViewBuilder private func state(of code: String) -> some View {
+        let desk = model.voices
+        Group {
+            if desk.awaited.contains(code) {
+                HStack(spacing: 5) {
+                    ProgressView().controlSize(.mini)
+                    Text("Waiting for the new voice")
+                }
+            } else if desk.arrived.contains(code) {
+                Label("The new voice is here", systemImage: "checkmark.circle.fill").foregroundStyle(House.accent)
+            } else {
+                let voice = desk.voice(for: code)
+                switch voice?.quality {
+                case .usual where voice?.isPiper == true: Text("Voice of Piper")
+                case .usual: Text("Basic voice")
+                case .enhanced: Text("Enhanced voice")
+                case .premium: Text("Premium voice")
+                case nil: Text("No voice on this Mac")
+                }
+            }
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
     }
 }
 

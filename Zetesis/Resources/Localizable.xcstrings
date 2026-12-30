@@ -36571,58 +36571,6 @@
         }
       }
     },
-    "More natural voices": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Πιο φυσικές φωνές"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Natürlichere Stimmen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voces más naturales"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des voix plus naturelles"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voci più naturali"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Natuurlijkere stemmen"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vozes mais naturais"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Природніші голоси"
-          }
-        }
-      }
-    },
     "Next Sentence": {
       "localizations": {
         "el": {
@@ -37403,58 +37351,6 @@
         }
       }
     },
-    "Your books, read to you by the voices of your Mac. Nothing leaves it.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τα βιβλία σου, διαβασμένα από τις φωνές του Mac σου. Τίποτα δεν φεύγει από αυτό."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Bücher, vorgelesen von den Stimmen deines Mac. Nichts verlässt ihn."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus libros, leídos por las voces de tu Mac. Nada sale de él."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos livres, lus par les voix de votre Mac. Rien n’en sort."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tuoi libri, letti dalle voci del Mac. Nulla ne esce."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je boeken, voorgelezen door de stemmen van je Mac. Niets verlaat hem."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os seus livros, lidos pelas vozes do Mac. Nada sai dele."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваші книжки, прочитані голосами вашого Mac. Ніщо не залишає його."
-          }
-        }
-      }
-    },
     "enhanced": {
       "localizations": {
         "el": {
@@ -37555,58 +37451,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "преміум"
-          }
-        }
-      }
-    },
-    "macOS has better voices to download, free: in System Settings, under Accessibility, where the system voice is chosen. Once downloaded they appear here.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Το macOS έχει καλύτερες φωνές που κατεβαίνουν δωρεάν: στις Ρυθμίσεις συστήματος, στην Προσβασιμότητα, εκεί όπου επιλέγεται η φωνή συστήματος. Μόλις κατέβουν, εμφανίζονται εδώ."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS bietet bessere Stimmen kostenlos zum Laden: in den Systemeinstellungen unter „Bedienungshilfen“, wo die Systemstimme gewählt wird. Nach dem Laden erscheinen sie hier."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS tiene voces mejores que se descargan gratis: en Ajustes del Sistema, en Accesibilidad, donde se elige la voz del sistema. Una vez descargadas, aparecen aquí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS propose de meilleures voix à télécharger gratuitement : dans Réglages Système, sous Accessibilité, là où se choisit la voix du système. Une fois téléchargées, elles apparaissent ici."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS offre voci migliori da scaricare gratis: in Impostazioni di Sistema, in Accessibilità, dove si sceglie la voce di sistema. Una volta scaricate compaiono qui."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS heeft betere stemmen die je gratis kunt downloaden: in Systeeminstellingen, onder Toegankelijkheid, waar de systeemstem wordt gekozen. Daarna verschijnen ze hier."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O macOS tem vozes melhores para descarregar grátis: nas Definições do Sistema, em Acessibilidade, onde se escolhe a voz do sistema. Depois de descarregadas, aparecem aqui."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS має кращі голоси, які можна завантажити безкоштовно: у Системних параметрах, у розділі «Доступність», де вибирають системний голос. Після завантаження вони з’являться тут."
           }
         }
       }
@@ -38127,6 +37971,942 @@
           "stringUnit": {
             "state": "translated",
             "value": "Розпізнавання мов: %1$lld з %2$lld"
+          }
+        }
+      }
+    },
+    "A more natural voice, free from Apple": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μια πιο φυσική φωνή, δωρεάν από την Apple"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine natürlichere Stimme, kostenlos von Apple"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una voz más natural, gratis de Apple"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une voix plus naturelle, offerte par Apple"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una voce più naturale, gratis da Apple"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een natuurlijkere stem, gratis van Apple"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma voz mais natural, grátis da Apple"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Природніший голос, безкоштовно від Apple"
+          }
+        }
+      }
+    },
+    "Basic voice": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βασική φωνή"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfache Stimme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz básica"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix de base"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce di base"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basisstem"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz básica"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Базовий голос"
+          }
+        }
+      }
+    },
+    "Enhanced voice": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βελτιωμένη φωνή"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterte Stimme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz mejorada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix améliorée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce migliorata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbeterde stem"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz melhorada"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покращений голос"
+          }
+        }
+      }
+    },
+    "Premium voice": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κορυφαία φωνή"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium-Stimme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz prémium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix premium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce premium"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium stem"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz premium"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преміум-голос"
+          }
+        }
+      }
+    },
+    "Waiting for the new voice": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναμονή για τη νέα φωνή"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warten auf die neue Stimme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando la nueva voz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de la nouvelle voix"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa della nuova voce"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op de nieuwe stem"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À espera da nova voz"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очікування нового голосу"
+          }
+        }
+      }
+    },
+    "The new voice is here": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η νέα φωνή ήρθε"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neue Stimme ist da"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nueva voz ya está aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nouvelle voix est là"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuova voce è arrivata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De nieuwe stem is er"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nova voz já chegou"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий голос уже тут"
+          }
+        }
+      }
+    },
+    "In System Settings, go to Accessibility → Spoken Content.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στις Ρυθμίσεις συστήματος, πήγαινε στην Προσβασιμότητα → Εκφωνούμενο περιεχόμενο."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehe in den Systemeinstellungen zu Bedienungshilfen → Gesprochene Inhalte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Ajustes del Sistema, ve a Accesibilidad → Contenido leído."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Réglages Système, allez à Accessibilité → Contenu énoncé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Impostazioni di Sistema, vai ad Accessibilità → Contenuto letto ad alta voce."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga in Systeeminstellingen naar Toegankelijkheid → Gesproken content."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas Definições do Sistema, vá a Acessibilidade → Conteúdo enunciado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Системних параметрах перейдіть до «Доступність → Усний вміст»."
+          }
+        }
+      }
+    },
+    "Open the list of voices beside System voice.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιξε τη λίστα των φωνών δίπλα στη «Φωνή συστήματος»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne die Liste der Stimmen neben „Systemstimme“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la lista de voces junto a «Voz del sistema»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez la liste des voix à côté de « Voix système »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri l’elenco delle voci accanto a “Voce di sistema”."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open de lijst met stemmen naast ‘Systeemstem’."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra a lista de vozes ao lado de “Voz do sistema”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте список голосів біля «Основний голос»."
+          }
+        }
+      }
+    },
+    "Under %@, download %@.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στη γλώσσα «%1$@», κατέβασε τη φωνή %2$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lade unter „%1$@“ die Stimme %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%1$@», descarga %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous « %1$@ », téléchargez %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In “%1$@”, scarica %2$@."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download onder ‘%1$@’ de stem %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “%1$@”, descarregue %2$@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У розділі «%1$@» завантажте %2$@."
+          }
+        }
+      }
+    },
+    "Come back when it has downloaded: Zetesis finds it and reads with it by itself.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γύρνα εδώ μόλις κατέβει: το Zetesis τη βρίσκει και διαβάζει με αυτήν μόνο του."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komm nach dem Laden zurück: Zetesis findet sie und liest von selbst mit ihr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve cuando se haya descargado: Zetesis la encuentra y lee con ella por sí solo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenez une fois le téléchargement terminé : Zetesis la trouve et lit avec elle de lui-même."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna qui quando è scaricata: Zetesis la trova e la usa da solo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kom terug als hij is gedownload: Zetesis vindt hem en leest er vanzelf mee voor."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volte quando estiver descarregada: o Zetesis encontra-a e passa a ler com ela."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поверніться після завантаження: Zetesis сам знайде голос і читатиме ним."
+          }
+        }
+      }
+    },
+    "More Voices…": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κι άλλες φωνές…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Stimmen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más voces…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de voix…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altre voci…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meer stemmen…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais vozes…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше голосів…"
+          }
+        }
+      }
+    },
+    "Voice of Piper": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φωνή του Piper"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme von Piper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz de Piper"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix de Piper"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce di Piper"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stem van Piper"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz do Piper"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос Piper"
+          }
+        }
+      }
+    },
+    "Free voices from Piper": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ελεύθερες φωνές από το Piper"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freie Stimmen von Piper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voces libres de Piper"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix libres de Piper"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voci libere di Piper"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrije stemmen van Piper"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vozes livres do Piper"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вільні голоси Piper"
+          }
+        }
+      }
+    },
+    "They come from huggingface.co, and then read here without the internet. Apple’s better voices usually sound more natural.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κατεβαίνουν από το huggingface.co και μετά διαβάζουν εδώ χωρίς διαδίκτυο. Οι καλύτερες φωνές της Apple ακούγονται συνήθως πιο φυσικές."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie kommen von huggingface.co und lesen danach hier ohne Internet. Die besseren Stimmen von Apple klingen meist natürlicher."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vienen de huggingface.co y después leen aquí sin internet. Las voces mejores de Apple suelen sonar más naturales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elles viennent de huggingface.co, puis lisent ici sans internet. Les meilleures voix d’Apple sont en général plus naturelles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrivano da huggingface.co e poi leggono qui senza internet. Le voci migliori di Apple di solito suonano più naturali."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ze komen van huggingface.co en lezen daarna hier zonder internet. De betere stemmen van Apple klinken meestal natuurlijker."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vêm de huggingface.co e depois leem aqui sem internet. As vozes melhores da Apple costumam soar mais naturais."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вони надходять із huggingface.co, а потім читають тут без інтернету. Кращі голоси Apple зазвичай звучать природніше."
+          }
+        }
+      }
+    },
+    "What came is not the voice that was asked for, so it was not kept.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό που ήρθε δεν είναι η φωνή που ζητήθηκε, γι’ αυτό δεν κρατήθηκε."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ankam, ist nicht die gewünschte Stimme und wurde daher nicht behalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que llegó no es la voz pedida, así que no se ha guardado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est arrivé n’est pas la voix demandée ; rien n’a été gardé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che è arrivato non è la voce richiesta, quindi non è stato conservato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat aankwam is niet de gevraagde stem en is dus niet bewaard."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que chegou não é a voz pedida, por isso não foi guardado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надійшов не той голос, який запитували, тому його не збережено."
+          }
+        }
+      }
+    },
+    "On this Mac": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σε αυτό το Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op deze Mac"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому Mac"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Λήψη"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarregar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажити"
+          }
+        }
+      }
+    },
+    "Your books, read to you on your Mac. Nothing of them leaves it.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα βιβλία σου, διαβασμένα στο Mac σου. Τίποτα από αυτά δεν φεύγει από εκεί."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bücher, auf deinem Mac vorgelesen. Nichts davon verlässt ihn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus libros, leídos en tu Mac. Nada de ellos sale de él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos livres, lus sur votre Mac. Rien d’eux n’en sort."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi libri, letti sul tuo Mac. Nulla di essi ne esce."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je boeken, voorgelezen op je Mac. Niets ervan verlaat hem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus livros, lidos no seu Mac. Nada deles sai de lá."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші книжки, прочитані на вашому Mac. Ніщо з них його не залишає."
           }
         }
       }

@@ -109,13 +109,16 @@ struct VoicePicker: View {
 }
 
 extension AppVoice {
+    /// The languages spoken in several countries.
+    static let manyLands: Set<String> = ["en", "fr", "es", "pt", "nl"]
+
     /// Its name, with the country where the language is spoken in several, and how good it is.
     var label: String {
         let country = language.split(separator: "-").last.map(String.init) ?? ""
-        let place = ["en", "fr", "es", "pt", "nl"].contains(code) && country != code ? " (\(country))" : ""
-        let called = isSiri ? "Siri · \(name)" : name
+        let place = Self.manyLands.contains(code) && country != code ? " (\(country))" : ""
+        let called = isSiri ? "Siri · \(bareName)" : bareName
         switch quality {
-        case .usual: return called + place
+        case .usual: return called + place + (isPiper ? " · Piper" : "")
         case .enhanced: return called + place + " · " + String(localized: "enhanced")
         case .premium: return called + place + " · " + String(localized: "premium")
         }

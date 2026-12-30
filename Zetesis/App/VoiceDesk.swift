@@ -1,14 +1,15 @@
+import AppKit
 import AVFoundation
 import Observation
 
-/// Reading aloud, as the person has set it: whether it is offered, the voices of the Mac and how fast they read.
+/// Reading aloud, as the person has set it: whether it is offered, the voices of the Mac and of Piper, and how fast they read.
 @MainActor @Observable
 final class VoiceDesk {
     private static let offKey = "readAloudIsOff", speedKey = "readAloudSpeed", chosenKey = "readAloudVoices"
     /// macOS tells of one change several times.
     private static let settle: Duration = .milliseconds(500)
     /// macOS opens its page of voices for this; elsewhere in System Settings if it moves.
-    static let systemVoices = URL(string: "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?SpokenContent")
+    private static let systemVoices = URL(string: "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?AX_FEATURE_SPOKENCONTENT")
 
     var isOn = !UserDefaults.standard.bool(forKey: VoiceDesk.offKey) {
         didSet { UserDefaults.standard.set(!isOn, forKey: Self.offKey) }
@@ -21,7 +22,11 @@ final class VoiceDesk {
         didSet { UserDefaults.standard.set(chosen, forKey: Self.chosenKey) }
     }
     private var installed = InstalledVoices()
+    let piper = PiperShelf()
     @ObservationIgnored private var looking: Task<Void, Never>?
+    /// The languages whose better voice the person has gone to download, and those where it has come.
+    private(set) var awaited: Set<String> = []
+    private(set) var arrived: Set<String> = []
     /// The language whose sample is being said.
     private(set) var sampled: String?
     @ObservationIgnored private lazy var sampler = Mouth { [weak self] event in
@@ -35,6 +40,10 @@ final class VoiceDesk {
         NotificationCenter.default.addObserver(forName: AVSpeechSynthesizer.availableVoicesDidChangeNotification, object: nil, queue: nil) { [weak self] _ in
             Task { @MainActor in self?.look() }
         }
+        // Back from System Settings, perhaps with a voice.
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: nil) { [weak self] _ in
+            Task { @MainActor in if self?.awaited.isEmpty == false { self?.look() } }
+        }
         look()
     }
 
@@ -45,8 +54,23 @@ final class VoiceDesk {
             if !installed.shelf.isEmpty { try? await Task.sleep(for: Self.settle) }
             guard !Task.isCancelled else { return }
             let found = await InstalledVoices.list()
-            if !Task.isCancelled, found.shelf != installed.shelf || found.usual != installed.usual { installed = found }
+            guard !Task.isCancelled, found.shelf != installed.shelf || found.usual != installed.usual else { return }
+            let come = BetterVoice.arrived(from: installed.shelf, to: found.shelf, awaited: awaited)
+            installed = found
+            guard !come.isEmpty else { return }
+            // It was downloaded to be used, whatever was chosen before it.
+            chosen = chosen.filter { !come.contains($0.key) }
+            awaited.subtract(come)
+            arrived.formUnion(come)
         }
+    }
+
+    func better(for code: String) -> BetterVoice? { BetterVoice.forLanguage(code, having: installed.shelf) }
+
+    /// Opens the page of System Settings where voices are downloaded, and waits for one of this language.
+    func fetchBetter(for code: String) {
+        awaited.insert(code)
+        if let page = Self.systemVoices { NSWorkspace.shared.open(page) }
     }
 
     /// The voices are known: they are listed once, soon after the app opens.
@@ -57,14 +81,33 @@ final class VoiceDesk {
         }
     }
 
-    func voices(for code: String) -> [AppVoice] { installed.shelf.filter { $0.code == code } }
+    /// The voices of the Mac, and then those of Piper.
+    private var shelf: [AppVoice] { installed.shelf + piper.here.map(\.asAppVoice) }
+
+    func voices(for code: String) -> [AppVoice] { shelf.filter { $0.code == code } }
 
     func voice(for code: String) -> AppVoice? {
-        AppVoice.pick(for: code, from: installed.shelf, chosen: chosen[code], usual: installed.usual[code])
+        AppVoice.pick(for: code, from: shelf, chosen: chosen[code], usual: installed.usual[code])
     }
 
-    /// The Mac's own voice behind one of the list.
-    func instrument(of voice: AppVoice?) -> AVSpeechSynthesisVoice? { voice.flatMap { installed.instruments[$0.id] } }
+    /// What says the words for one of the list.
+    func instrument(of voice: AppVoice?) -> Instrument {
+        guard let voice else { return .mac(nil) }
+        guard let model = piper.model(of: voice.id) else { return .mac(installed.instruments[voice.id]) }
+        let instead = AppVoice.pick(for: voice.code, from: installed.shelf, chosen: nil, usual: installed.usual[voice.code])
+        return .piper(model, instead: instead.flatMap { installed.instruments[$0.id] })
+    }
+
+    /// Downloads a voice of Piper's. It was asked for to be used, so it then reads its language.
+    func fetch(_ voice: PiperVoice) {
+        piper.fetch(voice) { [weak self] in self?.choose(voice.id, for: voice.code) }
+    }
+
+    func remove(_ voice: PiperVoice) {
+        if sampled == voice.code { stopSample() }
+        if chosen[voice.code] == voice.id { choose(nil, for: voice.code) }
+        piper.remove(voice)
+    }
 
     /// Nil goes back to the best voice there is.
     func choose(_ id: String?, for code: String) {
@@ -108,57 +151,5 @@ private struct InstalledVoices: @unchecked Sendable {
         })
         let usual = Set(shelf.map(\.code)).reduce(into: [:]) { $0[$1] = AVSpeechSynthesisVoice(language: $1)?.identifier }
         return InstalledVoices(instruments: Dictionary(all.map { ($0.identifier, $0) }) { first, _ in first }, shelf: shelf, usual: usual)
-    }
-}
-
-/// The Mac's voice, one saying at a time: a new one takes the place of the last, whose end is then no news.
-@MainActor
-final class Mouth: NSObject, AVSpeechSynthesizerDelegate {
-    enum Event: Sendable {
-        case word(NSRange)
-        case finished
-    }
-
-    private let synthesizer = AVSpeechSynthesizer()
-    private var saying: AVSpeechUtterance?
-    private let heard: (Event) -> Void
-
-    init(heard: @escaping (Event) -> Void) {
-        self.heard = heard
-        super.init()
-        synthesizer.delegate = self
-    }
-
-    func say(_ text: String, as voice: AVSpeechSynthesisVoice?, speed: Double) {
-        stop()
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = voice
-        utterance.rate = SpokenSpeed.rate(speed)
-        saying = utterance
-        synthesizer.speak(utterance)
-    }
-
-    func stop() {
-        saying = nil
-        if synthesizer.isSpeaking || synthesizer.isPaused { synthesizer.stopSpeaking(at: .immediate) }
-    }
-
-    func pause() { synthesizer.pauseSpeaking(at: .immediate) }
-    func resume() { synthesizer.continueSpeaking() }
-
-    private func hear(_ event: Event, of id: ObjectIdentifier) {
-        guard let saying, ObjectIdentifier(saying) == id else { return }
-        if case .finished = event { self.saying = nil }
-        heard(event)
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString range: NSRange, utterance: AVSpeechUtterance) {
-        let id = ObjectIdentifier(utterance)
-        Task { @MainActor in self.hear(.word(range), of: id) }
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        let id = ObjectIdentifier(utterance)
-        Task { @MainActor in self.hear(.finished, of: id) }
     }
 }

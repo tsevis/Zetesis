@@ -225,9 +225,12 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - The shop window. A book is shown when the library lacks it (by title, author and ISBN), its own pages name it
   (`vouch.py`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite
   it (`WindowJudge`), or by the heading librarians file it under (`SubjectHeadings`). Open Library
-  and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the app's only kind of door to the internet: off until it is
+  and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the door to the internet for books and papers: off until it is
   switched on, open to its own hosts alone (openlibrary.org and archive.org here, openalex.org and arxiv.org for the papers), without cookies. A download is asked for, checked to be a
   PDF, and marked for macOS as a file from the internet.
+- Reading aloud. `ReadingVoice` goes through the book a sentence at a time and `Mouth` says each, with a voice of the Mac or
+  through `PiperEngine`, which asks `Piper/speak.py`, a program of its own. A voice of Piper's comes from huggingface.co only when
+  the person asks for it, and `PiperStore` keeps it only if its checksum is the one in `PiperVoice`.
 - The reading room and notes. `Spread` says which pages are seen together in each layout. Notes are PDF
   annotations, made and read with PDFKit (`NoteBook`; `NoteKind` tells a reader's notes from what a publisher
   put in the file). A change is written to a new file beside the book, read back, and only then moved into its
@@ -269,6 +272,7 @@ file outside it.
 ```bash
 brew install xcodegen
 Scripts/fetch-python.sh                 # the Python that ships inside the app (Apple Silicon)
+Scripts/fetch-piper.sh                  # Piper, for its voices; it runs with that Python
 brew install poppler djvulibre           # optional: poppler for PDF, djvulibre for DjVu books
 brew install tesseract tesseract-lang   # optional: OCR for Greek scans
 brew install llama.cpp                  # optional: search by meaning (plus the bge-m3 model)
@@ -293,6 +297,7 @@ python3 EngineTests/test_catalogue.py
 python3 EngineTests/test_report.py
 python3 EngineTests/test_folders.py
 python3 EngineTests/test_untrusted_library.py
+python3 EngineTests/test_speak.py
 ```
 
 `Scripts/pre-commit` runs ruff and the engine's tests (a few seconds) when a commit touches the engine.
@@ -324,6 +329,10 @@ somewhere else, so two things are yours to keep:
 
 The code is released under the [MIT License](LICENSE). The name Zetesis and its icon are not covered by it: a modified
 version should go by another name and icon.
+
+The app also carries [Piper](https://github.com/OHF-Voice/piper1-gpl), a separate program under the GNU General Public License,
+version 3 or later, which it runs to read aloud with Piper's voices. [Piper/NOTICE.txt](Piper/NOTICE.txt) says where its source is and
+what else comes with it. The voices are downloaded when asked for, each under its own licence.
 
 The walk and the wave of the shop's assistant come from motion that was recorded at Carnegie Mellon University. The data used
 in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

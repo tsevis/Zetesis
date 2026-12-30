@@ -84,6 +84,26 @@ import Testing
         #expect(AppVoice.pick(for: "fr", from: shelf, chosen: nil, usual: nil) == nil)
     }
 
+    @Test("Without a choice, a voice of the language's first country reads, unless another is better")
+    func home() {
+        let canada = AppVoice(id: "ca", name: "Amélie", language: "fr-CA", quality: .usual)
+        let france = AppVoice(id: "fr", name: "Thomas", language: "fr-FR", quality: .usual)
+        let better = AppVoice(id: "ca+", name: "Amélie (Premium)", language: "fr-CA", quality: .premium)
+        #expect(AppVoice.pick(for: "fr", from: [canada, france], chosen: nil, usual: canada.id) == france)
+        #expect(AppVoice.pick(for: "fr", from: [better, canada, france], chosen: nil, usual: nil) == better)
+        #expect(better.bareName == "Amélie")
+        #expect(canada.bareName == "Amélie")
+    }
+
+    @Test("A better voice is offered until one as good is here, and only the language waited for is told of it")
+    func better() {
+        #expect(BetterVoice.forLanguage("el", having: [compact]) == BetterVoice(name: "Melina", quality: .enhanced))
+        #expect(BetterVoice.forLanguage("el", having: [enhanced, compact]) == nil)
+        #expect(BetterVoice.arrived(from: [compact], to: [enhanced, compact], awaited: ["el", "fr"]) == ["el"])
+        #expect(BetterVoice.arrived(from: [compact], to: [enhanced, compact], awaited: ["fr"]).isEmpty)
+        #expect(BetterVoice.arrived(from: [enhanced], to: [enhanced, compact], awaited: ["el"]).isEmpty)
+    }
+
     @Test("A foreign sentence is said in its own language, a short one in the page's")
     func languages() {
         #expect(SpokenLanguage.of("Η λέξη mosaic είναι ξένη.", onPageIn: "en") == "el")
