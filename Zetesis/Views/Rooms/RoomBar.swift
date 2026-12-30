@@ -9,6 +9,7 @@ extension Room {
         case .window: "Shop Window"
         case .galaxy: "Round Table"
         case .sorting: "Sorting"
+        case .globe: "Globe"
         }
     }
 
@@ -20,6 +21,7 @@ extension Room {
         case .window: "storefront"
         case .galaxy: "circle.hexagongrid"
         case .sorting: "tray.2"
+        case .globe: "globe.europe.africa"
         }
     }
 
@@ -31,6 +33,7 @@ extension Room {
         case .window: "Books you do not have: those your books cite, and free ones"
         case .galaxy: "One book in the middle and round it those that have to do with it; or the whole library as a galaxy"
         case .sorting: "Books that wait for your word: which topic, and which copy to keep"
+        case .globe: "Your books on the countries that published them, by language and by author too"
         }
     }
 
@@ -143,7 +146,7 @@ struct PlacePlate: View {
     }
 }
 
-/// ⌘1–⌘6 for the rooms, and the keys for the topics.
+/// ⌘1–⌘7 for the rooms, and the keys for the topics.
 struct RoomCommands: Commands {
     @Environment(\.openWindow) private var openWindow
     let model: LibraryModel

@@ -22,6 +22,11 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
     }
 
+    /// The name of a country, by its two letters.
+    static func name(ofCountry code: String) -> String {
+        Locale(identifier: shown.rawValue).localizedString(forRegionCode: code) ?? code
+    }
+
     /// The language on screen now.
     static let shown = AppLanguage(rawValue: Bundle.main.preferredLocalizations.first ?? "") ?? .english
 

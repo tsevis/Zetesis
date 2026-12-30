@@ -14,7 +14,7 @@ struct RoomsView: View {
     let exportFailed: (String) -> Void
 
     /// Narrower than this, the room bar names only the room on screen: in some languages the names take that much.
-    private static let narrow = 1400.0
+    private static let narrow = 1500.0
 
     var body: some View {
         let room = model.room
@@ -67,6 +67,7 @@ private struct RoomView: View {
             case .window: WindowRoom()
             case .galaxy: TableRoom().withFoot()
             case .sorting: SortingRoom()
+            case .globe: GlobeRoom().withFoot()
             }
         }
     }
@@ -123,7 +124,7 @@ extension LibraryModel {
         switch room {
         case .window: shelf == .window ? window.chosen != nil : chosenMissingBook != nil
         case .library: false
-        case .shelves, .study, .galaxy: !selectedBookIDs.isEmpty
+        case .shelves, .study, .galaxy, .globe: !selectedBookIDs.isEmpty
         // The rack of copies tells of them where they stand.
         case .sorting: shelf == .suggestions && !selectedBookIDs.isEmpty
         }

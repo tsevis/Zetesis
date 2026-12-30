@@ -37,7 +37,7 @@ extension LibraryModel {
         guard (isQuerying ? shelf.searched : place(in: .shelves)) == .all, !isSortedAcrossTopics else { return [(nil, ordered(books))] }
         if arrangement == .language {
             let byLanguage = Dictionary(grouping: books, by: languages.code(of:))
-            return languageCodes.compactMap { code in byLanguage[code].map { (LanguageDesk.name(of: code), ordered($0)) } }
+            return languageCodes.compactMap { code in byLanguage[code].map { (BookFact.language.name(of: code), ordered($0)) } }
         }
         let byTopic = Dictionary(grouping: books, by: \.topic)
         return topics.compactMap { topic in
@@ -64,6 +64,7 @@ extension LibraryModel {
         if shelf == .formats { return String(localized: "\(reportDesk.toConvert.convertible.count) books in other formats") }
         if shelf == .study { return String(localized: "\(papers.ids.count) papers") }
         if shelf == .library { return String(localized: "\(count(on: .all)) books") }
+        if shelf == .globe { return String(localized: "\(globe.atlas.placed) books on the map") }
         if shelf == .galaxy { return String(localized: "\(booksByID.count) books") }
         if shelf == .window { return String(localized: "Books you do not have") }
         if shelf == .suggestions { return String(localized: "\(suggestions.count) books") }

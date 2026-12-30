@@ -129,7 +129,7 @@ struct BookHeader: View {
         HStack {
             Text("\(book.pages) pages")
             if book.images > 0 { Text("· \(book.images) images") }
-            if case let code = model.languages.code(of: book), !code.isEmpty { Text(verbatim: "· \(LanguageDesk.name(of: code))") }
+            if case let code = model.languages.code(of: book), !code.isEmpty { Text(verbatim: "· \(BookFact.language.name(of: code))") }
         }
         .foregroundStyle(.secondary)
         .fixedSize()
