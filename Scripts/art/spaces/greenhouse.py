@@ -4,7 +4,7 @@ blender -b --factory-startup -P greenhouse.py -- OUT.png WIDTH HEIGHT SAMPLES be
 bench  the panes over the bed, for the list of the papers; its foot is the picture's foot
 bed    the earth under the plants, for the roots that are missing; GROUND of the picture's height is over the earth.
        Greenhouse.ground of the app is where the wood over it ends, measured on the picture
-Both are 2880x1800; the app has them as jpg, quality 86: GreenhouseDay, GreenhouseNight, BedDay, BedNight.
+Both are 2880x1800; the app had them until the papers moved to the board of classroom.py.
 """
 
 import math
