@@ -6,6 +6,8 @@ struct NoteLayer: View {
     private static let paletteRise: CGFloat = 26
     private static let edge: CGFloat = 12
     let notes: NoteBook
+    /// Reads aloud from the chosen words; nil where that is switched off.
+    let read: (() -> Void)?
     @State private var cardSize = NoteLayer.cardSize
 
     var body: some View {
@@ -18,7 +20,7 @@ struct NoteLayer: View {
                                                in: geometry.size, gap: Self.edge))
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
             } else if let pick = notes.pick {
-                NotePalette(notes: notes)
+                NotePalette(notes: notes, read: read)
                     .position(x: min(max(pick.midX, NotePalette.width / 2), max(geometry.size.width - NotePalette.width / 2, NotePalette.width / 2)),
                               y: max(pick.minY - Self.paletteRise, Self.paletteRise))
                     .transition(.opacity)
@@ -30,8 +32,9 @@ struct NoteLayer: View {
 
 /// The markers, held out beside the words the reader has chosen.
 struct NotePalette: View {
-    static let width: CGFloat = 214
+    static let width: CGFloat = 246
     let notes: NoteBook
+    let read: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 9) {
@@ -48,6 +51,11 @@ struct NotePalette: View {
                 .help("Underline")
             Button { notes.mark(.yellow, writing: true) } label: { Image(systemName: "note.text.badge.plus") }
                 .help("Mark, and write a note about it")
+            if let read {
+                Button(action: read) { Image(systemName: "headphones") }
+                    .help("Read Aloud from Here")
+                    .accessibilityLabel("Read Aloud from Here")
+            }
         }
         .buttonStyle(.plain)
         .font(.callout.weight(.medium))

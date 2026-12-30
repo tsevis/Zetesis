@@ -96,7 +96,7 @@ extension SettingsPage {
         case .look: "The Library Room"
         case .updates: "Updates"
         case .meaning: "Search by Meaning"
-        case .language: "Language"
+        case .language: "Language and Voices"
         case .help: "Help"
         }
     }
