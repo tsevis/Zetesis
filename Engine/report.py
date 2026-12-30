@@ -27,6 +27,7 @@ from pathlib import Path
 
 import citations
 import duplicates
+import editions
 import isbn
 import ownership
 from build_index import PAGE_BITS, page_range, unz
@@ -38,7 +39,7 @@ REPORT = APP_SUPPORT / f"{LIBRARY_ID}.report.json"
 # Its name must not match the index files' (LIBRARY_ID-*.db).
 SCAN = APP_SUPPORT / f"{LIBRARY_ID}.citations.db"
 VERSION = 2  # raise it when books must be read again, or the report made again
-REPORT_VERSION = 7  # raise it when only the report must be made again, from what was read
+REPORT_VERSION = 8  # raise it when only the report must be made again, from what was read
 WORKERS = 4
 MIN_FOR_WORKERS = 100  # fewer books than this are read faster than processes start
 CHUNK = 8
@@ -427,7 +428,7 @@ def make(db: Path, scan_path: Path, out: Path) -> bool:
         except (OSError, ValueError):
             pass
         cited, sketches = scan(uri, books, scan_path)
-        copies, groups = duplicates.find(books, sketches, ROOT)
+        copies, groups = duplicates.find(books, sketches, ROOT, editions.judge(con))
         titles = cited_titles(books, cited, groups)
         result = {"version": VERSION, "stamp": stamp, "made": time.time(),
                   "missing": missing(con, books, titles, groups), "cited": cited_books(books, titles, groups),

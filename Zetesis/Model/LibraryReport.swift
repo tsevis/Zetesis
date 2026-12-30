@@ -25,10 +25,11 @@ struct LibraryReport: Codable, Sendable {
     }
 
     enum Kind: String, Codable, CaseIterable, Sendable {
-        case file, text, edition, contained
+        case file, copy, text, edition, contained
     }
 
-    /// Books that are one: the same file, the same text, other editions, or one inside another.
+    /// Books that are one work: the same file, a copy of the same edition, much the same text in what may be one
+    /// edition or two, two editions, or one inside another.
     struct DuplicateGroup: Codable, Hashable, Sendable {
         let kind: Kind
         let books: [Int64]
@@ -83,13 +84,15 @@ extension LibraryReport {
         group.books.compactMap { books[$0]?.key }.sorted().joined(separator: "\n")
     }
 
-    /// Without what the person hid, and without books that left the library since the report was made.
+    /// Without what the person hid, or a part of it (the engine may gather the same books otherwise), and without books that left the library since the report was made.
     func visible(books: [Int64: Book], hidden: Set<String>) -> LibraryReport {
-        LibraryReport(
+        let refused = hidden.map { Set($0.split(separator: "\n").map(String.init)) }
+        return LibraryReport(
             missing: missing.filter { !hidden.contains($0.id) },
             cited: cited.filter { books[$0.book] != nil },
             duplicates: duplicates.filter { group in
-                group.books.allSatisfy { books[$0] != nil } && !hidden.contains(Self.key(of: group, books: books))
+                let keys = Set(group.books.compactMap { books[$0]?.key })
+                return keys.count == group.books.count && !refused.contains { keys.isSubset(of: $0) }
             })
     }
 }

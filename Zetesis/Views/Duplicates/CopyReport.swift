@@ -145,8 +145,9 @@ extension LibraryReport.Kind {
     var headline: String {
         switch self {
         case .file: String(localized: "These are the same file.")
-        case .text: String(localized: "The same text, in different files.")
-        case .edition: String(localized: "Editions or scans of one book.")
+        case .copy: String(localized: "The same edition, in different files.")
+        case .text: String(localized: "The same book, perhaps in different editions.")
+        case .edition: String(localized: "Different editions of one book.")
         case .contained: String(localized: "One of these is inside the other.")
         }
     }
@@ -189,8 +190,9 @@ extension LibraryReport.Kind {
     var label: String {
         switch self {
         case .file: String(localized: "Same File")
-        case .text: String(localized: "Same Text, Another File")
-        case .edition: String(localized: "Another Edition or Scan")
+        case .copy: String(localized: "Same Edition, Another File")
+        case .text: String(localized: "Perhaps Another Edition")
+        case .edition: String(localized: "Another Edition")
         case .contained: String(localized: "One Inside the Other")
         }
     }

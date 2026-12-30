@@ -111,6 +111,49 @@ import Testing
         #expect(has(root, "Art/One.pdf") && !has(root, "Art/One") && !has(extra, "Deep/Three.epub"))
     }
 
+    /// With its disk away a copy only seems deleted: its record is what brings it back when the disk returns.
+    @Test func aCopyOnADiskThatIsAwayIsNotForgotten() throws {
+        #expect(mover.settle([], as: [one, three]) == [one, three])
+        let away = extra.deletingLastPathComponent().appending(path: "Away")
+        try FileManager.default.moveItem(at: extra, to: away)
+        #expect(mover.settle([one, three], as: [one, three]) == [one, three])
+        #expect(mover.settle([one, three], as: []) == [three])
+        try FileManager.default.moveItem(at: away, to: extra)
+        #expect(mover.settle([three], as: []).isEmpty)
+        #expect(has(extra, "Deep/Three.epub"))
+    }
+
+    /// A folder taken off the library's list and added again later finds its copies still known.
+    @Test func aCopyInAFolderThatWasTakenOffTheListIsNotForgotten() {
+        #expect(mover.settle([], as: [one, three]) == [one, three])
+        #expect(AsideMover(library: root, folders: [:]).settle([one, three], as: []) == [three])
+        #expect(mover.settle([three], as: []).isEmpty)
+        #expect(has(extra, "Deep/Three.epub"))
+    }
+
+    /// Something took the place of the first file before the last one failed: what could not go back is still known.
+    @Test func whatCouldNotGoBackIsRemembered() throws {
+        let stuck = Copy(key: "Art/One", moves: [Move(from: "Art/One.pdf", to: "_Duplicates/Art/One.pdf"),
+                                                 Move(from: "Art/Two.pdf", to: "Art/One.pdf/Two.pdf"),
+                                                 Move(from: "Art/Gone.pdf", to: "_Duplicates/Art/Gone.pdf")])
+        #expect(mover.settle([], as: [stuck]) == [stuck])
+        #expect(has(root, "_Duplicates/Art/One.pdf"))
+    }
+
+    /// The others go because this one stays: when it is gone, or is a link to one of them, nothing of the book is left.
+    @Test func onlyAFileThatStandsInItsPlaceIsKeptForTheOthers() throws {
+        try FileManager.default.createSymbolicLink(atPath: root.appending(path: "Art/Link.pdf").path, withDestinationPath: "Two.pdf")
+        try FileManager.default.createSymbolicLink(atPath: root.appending(path: "Linked").path, withDestinationPath: "Art")
+        try Data().write(to: root.appending(path: "Art/Empty.pdf"))
+        let places = ["Art/Two.pdf": true, "Papers/Deep/Three.epub": true, "Art/Gone.pdf": false, "Art/Link.pdf": false,
+                      "Linked/Two.pdf": false, "Art/Empty.pdf": false, "Art": false]
+        for (file, isThere) in places {
+            let book = Book(id: 1, key: file, title: "", author: "", topic: "", tags: [], autoTopic: false, files: [file],
+                            markdown: [], folder: nil, images: 0, pages: 10, added: .distantPast)
+            #expect(mover.isThere(book) == isThere, "\(file)")
+        }
+    }
+
     /// The person may keep things of their own in a folder of that name: they are not brought "back", nor tidied away.
     @Test func whatThePersonKeepsInTheFolderIsNotTouched() throws {
         try make(root, "_Duplicates/thesis.pdf")

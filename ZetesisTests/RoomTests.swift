@@ -10,6 +10,13 @@ struct RoomTests {
         #expect(visits.place(in: .study, topics: []) == .study)
     }
 
+    /// Catches a window that opens on another topic than the shelf one comes from, or on the books that have none.
+    @Test func theWindowOpensOnTheTopicOfTheShelf() {
+        #expect(Shelf.topic("Lace").topicForWindow == "Lace")
+        #expect(Shelf.topic(Topic.unsorted).topicForWindow == nil)
+        #expect(Shelf.all.topicForWindow == nil)
+    }
+
     /// Catches a search that finds nothing because it was typed before the shop window, which holds no book of the library.
     @Test func aSearchLooksWhereThereAreBooks() {
         #expect(Shelf.window.searched == .all)

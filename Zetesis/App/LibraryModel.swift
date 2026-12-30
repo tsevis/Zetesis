@@ -52,6 +52,8 @@ final class LibraryModel {
     var movedAside: [AsideFolder.Copy] = []
     /// How many of the copies last set aside could not go to `_Duplicates`: those only left the shelves.
     var copiesNotMoved = 0
+    /// Groups left as they were, because the copy to keep was not in its place.
+    var keptNotFound = 0
     let copyDesk = CopyDesk()
     /// Which books carry notes.
     let noteDesk = NoteDesk()
@@ -178,7 +180,7 @@ final class LibraryModel {
             noteDesk.open(folder)
             setAside = []
             movedAside = []
-            copiesNotMoved = 0
+            (copiesNotMoved, keptNotFound) = (0, 0)
             undoManager?.removeAllActions(withTarget: self)
             install([])
         }
