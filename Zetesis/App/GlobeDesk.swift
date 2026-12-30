@@ -49,6 +49,8 @@ final class GlobeDesk {
     /// What is looked for among the authors.
     var find = ""
     @ObservationIgnored private var flight: Task<Void, Never>?
+    /// Where the globe is turning to by itself.
+    private(set) var goal: GlobeCamera?
     private static let steps = 48, step = Duration.milliseconds(16)
 
     func clear() {
@@ -71,19 +73,25 @@ final class GlobeDesk {
     /// Turns the globe to a place, unless motion is not wanted: then it is there at once.
     func fly(to end: GlobeCamera, isStill: Bool) {
         flight?.cancel()
+        goal = nil
         guard !isStill else { return camera = end }
         let start = camera
+        goal = end
         flight = Task { [weak self] in
             for n in 1...Self.steps {
                 try? await Task.sleep(for: Self.step)
                 guard !Task.isCancelled, let self else { return }
                 camera = start.going(to: end, done: Double(n) / Double(Self.steps))
             }
+            self?.goal = nil
         }
     }
 
     /// The hand is on the globe: it goes nowhere by itself.
-    func hold() { flight?.cancel() }
+    func hold() {
+        flight?.cancel()
+        if goal != nil { goal = nil }
+    }
 }
 
 extension LibraryModel {

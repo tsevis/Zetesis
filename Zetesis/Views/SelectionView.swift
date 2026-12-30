@@ -13,18 +13,21 @@ struct SelectionView: View {
         } description: {
             Text("Choose a topic for them, or drop them in its drawer.")
         } actions: {
-            Menu("Move to Topic") {
-                ForEach(model.topics, id: \.name) { topic in
-                    Button(Topic.displayName(topic.name)) { model.setTopic(topic.name, for: books) }
+            // One under the other: the column is narrow, and wider than it the names are cut.
+            VStack(spacing: 8) {
+                Menu("Move to Topic") {
+                    ForEach(model.topics, id: \.name) { topic in
+                        Button(Topic.displayName(topic.name)) { model.setTopic(topic.name, for: books) }
+                    }
+                    Divider()
+                    Button("New Topic…") {
+                        newTopic = ""
+                        isNamingTopic = true
+                    }
                 }
-                Divider()
-                Button("New Topic…") {
-                    newTopic = ""
-                    isNamingTopic = true
-                }
+                .fixedSize()
+                Menu("Move to Language") { LanguageButtons(books: books) }.fixedSize()
             }
-            .fixedSize()
-            Menu("Move to Language") { LanguageButtons(books: books) }.fixedSize()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { SelectionCart() }
         .alert("New Topic", isPresented: $isNamingTopic) {

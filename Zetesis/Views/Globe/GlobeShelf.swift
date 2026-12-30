@@ -11,7 +11,7 @@ struct GlobeShelf: View {
 
     private static let bookHeight = 92.0, margin = 16.0
     /// With the button over a book, and the board under it.
-    private static let height = bookHeight + 48
+    static let height = bookHeight + 48
 
     var body: some View {
         ScrollViewReader { reader in

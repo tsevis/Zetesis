@@ -15,7 +15,7 @@ struct WindowNotices: View {
             if let seeking = window.seeking {
                 Patience(title: "Looking for free copies…", detail: Text("Found so far: \(window.freeCopies.count)"), done: seeking).transition(.opacity)
             }
-            ForEach(window.downloaded) { DownloadNotice(book: $0) }
+            ForEach(window.downloaded) { DownloadNotice(book: $0).transition(.opacity) }
             if let trouble = window.trouble { Label(trouble, systemImage: "wifi.exclamationmark").font(.callout).notice() }
         }
         .padding(14)
@@ -63,10 +63,15 @@ private struct Patience: View {
     }
 }
 
-/// A free book that is being brought, or has come.
+/// A free book that is being brought, or has come. What came of it fades away by itself, unless the pointer is on it.
 private struct DownloadNotice: View {
     @Environment(LibraryModel.self) private var model
     let book: WindowBook
+    @State private var isPointed = false
+
+    private struct Wait: Equatable { let download: WindowDesk.Download?, isPointed: Bool }
+    /// A trouble takes longer to read.
+    private static let read = Duration.seconds(5), troubleRead = Duration.seconds(10), fade = 1.5
 
     var body: some View {
         let window = model.window
@@ -93,6 +98,16 @@ private struct DownloadNotice: View {
             }
         }
         .notice(isShown: window.downloads[book.id] != nil)
+        .onHover { isPointed = $0 }
+        .task(id: Wait(download: window.downloads[book.id], isPointed: isPointed)) { await passAway() }
+    }
+
+    private func passAway() async {
+        guard !isPointed, let download = model.window.downloads[book.id], !download.isRunning else { return }
+        let hasFailed = if case .failed = download { true } else { false }
+        try? await Task.sleep(for: hasFailed ? Self.troubleRead : Self.read)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: Self.fade)) { model.window.passOver(book) }
     }
 
     private var name: some View { Text(verbatim: book.mainTitle).fontWeight(.medium).lineLimit(1).frame(maxWidth: 320).fixedSize(horizontal: false, vertical: true) }

@@ -303,6 +303,12 @@ final class WindowDesk {
         downloaded.removeAll { $0.id == book.id }
     }
 
+    /// Says no more of a download that ended; the page of the book still knows where it is.
+    func passOver(_ book: WindowBook) {
+        guard downloads[book.id]?.isRunning != true else { return }
+        downloaded.removeAll { $0.id == book.id }
+    }
+
     /// Asks where to put a free book, then brings it there.
     private func download(_ book: WindowBook, into library: URL?) async {
         guard isOnline, let scan = book.scan, let list = InternetArchive.files(scan) else { return }

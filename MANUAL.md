@@ -365,7 +365,8 @@ bookshops and libraries. The search opens in your browser.
 
 **Find the Free Ones** asks the Internet Archive which of these books are old enough to be free. Those it has wear a green
 mark, and **Only the Free Ones** shows just them. To bring one, right-click it and choose **Download the PDF…**, or press
-the same button on its page. Most of what is cited is too new to be free.
+the same button on its page. What is said of a download at the foot fades away by itself a little after it ends; keep the pointer
+on it to hold it there. Most of what is cited is too new to be free.
 
 Bibliographies are printed in many ways and scans are read with mistakes, so some entries are wrong. **I Have
 It** and **Not Interested** hide an entry; ⌘Z or **Show Again** brings it back. The cards are made

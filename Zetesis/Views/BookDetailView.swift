@@ -99,8 +99,9 @@ struct BookHeader: View {
                 if !book.author.isEmpty { AuthorLine(author: book.author).font(.title3) }
                 // Beside the shelves the column is narrow: the counts go under the topic.
                 ViewThatFits(in: .horizontal) {
-                    HStack { topicMenu; languageMenu; counts }
-                    VStack(alignment: .leading, spacing: 4) { HStack { topicMenu; languageMenu }; counts }
+                    HStack { topicMenu.fixedSize(); languageMenu.fixedSize(); counts }
+                    VStack(alignment: .leading, spacing: 4) { HStack { topicMenu.fixedSize(); languageMenu.fixedSize() }; counts }
+                    // Here a long name is shortened, and not cut by the window.
                     VStack(alignment: .leading, spacing: 4) { topicMenu; languageMenu; countsInLines }
                 }
                 if !book.tags.isEmpty {
@@ -158,7 +159,6 @@ struct BookHeader: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .fixedSize()
         .help("Change topic")
     }
 
@@ -168,7 +168,6 @@ struct BookHeader: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .fixedSize()
         .help("Change Language")
     }
 
