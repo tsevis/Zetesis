@@ -28,8 +28,6 @@ final class ShootDesk {
     private static let onlineKey = "papersAskTheInternet"
     /// Of shoots older than this many days new ones are looked for.
     private static let freshFor = 30
-    /// A shoot is of the last so many years.
-    private static let years = 10
 
     init() { if isOnline { web.open() } }
 
@@ -61,7 +59,7 @@ final class ShootDesk {
     func look(for seeds: [NewShoots.Seed], owned: NewShoots.Owned) {
         guard isOnline, progress == nil, let library, !seeds.isEmpty else { return }
         (progress, trouble) = (0, nil)
-        let since = Calendar.current.component(.year, from: .now) - Self.years, web = web
+        let since = Course.today(in: Calendar.current.component(.year, from: .now)), web = web
         search = Task { [weak self] in
             // The questions name the person's papers: only the answer is kept.
             let answer = await ShootSearch { try await web.data(at: $0, isKept: false) }

@@ -90,6 +90,11 @@ enum NewShoots {
         return abs(year - other) <= yearsApart
     }
 
+    /// Those of the years that are of today, and what the person wants whatever its year: what was found may be of a wider search.
+    static func justOut(_ shoots: [Shoot], thisYear: Int, isWanted: (Shoot) -> Bool) -> [Shoot] {
+        shoots.filter { isWanted($0) || $0.year.map { $0 >= Course.today(in: thisYear) } == true }
+    }
+
     /// Those that grew from most of the library's papers first, and of these the newest.
     static func chosen(among works: [OpenAlex.Work], known: [String: String], owned: Owned) -> [Shoot] {
         let fit = works.filter { known[$0.id] == nil && !notPapers.contains($0.type) && !owned.numbers.contains($0.doi) }

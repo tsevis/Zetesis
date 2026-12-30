@@ -6,7 +6,8 @@ extension LibraryModel {
     /// the library since.
     func newPapers(for topic: String) -> [Shoot] {
         let books = papersByKey, owned = ownedWorks, answers = study.record.answers
-        let shown = (shoots.kept?.shoots ?? []).filter { shoot in
+        let recent = NewShoots.justOut(shoots.kept?.shoots ?? [], thisYear: Calendar.current.component(.year, from: .now), isWanted: isWanted)
+        let shown = recent.filter { shoot in
             let from = shoot.from.compactMap { books[$0] }
             return answers[shoot.id] != .no && from.count >= NewShoots.leastTies && from.contains { $0.topic == topic }
                 && !owned.titles.contains(NewShoots.plain(shoot.title))

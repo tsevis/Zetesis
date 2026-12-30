@@ -116,4 +116,16 @@ import Testing
         let list = works.map { #"{"id":"https://openalex.org/\#($0.id)","title":"\#($0.title)","publication_year":2002,"doi":"https://doi.org/\#($0.doi)","cited_by_count":\#($0.cited)}"# }
         return Data(#"{"meta":{"count":\#(works.count)},"results":[\#(list.joined(separator: ","))]}"#.utf8)
     }
+
+    /// What was kept of an earlier, wider search is not "just out"; what the person wants does not vanish with its year.
+    @Test func onlyTheYearsOfTodayAreJustOut() {
+        let years = [2018, 2022, 2023, 2026].map { (year: Int) in
+            Self.work("Y\(year)", "Mosaics of the year \(year)", year: year, refers: ["W1", "W2"])
+        }
+        let shoots = NewShoots.chosen(among: years + [Self.work("Y0", "Mosaics of no year", year: nil, refers: ["W1", "W2"])],
+                                      known: Self.known, owned: NewShoots.Owned(titles: [], numbers: []))
+        #expect(shoots.count == 5)
+        #expect(Set(NewShoots.justOut(shoots, thisYear: 2026) { _ in false }.map(\.work)) == ["Y2023", "Y2026"])
+        #expect(Set(NewShoots.justOut(shoots, thisYear: 2026) { $0.work == "Y2018" }.map(\.work)) == ["Y2018", "Y2023", "Y2026"])
+    }
 }

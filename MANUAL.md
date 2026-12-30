@@ -671,7 +671,8 @@ The field at the top finds a paper in any course by words of its title, its auth
 **Correct the Details…** under the title puts them right, in the citations as well. The file does not change, and
 **As Zetesis Read It** takes your correction back. A paper without a year has no place in the order, and stands under **Further Reading**.
 
-**Just Out.** In broken lines stand papers of the last ten years that cite two or more of yours and that you do not have.
+**Just Out.** In broken lines stand papers of this year and the three before it that cite two or more of yours and that you do not have.
+What you marked with **I Want It** stays, however old it is.
 Your library cannot know of them by itself: Zetesis asks [OpenAlex](https://openalex.org), an open catalogue of papers, and only after you
 click **See What Has Just Come Out…** and **Turn On**. It sends the numbers (DOI) of your papers and the titles of those it does not find by a number; your files, notes and
 searches stay on your Mac. Click a title to read what the paper is about, or the line under it to see which of yours it cites.
