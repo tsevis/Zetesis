@@ -1,29 +1,29 @@
 import SwiftUI
 
-/// At the top of the greenhouse: the papers or the roots that are missing, and finding one.
+/// At the top of the greenhouse: the papers, what grew from them or the roots that are missing, and finding one.
 struct StudyStrip: View {
     @Environment(LibraryModel.self) private var model
 
-    private static let places = [RoomPlace("My Papers", false), RoomPlace("Missing Roots", true)]
+    private static let places = [RoomPlace("My Papers", StudyDesk.Bench.mine), RoomPlace("New Shoots", .shoots), RoomPlace("Missing Roots", .roots)]
 
     var body: some View {
         @Bindable var study = model.study
         ViewThatFits(in: .horizontal) {
-            RoomStrip(places: Self.places, place: $study.showsRoots) { tools }
+            RoomStrip(places: Self.places, place: $study.bench) { tools }
             HStack(spacing: 10) {
                 placesMenu
                 Spacer(minLength: 0)
                 tools
             }
             .padding(.horizontal, 14)
-            .frame(height: RoomStrip<Bool, EmptyView>.height)
+            .frame(height: RoomStrip<StudyDesk.Bench, EmptyView>.height)
         }
     }
 
     @ViewBuilder
     private var tools: some View {
         @Bindable var study = model.study
-        if study.showsRoots { RootsFilter() }
+        if study.bench != .mine { SuggestionFilter() }
         FindField(text: $study.find)
         PaperTools()
     }
@@ -32,11 +32,11 @@ struct StudyStrip: View {
     private var placesMenu: some View {
         @Bindable var study = model.study
         return Menu {
-            Picker("Papers", selection: $study.showsRoots) { ForEach(Self.places) { Text($0.title).tag($0.id) } }
+            Picker("Papers", selection: $study.bench) { ForEach(Self.places) { Text($0.title).tag($0.id) } }
                 .pickerStyle(.inline)
                 .labelsHidden()
         } label: {
-            StripLabel(text: Text(study.showsRoots ? "Missing Roots" : "My Papers"), isHere: true, opens: true)
+            StripLabel(text: Text(Self.places.first { $0.id == study.bench }?.title ?? "My Papers"), isHere: true, opens: true)
         }
         .stripMenu()
     }
@@ -69,8 +69,8 @@ private struct FindField: View {
     }
 }
 
-/// Which of the missing works are shown.
-private struct RootsFilter: View {
+/// Which of the works the library lacks are shown.
+private struct SuggestionFilter: View {
     @Environment(LibraryModel.self) private var model
 
     var body: some View {
@@ -78,15 +78,15 @@ private struct RootsFilter: View {
         Menu {
             Toggle("Only What I Want", isOn: $study.showsOnlyWanted)
             Divider()
-            Picker("Topics", selection: $study.rootsTopic) {
+            Picker("Topics", selection: $study.suggestedTopic) {
                 Text("All Topics").tag(String?.none)
-                ForEach(model.topicsOfRoots, id: \.self) { Text(verbatim: Topic.displayName($0)).tag(String?.some($0)) }
+                ForEach(model.suggestedTopics, id: \.self) { Text(verbatim: Topic.displayName($0)).tag(String?.some($0)) }
             }
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            StripLabel(text: study.rootsTopic.map { Text(verbatim: Topic.displayName($0)) } ?? Text(study.showsOnlyWanted ? "Only What I Want" : "All Topics"),
-                       isHere: study.rootsTopic != nil || study.showsOnlyWanted, opens: true)
+            StripLabel(text: study.suggestedTopic.map { Text(verbatim: Topic.displayName($0)) } ?? Text(study.showsOnlyWanted ? "Only What I Want" : "All Topics"),
+                       isHere: study.suggestedTopic != nil || study.showsOnlyWanted, opens: true)
         }
         .stripMenu()
     }
@@ -98,8 +98,14 @@ private struct PaperTools: View {
 
     var body: some View {
         @Bindable var study = model.study
+        @Bindable var shoots = model.shoots
         Menu {
-            Button("Copy These as BibTeX") { PaperPasteboard.copy(bibtex: model.listedPapers, of: model) }.disabled(study.showsRoots)
+            if study.bench == .shoots && shoots.isOnline {
+                Button("Look Again") { model.lookForShoots(anew: true) }.disabled(shoots.progress != nil)
+                Toggle("Ask OpenAlex", isOn: $shoots.isOnline)
+                Divider()
+            }
+            Button("Copy These as BibTeX") { PaperPasteboard.copy(bibtex: model.listedPapers, of: model) }.disabled(study.bench != .mine)
             Divider()
             Toggle("Keep Papers off the Book Shelves", isOn: $study.keepsPapersApart)
         } label: {

@@ -27,7 +27,7 @@ extension LibraryModel {
     /// The works that papers of the library cite and it lacks.
     var missingRoots: [MissingRoots.Root] {
         let study = study
-        return roots.standing(topic: study.rootsTopic, onlyWanted: study.showsOnlyWanted, find: study.find)
+        return roots.standing(topic: study.suggestedTopic, onlyWanted: study.showsOnlyWanted, find: study.find)
     }
 
     /// The topics whose papers cite works that are missing.
@@ -64,12 +64,12 @@ extension LibraryModel {
         let papers = papers
         // Of a paper's copies the list has only one.
         let isIt: (Book) -> Bool = { papers.isSame($0.id, book.id) }
-        if study.showsRoots || !listedPapers.contains(where: isIt) { showPapers(.all) }
+        if study.bench != .mine || !listedPapers.contains(where: isIt) { showPapers(.all) }
         study.sought = listedPapers.first(where: isIt)?.id
         selectedBookIDs = [study.sought ?? book.id]
     }
 
-    func showPapers(_ place: PaperList.Place) { (study.showsRoots, study.place, study.find) = (false, place, "") }
+    func showPapers(_ place: PaperList.Place) { (study.bench, study.place, study.find) = (.mine, place, "") }
 
     /// How far the person is with a paper; nil when it was not read.
     func tray(of book: Book) -> StudyRecord.Tray? { study.record.tray(ofAny: copies(of: book)) }
@@ -85,8 +85,11 @@ extension LibraryModel {
     }
 
     func answer(_ root: MissingRoots.Root, _ answer: StudyRecord.Answer?) {
-        decide(study.record.answering(root.id, answer), named: String(localized: "Missing Roots"))
+        say(answer, to: root.id, named: String(localized: "Missing Roots"))
     }
+
+    /// What the person says to a work the library lacks, by its id.
+    func say(_ answer: StudyRecord.Answer?, to work: String, named: String) { decide(study.record.answering(work, answer), named: named) }
 
     private func copies(of book: Book) -> [String] { papers.copies(of: book.id).compactMap { booksByID[$0]?.key } }
 

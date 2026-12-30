@@ -103,6 +103,7 @@ final class LibraryModel {
     let guide = GuideDesk()
     /// The papers, apart from the books.
     let study = StudyDesk()
+    let shoots = ShootDesk()
     let window = WindowDesk()
     let catalogue = CatalogueDesk()
     /// The page of Settings on screen; nil while the books are.
@@ -169,6 +170,8 @@ final class LibraryModel {
             galaxy.clear()
             table.clear()
             study.clear()
+            shoots.clear()
+            shoots.open(folder)
             window.clear()
             catalogue.stop()
             window.open(folder)

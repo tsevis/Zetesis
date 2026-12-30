@@ -10834,58 +10834,6 @@
         }
       }
     },
-    "The address led outside the Internet Archive, so nothing was downloaded.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Η διεύθυνση οδηγούσε έξω από το Internet Archive, γι’ αυτό δεν κατέβηκε τίποτα."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Adresse führte aus dem Internet Archive hinaus, deshalb wurde nichts geladen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La dirección llevaba fuera de Internet Archive, así que no se descargó nada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’adresse menait hors d’Internet Archive : rien n’a été téléchargé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’indirizzo portava fuori da Internet Archive, quindi non è stato scaricato nulla."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Het adres leidde buiten het Internet Archive, dus is er niets gedownload."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O endereço levava para fora do Internet Archive, por isso nada foi descarregado."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Адреса вела за межі Internet Archive, тому нічого не завантажено."
-          }
-        }
-      }
-    },
     "The answer was larger than expected, so it was not read.": {
       "localizations": {
         "el": {
@@ -34591,6 +34539,838 @@
           "stringUnit": {
             "state": "translated",
             "value": "Навчання вітрини"
+          }
+        }
+      }
+    },
+    "%@ from arXiv (arxiv.org)": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ από το arXiv (arxiv.org)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ von arXiv (arxiv.org)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de arXiv (arxiv.org)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ depuis arXiv (arxiv.org)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ da arXiv (arxiv.org)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ van arXiv (arxiv.org)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ do arXiv (arxiv.org)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ з arXiv (arxiv.org)"
+          }
+        }
+      }
+    },
+    "Ask OpenAlex": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ρώτα το OpenAlex"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex fragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar a OpenAlex"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interroger OpenAlex"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi a OpenAlex"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex vragen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar ao OpenAlex"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питати OpenAlex"
+          }
+        }
+      }
+    },
+    "Asking OpenAlex what grew from your papers…": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ρωτάω το OpenAlex τι φύτρωσε από τα συγγράμματά σου…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex wird gefragt, was aus Ihren Aufsätzen gewachsen ist …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntando a OpenAlex qué creció de tus artículos…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex cherche ce qui est né de vos articles…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedo a OpenAlex che cosa è cresciuto dai tuoi articoli…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex wordt gevraagd wat uit je artikelen groeide…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A perguntar ao OpenAlex o que cresceu dos seus artigos…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питаємо OpenAlex, що виросло з ваших статей…"
+          }
+        }
+      }
+    },
+    "Brings it from arXiv, where it is free": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το φέρνει από το arXiv, όπου είναι ελεύθερο"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holt ihn von arXiv, wo er frei ist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo trae de arXiv, donde es gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le récupère sur arXiv, où il est libre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo porta da arXiv, dove è libero"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haalt het van arXiv, waar het vrij is"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trá-lo do arXiv, onde é livre"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бере її з arXiv, де вона вільна"
+          }
+        }
+      }
+    },
+    "It grew from yours: %lld": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φύτρωσε από δικά σου: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewachsen aus Ihren: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creció de los tuyos: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Né des vôtres : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cresciuto dai tuoi: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gegroeid uit de jouwe: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cresceu dos seus: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виросла з ваших: %lld"
+          }
+        }
+      }
+    },
+    "Later papers that cite two or more of yours, and you do not have.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νεότερα συγγράμματα που αναφέρουν δύο ή περισσότερα δικά σου και δεν τα έχεις."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuere Aufsätze, die zwei oder mehr Ihrer Aufsätze zitieren und die Sie nicht haben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículos posteriores que citan dos o más de los tuyos y que no tienes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des articles plus récents qui citent au moins deux des vôtres et que vous n’avez pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Articoli più recenti che citano due o più dei tuoi e che non hai."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latere artikelen die er twee of meer van jou noemen en die je niet hebt."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artigos posteriores que citam dois ou mais dos seus e que não tem."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новіші статті, які цитують дві або більше ваших і яких у вас немає."
+          }
+        }
+      }
+    },
+    "New Shoots": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νέα βλαστάρια"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Triebe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brotes nuevos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelles pousses"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovi germogli"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe scheuten"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novos rebentos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові паростки"
+          }
+        }
+      }
+    },
+    "New papers from the internet": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νέα συγγράμματα από το διαδίκτυο"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Aufsätze aus dem Internet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículos nuevos de internet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveaux articles depuis Internet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovi articoli da internet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe artikelen van internet"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novos artigos da internet"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові статті з інтернету"
+          }
+        }
+      }
+    },
+    "OpenAlex answers a certain number of questions for free each day, and today’s are used up. Try again tomorrow.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το OpenAlex απαντά δωρεάν σε ορισμένες ερωτήσεις την ημέρα, και οι σημερινές τελείωσαν. Δοκίμασε πάλι αύριο."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex beantwortet täglich eine bestimmte Zahl von Fragen kostenlos, und die heutigen sind verbraucht. Versuchen Sie es morgen wieder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex responde gratis a cierto número de preguntas al día, y las de hoy se han agotado. Inténtalo mañana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex répond gratuitement à un certain nombre de questions par jour, et celles d’aujourd’hui sont épuisées. Réessayez demain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex risponde gratis a un certo numero di domande al giorno, e quelle di oggi sono finite. Riprova domani."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex beantwoordt elke dag een aantal vragen gratis, en die van vandaag zijn op. Probeer het morgen opnieuw."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenAlex responde de graça a certo número de perguntas por dia, e as de hoje acabaram. Tente de novo amanhã."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex щодня безкоштовно відповідає на певну кількість запитів, і сьогоднішні вичерпано. Спробуйте завтра."
+          }
+        }
+      }
+    },
+    "OpenAlex knows %lld of your papers. Last asked: %@": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το OpenAlex ξέρει %lld από τα συγγράμματά σου. Τελευταία ερώτηση: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex kennt %lld Ihrer Aufsätze. Zuletzt gefragt: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex conoce %lld de tus artículos. Última consulta: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex connaît %lld de vos articles. Dernière demande : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex conosce %lld dei tuoi articoli. Ultima richiesta: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex kent %lld van je artikelen. Laatst gevraagd: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenAlex conhece %lld dos seus artigos. Última pergunta: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAlex знає ваших статей: %lld. Останній запит: %@"
+          }
+        }
+      }
+    },
+    "Opens its page in your browser": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανοίγει τη σελίδα του στον browser σου"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet seine Seite in Ihrem Browser"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre su página en tu navegador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre sa page dans votre navigateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre la sua pagina nel tuo browser"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent de pagina in je browser"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre a sua página no seu navegador"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриває її сторінку у вашому браузері"
+          }
+        }
+      }
+    },
+    "Papers that grew from yours": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συγγράμματα που φύτρωσαν από τα δικά σου"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufsätze, die aus Ihren gewachsen sind"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículos que crecieron de los tuyos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des articles nés des vôtres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Articoli cresciuti dai tuoi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikelen die uit de jouwe groeiden"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artigos que cresceram dos seus"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статті, що виросли з ваших"
+          }
+        }
+      }
+    },
+    "The address led to another place, so nothing was downloaded.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η διεύθυνση οδηγούσε αλλού, γι’ αυτό δεν κατέβηκε τίποτα."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse führte woandershin, daher wurde nichts geladen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección llevaba a otro sitio, así que no se descargó nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adresse menait ailleurs : rien n’a été téléchargé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’indirizzo portava altrove, quindi non è stato scaricato nulla."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres leidde ergens anders heen, dus er is niets gedownload."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O endereço levava a outro sítio, por isso nada foi transferido."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адреса вела в інше місце, тож нічого не завантажено."
+          }
+        }
+      }
+    },
+    "To Its Page": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στη σελίδα του"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu seiner Seite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A su página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers sa page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla sua pagina"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naar de pagina"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para a sua página"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До її сторінки"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ξαναδοκίμασε"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer opnieuw"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar de novo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробувати ще"
+          }
+        }
+      }
+    },
+    "Zetesis asks OpenAlex, an open catalogue of papers, which ones cite yours. For this it sends the numbers (DOI) of your papers, and the titles of those it does not find by a number. Your files, notes and searches stay here. Free pages come from arXiv, one at a time, when you ask.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Zetesis ρωτά το OpenAlex, έναν ανοιχτό κατάλογο συγγραμμάτων, ποια αναφέρουν τα δικά σου. Γι’ αυτό στέλνει τους αριθμούς (DOI) των συγγραμμάτων σου, και τους τίτλους όσων δεν βρίσκει με αριθμό. Τα αρχεία, οι σημειώσεις και οι αναζητήσεις σου μένουν εδώ. Τα ελεύθερα PDF έρχονται από το arXiv, ένα ένα, όταν τα ζητήσεις."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis fragt OpenAlex, einen offenen Katalog von Aufsätzen, welche die Ihren zitieren. Dafür sendet es die Nummern (DOI) Ihrer Aufsätze und die Titel derer, die keine haben. Ihre Dateien, Notizen und Suchen bleiben hier. Freie PDFs kommen einzeln von arXiv, wenn Sie darum bitten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis pregunta a OpenAlex, un catálogo abierto de artículos, cuáles citan los tuyos. Para ello envía los números (DOI) de tus artículos y los títulos de los que no tienen. Tus archivos, notas y búsquedas se quedan aquí. Los PDF libres llegan de arXiv, uno a uno, cuando los pides."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis demande à OpenAlex, un catalogue ouvert d’articles, lesquels citent les vôtres. Pour cela, il envoie les numéros (DOI) de vos articles, et les titres de ceux qui n’en ont pas. Vos fichiers, notes et recherches restent ici. Les PDF libres viennent d’arXiv, un par un, à votre demande."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis chiede a OpenAlex, un catalogo aperto di articoli, quali citano i tuoi. Per questo invia i numeri (DOI) dei tuoi articoli e i titoli di quelli che non ne hanno. I tuoi file, note e ricerche restano qui. I PDF liberi arrivano da arXiv, uno alla volta, quando li chiedi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis vraagt OpenAlex, een open catalogus van artikelen, welke de jouwe noemen. Daarvoor stuurt het de nummers (DOI) van je artikelen, en de titels van die er geen hebben. Je bestanden, notities en zoekopdrachten blijven hier. Vrije pdf’s komen van arXiv, één voor één, als je erom vraagt."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Zetesis pergunta ao OpenAlex, um catálogo aberto de artigos, quais citam os seus. Para isso envia os números (DOI) dos seus artigos e os títulos dos que não têm. Os seus ficheiros, notas e pesquisas ficam aqui. Os PDF livres vêm do arXiv, um a um, quando os pede."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zetesis питає OpenAlex, відкритий каталог статей, які з них цитують ваші. Для цього він надсилає номери (DOI) ваших статей і назви тих, що їх не мають. Ваші файли, нотатки й пошуки лишаються тут. Вільні PDF надходять з arXiv, по одному, коли ви просите."
           }
         }
       }

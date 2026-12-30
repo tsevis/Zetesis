@@ -7,14 +7,17 @@ struct StudyView: View {
     var body: some View {
         if model.papers.ids.isEmpty && model.papers.doubtful.isEmpty {
             empty.background { Greenhouse(part: .bench) }
-        } else if model.study.showsRoots {
-            MissingRootsView().overlay(alignment: .top) { StudyStrip() }
         } else {
-            VStack(spacing: 0) {
-                StudyStrip()
-                PaperTable()
+            switch model.study.bench {
+            case .mine:
+                VStack(spacing: 0) {
+                    StudyStrip()
+                    PaperTable()
+                }
+                .background { Greenhouse(part: .bench) }
+            case .shoots: NewShootsView().overlay(alignment: .top) { StudyStrip() }
+            case .roots: MissingRootsView().overlay(alignment: .top) { StudyStrip() }
             }
-            .background { Greenhouse(part: .bench) }
         }
     }
 
