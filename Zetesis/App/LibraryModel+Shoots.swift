@@ -50,8 +50,8 @@ extension LibraryModel {
     private var ownedWorks: NewShoots.Owned {
         shoots.owned(for: [booksRevision, study.revision]) {
             let papers = papers
-            let entries = booksByID.keys.compactMap(papers.entry)
-            return NewShoots.Owned(titles: Set((booksByTitle.map(\.title) + entries.map(\.title)).map(NewShoots.plain)).subtracting([""]),
+            let entries = (Array(booksByID.keys) + lockedBooks.map(\.id)).compactMap(papers.entry)
+            return NewShoots.Owned(titles: Set(((booksByTitle + lockedBooks).map(\.title) + entries.map(\.title)).map(NewShoots.plain)).subtracting([""]),
                                    numbers: Set(entries.compactMap(\.number)))
         }
     }

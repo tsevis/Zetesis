@@ -64,7 +64,7 @@ extension LibraryModel {
 
     private func setCopiesAside(_ others: [Book], named name: String) {
         guard let library, !others.isEmpty else { return }
-        let all = Array(booksByID.values) + asideBooks
+        let all = Array(booksByID.values) + asideBooks + lockedBooks
         let mover = mover(for: library)
         let planned = others.map { AsideFolder.Copy(key: $0.key, moves: mover.plan(for: $0, among: all)) }.filter { !$0.moves.isEmpty }
         // A record without its files, as a crash leaves it, does not keep a copy from going.

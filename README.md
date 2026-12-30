@@ -172,6 +172,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **Other formats.** MOBI, FB2, CBZ, XPS and other books Zetesis does not read are listed, and a button opens
   them in [Biblioteca](https://github.com/tsevis/biblioteca), which turns them into PDF; without it, the button
   leads to its page.
+- **A private collection.** Books you would not have your children see leave the shelves and the search, and come back only
+  with a [password](MANUAL.md#24-the-private-collection). The files themselves stay where they are.
 - **Export.** Every book that matches a search can be saved as one file, with its best passages: a PDF
   or a web page to read, Markdown or JSON for other programs. The Markdown file does not say where your
   books are, so it can be passed on; tick the box in the save panel and it also carries `file://` links

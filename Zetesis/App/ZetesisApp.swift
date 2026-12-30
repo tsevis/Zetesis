@@ -45,6 +45,11 @@ struct ZetesisApp: App {
                     model.settingsPage = nil
                     model.guide.begin(library: model.library)
                 }
+                Button("Hiding Books with a Password") {
+                    isAboutPresented = false
+                    model.settingsPage = nil
+                    model.guide.begin(library: model.library, at: .privacy)
+                }
             }
             CommandGroup(after: .newItem) {
                 Button("Update Index") { model.updater.run(now: true) }

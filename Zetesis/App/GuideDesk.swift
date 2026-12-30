@@ -4,7 +4,7 @@ import Observation
 /// The guide that makes a library in a few steps, and what was chosen in it so far.
 @MainActor @Observable
 final class GuideDesk {
-    enum Step: Int, CaseIterable { case welcome, folders, found, topics, features }
+    enum Step: Int, CaseIterable { case welcome, folders, found, topics, privacy, features }
 
     var isShown = false
     var step: Step = .welcome
@@ -19,10 +19,10 @@ final class GuideDesk {
     var total: FolderSurvey { folders.compactMap { surveys[$0] }.reduce(FolderSurvey(), +) }
     var isCounting: Bool { folders.contains { surveys[$0] == nil } }
 
-    /// Opens the guide at its beginning, with the folders of the library in use.
-    func begin(library: URL?) {
+    /// Opens the guide at its beginning, or at a page of it, with the folders of the library in use.
+    func begin(library: URL?, at first: Step = .welcome) {
         counting.values.forEach { $0.cancel() }
-        (counting, surveys, refusal, step) = ([:], [:], nil, .welcome)
+        (counting, surveys, refusal, step) = ([:], [:], nil, first)
         folders = library.map { [$0] + LibraryFolders.urls(for: $0) } ?? []
         folders.forEach(count)
         isShown = true

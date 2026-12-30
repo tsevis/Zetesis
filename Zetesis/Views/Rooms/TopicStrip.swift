@@ -48,6 +48,7 @@ struct TopicStrip: View {
         label(.all, String(localized: "All Books"))
         label(.recent, String(localized: "Recent"))
         if model.count(on: .unchecked) > 0 { label(.unchecked, String(localized: "Sorted Automatically")) }
+        if !model.privateIDs.isEmpty { label(.privateBooks, String(localized: "Private Collection")) }
         switch place {
         case .author, .country: label(place, model.shelfTitle)
         default: EmptyView()

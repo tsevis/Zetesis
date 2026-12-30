@@ -56,6 +56,11 @@ final class LibraryModel {
     var copiesNotMoved = 0
     /// Groups left as they were, because the copy to keep was not in its place.
     var keptNotFound = 0
+    let privacy = PrivateDesk()
+    /// The private books while they are locked: they are in nothing that is shown.
+    private(set) var lockedBooks: [Book] = []
+    /// The private books among those that are shown, once the password is given.
+    private(set) var privateIDs: Set<Int64> = []
     let copyDesk = CopyDesk()
     /// Which books carry notes.
     let noteDesk = NoteDesk()
@@ -153,6 +158,7 @@ final class LibraryModel {
                 self?.askLibrarians()
             }
         }
+        privacy.whenLeft { [weak self] in self?.lockPrivate() }
         window.onOwnBooks = { [weak self] in self?.askLibrarians() }
         quitObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -280,6 +286,7 @@ final class LibraryModel {
         case .library, .all: isShelved(book)
         case .recent: recentIDs.contains(book.id) && isShelved(book)
         case .unchecked: book.autoTopic
+        case .privateBooks: privateIDs.contains(book.id)
         case .duplicates: twins.groupOf[book.id] != nil
         case .suggestions: desk.adviceByBook[book.id].map(stillHolds) ?? false
         case .lacking, .window, .formats: false
@@ -298,6 +305,7 @@ final class LibraryModel {
         case .all: String(localized: "All Books")
         case .recent: String(localized: "Recent")
         case .unchecked: String(localized: "Sorted Automatically")
+        case .privateBooks: String(localized: "Private Collection")
         case .duplicates: String(localized: "Duplicates")
         case .galaxy: table.showsGalaxy ? String(localized: "Galaxy") : String(localized: "Round Table")
         case .suggestions: String(localized: "Sorting")
@@ -363,7 +371,8 @@ final class LibraryModel {
     private func found(_ result: SearchOutcome, trouble: String?) {
         bestPages = [:]
         searchGeneration += 1
-        outcome = result
+        // Books may have been locked away while it was searching.
+        outcome = result.with(books: booksByID)
         errorMessage = trouble
     }
 
@@ -437,21 +446,27 @@ final class LibraryModel {
     private func install(_ indexed: [Book]) {
         let reloaded = pendingTopics.applied(to: indexed)
         pendingTopics = reloaded.pending
-        asideBooks = []
+        (asideBooks, lockedBooks) = ([], [])
         show(reloaded.books)
     }
 
     /// Sets copies aside, or brings them back.
     func leaveAside(_ keys: Set<String>) {
         setAside = keys
-        show(Array(booksByID.values))
+        reshelve()
     }
+
+    /// Sorts the same books again into those that are shown and those that are not.
+    func reshelve() { show(Array(booksByID.values)) }
 
     func show(_ shown: [Book]) {
         // Copies that were set aside are kept apart, and come back when they are no longer set aside.
-        let all = Dictionary((asideBooks + shown).map { ($0.id, $0) }) { _, latest in latest }.values
+        let all = Dictionary((asideBooks + pendingTopics.shown(on: lockedBooks) + shown).map { ($0.id, $0) }) { _, latest in latest }.values
         asideBooks = all.filter { setAside.contains($0.key) }
-        let books = all.filter { !setAside.contains($0.key) }
+        let present = all.filter { !setAside.contains($0.key) }, secret = privacy.collection.ids(among: present)
+        privateIDs = privacy.isOpen ? secret : []
+        lockedBooks = privacy.isOpen ? [] : present.filter { secret.contains($0.id) }
+        let books = privacy.isOpen ? present : present.filter { !secret.contains($0.id) }
         booksByID = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0) })
         booksByTitle = books.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)

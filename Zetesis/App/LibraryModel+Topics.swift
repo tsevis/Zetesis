@@ -89,7 +89,7 @@ extension LibraryModel {
             window.learn(window.lessons.renaming(name, to: target), in: library)
         }
         let declared = declaredTopics.filter { $0 != name } + (declaredTopics.contains(name) ? [target] : [])
-        move(TopicMove.renaming(name, to: target, books: Array(booksByID.values)), declared: declared)
+        move(TopicMove.renaming(name, to: target, books: Array(booksByID.values) + lockedBooks), declared: declared)
         if wasShown { shelf = .topic(target) }
     }
 
@@ -141,7 +141,7 @@ extension LibraryModel {
         let spelled = TopicList.spellings(of: booksByID.values.map(\.topic))
         let moves = asked.map { TopicMove(key: $0.key, topic: spelled[$0.topic] ?? $0.topic, auto: $0.auto) }
         let keys = Set(moves.map(\.key))
-        let back = TopicMove.restoring(booksByID.values.filter { keys.contains($0.key) })
+        let back = TopicMove.restoring((Array(booksByID.values) + lockedBooks).filter { keys.contains($0.key) })
         let declaredBefore = declaredTopics
         undoManager?.registerUndo(withTarget: self) { model in
             MainActor.assumeIsolated {

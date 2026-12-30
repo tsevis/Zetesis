@@ -46,6 +46,7 @@ galaxy, AnaZetesis, and the settings. What the app is made of, and how to build 
 21. [The papers](#21-the-papers)
 22. [The shop window](#22-the-shop-window)
 23. [The globe](#23-the-globe)
+24. [The private collection](#24-the-private-collection)
 
 ## 1. First launch
 
@@ -108,7 +109,7 @@ Each room is as you left it when you come back; only the shop window opens on th
 - **The right** shows the book, the paper or the finding you chose.
 - **The foot** says when the index was last brought up to date, or what Zetesis is doing. Click it for more.
 - **The … button** at the top right has the order of the books, search by meaning when it is ready,
-  [AnaZetesis](#14-anazetesis), **Update Index** (⌘R) and **Settings…**.
+  [AnaZetesis](#14-anazetesis), **Update Index** (⌘R), the [private collection](#24-the-private-collection) and **Settings…**.
 
 ## 3. Searching
 
@@ -277,7 +278,7 @@ With the books:
 - **Double-click** to read it.
 - **Drag** across it, or press **Space**, to leaf through it (see below).
 - **⌥-drag** it to file it: the labels of all the topics, and of the languages where the books stand by language, come out as you lift it, and you drop it on one.
-- **Right-click** to read it, leaf through it, open it in Acrobat or move it to a topic.
+- **Right-click** to read it, leaf through it, open it in Acrobat or move it to a topic, or to the [private collection](#24-the-private-collection).
 
 **Leafing through.** In every room, the page of a chosen book has the button **Leaf Through**: the book opens there, and
 you turn its pages with the arrows under it or by dragging across it. On the shelves it also opens where it stands: drag
@@ -560,7 +561,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
     button to hear it. **More Voices…** has two kinds. Where Apple has a more natural voice, it names it and opens the page
     of System Settings to download it from, free; Zetesis finds it when it comes, and reads with it. Under it are the voices of
     Piper, with their size and licence: **Download** brings one from huggingface.co and reads with it, **Remove** takes it off the Mac.
-- **Help** opens the guide and the log, which shows what the updates did.
+- **Help** opens the guide and the log, which shows what the updates did, explains the [private collection](#24-the-private-collection) and changes its password.
 
 ## 18. Keyboard and pointer
 
@@ -571,6 +572,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
 | ⌘T | Bring out the labels of all the topics |
 | ⌘] / ⌘[ | The next topic, the previous one |
 | ⌘L | The books as a list, or on the shelves |
+| ⇧⌘L | Open the private collection, or lock it |
 | ⌘R | Look for new books now |
 | ⌘E | Export the search as PDF |
 | ⌘Z | Undo the last change of topics, or bring back the copies just set aside |
@@ -772,3 +774,26 @@ guess, and it can be wrong, most of all for a publisher with offices in more tha
 pages do not tell are not on the globe: the line under the list counts them and takes you to them. Papers are left out.
 
 The map is made with [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
+
+## 24. The private collection
+
+For the books that others who use your Mac, your children for instance, should not come upon in Zetesis. The same is explained in the app:
+**Help → Hiding Books with a Password**.
+
+**Putting books in.** Right-click a book, or several chosen ones, and choose **Move to the Private Collection**. The first time, you make a
+password of at least four characters. The books leave the shelves at once. Another copy with the same title and author goes with
+them, and a book stays private when its file is moved. ⌘Z does not bring them back: that would need no password.
+
+**Seeing them.** Choose **Private Collection…** in the **…** menu, or press ⇧⌘L, and give the password. While it is open its books stand on
+all the shelves and are found by the search, they have a label of their own over the shelves, and the **…** button shows an open lock.
+To take a book out for good, right-click it and choose **Take Out of the Private Collection**.
+
+**Locking it.** Press ⇧⌘L again. It also locks when you quit Zetesis, when the screen sleeps or is locked, and when another user takes the Mac.
+Reading windows with its books close. While it is locked its books are on no shelf, in no search and in no other room.
+
+**The password.** **Settings → Help** changes it. If you forgot it, press **Forgot Password…** where it is asked for: with Touch ID or the
+password of your Mac you set a new one. Whoever knows the password of your Mac can do that too.
+
+**What it does not hide.** The collection hides books inside Zetesis; it does not encrypt them. The files stay in their folder,
+where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers and the log on the disk
+still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.

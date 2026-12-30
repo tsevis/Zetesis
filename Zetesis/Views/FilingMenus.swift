@@ -13,6 +13,11 @@ struct FilingMenus: View {
                 }
             }
             Menu("Move to Language") { LanguageButtons(books: books) }
+            if model.isPrivate(books) {
+                Button("Take Out of the Private Collection", systemImage: "lock.open") { model.takeOutOfPrivate(books) }
+            } else {
+                Button("Move to the Private Collection", systemImage: "lock") { model.makePrivate(books) }
+            }
         }
     }
 }
