@@ -16,17 +16,11 @@ enum Noted {
         for value in books {
             guard let book = value.object, let key = book["key"]?.string else { throw NotUnderstood(what: "a book of the inventory") }
             guard let size = before[ExactText(key)] else { continue }
-            guard let files = names(in: book["files"]), let texts = names(in: book["md"]) else {
+            guard let files = book["files"]?.strings, let texts = book["md"]?.strings else {
                 throw NotUnderstood(what: "a book of the inventory")
             }
             try accept(key: ExactText(key), files: files + texts, before: size, home: home)
         }
-    }
-
-    private static func names(in list: JSONValue?) -> [String]? {
-        guard let list = list?.array else { return nil }
-        let names = list.compactMap(\.string)
-        return names.count == list.count ? names : nil
     }
 
     private static func sizes(_ input: Data) throws -> [ExactText: Int64] {

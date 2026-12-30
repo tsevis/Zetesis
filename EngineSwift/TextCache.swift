@@ -1,4 +1,5 @@
 import CryptoKit
+import Foundation
 
 /// The text read from a book, and the note beside it of the files it was read from (Engine/extract.py).
 struct TextCache {
@@ -7,8 +8,16 @@ struct TextCache {
         let path: ExactText, size: Int64
     }
 
+    /// A reading that failed for a reason that may pass: its errors, how many there were, and of which files.
+    struct Attempt {
+        let errors: [String], count: Int64, of: [Source]
+        init(errors: [String], count: Int64, of: [Source]) { (self.errors, self.count, self.of) = (errors, count, of) }
+    }
+
+    static let endings: Set<String> = [".jsonl", ".sig", ".ocr"]
     private static let nameLength = 16
-    private let name: String, home: EngineHome
+    let name: String
+    private let home: EngineHome
 
     init(key: ExactText, home: EngineHome) {
         name = String(Insecure.SHA1.hex(of: key.string).prefix(Self.nameLength))
@@ -20,7 +29,12 @@ struct TextCache {
 
     /// The files the text was read from; nil when the reading was cut short, or the note cannot be read.
     func readFrom() -> [Source]? {
-        guard let data = try? signature.contents(), let list = try? JSONReader.read(data).array else { return nil }
+        guard let data = try? signature.contents() else { return nil }
+        return Self.sources(try? JSONReader.read(data))
+    }
+
+    private static func sources(_ json: JSONValue?) -> [Source]? {
+        guard let list = json?.array else { return nil }
         let sources = list.compactMap { item -> Source? in
             guard let pair = item.array, pair.count == 2, let path = pair[0].string, let size = pair[1].integer else { return nil }
             return Source(path: ExactText(path), size: size)
@@ -28,10 +42,59 @@ struct TextCache {
         return sources.count == list.count ? sources : nil
     }
 
-    func record(_ sources: [Source]) throws {
-        let list = sources.map { JSONValue.array([.text($0.path), .integer(String($0.size))]) }
-        try SafeWrite.write(JSONWriter.write(.array(list)), to: signature)
+    /// The text was read from these files as they are now. One from before there were notes is trusted once.
+    func isFresh(_ now: [Source]) throws -> Bool {
+        guard text.exists else { return false }
+        if try signature.isMissing() {
+            try record(now)
+            return true
+        }
+        return readFrom() == now
     }
+
+    func lastAttempt() -> Attempt? {
+        guard let data = try? signature.contents(), let note = try? JSONReader.read(data).object, let of = Self.sources(note["of"]) else { return nil }
+        return Attempt(errors: note["retry"]?.strings ?? [], count: note["attempts"]?.integer ?? 1, of: of)
+    }
+
+    func record(_ sources: [Source]) throws { try SafeWrite.write(JSONWriter.write(Self.json(sources)), to: signature) }
+
+    func record(_ attempt: Attempt) throws {
+        let note = JSONObject([("retry", .strings(attempt.errors)), ("attempts", .number(attempt.count)), ("of", Self.json(attempt.of))])
+        try SafeWrite.write(JSONWriter.write(.object(note)), to: signature)
+    }
+
+    private static func json(_ sources: [Source]) -> JSONValue {
+        .array(sources.map { .array([.text($0.path), .number($0.size)]) })
+    }
+
+    // MARK: The pages
+
+    /// What the index remembers the text by.
+    var stamp: String {
+        guard let size = text.size, let modified = text.modified else { return "none" }
+        return "\(size):\(modified)"
+    }
+
+    /// The pages as they were written; none when they cannot be read.
+    func rows() -> [JSONValue] { (try? readRows()) ?? [] }
+
+    func readRows() throws -> [JSONValue] {
+        try text.contents().split(separator: UInt8(ascii: "\n")).map { try JSONReader.read(Data($0)) }
+    }
+
+    func write(_ rows: [JSONValue]) throws {
+        try SafeWrite.write(rows.reduce(into: Data()) { $0 += JSONWriter.write($1) + "\n".utf8 }, to: text)
+    }
+
+    private var recognition: PosixPath { home.textFolder / "\(name).ocr" }
+
+    func isRecognised() -> Bool {
+        guard let data = try? recognition.contents(), let note = try? JSONReader.read(data).object else { return false }
+        return note["state"]?.string == "done"
+    }
+
+    func write(_ state: Recognition) throws { try SafeWrite.write(JSONWriter.write(state.json), to: recognition) }
 
     /// The book's files as they are now, as far as they are there and the library's: a link listed earlier may lead
     /// elsewhere now.

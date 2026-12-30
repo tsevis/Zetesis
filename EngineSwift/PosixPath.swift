@@ -24,6 +24,18 @@ struct PosixPath: Hashable, Sendable {
         return isAbsolute ? "/" + joined : joined.isEmpty ? "." : joined
     }
 
+    var name: String { parts.last?.string ?? "" }
+
+    /// The name without its last extension, and that extension with its dot, as Python's os.path.splitext.
+    static func split(_ name: String) -> (stem: String, ending: String) {
+        let bytes = name.utf8, dot = UInt8(ascii: ".")
+        guard let last = bytes.lastIndex(of: dot), bytes[..<last].contains(where: { $0 != dot }) else { return (name, "") }
+        return (String(name[..<last]), String(name[last...]))
+    }
+
+    /// The ending in small letters: what kind of file it is.
+    var kind: String { Self.split(name).ending.pythonLowercased }
+
     var parent: PosixPath { PosixPath(isAbsolute: isAbsolute, parts: parts.dropLast()) }
 
     /// An absolute path takes the place of what it is added to, as in Python's pathlib.
@@ -60,6 +72,11 @@ struct PosixPath: Hashable, Sendable {
 
     var size: Int64? { followed?.st_size }
     var isFolder: Bool { followed.map { $0.st_mode & S_IFMT == S_IFDIR } ?? false }
+    var isFile: Bool { followed.map { $0.st_mode & S_IFMT == S_IFREG } ?? false }
+    /// When it was last written, in nanoseconds.
+    var modified: Int64? { followed.map { Int64($0.st_mtimespec.tv_sec) * 1_000_000_000 + Int64($0.st_mtimespec.tv_nsec) } }
+    /// When it came to this disk or was last renamed or written, in seconds.
+    var changed: Double? { followed.map { Double($0.st_ctimespec.tv_sec) + 1e-9 * Double($0.st_ctimespec.tv_nsec) } }
     var isLink: Bool { status { lstat($0, $1) }.map { $0.st_mode & S_IFMT == S_IFLNK } ?? false }
 
     private var linkTarget: PosixPath? {

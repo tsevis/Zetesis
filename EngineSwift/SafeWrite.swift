@@ -2,7 +2,7 @@ import Foundation
 
 struct FileError: LocalizedError {
     let path: PosixPath, code: Int32
-    init(_ path: PosixPath) { self.path = path; code = errno }
+    init(_ path: PosixPath, code: Int32 = errno) { self.path = path; self.code = code }
     var errorDescription: String? { "\(path.text): \(String(cString: strerror(code)))" }
 }
 
@@ -28,6 +28,14 @@ enum SafeWrite {
         guard rename(beside.text, path.text) == 0 else { throw FileError(path) }
     }
 
+    /// Adds text to a file. An error when a link stands under its name.
+    static func append(_ text: String, to path: PosixPath) throws {
+        let file = open(path.text, O_WRONLY | O_CREAT | O_APPEND | O_NOFOLLOW | O_CLOEXEC, ownerOnly)
+        guard file >= 0 else { throw FileError(path) }
+        defer { close(file) }
+        try put(Data(text.utf8), in: file, of: path)
+    }
+
     private static func put(_ data: Data, in file: Int32, of path: PosixPath) throws {
         try data.withUnsafeBytes { bytes in
             var done = 0
@@ -41,12 +49,30 @@ enum SafeWrite {
     }
 }
 
+struct NotOurs: LocalizedError {
+    let path: PosixPath
+    var errorDescription: String? { "\(path.text) is a link: the engine writes only into folders of its own" }
+}
+
 extension PosixPath {
     func contents() throws -> Data {
         let file = open(text, O_RDONLY | O_CLOEXEC)
         guard file >= 0 else { throw FileError(self) }
         let handle = FileHandle(fileDescriptor: file, closeOnDealloc: true)
         return try handle.readToEnd() ?? Data()
+    }
+
+    /// The first bytes of the file, limit of them at most.
+    func contents(upTo limit: Int) throws -> Data {
+        let file = open(text, O_RDONLY | O_CLOEXEC)
+        guard file >= 0 else { throw FileError(self) }
+        return try FileHandle(fileDescriptor: file, closeOnDealloc: true).read(upToCount: limit) ?? Data()
+    }
+
+    /// A folder of the engine's own, made when missing. An error when a link stands in its place.
+    func makeOwnFolder() throws {
+        try makeFolder()
+        guard !isLink else { throw NotOurs(path: self) }
     }
 
     func makeFolder() throws {
@@ -56,6 +82,19 @@ extension PosixPath {
 
 /// A lock that both engines hold on the same file, let go when this one ends, however it ends.
 enum FileLock {
+    /// Does the work only when nobody else holds the lock. False when somebody does.
+    static func unlessHeld(_ path: PosixPath, _ work: () throws -> Void) throws -> Bool {
+        let file = open(path.text, O_WRONLY | O_CREAT | O_CLOEXEC, 0o600)
+        guard file >= 0 else { throw FileError(path) }
+        defer { close(file) }
+        guard flock(file, LOCK_EX | LOCK_NB) == 0 else {
+            if errno == EWOULDBLOCK { return false }
+            throw FileError(path)
+        }
+        try work()
+        return true
+    }
+
     static func holding<Result>(_ path: PosixPath, _ work: () throws -> Result) throws -> Result {
         let file = open(path.text, O_WRONLY | O_CREAT | O_CLOEXEC, 0o600)
         guard file >= 0 else { throw FileError(path) }

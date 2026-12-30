@@ -11,13 +11,23 @@ enum JSONValue: Equatable, Sendable {
 
     static func string(_ string: String) -> JSONValue { .text(ExactText(string)) }
 
+    static func strings(_ strings: [String]) -> JSONValue { .array(strings.map { .string($0) }) }
+    static func number(_ number: some BinaryInteger) -> JSONValue { .integer(String(number)) }
+
     var string: String? { if case .text(let text) = self { text.string } else { nil } }
     var bool: Bool? { if case .bool(let bool) = self { bool } else { nil } }
     var array: [JSONValue]? { if case .array(let array) = self { array } else { nil } }
     var object: JSONObject? { if case .object(let object) = self { object } else { nil } }
+    /// The strings of a list of nothing else.
+    var strings: [String]? {
+        guard let array else { return nil }
+        let strings = array.compactMap(\.string)
+        return strings.count == array.count ? strings : nil
+    }
     var integer: Int64? { if case .integer(let digits) = self { Int64(digits) } else { nil } }
 }
 
+/// Two objects are equal when they say the same, in whatever order.
 struct JSONObject: Equatable, Sendable {
     private(set) var keys: [ExactText] = []
     private var values: [ExactText: JSONValue] = [:]
@@ -27,6 +37,8 @@ struct JSONObject: Equatable, Sendable {
     init(_ pairs: [(ExactText, JSONValue)]) {
         for (key, value) in pairs { self[key] = value }
     }
+
+    static func == (a: Self, b: Self) -> Bool { a.values == b.values }
 
     /// A new key goes to the end; one that is there keeps its place.
     subscript(key: ExactText) -> JSONValue? {
