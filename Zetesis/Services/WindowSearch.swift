@@ -104,7 +104,7 @@ struct WindowSearch: Sendable {
         guard !known.isEmpty else { return [] }
         await reached(.checking)
         let asked = known.values.sorted { ($0.isCore ? 0 : 1, $0.book.id) < ($1.isCore ? 0 : 1, $1.book.id) }.map(VouchQuestion.init)
-        let named = try await EngineQuestion.ask("vouch.py", asked, library: library, as: [Vouched].self)
+        let named = try await EngineQuestion.ask("vouch", asked, library: library, as: [Vouched].self)
             .compactMap { vouched in known[vouched.id].map { (candidate: $0, mentions: vouched.books) } }
         await reached(.choosing)
         let texts = named.map(\.candidate.description)

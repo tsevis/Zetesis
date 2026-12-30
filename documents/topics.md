@@ -18,7 +18,7 @@ none of the 181 loose books was clearly of that shelf.
 - What a person placed is never moved. A guess that a person moved or accepted in bulk is not judged again by the same rule,
   and the only book of a topic is not taken from it: nothing else can speak for that topic.
 
-The code is in `Engine/witnesses.py` and `Engine/classify_new.py`. The app's suggestions vote by the same text rule
+The code is in `EngineSwift/Witnesses.swift` and `EngineSwift/TopicGuess.swift`. The app's suggestions vote by the same text rule
 (`TopicAdvisor`), without the names.
 
 ## How it was measured

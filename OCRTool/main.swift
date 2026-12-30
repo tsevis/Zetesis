@@ -7,9 +7,9 @@ import Vision
 ///
 /// Recognises the text of the pages of a PDF that have (almost) none of their own, with macOS Vision,
 /// and prints one JSON line per such page: {"page": n, "text": "...", "engine": "vision"} (pages
-/// counted from 1). The engine (Engine/ocr.py) runs it in the background, one book at a time.
+/// counted from 1). The engine (EngineSwift/ScanRecognition.swift) runs it in the background, one book at a time.
 ///
-/// With --pages it reads those pages, whatever text they have of their own (Engine/mend.py).
+/// With --pages it reads those pages, whatever text they have of their own (EngineSwift/PageMending.swift).
 ///
 /// Vision reads no Greek. With --tesseract, a page Vision is unsure of goes to Tesseract's script
 /// detection, and if that says Greek, Tesseract reads it; with --greek, Tesseract reads every page.
@@ -208,7 +208,7 @@ final class Watchdog: @unchecked Sendable {
 
 /// zetesis-ocr --text <file.pdf> prints the text of every page, a form feed after each, and
 /// zetesis-ocr --info <file.pdf> its title, author and number of pages: what poppler's pdftotext and
-/// pdfinfo print, for a Mac without them (Engine/pdftools.py).
+/// pdfinfo print, for a Mac without them (EngineSwift/PDFTools.swift).
 func describe(_ flag: String, _ path: String) -> Never {
     guard let document = PDFDocument(url: URL(filePath: path)) else { fail("cannot open \(path)") }
     if document.isLocked { fail("encrypted: \(path)") }

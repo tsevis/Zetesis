@@ -1,6 +1,6 @@
 import Foundation
 
-/// A question about some of the library's own books, as the engine puts it (Engine/catalogue.py).
+/// A question about some of the library's own books, as the engine puts it (EngineSwift/Catalogue.swift).
 struct CatalogueQuestion: Codable, Hashable, Sendable {
     let by: String, keys: [String], query: String
 }

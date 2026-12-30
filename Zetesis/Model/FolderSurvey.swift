@@ -12,7 +12,7 @@ struct FolderSurvey: Sendable, Equatable {
 
     var readyCount: Int { ready.values.reduce(0, +) }
 
-    /// What the engine reads (Engine/inventory.py, BOOK_EXT). Text files are left out of the count:
+    /// What the engine reads (EngineSwift/FolderWalk.swift). Text files are left out of the count:
     /// only some of them are books, and the engine decides which.
     static let readable: Set = ["pdf", "epub", "djvu", "docx", "doc", "rtf", "odt"]
     /// What Biblioteca reads and Zetesis does not (biblioteca, BookFormat).

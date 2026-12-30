@@ -5,10 +5,12 @@ struct ShelfView: View {
     @Environment(LibraryModel.self) private var model
     @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage("shelfZoom") private var zoomValue = ShelfZoom.standard
+    /// The distance the books are set out for; the hand may be on its way to another.
+    @State private var distance = UserDefaults.standard.object(forKey: ShelfZoom.key) as? Double ?? ShelfZoom.standard
+    /// The book to be found again where it was, once they are set out anew.
+    @State private var kept: Int64?
     @State private var pointer = ShelfPointer()
     @State private var leaves = LeafDesk()
-    @State private var pinchStart: Double?
     /// Measured inside the scroll view: where the scroll bar is always shown, the shelves are narrower than the view.
     @State private var width = 0.0
     /// How tall the window leaves the shelves: under the last with books, empty ones go on to the foot of the room.
@@ -18,6 +20,11 @@ struct ShelfView: View {
     @State private var flights = BookFlights()
     @State private var balloon = CopyBalloonDesk()
     @State private var wall = ShelfPlace()
+    /// The part of the window that shows them.
+    @State private var room = ShelfPlace()
+    @State private var position = ScrollPosition()
+    /// The shelf that was on show when the room was left.
+    @State private var left: Shelf?
     @Environment(BookJourney.self) private var journey: BookJourney?
     static let margin = 28.0
     /// Where a scroll bar stands that never goes away: the boards run on under it, to the side of the room.
@@ -26,7 +33,7 @@ struct ShelfView: View {
     static let padding = 12.0
 
     var body: some View {
-        let zoom = ShelfZoom(value: zoomValue)
+        let zoom = ShelfZoom(value: distance)
         let rows = width > 2 * Self.margin ? model.shelfRows(zoom, width: width - 2 * Self.margin) : []
         ScrollViewReader { scroller in
             ScrollView {
@@ -37,6 +44,8 @@ struct ShelfView: View {
                             .onDisappear { model.covers.want([], shelf: row.id) }
                     }
                 }
+                // Told, or it is guessed from the shelves seen so far, and there is no going to those further down.
+                .frame(height: Double(rows.count) * Self.pitch(zoom), alignment: .top)
                 .padding(.top, Self.padding)
                 .background(alignment: .top) { if zoom.level != .wall { ShelfTop(height: Self.padding) } }
                 .padding(.bottom, foot(rows.count, zoom))
@@ -50,6 +59,7 @@ struct ShelfView: View {
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wall.frame = $0 }
             }
             .scrollClipDisabled()
+            .scrollPosition($position)
             .onGeometryChange(for: Double.self) { $0.size.height } action: { height = $0 }
             // The arrow keys go to the shelves once a book is clicked, rather than staying with the search field.
             .focusable()
@@ -67,12 +77,19 @@ struct ShelfView: View {
                 scroll(scroller, rows, to: journey?.wanted ?? model.selectedBook?.id, isAnimated: false)
                 journey?.wanted = nil
             }
+            .onAppear { arrive(scroller, rows) }
+            .onDisappear { left = model.place(in: .shelves) }
             // Those who go back to the library take the books in view along, from where they stand now.
             .onChange(of: rows, initial: true) { journey?.places[.shelves] = .init(stands: stands(rows, zoom), corner: wall) }
-            .onChange(of: zoom.level) { scroll(scroller, rows, to: model.selectedBookIDs.first) }
+            .onChange(of: distance) { bringToMiddle(kept, in: rows, zoom) }
             .onKeyPress(.space) {
                 guard let id = pointer.book ?? model.selectedBookIDs.first else { return .ignored }
                 leaves.asked = id
+                return .handled
+            }
+            .onKeyPress(.return) {
+                guard let book = model.selectedBook else { return .ignored }
+                openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
                 return .handled
             }
             .onMoveCommand { direction in
@@ -87,17 +104,22 @@ struct ShelfView: View {
                 }
             }
         }
+        .modifier(ShelfNearing(zoom: zoom) { value in
+            balloon.close()
+            kept = bookToKeep(in: rows, zoom, goingTo: ShelfZoom(value: value))
+            distance = value
+        })
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { room.frame = $0 }
         .clipped()
         .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty) }
         .leafsThrough(leaves)
         .background { RoomWall() }
-        .gesture(pinch)
         .safeAreaInset(edge: .top, spacing: 0) { PapersElsewhere() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 // Each topic has a cart of its own: one topic's cart does not roll away for another's.
                 if let topic = model.cartTopic { TopicCart(topic: topic).id(topic) }
-                ShelfBar(pointer: pointer, leaves: leaves, zoom: $zoomValue)
+                ShelfBar(pointer: pointer, leaves: leaves)
             }
         }
         .overlay { BookFlightsView(flights: flights, rows: rows, zoom: zoom, wall: wall) }
@@ -112,10 +134,13 @@ struct ShelfView: View {
 
     private static func floor(_ zoom: ShelfZoom) -> Double { ShelfRowView.headroom(zoom.level) + zoom.rowHeight }
 
+    /// From one shelf to the next.
+    private static func pitch(_ zoom: ShelfZoom) -> Double { floor(zoom) + ShelfRowView.footroom(zoom.level) }
+
     /// The room left under the last shelf.
     private func foot(_ rows: Int, _ zoom: ShelfZoom) -> Double {
         guard zoom.level != .wall else { return Self.padding }
-        return max(0, height - Self.padding - Double(rows) * (Self.floor(zoom) + ShelfRowView.footroom(zoom.level)))
+        return max(0, height - Self.padding - Double(rows) * Self.pitch(zoom))
     }
 
     @ViewBuilder
@@ -124,6 +149,35 @@ struct ShelfView: View {
     }
 
     // MARK: - Moving about
+
+    /// The room stands as it was left. One comes back to the book that was clicked or is in hand; a shelf that is
+    /// another than before is seen from its beginning.
+    private func arrive(_ scroller: ScrollViewProxy, _ rows: [ShelfRow]) {
+        guard let left else { return }
+        if let book = journey?.wanted ?? model.selectedBook?.id {
+            scroll(scroller, rows, to: book, isAnimated: false)
+        } else if left != model.place(in: .shelves) {
+            position.scrollTo(edge: .top)
+        }
+        journey?.wanted = nil
+    }
+
+    /// The book in the middle of the room stays there when the shelves are set out for another distance. Where covers turn
+    /// to spines, the book in hand is looked for instead. Nil at the top of the shelves: one stays at the top.
+    private func bookToKeep(in rows: [ShelfRow], _ zoom: ShelfZoom, goingTo next: ShelfZoom) -> Int64? {
+        if next.level != zoom.level, let book = model.selectedBookIDs.first { return book }
+        let middle = (room.frame.midY - wall.frame.minY) / zoom.enlargement(at: next.value)
+        guard middle > height / 2 + Self.padding else { return nil }
+        let row = Int((middle - Self.padding) / Self.pitch(zoom))
+        guard rows.indices.contains(row) else { return nil }
+        return rows[row].slots.min { abs($0.x + Self.margin - width / 2) < abs($1.x + Self.margin - width / 2) }?.item.id
+    }
+
+    /// By measure and not by the shelf's name: the shelves that have not been seen yet have no place to go to.
+    private func bringToMiddle(_ book: Int64?, in rows: [ShelfRow], _ zoom: ShelfZoom) {
+        guard let book, let row = rows.firstIndex(where: { $0.slots.contains { $0.item.id == book } }) else { return }
+        position.scrollTo(y: max(0, Self.padding + (Double(row) + 0.5) * Self.pitch(zoom) - height / 2))
+    }
 
     /// Where the books stand, counted from the corner of all the shelves.
     private func stands(_ rows: [ShelfRow], _ zoom: ShelfZoom) -> [Int64: BookJourney.Stand] {
@@ -168,17 +222,6 @@ struct ShelfView: View {
         }
     }
 
-    private var pinch: some Gesture {
-        MagnifyGesture()
-            .onChanged { value in
-                let start = pinchStart ?? zoomValue
-                pinchStart = start
-                let doublings: Double = log2(Double(value.magnification))
-                zoomValue = min(max(start + doublings / 3, 0), 1)
-            }
-            .onEnded { _ in pinchStart = nil }
-    }
-
     private func open(_ book: Book) {
         openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
     }
@@ -189,7 +232,7 @@ struct ShelfBar: View {
     @Environment(LibraryModel.self) private var model
     let pointer: ShelfPointer
     let leaves: LeafDesk
-    @Binding var zoom: Double
+    @AppStorage(ShelfZoom.key) private var zoom = ShelfZoom.standard
 
     var body: some View {
         FootBar {

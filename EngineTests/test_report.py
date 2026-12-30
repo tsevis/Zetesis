@@ -5,6 +5,7 @@ Run from the repository root:  python3 EngineTests/test_report.py  (or with pyte
 import json
 import os
 import random
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -30,6 +31,14 @@ def test_the_three_common_ways_to_cite_a_book_name_the_same_book():
     for text in (BIBLIOGRAPHY, NOTE, HARVARD):
         padded = f"Bibliography 1999. {text} 2001"
         assert _cited(padded) == [("tufte", "The Visual Display of Quantitative Information")], text
+
+
+def test_a_long_run_of_capitals_does_not_stop_the_reading_of_a_book():
+    # It was tried in every way that cuts it into names, and the report never came.
+    code = "import citations; print(citations.find('A' * 250 + ' (London: Abcd, 1990). 1991'))"
+    found = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=10, check=True,
+                           env={**os.environ, "PYTHONPATH": str(Path(report.__file__).parent)})
+    assert found.stdout.strip() == "[]"
 
 
 def test_the_publisher_of_one_note_is_not_the_author_of_the_next():

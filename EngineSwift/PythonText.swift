@@ -44,7 +44,9 @@ extension String {
     var pythonLowercased: String {
         if utf8.allSatisfy({ $0 < 0x80 }) { return lowercased() }
         let scalars = Array(unicodeScalars)
-        var lower = String.UnicodeScalarView()
+        // Not a string that grows: each addition would copy all of it, and a book of Markdown is one long page.
+        var lower: [Unicode.Scalar] = []
+        lower.reserveCapacity(scalars.count)
         for (n, scalar) in scalars.enumerated() {
             if scalar == "Σ" {
                 lower.append(Self.isFinal(n, in: scalars) ? "ς" : "σ")
@@ -52,7 +54,7 @@ extension String {
                 lower.append(contentsOf: scalar.properties.lowercaseMapping.unicodeScalars)
             }
         }
-        return String(lower)
+        return lower.string
     }
 
     /// Final_Sigma of Unicode: after a letter and not before one, whatever marks stand between.

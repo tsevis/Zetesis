@@ -3,16 +3,18 @@ import CoreServices
 import Foundation
 import Observation
 
-/// Runs the indexing engine (Resources/Engine, Python) and watches the library folder for changes.
+/// Runs the indexing engine (EngineSwift) and watches the library folder for changes.
 @MainActor @Observable
 final class IndexUpdater {
     enum Phase: String {
-        case idle, waiting, inventory, text, classify, index, topics, papers, books, report, ocr, meaning
+        case idle, waiting, checking, resting, inventory, text, classify, index, topics, papers, books, report, ocr, meaning
 
         var label: String {
             switch self {
             case .idle: ""
             case .waiting: String(localized: "Waiting for the copy to finish…")
+            case .checking: String(localized: "Checking the index…")
+            case .resting: String(localized: "Waiting for the Mac to have room for it…")
             case .inventory: String(localized: "Listing books…")
             case .text: String(localized: "Reading text…")
             case .classify: String(localized: "Sorting new books…")
@@ -45,17 +47,27 @@ final class IndexUpdater {
     /// How long to wait before trying again when another update (the LaunchAgent's) holds the lock.
     /// That one may be recognising scanned books for hours, and it indexes new books itself.
     static let busyRetry: Duration = .seconds(300)
-    /// The engine's exit status when most of the library is missing (Engine/update.py, UNREACHABLE_EXIT).
+    /// The engine's exit status when most of the library is missing (EngineSwift, LibraryUnreachable.status).
     static let unreachableExit: Int32 = 75
+
+    /// The engine's exit status when the disk is full (EngineSwift, DiskFull.status).
+    static let diskFullExit: Int32 = 74
 
     private var process: Process?
     private var rerunWanted = false
+    /// The index was found damaged: the next run looks it through first, and mends it.
+    private var checkWanted = false
+    private var isChecking = false
+    private var lastCheck: ContinuousClock.Instant?
+    /// A run that ended by a crash is begun again once; a second crash is told.
+    private var hasCrashed = false
+    /// Between two checks of an index that cannot be read, or a damage that no copy mends would be looked for without end.
+    private static let betweenChecks: Duration = .seconds(3600)
     /// Set by stop(): the exit that follows was asked for, not a failure to report.
     private var stopRequested = false
     private var wasBusy = false
     private var watcher: FolderWatcher?
     private var library: URL?
-    private var tools: (engine: URL, python: URL)?
     private var quitObserver: NSObjectProtocol?
 
     func start(library: URL) {
@@ -87,27 +99,23 @@ final class IndexUpdater {
         describing = nil
         lastError = nil
         wasBusy = false
-        Task {
-            do {
-                let tools = try await resolvedTools()
-                // Stopped (another library chosen, the app quitting) while the tools were being found.
-                guard !stopRequested else { return finished(status: 0) }
-                try launch(tools, library: library, now: now, full: full)
-            } catch {
-                isRunning = false
-                stopRequested = false
-                lastError = error.localizedDescription
-            }
+        do {
+            try launch(library: library, now: now, full: full)
+        } catch {
+            isRunning = false
+            lastError = error.localizedDescription
         }
     }
 
-    private func launch(_ tools: (engine: URL, python: URL), library: URL, now: Bool, full: Bool) throws {
-        let process = Process()
-        process.executableURL = tools.python
-        process.arguments = [tools.engine.appending(path: "update.py").path] + (now ? ["--now"] : [])
-            + (full ? ["--full"] : [])
-        process.currentDirectoryURL = tools.engine
-        process.environment = EngineInstall.environment(library: library)
+    /// Has the engine look the index through and mend it, at once or after the run that goes on.
+    func mendIndex() {
+        guard lastCheck.map({ ContinuousClock.now - $0 >= Self.betweenChecks }) ?? true else { return }
+        (checkWanted, lastCheck) = (true, .now)
+        run(now: true)
+    }
+
+    private func launch(library: URL, now: Bool, full: Bool) throws {
+        let process = try EngineProgram.process(["update"] + (now ? ["--now"] : []) + (full ? ["--full"] : []) + (checkWanted ? ["--check"] : []), library: library)
         let output = Pipe()
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
@@ -120,33 +128,22 @@ final class IndexUpdater {
         process.terminationHandler = { [weak self] finished in
             reader.readabilityHandler = nil
             let rest = String(data: reader.readDataToEndOfFile(), encoding: .utf8) ?? ""
-            let status = finished.terminationStatus
+            let status = finished.terminationStatus, crashed = finished.terminationReason == .uncaughtSignal
             Task { @MainActor in
                 self?.consume(rest)
-                self?.finished(status: status)
+                self?.finished(status: status, crashed: crashed)
             }
         }
         try process.run()
+        (isChecking, checkWanted) = (checkWanted, false)
         self.process = process
     }
 
     /// Asks the running engine to stop (SIGTERM); it ends the program it is waiting for and exits.
-    /// A run still finding its tools is stopped before it starts the engine.
     func stop() {
         guard isRunning else { return }
         stopRequested = true
         process?.terminate()
-    }
-
-    /// The engine is copied and Python located once per launch, off the main thread: both start
-    /// processes and wait for them.
-    private func resolvedTools() async throws -> (engine: URL, python: URL) {
-        if let tools { return tools }
-        let resolved = try await Task.detached(priority: .utility) {
-            (engine: try EngineInstall.prepare(), python: try EngineInstall.python())
-        }.value
-        tools = resolved
-        return resolved
     }
 
     private func consume(_ text: String) {
@@ -178,14 +175,24 @@ final class IndexUpdater {
         }
     }
 
-    private func finished(status: Int32) {
+    private func finished(status: Int32, crashed: Bool) {
         isRunning = false
         phase = .idle
         process = nil
         let wasStopped = stopRequested
         stopRequested = false
+        // Another update was at work, and this one looked at nothing.
+        if wasBusy, isChecking { checkWanted = true }
+        if crashed, !wasStopped, !hasCrashed {
+            hasCrashed = true
+            onFinish?()
+            return run(now: true)
+        }
+        if status == 0 { hasCrashed = false }
         if status == Self.unreachableExit {
             lastError = String(localized: "Most of the library’s books are missing (is a disk disconnected?). The index was left as it was; if they were removed on purpose, rebuild the index in Settings.")
+        } else if status == Self.diskFullExit {
+            lastError = String(localized: "The Mac’s disk is full, and the update stopped. Nothing was lost; it goes on once there is room.")
         } else if status != 0 && !wasStopped {
             lastError = String(localized: "The update failed (code \(status)). Details: \(LibraryLocation.log.path)")
         }

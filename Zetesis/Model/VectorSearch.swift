@@ -13,7 +13,7 @@ struct BookScore: Hashable, Sendable {
     let score: Float
 }
 
-/// The page vectors of one book, as the engine stores them (Engine/embed.py): each one a little-endian
+/// The page vectors of one book, as the engine stores them (EngineSwift/PageMeaning.swift): each one a little-endian
 /// float32 scale followed by `dims` int8 components, so that component ≈ int8 × scale.
 struct VectorBlock: Sendable {
     let book: Int64

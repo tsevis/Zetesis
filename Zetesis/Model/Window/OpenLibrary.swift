@@ -60,7 +60,7 @@ enum OpenLibrary {
         address([("title", book.mainTitle), ("author", book.surname), ("limit", "3"), ("fields", "key,title,cover_i")])
     }
 
-    /// What librarians filed the books of a question under; the question is the engine's (Engine/catalogue.py).
+    /// What librarians filed the books of a question under; the question is the engine's (EngineSwift/Catalogue.swift).
     static func numbers(_ query: String) -> URL? {
         address([("q", query), ("limit", "\(numbersLimit)"), ("fields", "title,author_name,isbn,ddc,lcc")])
     }

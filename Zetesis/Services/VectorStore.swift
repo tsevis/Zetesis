@@ -2,7 +2,7 @@ import Foundation
 
 /// The page vectors of the library, kept in memory across index reloads and brought up to date before
 /// each search by meaning: only books described (again) since the last search are read. Page ids stay
-/// the same when the index is rebuilt (see Engine/build_index.py), so a new index file costs nothing.
+/// the same when the index is rebuilt (see EngineSwift/IndexBuild.swift), so a new index file costs nothing.
 ///
 /// A book is kept for as long as its `embedded` row is unchanged; the engine deletes that row whenever
 /// it deletes the book's pages. Each book is kept as soon as it is read, so a refresh interrupted by

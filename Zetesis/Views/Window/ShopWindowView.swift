@@ -122,6 +122,7 @@ private struct LiveCover: View {
             .animation(.snappy(duration: 0.18), value: isHovered)
             .onHover { isHovered = $0 }
             .onTapGesture { model.window.tell(of: book) }
+            .accessibilityAction { model.window.tell(of: book) }
             .help(Text(verbatim: "\(book.title)\n\(book.byline)"))
             .contextMenu {
                 WindowBookMenu(book: book, copy: book.scan == nil ? nil : book)

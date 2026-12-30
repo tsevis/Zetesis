@@ -155,4 +155,32 @@ final class TextReadingTests: XCTestCase {
         XCTAssertThrowsError(try program.output(["no-such-program"], timeout: 5))
         XCTAssertLessThan(clock.now - start, .seconds(10))
     }
+
+    /// A note saved while its book is read: the text is the older one, and must not pass for the newer.
+    func testABookThatChangesWhileItIsReadIsReadAgain() throws {
+        try engines.useStandInTools()
+        try engines.put("Notes.pdf", "the first words")
+        try engines.put("Notes.pdf.info", "Pages: 1")
+        try engines.putTool("pdftotext", "cat \"$4\"; [ -f \"$4.done\" ] || { printf ' and later ones' >> \"$4\"; touch \"$4.done\"; }")
+        XCTAssertEqual(try engines.runProgram(["update", "--now"]).status, 0)
+        XCTAssertEqual(try engines.runProgram(["update", "--now"]).status, 0)
+        let index = try XCTUnwrap(IndexFile.current(home: engines.swiftHome()))
+        XCTAssertEqual(try Database(index).run("SELECT unz(z) FROM pages")[0][0].string, "the first words and later ones")
+    }
+
+    /// An update that ends between a new book's text and the note of what it was read from. Without a note the text
+    /// would be trusted, as one from before there were notes.
+    func testATextLeftWithoutItsNoteIsNotTrusted() throws {
+        try engines.put("Notes/Notes.md", "the first words")
+        let home = try engines.swiftHome()
+        _ = try LibraryScan.refresh(home: home, full: false)
+        let cache = try TextCache(key: XCTUnwrap(TextReading.Book.all(home: home).first).key, home: home)
+        let blocked = home.textFolder / "\(cache.name).sig.tmp"
+        try blocked.makeFolder()
+        XCTAssertThrowsError(try TextReading.run(home: home))
+        try FileManager.default.removeItem(atPath: blocked.text)
+        try engines.put("Notes/Notes.md", "the first words and later ones")
+        _ = try TextReading.run(home: home)
+        XCTAssertTrue(try String(decoding: cache.text.contents(), as: UTF8.self).contains("later"))
+    }
 }

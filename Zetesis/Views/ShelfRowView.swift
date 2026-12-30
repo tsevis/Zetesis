@@ -124,7 +124,11 @@ struct ShelfRowView: View {
             .accessibilityChildren {
                 ForEach(row.slots, id: \.item.id) { slot in
                     if let book = model.booksByID[slot.item.id] {
-                        Button(book.title) { model.selectedBookIDs = [book.id] }
+                        Button { model.selectedBookIDs = [book.id] } label: {
+                            Text(verbatim: [book.title, book.author].filter { !$0.isEmpty }.joined(separator: ", "))
+                        }
+                        .accessibilityAddTraits(model.selectedBookIDs.contains(book.id) ? .isSelected : [])
+                        .accessibilityAction(named: Text("Read")) { open(book) }
                     }
                 }
             }
@@ -252,10 +256,18 @@ struct ShelfRowView: View {
             ShelfCase.shade(shading(scene), in: context, colorScheme)
         }
         for label in row.labels { drawLabel(context, look, label) }
+        if level != .wall { SpineLetters.prepare(letterings(scene, context.environment.displayScale)) }
         for slot in row.slots where slot.item.id != scene.taken && !scene.inAir.contains(slot.item.id) {
             draw(slot, scene, in: context)
         }
         for band in scene.bands { band.draw(in: context, tape: Paper.sheet[0]) }
+    }
+
+    private func letterings(_ scene: Scene, _ scale: Double) -> [SpineLetters.Style] {
+        row.slots.compactMap { slot in
+            guard slot.item.pose == .spine, slot.item.standing != .other, let (book, traits) = scene.books[slot.item.id] else { return nil }
+            return BookArt(book: book, traits: traits, picture: nil).lettering(on: spot(slot).size, scale: scale)
+        }
     }
 
     /// What throws a shade: the books in their places, and the plates between them. A book in hand and one that a search

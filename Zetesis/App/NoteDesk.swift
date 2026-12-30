@@ -41,6 +41,9 @@ final class NoteDesk {
         remember(key, stamp, count)
     }
 
+    /// The books with notes, as far as they were ever counted: `notes` has only those that came into view.
+    var counted: Set<String> { Set(tally.entries.filter { $0.value.notes > 0 }.keys) }
+
     private func startReader() {
         atWork += 1
         Task { [round] in

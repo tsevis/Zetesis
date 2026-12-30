@@ -1,3 +1,4 @@
+import CoreSpotlight
 import SwiftUI
 
 @main
@@ -9,6 +10,7 @@ enum Launch {
 }
 
 struct ZetesisApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = LibraryModel()
     /// The splash screen, shown at every launch and again from About Zetesis.
     /// Not at the first one, which opens the guide.
@@ -27,9 +29,12 @@ struct ZetesisApp: App {
             .frame(minWidth: 960, minHeight: 600)
             .task { await finishOpening() }
             .onOpenURL { address in
-                guard let request = Sibling.Asked(address) else { return }
+                if model.open(address: address) { closeAbout() }
+            }
+            .onContinueUserActivity(CSSearchableItemActionType) { found in
+                guard let key = found.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
                 closeAbout()
-                model.show(request)
+                model.show(Sibling.Asked(key: key))
             }
         }
         .commands {

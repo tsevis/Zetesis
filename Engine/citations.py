@@ -34,8 +34,9 @@ _INITIALS = rf"(?:[{UPPER}]\.[ \-]?){{1,4}}"
 # "Tufte, Edward R. " and "Tufte, E. R. (1983) "
 INVERTED = re.compile(rf"(?<!\w)((?:(?:van|von|de|du) )?{_NAME}), ((?:{_NAME}|{_INITIALS})[^:()\d“\"‘]{{0,60}}?)"
                       rf"(?:\.|, eds?\.|\(eds?\.\))?,? ?(?:[.,] ?|\()(?:(\d{{4}})[a-z]?\)?[.,:]? )?(?=[{UPPER}\d])")
-# "Edward R. Tufte, "
-DIRECT = re.compile(rf"(?<!\w)((?:{_NAME}|{_INITIALS})(?: ?(?:{_NAME}|{_INITIALS}|van|von|de|and|&)){{1,5}}), "
+# "Edward R. Tufte, ". A name is a whole word: a run of capitals can be cut into names in more ways than can be tried.
+_WHOLE_NAME = rf"{_NAME}(?![\w'’\-])"
+DIRECT = re.compile(rf"(?<!\w)((?:{_WHOLE_NAME}|{_INITIALS})(?: ?(?:{_WHOLE_NAME}|{_INITIALS}|van|von|de|and|&)){{1,5}}), "
                     rf"(?=[{UPPER}\d])")
 NOT_A_PERSON = re.compile(r"Press|University|Museum|Books|Publish|Sons\b|York|London|\bIn\b|\bSee\b")
 # The end of another citation inside what should be one title.

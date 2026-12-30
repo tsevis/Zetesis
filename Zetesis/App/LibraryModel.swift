@@ -27,6 +27,8 @@ final class LibraryModel {
 
     private(set) var library: URL?
     private(set) var engine: SearchEngine?
+    /// The books of this library were read, even if there are none to show.
+    private(set) var hasReadBooks = false
     private(set) var booksByID: [Int64: Book] = [:]
     private(set) var booksByTitle: [Book] = []
     /// Topic changes that the index has not caught up with yet.
@@ -134,6 +136,7 @@ final class LibraryModel {
     /// Reading aloud.
     let voices = VoiceDesk()
     let catalogue = CatalogueDesk()
+    let spotlight = SpotlightDesk()
     /// The page of Settings on screen; nil while the books are.
     var settingsPage: SettingsPage?
     /// A book AnaZetesis asked for, until the books are read.
@@ -152,10 +155,12 @@ final class LibraryModel {
     }
 
     init() {
+        Self.current = self
         updater.onFinish = { [weak self] in
             Task {
                 await self?.reopen(force: true)
                 self?.askLibrarians()
+                if self?.updater.isRunning == false { self?.keepSafetyCopy() }
             }
         }
         privacy.whenLeft { [weak self] in self?.lockPrivate() }
@@ -187,8 +192,17 @@ final class LibraryModel {
     var selectedBooks: [Book] { selectedBookIDs.compactMap { booksByID[$0] } }
     var bookCount: Int { booksByID.count }
 
+    /// Reads all that is kept of the library anew.
+    func reload() {
+        guard let library else { return }
+        self.library = nil
+        open(library)
+    }
+
     func open(_ folder: URL) {
         if folder != library {
+            hasReadBooks = false
+            if library != nil { asked = nil }
             // Nothing of the previous library may linger while the new one has no index yet.
             pendingTopics = PendingTopics()
             outcome = .empty
@@ -220,6 +234,9 @@ final class LibraryModel {
         }
         library = folder
         LibraryLocation.library = folder
+        OpenLibraryLock.hold(folder)
+        // As the last session left them, before anything of this one changes them.
+        keepSafetyCopy()
         declaredTopics = DeclaredTopics.load(for: folder)
         dismissedGroups = DismissedGroups.load(for: folder)
         sentBack = SentBack.load(for: folder)
@@ -228,9 +245,13 @@ final class LibraryModel {
         study.record = StudyStore.load(for: folder)
         listTopics()
         Task { await reopen(force: true) }
-        updater.start(library: folder)
-        // The LaunchAgent keeps the paths of the app it was installed from; refresh them in case it moved.
-        if BackgroundAgent.isInstalled { Task { try? await BackgroundAgent.set(true, library: folder) } }
+        guard BackgroundAgent.state != .off else { return updater.start(library: folder) }
+        // This library is noted for them too. Before our own update: that would find the library taken by the one macOS
+        // started, which this ends.
+        Task {
+            try? await BackgroundAgent.set(true, library: folder)
+            if library == folder { updater.start(library: folder) }
+        }
     }
 
     // MARK: - Lists
@@ -363,6 +384,7 @@ final class LibraryModel {
                 // URLSession reports a cancelled request as URLError.cancelled, not CancellationError.
                 guard !Task.isCancelled else { return }
                 errorMessage = error.localizedDescription
+                mendIndex(after: error)
             }
             isSearching = false
         }
@@ -418,14 +440,18 @@ final class LibraryModel {
         let opening = openings
         guard let url = LibraryLocation.index(for: library) else {
             engine = nil
+            // Of the library before this one nothing stays in Spotlight.
+            tellSpotlight([], hidden: [])
             return
         }
         if !force, engine?.databaseURL == url { return }
         do {
             let engine = try SearchEngine(databaseURL: url, vectors: vectors)
             let books = try await engine.loadBooks()
+            await Self.readNames(of: books)
             guard opening == openings, library == self.library else { return }
             self.engine = engine
+            hasReadBooks = true
             install(books)
             languages.read(books, library: library, database: url)
             countries.read(books, library: library, database: url)
@@ -439,7 +465,18 @@ final class LibraryModel {
         } catch {
             guard opening == openings else { return }
             errorMessage = error.localizedDescription
+            mendIndex(after: error)
         }
+    }
+
+    /// Finds the people of all the books and the words for their backs, which are then kept: the window would stand still for it.
+    private nonisolated static func readNames(of books: [Book]) async {
+        await Task.detached(priority: .userInitiated) {
+            DispatchQueue.concurrentPerform(iterations: books.count) { at in
+                _ = Bonds.people(in: books[at].author)
+                _ = ShelfLabel.onSpine(books[at].title)
+            }
+        }.value
     }
 
     /// Takes the books as the index has them.
@@ -478,6 +515,7 @@ final class LibraryModel {
         if stillThere != selectedBookIDs { selectedBookIDs = stillThere }
         outcome = outcome.with(books: booksByID)
         if let library, !books.isEmpty { desk.refresh(library: library, books: booksByID) }
+        if hasReadBooks { tellSpotlight(present, hidden: secret) }
         openAsked()
     }
 

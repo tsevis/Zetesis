@@ -13,7 +13,7 @@ final class ProgramTests: XCTestCase {
     private func start(_ job: String) throws -> (process: Process, out: Pipe) {
         let process = Process(), out = Pipe()
         process.executableURL = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appending(path: "zetesis-engine")
-        process.arguments = [job]
+        process.arguments = job.split(separator: " ").map(String.init)
         process.environment = engines.environment("swift")
         process.standardOutput = out
         process.standardError = FileHandle.nullDevice
@@ -59,6 +59,16 @@ final class ProgramTests: XCTestCase {
         defer { kill(pid, SIGKILL) }
         XCTAssertTrue(waitUntil { kill(pid, 0) != 0 }, "the reader runs on")
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: engines.data("swift").appending(path: "text").path), [])
+    }
+
+    /// An app that crashed stops nothing. The update it began would go on alone for hours, and hold up the next one.
+    func testAnUpdateEndsWithTheAppThatFollowedIt() throws {
+        for n in 0..<3 { try engines.put("\(n).pdf", "words") }
+        let (process, out) = try start("update --now")
+        XCTAssertFalse(out.fileHandleForReading.availableData.isEmpty)
+        try out.fileHandleForReading.close()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 128 + SIGTERM)
     }
 
     /// An EPUB of a few kilobytes whose title unfolds to gigabytes.

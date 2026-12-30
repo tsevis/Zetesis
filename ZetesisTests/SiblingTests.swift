@@ -31,6 +31,23 @@ final class SiblingTests: XCTestCase {
         XCTAssertNil(URL(string: "https://book?title=A").flatMap(Sibling.Asked.init))
     }
 
+    /// The address of a page, kept in a note or another program, opens that very book: not another of the same name.
+    func testTheAddressOfAPageOpensIt() throws {
+        let books = [book(1, "Lace & gold?", file: "a.pdf"), book(2, "Lace & gold?", file: "b.pdf")]
+        let request = try XCTUnwrap(Sibling.address(of: books[1], page: 7).flatMap(Sibling.Asked.init))
+        XCTAssertEqual(request.find(in: books, library: library)?.id, 2)
+        XCTAssertEqual(request.page, 7)
+        XCTAssertEqual(request.find(in: [books[0]], library: library)?.id, 1, "its file was moved")
+    }
+
+    func testASearchIsAskedInOneLine() throws {
+        let address = try XCTUnwrap(Sibling.search("  gold & lace\nψηφιδωτό  "))
+        XCTAssertEqual(Sibling.searched(address), "gold & lace ψηφιδωτό")
+        XCTAssertNil(Sibling.search(" \n"))
+        XCTAssertNil(URL(string: "zetesis://book?q=gold").flatMap(Sibling.searched))
+        XCTAssertEqual(URL(string: "zetesis://search?q=" + String(repeating: "a", count: 9000)).flatMap(Sibling.searched)?.count, Sibling.longestSearch)
+    }
+
     func testAQuestionIsSentWhole() {
         let address = Sibling.ask(" Why & how, gold? \n")
         XCTAssertEqual(address.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems?.first?.value }, "Why & how, gold?")

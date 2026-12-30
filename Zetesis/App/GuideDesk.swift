@@ -61,7 +61,7 @@ final class GuideDesk {
 
     /// Counts a folder's books off the main thread: a large one on a slow disk takes a while.
     nonisolated static func survey(_ folder: URL) async -> FolderSurvey {
-        let readsDjVu = EngineInstall.hasTool("djvutxt")
+        let readsDjVu = EngineProgram.hasTool("djvutxt")
         let work = Task.detached(priority: .userInitiated) { FolderSurvey(of: folder, readsDjVu: readsDjVu) }
         return await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
     }

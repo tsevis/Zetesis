@@ -1,6 +1,6 @@
 import Foundation
 
-/// The papers among the library's items, as the engine finds them (Engine/papers.py).
+/// The papers among the library's items, as the engine finds them (EngineSwift/Papers.swift).
 struct PaperCatalog: Codable, Sendable {
     /// What the engine read of one paper.
     struct Entry: Codable, Hashable, Sendable {

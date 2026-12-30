@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the library lacks and what it has twice, as the engine works it out (Engine/report.py).
+/// What the library lacks and what it has twice, as the engine works it out (EngineSwift/LibraryReport.swift).
 struct LibraryReport: Codable, Sendable {
     /// A book that several books of the library cite and the library does not have.
     struct MissingBook: Codable, Identifiable, Hashable, Sendable {

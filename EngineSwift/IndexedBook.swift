@@ -9,7 +9,7 @@ struct IndexedBook {
     /// A title found in this many books or more is the stamp of whoever made the files, not a title.
     private static let sharedBy = 3
 
-    let key: ExactText, files: [String]
+    let key: ExactText, title: String, author: String, files: [String]
     /// The values of IndexSchema.bookFields.
     let fields: [DatabaseValue]
 
@@ -35,7 +35,8 @@ struct IndexedBook {
         func list(_ strings: [String]) -> DatabaseValue { .string(String(decoding: JSONWriter.write(.strings(strings)), as: UTF8.self)) }
         self.key = ExactText(key)
         self.files = files + markdown
-        fields = [.string(named?.title ?? title), .string(named?.author ?? author), .string(topic["topic"]?.string ?? ""),
+        (self.title, self.author) = (named?.title ?? title, named?.author ?? author)
+        fields = [.string(self.title), .string(self.author), .string(topic["topic"]?.string ?? ""),
                   .string((topic["tags"]?.strings ?? []).joined(separator: ", ")), .integer(topic["auto"]?.bool ?? topic.keys.isEmpty ? 1 : 0),
                   list(files), list(markdown), .string(book["folder"]?.string), list(book["extra_folders"]?.strings ?? []), .integer(images)]
     }
@@ -54,6 +55,14 @@ struct IndexedBook {
         let scalars = name.unicodeScalars
         return !scalars.contains(where: \.isWordLetter)
             || (scalars.contains(where: \.isDecimal) && scalars.allSatisfy { $0.isWord || $0 == "." || $0 == "-" })
+    }
+
+    /// Its pages as the index holds them; none before its text was read.
+    func pages(_ cache: TextCache) throws -> [IndexedPage] {
+        if try cache.text.isMissing() { return [] }
+        let pages = IndexedPage.withoutCopies(try cache.readRows().map(IndexedPage.init))
+        if pages.count > IndexSchema.maxPages { complain("\(key.string): \(pages.count) pages, keeping the first \(IndexSchema.maxPages)") }
+        return Array(pages.prefix(IndexSchema.maxPages))
     }
 
     /// When the book's files arrived on this disk.

@@ -52,8 +52,23 @@ enum Bonds {
     static let rareTag = 12
     private static let most = 4
 
-    /// The people an author field names; a site that stamped its downloads is nobody.
+    /// NSCache may be asked from any thread, but takes objects only.
+    private final class Known {
+        let people: [Person]
+        init(_ people: [Person]) { self.people = people }
+    }
+    nonisolated(unsafe) private static let known = NSCache<NSString, Known>()
+
+    /// The people an author field names. Kept: a list asks at every drawing, and the whole library whenever it changes.
     static func people(in author: String) -> [Person] {
+        if let known = known.object(forKey: author as NSString) { return known.people }
+        let people = read(author)
+        known.setObject(Known(people), forKey: author as NSString)
+        return people
+    }
+
+    /// A site that stamped its downloads is nobody.
+    private static func read(_ author: String) -> [Person] {
         guard author.range(of: site, options: [.regularExpression, .caseInsensitive]) == nil else { return [] }
         let chunks = author.replacingOccurrences(of: " and ", with: ";", options: .caseInsensitive)
             .split(whereSeparator: { ";&/".contains($0) }).map(String.init)

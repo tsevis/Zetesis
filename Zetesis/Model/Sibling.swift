@@ -10,7 +10,15 @@ enum Sibling {
         let title: String, author: String
         /// As AnaZetesis knows it. It is compared with the index, never opened.
         let file: String?
+        /// As the index does; only in an address of our own.
+        let key: String?
         let page: Int?
+
+        /// It may come from any page of the internet.
+        var shownTitle: String { Sibling.oneLine(title) ?? "" }
+
+        /// A book that Spotlight has.
+        init(key: String) { (title, author, file, self.key, page) = ((key as NSString).lastPathComponent, "", nil, key, nil) }
 
         init?(_ url: URL) {
             guard url.scheme == "zetesis", url.host() == "book",
@@ -20,11 +28,13 @@ enum Sibling {
             self.title = title
             author = value("author") ?? ""
             file = value("file")
+            key = value("key")
             page = value("page").flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil }
         }
 
         func find(in books: some Collection<Book>, library: URL, folders: [String: String] = [:]) -> Book? {
-            books.first { Sibling.isSame($0, title: nil, author: nil, file: file, library: library, folders: folders) }
+            key.flatMap { key in books.first { $0.key == key } }
+                ?? books.first { Sibling.isSame($0, title: nil, author: nil, file: file, library: library, folders: folders) }
                 ?? books.first { Sibling.isSame($0, title: title, author: author, file: nil, library: library, folders: folders) }
         }
     }
@@ -34,6 +44,38 @@ enum Sibling {
     }
 
     static func research(_ folder: String) -> URL? { address("research", "folder", folder) }
+
+    // MARK: - Addresses of our own, which Spotlight, Shortcuts and other programs open
+
+    static let longestSearch = 300
+
+    /// A book, at one of its pages.
+    static func address(of book: Book, page: Int? = nil) -> URL? {
+        var parts = URLComponents()
+        (parts.scheme, parts.host) = ("zetesis", "book")
+        parts.queryItems = [("title", book.title), ("author", book.author), ("key", book.key), ("page", page.map(String.init) ?? "")]
+            .filter { !$0.1.isEmpty }.map { URLQueryItem(name: $0.0, value: $0.1) }
+        return parts.url
+    }
+
+    /// A search of the library; nil when there is nothing to look for.
+    static func search(_ words: String) -> URL? {
+        guard let words = oneLine(words) else { return nil }
+        var parts = URLComponents()
+        (parts.scheme, parts.host, parts.queryItems) = ("zetesis", "search", [URLQueryItem(name: "q", value: words)])
+        return parts.url
+    }
+
+    /// What an address asks to search for. It may come from anyone.
+    static func searched(_ url: URL) -> String? {
+        guard url.scheme == "zetesis", url.host() == "search" else { return nil }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "q" }?.value.flatMap(oneLine)
+    }
+
+    fileprivate static func oneLine(_ words: String) -> String? {
+        let line = words.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(longestSearch)
+        return line.isEmpty ? nil : String(line)
+    }
 
     private static func address(_ host: String, _ name: String, _ value: String) -> URL? {
         var parts = URLComponents()

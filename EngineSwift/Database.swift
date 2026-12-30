@@ -18,6 +18,15 @@ enum DatabaseValue: Equatable {
 
     static func string(_ text: String?) -> DatabaseValue { text.map { .text(ExactText($0)) } ?? .null }
 
+    /// As Python's json has it.
+    var json: JSONValue {
+        switch self {
+        case .integer(let value): .number(value)
+        case .real(let value): .double(value)
+        case .text(let text): .text(text)
+        case .null, .blob: .null
+        }
+    }
     var integer: Int64? { if case .integer(let value) = self { value } else { nil } }
     var string: String? { if case .text(let value) = self { value.string } else { nil } }
 }
@@ -173,14 +182,16 @@ private func unpackValue(_ context: OpaquePointer?, _: Int32, _ values: UnsafeMu
     Database.give(text, to: context)
 }
 
-/// Page text as the index keeps it: raw deflate.
+/// Text packed as Python's zlib packs it: the index keeps its pages without the wrapping, the report what it read with it.
 enum PackedText {
+    enum Kind { case raw, zlib }
+
     private static let level: Int32 = 6, memory: Int32 = 8, chunk = 1 << 16
     private static let size = Int32(MemoryLayout<z_stream>.size)
 
-    static func pack(_ text: String) -> Data {
+    static func pack(_ text: String, as kind: Kind = .raw) -> Data {
         var stream = z_stream(), bytes = Array(text.utf8)
-        guard deflateInit2_(&stream, level, Z_DEFLATED, -MAX_WBITS, memory, Z_DEFAULT_STRATEGY, ZLIB_VERSION, size) == Z_OK else {
+        guard deflateInit2_(&stream, level, Z_DEFLATED, kind == .raw ? -MAX_WBITS : MAX_WBITS, memory, Z_DEFAULT_STRATEGY, ZLIB_VERSION, size) == Z_OK else {
             fatalError("zlib has no memory")
         }
         defer { deflateEnd(&stream) }
@@ -195,9 +206,9 @@ enum PackedText {
         return Data(out.prefix(Int(stream.total_out)))
     }
 
-    static func unpack(_ packed: Data) -> String? {
+    static func unpack(_ packed: Data, as kind: Kind = .raw) -> String? {
         var stream = z_stream(), bytes = [UInt8](packed), out: [UInt8] = [], status = Z_OK
-        guard inflateInit2_(&stream, -MAX_WBITS, ZLIB_VERSION, size) == Z_OK else { return nil }
+        guard inflateInit2_(&stream, kind == .raw ? -MAX_WBITS : MAX_WBITS, ZLIB_VERSION, size) == Z_OK else { return nil }
         defer { inflateEnd(&stream) }
         var room = [UInt8](repeating: 0, count: chunk)
         bytes.withUnsafeMutableBufferPointer { from in

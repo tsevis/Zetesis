@@ -39,6 +39,12 @@ final class PrivateDesk {
     func keep(_ collection: PrivateCollection) { vault = PrivateVault(password: vault.password, collection: collection) }
     func open() { isOpen = true }
 
+    /// What is kept now, locked: a safety copy may have brought back a collection that was lost.
+    func reload() {
+        lock()
+        vault = PrivateStore.load()
+    }
+
     func lock() {
         isOpen = false
         lockings += 1

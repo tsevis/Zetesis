@@ -8,6 +8,7 @@ struct LibrarySettings: View {
     var body: some View {
         @Bindable var window = model.window
         @Bindable var shoots = model.shoots
+        @Bindable var spotlight = model.spotlight
         GuideTitle(title: "Your library", text: "The folders Zetesis reads. It never moves your books, and writes nothing in them but your notes.")
         if let library = model.library {
             HStack(spacing: 10) {
@@ -29,6 +30,8 @@ struct LibrarySettings: View {
             .controlSize(.large)
             .onChange(of: library, initial: true) { change {} }
             if let refusal { Label(refusal, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            SettingsSwitch(icon: "magnifyingglass", title: "Books in Spotlight",
+                           text: "The Mac's own search finds your books and what you wrote in them. Private books are never there.", isOn: $spotlight.isOn)
             SettingsSwitch(icon: "globe", title: "Shop window on the internet", text: WindowDesk.promise, isOn: $window.isOnline)
             if window.isOnline {
                 SettingsSwitch(icon: "books.vertical", title: WindowDesk.ownBooksTitle, text: WindowDesk.ownBooksPromise,
@@ -77,9 +80,7 @@ private struct SettingsFigure: View {
 
 struct UpdateSettings: View {
     @Environment(LibraryModel.self) private var model
-    @State private var inBackground = BackgroundAgent.isInstalled
     @State private var topicFolders = false
-    @State private var failure: String?
 
     var body: some View {
         GuideTitle(title: "Always up to date", text: "While Zetesis is open, every new book is indexed as soon as it has finished copying.")
@@ -88,14 +89,12 @@ struct UpdateSettings: View {
                            text: model.lastUpdated.map { "Last updated \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Not updated yet",
                            button: "Update Now") { model.updater.run(now: true) }
                 .disabled(model.updater.isRunning)
-            SettingsSwitch(icon: "moon.fill", title: "Also update while Zetesis is closed",
-                           text: "macOS starts the update by itself when a book is added.", isOn: $inBackground)
-                .onChange(of: inBackground) { _, on in setBackground(on) }
-            if let failure { Text(failure).foregroundStyle(.red) }
+            BackgroundSettings()
             SettingsSwitch(icon: "folder.badge.gearshape", title: "Keep topic folders in the library",
                            text: "A folder of links, one subfolder per topic. Nothing is moved; switching it off leaves the folder as it is.",
                            isOn: $topicFolders)
                 .onChange(of: topicFolders) { _, on in model.setTopicFolders(on) }
+            SafetySettings()
             SettingsAction(icon: "hammer.fill", title: "Rebuild the Index from Scratch",
                            text: "For when something looks wrong. Your topics are kept.", button: "Rebuild") {
                 model.updater.run(now: true, full: true)
@@ -104,19 +103,6 @@ struct UpdateSettings: View {
         }
         .disabled(model.library == nil)
         .onAppear { topicFolders = model.library.map(LibraryLocation.keepsTopicFolders) ?? false }
-    }
-
-    private func setBackground(_ on: Bool) {
-        guard on != BackgroundAgent.isInstalled else { return }
-        Task {
-            do {
-                try await model.setBackgroundUpdates(on)
-                failure = nil
-            } catch {
-                failure = error.localizedDescription
-                inBackground = BackgroundAgent.isInstalled
-            }
-        }
     }
 }
 
@@ -201,7 +187,7 @@ struct HelpSettings: View {
             SettingsAction(icon: "key.fill", title: "Password of the private collection", text: "To change it you need the one you have now.",
                            button: "Change…") { model.privacy.request = .change }
         }
-        if !EngineInstall.hasTool("tesseract") {
+        if !EngineProgram.hasTool("tesseract") {
             GuideRow(icon: "text.viewfinder", title: Text("Scanned books in Greek"),
                      text: Text("To read scanned Greek books, install it in Terminal:") + Text(verbatim: "\nbrew install tesseract tesseract-lang")) {}
         }

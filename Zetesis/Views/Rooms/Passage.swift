@@ -16,67 +16,36 @@ final class Way {
         }
         room = next
     }
-
-    func pace(isStill: Bool) -> Animation {
-        guard !isStill else { return .easeInOut(duration: 0.2) }
-        return switch last {
-        case .nearer, .farther: .smooth(duration: 0.38)
-        case .left, .right: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.44)
-        case .up, .down: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.44)
-        case .toRoof, .fromRoof: .timingCurve(0.45, 0.05, 0.2, 1, duration: 0.6)
-        }
-    }
 }
 
 /// From one room to the next as one walks: past the wall between two doors, up over the roof, or by a floor.
 /// From the library to the shelves, a few steps nearer.
-struct Passage: Transition {
-    let way: Way
-    let room: Room
-    /// Of the part of the window that shows the rooms.
-    let size: CGSize
+@MainActor
+struct Passage {
+    let way: RoomPlan.Way
     let isStill: Bool
     private static let near = 1.18
     /// A little more than the longest of them takes.
     private static let over = Duration.milliseconds(660)
 
-    /// Waits until one stands in the room: what changes a room as it comes in cuts its way short.
+    /// Waits until one stands in the room, for what is not needed before.
     /// - Returns: false when the room was left meanwhile.
     static func isOver() async -> Bool { (try? await Task.sleep(for: over)) != nil }
 
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        let isWalk = !isStill && Self.between(way.last) != nil
-        content
-            .overlay(alignment: .topLeading) { if isWalk { walls } }
-            .scaleEffect(!phase.isIdentity && !isStill && !isWalk && room == .library ? Self.near : 1)
-            .offset(isWalk ? offset(phase) : .zero)
-            // A room that is walked out of stays as it is until it is out of sight.
-            .opacity(phase.isIdentity || isWalk ? 1 : 0)
-    }
-
-    /// Where a room is before one comes to it, and after one has gone.
-    private func offset(_ phase: TransitionPhase) -> CGSize {
-        let steps = switch phase {
-        case .willAppear: 1.0
-        case .identity: 0.0
-        case .didDisappear: -1.0
-        }
-        let far = Self.step(way.last), between = Self.between(way.last)?.thickness(size) ?? 0
-        return CGSize(width: steps * far.width * (size.width + between), height: steps * far.height * (size.height + between))
-    }
-
-    /// To which side the next room is.
-    private static func step(_ way: RoomPlan.Way) -> CGSize {
-        switch way {
-        case .right: CGSize(width: 1, height: 0)
-        case .left: CGSize(width: -1, height: 0)
-        case .down, .fromRoof: CGSize(width: 0, height: 1)
-        case .up, .toRoof: CGSize(width: 0, height: -1)
-        case .nearer, .farther: .zero
+    /// How far off the next room is, with what lies between. Nil: one does not walk there.
+    func step(across size: CGSize) -> CGSize? {
+        guard !isStill, let between else { return nil }
+        let thick = between.thickness(size)
+        return switch way {
+        case .right: CGSize(width: size.width + thick, height: 0)
+        case .left: CGSize(width: -size.width - thick, height: 0)
+        case .down, .fromRoof: CGSize(width: 0, height: size.height + thick)
+        case .up, .toRoof: CGSize(width: 0, height: -size.height - thick)
+        case .nearer, .farther: nil
         }
     }
 
-    private static func between(_ way: RoomPlan.Way) -> Between? {
+    private var between: Between? {
         switch way {
         case .left, .right: .wall
         case .up, .down: .floor
@@ -85,23 +54,54 @@ struct Passage: Transition {
         }
     }
 
-    /// What is passed by, on the side of the room that the other one is at. Outside the window but for the passage.
-    @ViewBuilder
-    private var walls: some View {
-        if let between = Self.between(way.last) {
-            let thick = between.thickness(size)
-            switch between {
-            case .wall:
-                ForEach([-thick, size.width], id: \.self) { x in
-                    BetweenRooms(between: between).frame(width: thick, height: size.height).offset(x: x)
-                }
-            case .floor, .roof:
-                // The parapet is over the rooms only: the galaxy has nothing under it but that.
-                ForEach(between == .roof ? [room == .galaxy ? size.height : -thick] : [-thick, size.height], id: \.self) { y in
-                    BetweenRooms(between: between).frame(width: size.width, height: thick).offset(y: y)
-                }
-            }
+    /// What is passed by, at the side of the next room that one comes from.
+    func wall(in size: CGSize) -> NSView? {
+        guard let between else { return nil }
+        let thick = between.thickness(size)
+        let frame = switch way {
+        case .right: CGRect(x: -thick, y: 0, width: thick, height: size.height)
+        case .left: CGRect(x: size.width, y: 0, width: thick, height: size.height)
+        case .down, .fromRoof: CGRect(x: 0, y: -thick, width: size.width, height: thick)
+        default: CGRect(x: 0, y: size.height, width: size.width, height: thick)
         }
+        return RoomWallBetween(between, frame: frame)
+    }
+
+    private var duration: Double {
+        guard !isStill else { return 0.2 }
+        return switch way {
+        case .nearer, .farther: 0.38
+        case .left, .right, .up, .down: 0.44
+        case .toRoof, .fromRoof: 0.6
+        }
+    }
+
+    /// It stays where it came to, until the stage is cleared.
+    func pace(_ animation: CAAnimation) {
+        animation.duration = duration
+        animation.timingFunction = between == nil || isStill ? CAMediaTimingFunction(name: .easeInEaseOut) : CAMediaTimingFunction(controlPoints: 0.45, 0.05, 0.2, 1)
+        animation.fillMode = .both
+        animation.isRemovedOnCompletion = false
+    }
+
+    /// Comes or goes where it stands, the library a little nearer.
+    func fade(_ view: NSView, comes: Bool, key: String) {
+        guard let layer = view.layer else { return }
+        let opacity = CABasicAnimation(keyPath: "opacity")
+        opacity.fromValue = layer.animation(forKey: key) == nil ? (comes ? 0 : 1) : layer.presentation()?.opacity
+        opacity.toValue = comes ? 1 : 0
+        let group = CAAnimationGroup()
+        group.animations = [opacity]
+        if !isStill, comes == (way == .farther) {
+            let size = view.bounds.size, scale = CABasicAnimation(keyPath: "transform")
+            let near = CATransform3DTranslate(CATransform3DMakeScale(Self.near, Self.near, 1), size.width * (1 / Self.near - 1) / 2, size.height * (1 / Self.near - 1) / 2, 0)
+            scale.fromValue = comes ? near : CATransform3DIdentity
+            scale.toValue = comes ? CATransform3DIdentity : near
+            group.animations?.append(scale)
+        }
+        for animation in group.animations ?? [] { pace(animation) }
+        pace(group)
+        layer.add(group, forKey: key)
     }
 }
 
@@ -120,18 +120,21 @@ private enum Between {
 }
 
 /// Its photograph: the wall between two doors, the boards of a floor over a ceiling, or the parapet against the sky.
-private struct BetweenRooms: View {
-    let between: Between
-
-    var body: some View {
-        switch between {
-        case .wall: photograph("PassageDoor", "jpg")
-        case .floor: photograph("PassageStorey", "jpg")
-        case .roof: photograph("PassageRoof", "png").background { SkyPainter.space }
+final class RoomWallBetween: NSView {
+    fileprivate init(_ between: Between, frame: CGRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.contentsGravity = .resize
+        let photograph = switch between {
+        case .wall: Stage.photograph("PassageDoor", "jpg")
+        case .floor: Stage.photograph("PassageStorey", "jpg")
+        case .roof: Stage.photograph("PassageRoof", "png")
         }
+        layer?.contents = photograph.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        if between == .roof { layer?.backgroundColor = NSColor(SkyPainter.space).cgColor }
+        setAccessibilityHidden(true)
     }
 
-    private func photograph(_ name: String, _ ext: String) -> some View {
-        Image(nsImage: Stage.photograph(name, ext)).resizable().interpolation(.high).accessibilityHidden(true)
-    }
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }

@@ -6,8 +6,13 @@ import SwiftUI
 enum House {
     /// The one colour that calls. Brighter in a dark window, where it has to carry as far.
     static let accent = Color(nsColor: NSColor(name: "HouseAccent") { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 0.94, green: 0.40, blue: 0.29, alpha: 1)
-            : NSColor(srgbRed: 0.80, green: 0.23, blue: 0.13, alpha: 1)
+        switch appearance.bestMatch(from: [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua]) {
+        // Increase Contrast, in System Settings.
+        case .accessibilityHighContrastDarkAqua: NSColor(srgbRed: 1, green: 0.58, blue: 0.49, alpha: 1)
+        case .accessibilityHighContrastAqua: NSColor(srgbRed: 0.62, green: 0.13, blue: 0.05, alpha: 1)
+        case .darkAqua: NSColor(srgbRed: 0.94, green: 0.40, blue: 0.29, alpha: 1)
+        default: NSColor(srgbRed: 0.80, green: 0.23, blue: 0.13, alpha: 1)
+        }
     })
     /// Written on something pale, and on something dark.
     static let ink = Color(.sRGB, red: 0.11, green: 0.112, blue: 0.118), chalk = Color(.sRGB, red: 0.955, green: 0.953, blue: 0.945)

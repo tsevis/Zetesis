@@ -57,6 +57,11 @@ struct TextCache {
         return Attempt(errors: note["retry"]?.strings ?? [], count: note["attempts"]?.integer ?? 1, of: of)
     }
 
+    /// Before the first text of a book: if the update ends before its note is written, this one makes it be read again.
+    func distrust() throws {
+        if try signature.isMissing() { try record(Attempt(errors: [], count: 0, of: [])) }
+    }
+
     func record(_ sources: [Source]) throws { try SafeWrite.write(JSONWriter.write(Self.json(sources)), to: signature) }
 
     func record(_ attempt: Attempt) throws {
@@ -79,8 +84,8 @@ struct TextCache {
     /// The pages as they were written; none when they cannot be read.
     func rows() -> [JSONValue] { (try? readRows()) ?? [] }
 
-    func readRows() throws -> [JSONValue] {
-        try text.contents().split(separator: UInt8(ascii: "\n")).map { try JSONReader.read(Data($0)) }
+    func readRows(atMost most: Int = .max) throws -> [JSONValue] {
+        try text.contents().split(separator: UInt8(ascii: "\n")).prefix(most).map { try JSONReader.read(Data($0)) }
     }
 
     func write(_ rows: [JSONValue]) throws {
@@ -89,12 +94,14 @@ struct TextCache {
 
     private var recognition: PosixPath { home.textFolder / "\(name).ocr" }
 
-    func isRecognised() -> Bool {
-        guard let data = try? recognition.contents(), let note = try? JSONReader.read(data).object else { return false }
-        return note["state"]?.string == "done"
-    }
+    /// What recognition made of the book; empty when it was not looked at yet, or the note cannot be read.
+    func recognitionNote() -> JSONObject { (try? JSONReader.read(recognition.contents()).object) ?? JSONObject() }
 
-    func write(_ state: Recognition) throws { try SafeWrite.write(JSONWriter.write(state.json), to: recognition) }
+    func isRecognised() -> Bool { recognitionNote()["state"]?.string == "done" }
+
+    func write(_ state: Recognition) throws { try write(note: state.note) }
+
+    func write(note: JSONObject) throws { try SafeWrite.write(JSONWriter.write(.object(note)), to: recognition) }
 
     /// The book's files as they are now, as far as they are there and the library's: a link listed earlier may lead
     /// elsewhere now.

@@ -37,6 +37,8 @@ struct RackGroup: View {
         .task(id: group) { model.readCopies(of: group) }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: "\(books.first?.title ?? ""), \(group.kind.label)"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { balloon.point(at: group, anchor: place.frame, tail: tail(books, keep: choice.keep)) }
     }
 
     /// Where the balloon speaks from: the copy to keep, or the middle of the group while none is known.

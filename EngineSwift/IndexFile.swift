@@ -9,6 +9,7 @@ enum IndexFile {
             let path = home.supportFolder / named
             return try path.isMissing() ? nil : path
         }
+        if try home.supportFolder.isMissing() { return nil }
         // A lost pointer must not cost a rebuild from scratch: the newest finished index file is the one in use (a
         // rebuild stopped half-way leaves a newer file whose version is still 0).
         return try all(home: home).filter { $0.ends(with: ".db") }.map { ExactText($0) }.sorted(by: >)
@@ -49,7 +50,9 @@ enum IndexFile {
         let clock = DateFormatter()
         clock.locale = Locale(identifier: "en_US_POSIX")
         clock.dateFormat = "yyyyMMdd-HHmmss"
-        return home.supportFolder / "\(home.libraryID)-\(clock.string(from: Date())).db"
+        // Another one made in this second is the index in use: it is not to be written over.
+        let names = (0...).lazy.map { home.supportFolder / "\(home.libraryID)-\(clock.string(from: Date() + Double($0))).db" }
+        return names.first { !$0.exists }!
     }
 
     /// Makes it the index in use and deletes older ones; open readers keep their file until they close.

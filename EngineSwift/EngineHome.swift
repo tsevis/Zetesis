@@ -15,6 +15,7 @@ struct EngineHome: Sendable {
     let library: PosixPath
     let folders: LibraryPlaces
     let libraryID: String
+    private let person: PosixPath
     let supportFolder: PosixPath
     let dataFolder: PosixPath
 
@@ -27,6 +28,34 @@ struct EngineHome: Sendable {
     var addedFolderNames: PosixPath { dataFolder / "folders.json" }
     var readingLog: PosixPath { dataFolder / "extract.log" }
     var programs: HelperProgram { HelperProgram(environment: environment) }
+    /// One vector per book (BookVectors); its name must not match the index files' (<id>-*.db).
+    var bookVectors: PosixPath { supportFolder / "\(libraryID).vectors.db" }
+    /// The numbers librarians gave the books, as Open Library told the app (Catalogue).
+    var catalogue: PosixPath { supportFolder / "\(libraryID).catalogue.json" }
+    /// Which books are papers (Papers), and what the library lacks and has twice (LibraryReport), for the app.
+    var papers: PosixPath { supportFolder / "\(libraryID).papers.json" }
+    var report: PosixPath { supportFolder / "\(libraryID).report.json" }
+    /// What the report read in each book, so that later only new or changed ones are read.
+    var citations: PosixPath { supportFolder / "\(libraryID).citations.db" }
+    /// The folder of links by topic inside the library, where the person has one.
+    var topicFolder: PosixPath {
+        let legacy = library / TopicFolders.legacyName
+        return legacy.isFolder ? legacy : library / TopicFolders.name
+    }
+    /// Unset: kept only where the folder already exists.
+    var keepsTopicFolders: Bool { environment["ZETESIS_TOPIC_FOLDERS"].map { $0 == "1" } ?? topicFolder.isFolder }
+    /// What updates say of themselves, for the person to read.
+    var log: PosixPath { person / "Library/Logs/Zetesis.log" }
+    /// Where macOS looks for what it starts by itself for the person.
+    var launchAgents: PosixPath { person / "Library/LaunchAgents" }
+    /// llama.cpp's server and the model that says what a text is about, when the app found both.
+    var embedding: (server: String, model: String)? {
+        guard let server = environment["ZETESIS_LLAMA_SERVER"], let model = environment["ZETESIS_EMBED_MODEL"], !server.isEmpty,
+              PosixPath(model).isFile else { return nil }
+        return (server, model)
+    }
+    /// Every page is described by meaning: hours of work, which the person switches on.
+    var describesPages: Bool { environment["ZETESIS_SEMANTIC"] == "1" }
     /// The app's own reader of PDFs, for a Mac without poppler.
     var ocrTool: String? { environment["ZETESIS_OCR"].flatMap { $0.isEmpty ? nil : $0 } }
     /// Names the index file in use. A full rebuild writes a new file and moves the pointer, so a reader holding the old
@@ -34,6 +63,8 @@ struct EngineHome: Sendable {
     var pointer: PosixPath { supportFolder / "\(libraryID).json" }
     /// An index at a fixed place, whatever the pointer says.
     var fixedIndex: PosixPath? { environment["ZETESIS_DB"].flatMap { $0.isEmpty ? nil : PosixPath($0) } }
+    /// Copies for the day something is lost (SafetyCopies, IndexCare). Its name must not begin as the index files' do.
+    var safetyFolder: PosixPath { supportFolder / "Backups" / libraryID }
     /// Held for as long as an update runs, by either engine: two at once would write each other's files.
     var updateLock: PosixPath { supportFolder / "\(libraryID).lock" }
     /// Held only while topics.json is read and rewritten, so setting a topic never waits for an update.
@@ -42,7 +73,7 @@ struct EngineHome: Sendable {
     init(environment: [String: String]) throws {
         self.environment = environment
         guard let named = environment["ZETESIS_LIBRARY"], !named.isEmpty else { throw NoLibrary() }
-        let person = PosixPath(environment["HOME"] ?? NSHomeDirectory())
+        person = PosixPath(environment["HOME"] ?? NSHomeDirectory())
         library = Self.expanded(PosixPath(named), person: person).resolved()
         folders = try LibraryPlaces(library: library, added: environment["ZETESIS_FOLDERS"])
         libraryID = String(Insecure.SHA1.hex(of: library.text).prefix(Self.idLength))

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The ISBNs a book prints of itself, by the rules of the engine (Engine/isbn.py).
+/// The ISBNs a book prints of itself, by the rules of the engine (EngineSwift/ISBN.swift).
 enum ISBN {
     /// A page with more of them lists other books; one at the end of a book does so sooner.
     static let most = 6, mostAtBack = 3

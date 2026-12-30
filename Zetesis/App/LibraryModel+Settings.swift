@@ -31,9 +31,9 @@ extension LibraryModel {
         }
     }
 
-    /// The LaunchAgent carries the choices in its environment, so it is written again when one changes.
+    /// The updates while the app is closed are made with the choices noted for them: noted again when one changes.
     func rewriteAgent() {
-        guard BackgroundAgent.isInstalled else { return }
+        guard BackgroundAgent.state != .off else { return }
         Task {
             do {
                 try await setBackgroundUpdates(true)

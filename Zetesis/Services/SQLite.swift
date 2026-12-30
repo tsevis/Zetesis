@@ -3,6 +3,10 @@ import SQLite3
 
 struct SQLiteError: LocalizedError {
     let message: String
+    /// SQLite's own number for it.
+    var code = SQLITE_ERROR
+    /// The file is no index, or no longer a whole one.
+    var isDamage: Bool { [SQLITE_CORRUPT, SQLITE_NOTADB].contains(code & 0xFF) }
     var errorDescription: String? { message }
 }
 
@@ -55,9 +59,9 @@ final class SQLiteConnection: @unchecked Sendable {
         return value
     }
 
-    private func lastError() -> SQLiteError { SQLiteError(message: String(cString: sqlite3_errmsg(db))) }
+    private func lastError() -> SQLiteError { SQLiteError(message: String(cString: sqlite3_errmsg(db)), code: sqlite3_errcode(db)) }
 
-    /// unz(blob): page text is stored raw-deflate compressed (Engine/build_index.py, deflate()).
+    /// unz(blob): page text is stored raw-deflate compressed (EngineSwift/Database.swift).
     private func registerInflate() throws {
         let rc = sqlite3_create_function_v2(db, "unz", 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC, nil, { ctx, _, args in
             guard let arg = args?[0], sqlite3_value_type(arg) == SQLITE_BLOB,

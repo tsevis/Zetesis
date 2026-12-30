@@ -1,7 +1,7 @@
 import Foundation
 
 /// The folders added to a library beside its first one. Each has a name, which the engine puts before the
-/// paths of its files (Engine/places.py): it is part of the books' keys, so once given it does not change.
+/// paths of its files (EngineSwift/LibraryPlaces.swift): it is part of the books' keys, so once given it does not change.
 enum FolderNames {
     /// `folders` with `folder` under a name of its own: not one already given, nor that of anything in
     /// the first folder (`taken`).

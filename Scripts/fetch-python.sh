@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts the Python that ships inside the app in Vendor/Python, without the parts the engine does not use.
+# Puts the Python that ships inside the app in Vendor/Python, without the parts that Piper's voices do not use.
 # Usage: Scripts/fetch-python.sh [an archive already downloaded]
 set -euo pipefail
 
@@ -24,7 +24,6 @@ cd lib/python3.13
 rm -rf site-packages ensurepip idlelib tkinter turtle.py turtledemo pydoc_data test lib-dynload/_tkinter* config-*
 find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
-"$work/python/bin/python3" -I -B -c 'import sqlite3; sqlite3.connect(":memory:").execute("create virtual table t using fts5(a)")'
 mkdir -p "$root/Vendor"
 rm -rf "$root/Vendor/Python"
 mv "$work/python" "$root/Vendor/Python"

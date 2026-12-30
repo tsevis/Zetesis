@@ -22,6 +22,8 @@ struct LibraryPlaces: Sendable {
     }
 
     var names: [String] { added.map(\.name.string) }
+    /// The folders added to the library's own.
+    var all: [PosixPath] { added.map(\.folder) }
 
     func isAdded(_ name: ExactText) -> Bool { added.contains { $0.name == name } }
 

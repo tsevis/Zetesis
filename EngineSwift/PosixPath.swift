@@ -51,6 +51,13 @@ struct PosixPath: Hashable, Sendable {
         return PosixPath(isAbsolute: false, parts: Array(parts.dropFirst(folder.parts.count)))
     }
 
+    /// The way to it from a folder, both of them absolute (os.path.relpath).
+    func from(_ folder: PosixPath) -> String {
+        let shared = zip(parts, folder.parts).prefix { $0 == $1 }.count
+        let way = Array(repeating: ExactText(".."), count: folder.parts.count - shared) + parts.dropFirst(shared)
+        return PosixPath(isAbsolute: false, parts: way).text
+    }
+
     // MARK: On the disk
 
     /// What stat or lstat says of it; nil when there is nothing there, or nothing we may see.
@@ -79,11 +86,14 @@ struct PosixPath: Hashable, Sendable {
     var changed: Double? { followed.map { Double($0.st_ctimespec.tv_sec) + 1e-9 * Double($0.st_ctimespec.tv_nsec) } }
     var isLink: Bool { status { lstat($0, $1) }.map { $0.st_mode & S_IFMT == S_IFLNK } ?? false }
 
-    private var linkTarget: PosixPath? {
+    /// What a link says it leads to.
+    var linkedTo: ExactText? {
         var buffer = [UInt8](repeating: 0, count: Int(PATH_MAX))
         let count = readlink(text, &buffer, buffer.count)
-        return count < 0 ? nil : PosixPath(String(decoding: buffer.prefix(count), as: UTF8.self))
+        return count < 0 ? nil : ExactText(String(decoding: buffer.prefix(count), as: UTF8.self))
     }
+
+    private var linkTarget: PosixPath? { linkedTo.map { PosixPath($0.string) } }
 
     /// The path with its links followed, as Python's os.path.realpath: parts that do not exist stay as written,
     /// so does the case of the letters (realpath(3) would correct it, and the library would have another id),

@@ -22,7 +22,7 @@ struct Candidate: Sendable {
     private static let headings = 12, longest = 600
 }
 
-/// The library's word on a book (Engine/vouch.py): which of its books name it.
+/// The library's word on a book (EngineSwift/Vouching.swift): which of its books name it.
 struct Vouched: Decodable, Sendable {
     let id: String
     let count: Int
