@@ -45,6 +45,7 @@ galaxy, AnaZetesis, and the settings. What the app is made of, and how to build 
 20. [Where things are kept](#20-where-things-are-kept)
 21. [The papers](#21-the-papers)
 22. [The shop window](#22-the-shop-window)
+23. [The globe](#23-the-globe)
 
 ## 1. First launch
 
@@ -70,7 +71,7 @@ The first indexing of a large library takes a while. After that only new and cha
 
 ## 2. The window
 
-Zetesis has six rooms, side by side, and one bar at the top that goes from one to the other.
+Zetesis has seven rooms, side by side, and one bar at the top that goes from one to the other.
 
 | Room | Keys | What is in it |
 |---|---|---|
@@ -80,6 +81,7 @@ Zetesis has six rooms, side by side, and one bar at the top that goes from one t
 | **[Shop Window](#22-the-shop-window)** | ⌘4 | Books you do not have |
 | **[Round Table](#13-the-round-table-and-the-galaxy)** | ⌘5 | One book and its company, or the whole library as a night sky |
 | **[Sorting](#10-sorting)** | ⌘6 | Books that wait for your word. A dot on it says that there are some |
+| **[Globe](#23-the-globe)** | ⌘7 | Your books on the countries that published them |
 
 Each room is as you left it when you come back; only the shop window opens on the topic whose shelf you come from.
 
@@ -561,7 +563,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
 
 | Keys | Action |
 |---|---|
-| ⌘1 to ⌘6 | Go to a room |
+| ⌘1 to ⌘7 | Go to a room |
 | ⌘F | Search the library |
 | ⌘T | Bring out the labels of all the topics |
 | ⌘] / ⌘[ | The next topic, the previous one |
@@ -738,3 +740,28 @@ Library, turns it off or on.
 
 **Download the PDF…** asks where to keep one; put it in your library and the next update reads it. The scans are of books old enough to be free in the United States; the rules of your
 country may differ.
+
+## 23. The globe
+
+**Globe** (⌘7) is a globe with your books on it, in piles, each on the country that published it. A name stands over each
+country's piles, with how many books there are.
+
+**Moving about.** Drag, or slide two fingers on the trackpad, to turn it; pinch or turn the wheel to come nearer. From near
+one looks at the piles from their side. Click a country, or its name, to go to it. From near, point at a book to
+read its title, click it to take it off its pile and open its page at the side, and double-click it to read it. The buttons at
+the bottom right do the same as the wheel, and the one between them shows the whole globe again.
+
+At the top left you choose what the list beside the globe has:
+
+- **Countries**: all of them, those with most books first.
+- **Languages** and **Authors**: choose one, and only its books keep their colours, on top of their piles; the others are
+  hinted at. They stay on the country that published them. Click it again and all the books are back.
+
+**Show on the Shelves**, under the list, takes you to the shelf of what you chose.
+
+**How the country is found.** From the book's own pages, on this Mac: its ISBN, and the towns and addresses on its title page and the
+page behind it. Where a book was printed does not count. It is done once for each book, after the index is opened. It is a
+guess, and it can be wrong, most of all for a publisher with offices in more than one country. The books whose
+pages do not tell are not on the globe: the line under the list counts them and takes you to them. Papers are left out.
+
+The map is made with [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.

@@ -138,7 +138,7 @@ struct BookHeader: View {
     private var countsText: String {
         let images = book.images > 0 ? String(localized: "· \(book.images) images") : ""
         let code = model.languages.code(of: book)
-        return [String(localized: "\(book.pages) pages"), images, code.isEmpty ? "" : "· \(LanguageDesk.name(of: code))"]
+        return [String(localized: "\(book.pages) pages"), images, code.isEmpty ? "" : "· \(BookFact.language.name(of: code))"]
             .filter { !$0.isEmpty }.joined(separator: " ")
     }
 
