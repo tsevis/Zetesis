@@ -23,7 +23,9 @@ extension LibraryModel {
     /// Where one stands in a room, or stood last. What a room shows goes by this and not by `shelf`,
     /// which is already the next room's place while this one still slides out of view.
     func place(in room: Room) -> Shelf {
-        shelf.room == room ? shelf : visits.place(in: room, topics: topics.map(\.name))
+        let place = shelf.room == room ? shelf : visits.place(in: room, topics: topics.map(\.name))
+        // Locked since: its shelf is not to be found.
+        return place == .privateBooks && !privacy.isOpen ? .all : place
     }
 
     /// Goes to a place, with nothing in hand and the labels put back in their row.

@@ -11,6 +11,7 @@ struct ReaderView: View {
     /// How long a word to the reader stays.
     private static let notice: Duration = .seconds(4)
     @Environment(LibraryModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     let target: ReaderTarget
     @State private var hits: [PageHit] = []
     /// How many of `hits` contain the words; the rest are near the search in meaning.
@@ -43,6 +44,8 @@ struct ReaderView: View {
     }
 
     private var book: Book? { model.booksByID[target.bookID].flatMap { target.key == nil || target.key == $0.key ? $0 : nil } }
+    /// The book is behind the password: nothing of it may stay on screen.
+    private var isLocked: Bool { model.isLocked(target.bookID) }
     private var currentHit: PageHit? { hits.first { $0.id == current } ?? leaves.first { $0.id == current } }
 
     /// The book's PDF, when the page asked for is one of its pages and the file is there.
@@ -53,6 +56,15 @@ struct ReaderView: View {
     }
 
     var body: some View {
+        Group { if isLocked { Color.clear } else { reader } }
+            .onChange(of: isLocked, initial: true) { _, isLocked in
+                guard isLocked else { return }
+                voice.stop()
+                dismiss()
+            }
+    }
+
+    private var reader: some View {
         HStack(spacing: 0) {
             if showsHits, !hits.isEmpty {
                 HitsSlip(hits: hits, current: $current, heading: found)

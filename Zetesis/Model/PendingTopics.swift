@@ -42,13 +42,14 @@ struct PendingTopics: Equatable, Sendable {
 }
 
 extension SearchOutcome {
-    /// The same results with each book as it is now (after a topic change, say).
+    /// The same results with each book as it is now (after a topic change, say), without those that are no longer shown.
     func with(books current: [Int64: Book]) -> SearchOutcome {
         SearchOutcome(
             text: text, query: query,
-            titleMatches: titleMatches.map { current[$0.id] ?? $0 },
-            hits: hits.map { BookHit(book: current[$0.book.id] ?? $0.book, pages: $0.pages, score: $0.score,
-                                     matchesWords: $0.matchesWords) },
+            titleMatches: titleMatches.compactMap { current[$0.id] },
+            hits: hits.compactMap { hit in
+                current[hit.book.id].map { BookHit(book: $0, pages: hit.pages, score: hit.score, matchesWords: hit.matchesWords) }
+            },
             elapsed: elapsed, meaningPages: meaningPages)
     }
 }

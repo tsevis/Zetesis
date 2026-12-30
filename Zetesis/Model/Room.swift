@@ -12,6 +12,8 @@ enum Shelf: Hashable, Sendable {
     case author(String)
     /// The books published in a country, by its two letters; empty for those of which nobody can tell.
     case country(String)
+    /// The books behind the password, while it is open.
+    case privateBooks
     case study
     /// The shop window, and every book the library cites and lacks.
     case window, lacking
@@ -25,7 +27,7 @@ enum Shelf: Hashable, Sendable {
     var room: Room {
         switch self {
         case .library: .library
-        case .all, .recent, .unchecked, .topic, .language, .author, .country: .shelves
+        case .all, .recent, .unchecked, .privateBooks, .topic, .language, .author, .country: .shelves
         case .study: .study
         case .window, .lacking: .window
         case .galaxy: .galaxy

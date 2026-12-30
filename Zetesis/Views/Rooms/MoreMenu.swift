@@ -14,9 +14,12 @@ struct MoreMenu: View {
             Button("Update Index", systemImage: "arrow.clockwise") { model.updater.run(now: true) }
                 .disabled(model.updater.isRunning)
             Divider()
+            PrivateButtons()
+            Divider()
             Button("Settings…", systemImage: "gearshape") { model.settingsPage = .library }
         } label: {
-            Label("More", systemImage: "ellipsis")
+            // The open lock is a reminder that anyone can see the private books now.
+            Label("More", systemImage: model.privacy.isOpen ? "lock.open" : "ellipsis")
         }
         .menuIndicator(.hidden)
         .help("Order, updates and settings")

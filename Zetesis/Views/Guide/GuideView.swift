@@ -16,6 +16,7 @@ struct GuideView: View {
                 case .folders: page { GuideFolders() }
                 case .found: page { GuideFound() }
                 case .topics: page { GuideTopics() }
+                case .privacy: page { GuidePrivacy() }
                 case .features: page { GuideFeatures() }
                 }
             }
@@ -75,7 +76,7 @@ struct GuideView: View {
         case .welcome: "Get Started"
         case .found: model.library == nil ? "Build My Library" : "Continue"
         case .features: "To the Shelves"
-        case .folders, .topics: "Continue"
+        case .folders, .topics, .privacy: "Continue"
         }
     }
 
@@ -83,7 +84,7 @@ struct GuideView: View {
         switch guide.step {
         case .folders: !guide.folders.isEmpty
         case .found: !guide.isCounting && guide.total.readyCount > 0
-        case .welcome, .topics, .features: true
+        case .welcome, .topics, .privacy, .features: true
         }
     }
 
@@ -94,7 +95,7 @@ struct GuideView: View {
             move(1)
         case .features:
             model.guide.isShown = false
-        case .welcome, .folders, .topics: move(1)
+        case .welcome, .folders, .topics, .privacy: move(1)
         }
     }
 

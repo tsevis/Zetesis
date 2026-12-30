@@ -192,6 +192,15 @@ struct HelpSettings: View {
             model.settingsPage = nil
             model.guide.begin(library: model.library)
         }
+        SettingsAction(icon: "lock.fill", title: "Private Collection", text: "Books that show only after a password, away from children’s eyes.",
+                       button: "Show Me How") {
+            model.settingsPage = nil
+            model.guide.begin(library: model.library, at: .privacy)
+        }
+        if model.privacy.hasPassword {
+            SettingsAction(icon: "key.fill", title: "Password of the private collection", text: "To change it you need the one you have now.",
+                           button: "Change…") { model.privacy.request = .change }
+        }
         if !EngineInstall.hasTool("tesseract") {
             GuideRow(icon: "text.viewfinder", title: Text("Scanned books in Greek"),
                      text: Text("To read scanned Greek books, install it in Terminal:") + Text(verbatim: "\nbrew install tesseract tesseract-lang")) {}

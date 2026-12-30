@@ -174,6 +174,12 @@ struct RoomCommands: Commands {
             Divider()
             Button(model.listsBooks ? "Books on the Shelves" : "Books as a List") { model.listsBooks.toggle() }
                 .keyboardShortcut("l").disabled(model.room != .shelves || model.isQuerying)
+            Divider()
+            Button(model.privacy.isOpen ? "Lock the Private Collection" : "Private Collection…") {
+                openWindow(id: "main")
+                if model.privacy.isOpen { model.lockPrivate() } else { model.showPrivate() }
+            }
+            .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(model.library == nil)
         }
     }
 }

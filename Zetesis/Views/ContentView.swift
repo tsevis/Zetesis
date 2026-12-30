@@ -18,7 +18,7 @@ struct ContentView: View {
             } else if model.library == nil {
                 Onboarding()
             } else {
-                RoomsView { exportError = $0 }
+                RoomsView { exportError = $0 }.id(model.privacy.lockings)
             }
         }
         .animation(.smooth(duration: 0.28), value: model.settingsPage == nil)
@@ -30,6 +30,7 @@ struct ContentView: View {
             model.reading = nil
             openWindow(id: ReaderTarget.windowID, value: target)
         }
+        .sheet(item: Bindable(model.privacy).request) { PrivateSheet(request: $0) }
         .alert("The Export Failed", isPresented: .constant(exportError != nil)) {
             Button("OK") { exportError = nil }
         } message: {
