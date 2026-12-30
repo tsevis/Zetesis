@@ -23,7 +23,7 @@ struct TopicVote: Sendable {
 
 /// Where a book belongs, by the vote of the books nearest to it in meaning. A guess does not vouch for the next guess:
 /// where enough books of a topic were placed by a person, only those vote for it. The engine files books by the same
-/// vote (Engine/witnesses.py), and hears the topics' names too. The thresholds: documents/topics.md.
+/// vote (EngineSwift/Witnesses.swift), and hears the topics' names too. The thresholds: documents/topics.md.
 enum TopicAdvisor {
     static let neighbours = 15
     static let closenessPower = 12.0

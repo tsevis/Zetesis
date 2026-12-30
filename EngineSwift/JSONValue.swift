@@ -11,6 +11,7 @@ enum JSONValue: Equatable, Sendable {
 
     static func string(_ string: String) -> JSONValue { .text(ExactText(string)) }
 
+    static func letters(_ letters: Letters) -> JSONValue { .string(letters.string) }
     static func strings(_ strings: [String]) -> JSONValue { .array(strings.map { .string($0) }) }
     static func number(_ number: some BinaryInteger) -> JSONValue { .integer(String(number)) }
 
@@ -23,6 +24,14 @@ enum JSONValue: Equatable, Sendable {
         guard let array else { return nil }
         let strings = array.compactMap(\.string)
         return strings.count == array.count ? strings : nil
+    }
+    /// Any number, whole or not.
+    var number: Double? {
+        switch self {
+        case .integer(let digits): Double(digits)
+        case .double(let double): double
+        default: nil
+        }
     }
     var integer: Int64? { if case .integer(let digits) = self { Int64(digits) } else { nil } }
 }

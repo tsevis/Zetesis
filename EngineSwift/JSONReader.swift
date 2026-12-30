@@ -8,19 +8,20 @@ struct JSONReader {
     }
 
     private static let maxDepth = 500
-    private let bytes: [UInt8]
+    private let bytes: [UInt8], mendsHalves: Bool
     private var at = 0
 
-    static func read(_ data: Data) throws -> JSONValue {
+    /// Half of a character, which no text of ours can hold, is an error; in what strangers wrote it may be mended.
+    static func read(_ data: Data, mendingHalves: Bool = false) throws -> JSONValue {
         guard String(validating: data, as: UTF8.self) != nil else { throw Malformed(what: "text that is not UTF-8", at: 0) }
-        var reader = JSONReader(bytes: [UInt8](data))
+        var reader = JSONReader(bytes: [UInt8](data), mendsHalves: mendingHalves)
         let value = try reader.value(depth: 0)
         reader.skipSpace()
         guard reader.at == reader.bytes.count else { throw reader.malformed("more after the end") }
         return value
     }
 
-    private init(bytes: [UInt8]) { self.bytes = bytes }
+    private init(bytes: [UInt8], mendsHalves: Bool) { (self.bytes, self.mendsHalves) = (bytes, mendsHalves) }
 
     private func malformed(_ what: String) -> Malformed { Malformed(what: what, at: at) }
     private var next: UInt8? { at < bytes.count ? bytes[at] : nil }
@@ -148,11 +149,14 @@ struct JSONReader {
     private mutating func scalar() throws -> Unicode.Scalar {
         let first = try hex()
         if let scalar = Unicode.Scalar(first) { return scalar }
-        guard first < 0xDC00, take("\\"), take("u") else { throw malformed("half a character") }
-        let second = try hex()
-        guard (0xDC00...0xDFFF).contains(second),
-              let scalar = Unicode.Scalar(0x10000 + (first - 0xD800) << 10 + (second - 0xDC00)) else { throw malformed("half a character") }
-        return scalar
+        let after = at
+        if first < 0xDC00, take("\\"), take("u") {
+            let second = try hex()
+            if (0xDC00...0xDFFF).contains(second), let scalar = Unicode.Scalar(0x10000 + (first - 0xD800) << 10 + (second - 0xDC00)) { return scalar }
+        }
+        guard mendsHalves else { throw malformed("half a character") }
+        at = after
+        return "\u{FFFD}"
     }
 
     private mutating func hex() throws -> UInt32 {

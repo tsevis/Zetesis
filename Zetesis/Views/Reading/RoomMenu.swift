@@ -22,6 +22,7 @@ struct RoomMenu: View {
     let hits: Binding<Bool>?
     let acrobat: (() -> Void)?
     let finder: (() -> Void)?
+    let link: (() -> Void)?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
@@ -94,6 +95,10 @@ struct RoomMenu: View {
                 Toggle("Pages Found", systemImage: "list.bullet.rectangle", isOn: hits).toggleStyle(.button)
             }
             Spacer(minLength: 0)
+            if let link {
+                Button("Copy Link to This Page", systemImage: "link", action: link).help("Copy Link to This Page")
+                    .labelStyle(.iconOnly)
+            }
             if let acrobat {
                 Button("Open in Acrobat", systemImage: "arrow.up.forward.app", action: acrobat).help("Open in Acrobat")
                     .labelStyle(.iconOnly)

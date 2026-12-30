@@ -22,11 +22,12 @@ targets:
     sources:
       - path: Zetesis
         excludes: [Resources/Info.plist]
-      # The indexing engine (Python), copied whole into Resources/Engine.
-      - path: Engine
-        type: folder
-        buildPhase: resources
-        excludes: ["__pycache__", "**/__pycache__", ".ruff_cache", "**/.ruff_cache"]
+      # What macOS runs while the app is closed (EngineSwift/LibraryWatch.swift), registered by BackgroundAgent.
+      - path: LaunchAgents
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
       # What reads aloud with Piper's voices, as a program of its own; Copy Piper puts Piper beside it.
       - path: Piper
         type: folder
@@ -41,10 +42,15 @@ targets:
         embed: true
         copy:
           destination: executables
+      # The indexing engine, there too.
+      - target: zetesis-engine
+        embed: true
+        copy:
+          destination: executables
     postBuildScripts:
       - name: Copy Python
         basedOnDependencyAnalysis: false
-        # A release without it would need Python installed; other builds make do with the Mac's.
+        # Only the voices of Piper need it.
         script: |
           to="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Python"
           if [ -d "$SRCROOT/Vendor/Python" ]; then
@@ -76,8 +82,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.reference
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Charis Tsevis"
         INFOPLIST_KEY_NSRemovableVolumesUsageDescription: "Zetesis reads the books of your library from the external disk."
-        MARKETING_VERSION: "1.15.0"
-        CURRENT_PROJECT_VERSION: "45"
+        MARKETING_VERSION: "1.16.0"
+        CURRENT_PROJECT_VERSION: "46"
         DEVELOPMENT_LANGUAGE: en
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -92,8 +98,8 @@ targets:
         PRODUCT_NAME: zetesis-ocr
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
-  # The engine in Swift, taking over from Engine (Python) job by job. The app does not run it yet, so it is not
-  # copied into the app.
+  # The indexing engine: a program of its own inside the app. The Python it was written from (Engine) stays here as the
+  # tests' referee and does not go into the app.
   zetesis-engine:
     type: tool
     platform: macOS

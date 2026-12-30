@@ -52,6 +52,13 @@ enum SpineLetters {
         return made
     }
 
+    /// Writes those that are not written yet, side by side: the first drawing of a shelf waits for all of them.
+    static func prepare(_ styles: [Style]) {
+        let missing = Set(styles).filter { kept.object(forKey: Key($0)) == nil }.map(\.self)
+        guard missing.count > 1 else { return }
+        DispatchQueue.concurrentPerform(iterations: missing.count) { _ = title(missing[$0]) }
+    }
+
     private static func write(_ style: Style) -> Title? {
         var line = set(style, style.size), width = CTLineGetTypographicBounds(line, nil, nil, nil)
         if width > style.room, style.size > style.smallest {

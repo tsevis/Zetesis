@@ -2,27 +2,42 @@ import Foundation
 
 /// How far the shelves are from the eye: the whole library as tiles, then spines, then covers.
 struct ShelfZoom: Hashable, Sendable {
-    enum Level: Int, CaseIterable, Sendable { case wall, spines, covers }
+    enum Level: Int, CaseIterable, Sendable {
+        case wall, spines, covers
+
+        /// Points per centimetre of book, `depth` of the way into the level.
+        fileprivate func scale(_ depth: Double) -> Double {
+            switch self {
+            case .wall: 0.8 + 0.9 * depth
+            case .spines: 4 + 4 * depth
+            case .covers: 4.6 + 6 * depth
+            }
+        }
+    }
 
     /// 0 is farthest, 1 nearest.
     let value: Double
     static let standard = 0.5
     static let step = 1.0 / 9
+    /// Where the distance is kept.
+    static let key = "shelfZoom"
 
     var level: Level { Level(rawValue: min(Int(value * 3), 2)) ?? .spines }
     /// How far into the level, 0...1.
     private var depth: Double { min(max(value * 3 - Double(level.rawValue), 0), 1) }
 
     /// Points per centimetre of book.
-    var scale: Double {
-        switch level {
-        case .wall: 0.8 + 0.9 * depth
-        case .spines: 4 + 4 * depth
-        case .covers: 4.6 + 6 * depth
-        }
-    }
+    var scale: Double { level.scale(depth) }
 
     var rowHeight: Double { ShelfPlan.tallest * scale }
+
+    /// How much larger the shelves of this distance are seen from another one.
+    /// It grows by what each level grows from its beginning to its end, so that it passes from one to the next without a jump.
+    func enlargement(at value: Double) -> Double { ShelfZoom(value: value).size / size }
+
+    private var size: Double {
+        Level.allCases.prefix(level.rawValue).reduce(level.scale(depth) / level.scale(0)) { $0 * $1.scale(1) / $1.scale(0) }
+    }
 }
 
 /// Decides how each book stands: its size, whether it shows its spine or its cover, and what a search does to it.

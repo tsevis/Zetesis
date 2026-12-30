@@ -26,7 +26,10 @@ actor QueryEmbedder {
 
     /// The query's vector, of unit length.
     func embed(_ text: String, with tools: EmbeddingTools.Found) async throws -> [Float] {
-        try await answer([text], with: tools)[0]
+        do { return try await answer([text], with: tools)[0] } catch where !(error is CancellationError) && !Task.isCancelled && running.current == nil {
+            // The server ended on the way (a crash, or the Mac slept): a new one is asked once.
+            return try await answer([text], with: tools)[0]
+        }
     }
 
     /// The vectors of several short texts, in their order.

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads the vectors the engine keeps for books (Engine/book_vectors.py): one per book, by book key.
+/// Reads the vectors the engine keeps for books (EngineSwift/BookVectors.swift): one per book, by book key.
 enum BookVectorStore {
     /// The vectors of `books`, as one block whose row ids are book ids.
     static func load(_ database: URL, books: [Book]) throws -> VectorBlock {

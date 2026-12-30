@@ -13,7 +13,9 @@ struct PageText {
 /// Reads the text of a book's file, page by page, as Engine/extract.py does.
 struct BookReader {
     private static let pdfSeconds = 600.0, converterSeconds = 300.0
-    private static let pieceLength = 3000, minPage = 3
+    private static let pieceLength = 3000
+    /// A page with less text than this has none.
+    static let minPage = 3
     /// An EPUB entry inflating past this is a zip bomb, not a chapter.
     private static let maxEntry = 20_000_000
     /// All the chapters of one EPUB together: what is past this is not read.

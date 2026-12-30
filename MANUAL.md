@@ -1,10 +1,15 @@
 # Zetesis Manual
 
-Version 1.15.0, macOS 15 or later. Free and open source under the MIT License.
+Version 1.16.0, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
-galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, and the private collection. What the app is made of, and how to build it, is in the [README](README.md).
+galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, the private collection, and Zetesis in other programs. What the app is made of, and how to build it, is in the [README](README.md).
+
+**New in version 1.16**
+
+- **[Zetesis in other programs](#25-zetesis-in-other-programs).** Spotlight, Shortcuts, Siri, the Services menu, and links to a page.
+- **[Safety copies](#17-settings)** of your topics, your choices and the index.
 
 **New since version 1.4**
 
@@ -58,6 +63,7 @@ galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, and th
 22. [The shop window](#22-the-shop-window)
 23. [The globe](#23-the-globe)
 24. [The private collection](#24-the-private-collection)
+25. [Zetesis in other programs](#25-zetesis-in-other-programs)
 
 ## 1. First launch
 
@@ -562,10 +568,13 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
 - **The Library Room** changes the library your books stand in: **National Library**, **Reading Room** or **Steel Stacks**.
 - **Updates**
   - **Update Now** looks for new books.
-  - **Also update while Zetesis is closed** lets macOS start the update by itself.
+  - **Also update while Zetesis is closed** lets macOS start the update by itself. macOS lists it in System Settings, under
+    Login Items & Extensions, and it works only while it is allowed there.
   - **Keep topic folders in the library** makes a folder of links, one subfolder per topic. Nothing is moved;
     switching it off leaves the folder as it is.
   - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
+  - **Safety copies** of your topics and choices are made by themselves whenever they change. **Go Back to…** returns to one of them; what you have
+    then is copied first. The password of the private collection is not changed by it.
 - **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
 - **Language and Voices**
   - The language of the buttons: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
@@ -809,3 +818,20 @@ password of your Mac you set a new one. Whoever knows the password of your Mac c
 **What it does not hide.** The collection hides books inside Zetesis; it does not encrypt them. The files stay in their folder,
 where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers and the log on the disk
 still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.
+
+## 25. Zetesis in other programs
+
+**Spotlight.** Press ⌘Space and type a title, an author, or words you wrote in a note of a book. The book opens in Zetesis. The pages
+themselves are searched only in Zetesis. To keep the books out of Spotlight, switch off **Settings → Library → Books in Spotlight**. The books of the
+[private collection](#24-the-private-collection) are never there, not even while it is open.
+
+**Shortcuts and Siri.** The Shortcuts app has three actions: search the library, open a book, also at a page, and the newest books.
+
+**Services.** Choose words in another program, right-click them and choose **Services → Search in Zetesis**.
+
+**Links.** Right-click a book's cover in the right column and choose **Copy Link**, or right-click a page that was found and choose **Copy Link to This Page**. In the
+reading room, click the margin and press the link button. Pasted in a note or a letter, the link opens the book at that page, on a Mac that has the
+book in its library.
+
+**Dragging out.** Drag a book's cover from the right column to the desktop or to another program: it gets a copy of the file, and the book
+stays where it is.

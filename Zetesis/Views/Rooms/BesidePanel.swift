@@ -9,7 +9,13 @@ struct BesidePanel<Room: View, Beside: View>: View {
     @AppStorage("besideWidth") private var width = Self.usual
     /// How wide it was when its edge was taken hold of.
     @State private var held: Double?
+    /// The page slides over the room, which makes way once, when it has come: to set a room out anew at every step of the
+    /// way takes longer than a step.
+    @State private var isSettled = false
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    /// Seconds the page takes to come or to go.
+    private static var sliding: Double { 0.22 }
 
     private static var usual: Double { 420 }
     private static var widths: ClosedRange<Double> { 320...620 }
@@ -20,21 +26,27 @@ struct BesidePanel<Room: View, Beside: View>: View {
     var body: some View {
         GeometryReader { window in
             let shown = min(width, max(window.size.width - Self.leastRoom, Self.widths.lowerBound))
-            HStack(spacing: 0) {
-                room.frame(maxWidth: .infinity, maxHeight: .infinity)
-                if isOpen {
-                    beside
-                        .frame(width: shown, alignment: .leading)
-                        .frame(maxHeight: .infinity)
-                        // Not under the bar: what scrolls there would be drawn over it.
-                        .background(RoomTrim(), ignoresSafeAreaEdges: [])
-                        .clipped()
-                        .overlay(alignment: .leading) { Divider() }
-                        .overlay(alignment: .leading) { edge(shown) }
-                        .transition(reducesMotion ? .opacity : .move(edge: .trailing))
+            ZStack(alignment: .trailing) {
+                room.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.trailing, isOpen && isSettled ? shown : 0)
+                ZStack(alignment: .trailing) {
+                    if isOpen {
+                        beside
+                            .frame(width: shown, alignment: .leading)
+                            .frame(maxHeight: .infinity)
+                            // Not under the bar: what scrolls there would be drawn over it.
+                            .background(RoomTrim(), ignoresSafeAreaEdges: [])
+                            .clipped()
+                            .overlay(alignment: .leading) { Divider() }
+                            .overlay(alignment: .leading) { edge(shown) }
+                            .transition(reducesMotion ? .opacity : .move(edge: .trailing))
+                    }
                 }
+                .animation(.easeOut(duration: Self.sliding), value: isOpen)
             }
-            .animation(.smooth(duration: 0.22), value: isOpen)
+        }
+        .task(id: isOpen) {
+            if isOpen, !isSettled { try? await Task.sleep(for: .seconds(Self.sliding)) }
+            if !Task.isCancelled { isSettled = isOpen }
         }
     }
 

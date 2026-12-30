@@ -25,7 +25,7 @@ enum IndexBuild {
         return written
     }
 
-    private static func open(_ path: PosixPath, creating: Bool = false) throws -> Database {
+    static func open(_ path: PosixPath, creating: Bool = false) throws -> Database {
         let db = try Database(path, creating: creating)
         try db.run("PRAGMA journal_mode=WAL")
         try db.script(IndexSchema.vectors)  // indexes made before search by meaning
@@ -34,12 +34,18 @@ enum IndexBuild {
 
     /// Gives the WAL back: the app keeps the index open, so closing alone leaves it at its largest size. When the app is
     /// in the middle of a query, the next update tries again.
-    private static func finish(_ db: Database) { _ = try? db.run("PRAGMA wal_checkpoint(TRUNCATE)") }
+    static func finish(_ db: Database) { _ = try? db.run("PRAGMA wal_checkpoint(TRUNCATE)") }
 
     private static func buildFresh(_ books: [IndexedBook], previous: PosixPath?, home: EngineHome) throws -> Int {
         // Looked at before anything is written: an index that cannot be read now is not to be replaced.
         let kept = try previous.map(IndexFile.ids) ?? [:]
         let carriesVectors = try previous.map(IndexFile.version) == IndexSchema.version
+        if let previous, !carriesVectors, try IndexFile.version(of: previous) > 0 {
+            // The new index is made from the books, not from this one: without the copy the work goes on.
+            do { try IndexCare(home: home).keepBeforeChange(previous) } catch {
+                Journal(home: home).note("the index could not be copied before its change: \(error.localizedDescription)")
+            }
+        }
         let path = IndexFile.new(home: home)
         for leftover in ["", "-wal", "-shm"] { unlink(path.text + leftover) }
         let db = try open(path, creating: true)
@@ -49,7 +55,12 @@ enum IndexBuild {
             (kept[a.element.key]?.id ?? .max, a.offset) < (kept[b.element.key]?.id ?? .max, b.offset)
         }.map(\.element)
         let written = try sync(db, ordered, kept: kept, home: home)
-        if carriesVectors, let previous { try carryVectors(db, from: previous) }
+        if carriesVectors, let previous {
+            // From a damaged index what can be read is carried; the pages of the rest are described again.
+            do { try carryVectors(db, from: previous) } catch let error as DatabaseError where error.isDamaged {
+                Journal(home: home).note("the vectors of the damaged index could not be carried over")
+            }
+        }
         // Set last: a rebuild stopped half-way leaves a file of version 0, never taken for an index.
         try db.script("PRAGMA user_version = \(IndexSchema.version)")
         try db.run("INSERT INTO pages_fts(pages_fts) VALUES('optimize')")
@@ -94,7 +105,7 @@ enum IndexBuild {
     }
 
     private static func add(_ db: Database, _ book: IndexedBook, _ cache: TextCache, _ stamp: DatabaseValue, _ kept: Place?, _ home: EngineHome) throws {
-        let pages = try pages(of: book, cache), fields = IndexSchema.bookFields
+        let pages = try book.pages(cache), fields = IndexSchema.bookFields
         try db.run("INSERT INTO books(id, key, \(fields.joined(separator: ", ")), pages, added, text_stamp) VALUES(?, ?\(String(repeating: ", ?", count: fields.count + 3)))",
                    [kept.map { .integer($0.id) } ?? .null, .text(book.key)] + book.fields
                        + [.integer(Int64(pages.count)), kept?.added ?? .real(book.firstSeen(home.folders)), stamp])
@@ -107,20 +118,13 @@ enum IndexBuild {
             try db.run("UPDATE books SET \(sets) WHERE id = ?", book.fields + [.integer(known.id)])
         }
         guard known.stamp != stamp else { return }
-        let pages = try pages(of: book, cache)
+        let pages = try book.pages(cache)
         try deletePages(db, of: known.id)
         try insert(db, pages, of: known.id)
         try db.run("UPDATE books SET pages = ?, text_stamp = ? WHERE id = ?", [.integer(Int64(pages.count)), stamp, .integer(known.id)])
     }
 
     // MARK: Pages
-
-    private static func pages(of book: IndexedBook, _ cache: TextCache) throws -> [IndexedPage] {
-        if try cache.text.isMissing() { return [] }
-        let pages = IndexedPage.withoutCopies(try cache.readRows().map(IndexedPage.init))
-        if pages.count > IndexSchema.maxPages { complain("\(book.key.string): \(pages.count) pages, keeping the first \(IndexSchema.maxPages)") }
-        return Array(pages.prefix(IndexSchema.maxPages))
-    }
 
     private static func insert(_ db: Database, _ pages: [IndexedPage], of book: Int64) throws {
         let first = IndexSchema.pages(of: book).lowerBound

@@ -7,7 +7,7 @@ enum LibraryLocation {
     static let log = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/Zetesis.log")
     private static let libraryKey = "libraryPath"
     private static let topicFoldersKey = "topicFolders"
-    /// Folder names the engine uses for topic symlinks inside a library (Engine/config.py).
+    /// Folder names the engine uses for topic symlinks inside a library (EngineSwift/TopicFolders.swift).
     static let topicFolderNames = ["_ΘΕΜΑΤΑ", "_Topics"]
 
     static var library: URL? {
@@ -27,28 +27,28 @@ enum LibraryLocation {
     }
 
     /// The index in use for `library`, found through the pointer file the engine writes next to it
-    /// (Engine/config.py, POINTER), so the app never has to agree with Python on how paths hash.
+    /// (EngineSwift/EngineHome.swift), so the app never has to agree with the engine on how paths hash.
     static func index(for library: URL) -> URL? {
         guard let (_, info) = pointer(for: library) else { return nil }
         let db = supportFolder.appending(path: info.db)
         return FileManager.default.fileExists(atPath: db.path) ? db : nil
     }
 
-    /// The vectors of the library's books (Engine/config.py, BOOK_VECTORS), named after the pointer file.
+    /// The vectors of the library's books (EngineSwift/EngineHome.swift), named after the pointer file.
     static func bookVectors(for library: URL) -> URL? {
         guard let (file, _) = pointer(for: library) else { return nil }
         let db = file.deletingPathExtension().appendingPathExtension("vectors.db")
         return FileManager.default.fileExists(atPath: db.path) ? db : nil
     }
 
-    /// What the library lacks and has twice (Engine/report.py, REPORT), named after the pointer file.
+    /// What the library lacks and has twice (EngineSwift/LibraryReport.swift), named after the pointer file.
     static func report(for library: URL) -> URL? {
         guard let (file, _) = pointer(for: library) else { return nil }
         let report = file.deletingPathExtension().appendingPathExtension("report.json")
         return FileManager.default.fileExists(atPath: report.path) ? report : nil
     }
 
-    /// Which of the library's items are papers (Engine/papers.py, PAPERS), named after the pointer file.
+    /// Which of the library's items are papers (EngineSwift/Papers.swift), named after the pointer file.
     static func papers(for library: URL) -> URL? {
         guard let (file, _) = pointer(for: library) else { return nil }
         let papers = file.deletingPathExtension().appendingPathExtension("papers.json")

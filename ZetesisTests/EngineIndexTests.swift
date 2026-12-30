@@ -1,9 +1,9 @@
 import XCTest
 
-/// The app reads an index that another program writes: the Python engine. These tests build one with
-/// the engine's own code (EngineTests/fixture_index.py) and read it through SearchEngine, so a change to
-/// the engine's schema, compression, page numbering or accent folding that the app cannot follow fails
-/// here, not silently in the app.
+/// The app reads an index that another program writes: the engine. These tests build one with the Python engine
+/// (EngineTests/fixture_index.py), whose files EngineSwiftTests hold the app's own engine to, and read it through
+/// SearchEngine, so a change to the engine's schema, compression, page numbering or accent folding that the app
+/// cannot follow fails here, not silently in the app.
 final class EngineIndexTests: XCTestCase {
     private static let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     private static let pythonCandidates = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]

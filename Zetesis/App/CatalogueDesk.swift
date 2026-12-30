@@ -3,7 +3,7 @@ import Observation
 import os
 
 /// Learns the numbers librarians gave the library's own books, from Open Library, while the person lets it. The engine
-/// files the books by them (Engine/witnesses.py).
+/// files the books by them (EngineSwift/Witnesses.swift).
 @MainActor
 final class CatalogueDesk {
     private var errand: Task<Void, Never>?
@@ -13,7 +13,7 @@ final class CatalogueDesk {
     func ask(about library: URL, through web: OpenWeb, news: @escaping @MainActor () -> Void) {
         guard errand == nil else { return }
         let work = CatalogueErrand(tell: { answers in
-            try await EngineQuestion.ask("catalogue.py", answers, library: library, as: CatalogueErrand.Told.self)
+            try await EngineQuestion.ask("catalogue", answers, library: library, as: CatalogueErrand.Told.self)
         }, ask: { question in
             guard let address = OpenLibrary.numbers(question.query) else { throw URLError(.badURL) }
             return String(decoding: try await web.data(at: address, isKept: false), as: UTF8.self)

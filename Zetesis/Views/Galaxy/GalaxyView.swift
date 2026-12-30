@@ -103,7 +103,9 @@ struct GalaxyView: View {
             let now: Int? = if case .active(let point) = phase { star(at: point, in: size) } else { nil }
             if now != hovered { hovered = now }
         }
+        .accessibilityElement()
         .accessibilityLabel("Galaxy")
+        .accessibilityValue(Text(verbatim: model.selectedBookIDs.first.flatMap { model.booksByID[$0]?.title } ?? ""))
     }
 
     private func whole(in size: CGSize) -> SkyCamera {

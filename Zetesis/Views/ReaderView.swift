@@ -186,7 +186,8 @@ struct ReaderView: View {
         RoomMenu(layout: $layout, scene: $scene, margin: $margin, picturePath: $picturePath, picture: picture,
                  hits: hits.isEmpty ? nil : $showsHits.animation(.easeInOut(duration: 0.2)),
                  acrobat: book.flatMap { Acrobat.pdf(of: $0, in: model.library) }.map { file in { Acrobat.open(file) } },
-                 finder: pdf.map { file in { NSWorkspace.shared.activateFileViewerSelecting([file]) } })
+                 finder: pdf.map { file in { NSWorkspace.shared.activateFileViewerSelecting([file]) } },
+                 link: book.map { book in { OwnAddress.copy(book, page: page) } })
     }
 
     /// Where the reader is: the page, or the two pages that face one another.
@@ -210,6 +211,7 @@ struct ReaderView: View {
     /// nothing else of the book has changed.
     private func wrote(_ count: Int, in file: URL, of book: Book, sizedBefore before: Int64) {
         model.noteDesk.noted(book.key, file: file, notes: count)
+        model.tellSpotlightAgain()
         guard let library = model.library else { return }
         Task {
             do {

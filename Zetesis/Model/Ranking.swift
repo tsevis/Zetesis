@@ -1,4 +1,4 @@
-/// Book-level BM25 from matching-page counts; the same formula as Engine/ranking.py.
+/// Book-level BM25 from matching-page counts; the same formula as EngineSwift/PageRanking.swift.
 ///
 /// A book's "term frequency" is its number of matching pages and its length its page count:
 /// more hits help with diminishing returns, and a hit in a short book weighs more than in a long one.

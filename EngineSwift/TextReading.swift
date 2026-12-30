@@ -12,13 +12,24 @@ enum TextReading {
     }
 
     struct Book {
-        let id: String, key: ExactText, author: String, files: [String], markdown: [String]
+        let id: String, key: ExactText, title: String, author: String, files: [String], markdown: [String]
 
         init(_ json: JSONValue) throws {
             guard let book = json.object, case .integer(let id) = book["id"], let key = book["key"]?.string, let author = book["author"]?.string,
                   let files = book["files"]?.strings, let markdown = book["md"]?.strings else { throw NotUnderstood() }
             (self.id, self.key, self.author, self.files, self.markdown) = (id, ExactText(key), author, files, markdown)
+            title = book["title"]?.string ?? ""
         }
+
+        /// The books of the inventory.
+        static func all(home: EngineHome) throws -> [Book] {
+            guard let list = try JSONReader.read(home.inventory.contents()).array else { throw NotUnderstood() }
+            return try list.map(Book.init)
+        }
+
+        /// A file of it cannot be reached now: its disk went away, or it was deleted since the library listed it. What was
+        /// read from it before still holds.
+        func isOutOfReach(_ home: EngineHome) -> Bool { files.contains { !home.folders.place($0).exists } }
     }
 
     private enum Outcome {
@@ -29,11 +40,10 @@ enum TextReading {
     /// Reads every stale book; returns how many were read.
     static func run(home: EngineHome) throws -> Int {
         try home.textFolder.makeOwnFolder()
-        guard let list = try JSONReader.read(home.inventory.contents()).array else { throw NotUnderstood() }
-        let books = try list.map(Book.init)
+        let books = try Book.all(home: home)
         try prune(books, home: home)
         let read = Counter()
-        try inParallel(books) { book in
+        try sideBySide(books, atOnce: Self.readers) { book in
             switch try outcome(of: book, home: home) {
             case .cached(let errors): try note(errors, of: book, home: home)
             case .read(let pages, let errors):
@@ -85,8 +95,8 @@ enum TextReading {
         // The disk went away meanwhile: what came out is no reading of the book, and what was read before, recognised
         // pages with it, stays. The next update that finds the book reads it.
         if mustWait(book, cache, home) { return .cached(reading.errors) }
-        let before = cache.lastAttempt(), after = TextCache.sources(of: book.files + book.markdown, in: home.folders)
-        let isRetry = before?.of == after, attempts = isRetry ? (before?.count ?? 1) + 1 : 1
+        // Noted by what the files were before they were read: one that changed meanwhile is read again by the next update.
+        let before = cache.lastAttempt(), isRetry = before?.of == now, attempts = isRetry ? (before?.count ?? 1) + 1 : 1
         var rows = reading.pages.map(\.json)
         // Books with a Markdown folder already carry recognised text; recognition would only compete with it.
         var recognition = book.markdown.isEmpty ? reading.recognition : Recognition.none
@@ -94,13 +104,14 @@ enum TextReading {
             // The same files as last time: the pages recognised since then still hold.
             (rows, recognition) = (Recognition.keep(cache.rows(), in: rows), .done)
         }
+        try cache.distrust()
         try cache.write(rows)
         // A timeout, a missing tool or a read error may pass: a note that matches nothing makes the book be read again.
         // A damaged file fails the same way every time, so it stays as it was read.
         if reading.mayPass, attempts < maxAttempts {
-            try cache.record(TextCache.Attempt(errors: reading.errors, count: attempts, of: after))
+            try cache.record(TextCache.Attempt(errors: reading.errors, count: attempts, of: now))
         } else {
-            try cache.record(after)
+            try cache.record(now)
         }
         try cache.write(recognition)
         return .read(pages: rows.count, errors: reading.errors)
@@ -138,7 +149,8 @@ enum TextReading {
         let known = (try? JSONReader.read(home.metadata.contents()).object) ?? JSONObject()
         let wanted = books.filter { $0.author.isEmpty && !$0.files.isEmpty }
         let found = Titles()
-        try inParallel(wanted.filter { known[$0.key]?.object?["files"]?.strings.map { $0.map { ExactText($0) } } != $0.files.map { ExactText($0) } }) { book in
+        let unread = wanted.filter { known[$0.key]?.object?["files"]?.strings.map { $0.map { ExactText($0) } } != $0.files.map { ExactText($0) } }
+        try sideBySide(unread, atOnce: Self.readers) { book in
             let title = EmbeddedTitle.read(book.files.map(home.folders.place).filter(home.folders.holds), home: home)
             // A book whose disk went away has shown no title: it is asked again.
             if !isOutOfReach(book, home) { found.set(book.key, json(title, book.files)) }
@@ -158,45 +170,14 @@ enum TextReading {
         entry["files"] = .strings(files)
         return .object(entry)
     }
-
-    // MARK: Side by side
-
-    /// Does the work for every item, a few at a time; after a failure starts no other, and throws it.
-    private static func inParallel<Item: Sendable>(_ items: [Item], _ work: @escaping @Sendable (Item) throws -> Void) throws {
-        let queue = OperationQueue(), failure = Failure()
-        queue.maxConcurrentOperationCount = readers
-        for item in items {
-            queue.addOperation {
-                guard failure.first == nil else { return }
-                autoreleasepool {
-                    do { try work(item) } catch { failure.keep(error) }
-                }
-            }
-        }
-        queue.waitUntilAllOperationsAreFinished()
-        if let error = failure.first { throw error }
-    }
 }
 
 extension TextReading.Book: Sendable {}
-
-private final class Locked<Value>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value: Value
-    init(_ value: Value) { self.value = value }
-    func use<Result>(_ body: (inout Value) -> Result) -> Result { lock.withLock { body(&value) } }
-}
 
 private struct Counter: Sendable {
     private let value = Locked(0)
     var count: Int { value.use { $0 } }
     func add() { value.use { $0 += 1 } }
-}
-
-private struct Failure: Sendable {
-    private let error = Locked<(any Error)?>(nil)
-    var first: (any Error)? { error.use { $0 } }
-    func keep(_ new: any Error) { error.use { $0 = $0 ?? new } }
 }
 
 private struct Titles: Sendable {
@@ -205,5 +186,9 @@ private struct Titles: Sendable {
     func set(_ key: ExactText, _ title: JSONValue) { titles.use { $0[key] = title } }
 }
 
-/// A line for the app, which follows the update by them. One that nobody reads any more is not an error.
-func say(_ line: String) { _ = try? FileHandle.standardOutput.write(contentsOf: Data((line + "\n").utf8)) }
+/// A line for the app, which follows the update by them. When nobody reads them any more the app is gone, crashed
+/// perhaps, and the work it began ends too: it would hold up the next update for hours.
+func say(_ line: String) {
+    let bytes = Array((line + "\n").utf8)
+    if write(STDOUT_FILENO, bytes, bytes.count) < 0, errno == EPIPE { kill(getpid(), SIGTERM) }
+}

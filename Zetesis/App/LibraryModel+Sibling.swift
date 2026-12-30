@@ -11,9 +11,10 @@ extension LibraryModel {
         guard let request = asked, let library, !booksByID.isEmpty else { return }
         asked = nil
         guard let book = request.find(in: booksByID.values, library: library, folders: LibraryFolders.load(for: library)) else {
-            errorMessage = String(localized: "“\(request.title)” is not in this library.")
+            errorMessage = String(localized: "“\(request.shownTitle)” is not in this library.")
             return
         }
+        errorMessage = nil
         settingsPage = nil
         guide.isShown = false
         searchText = ""

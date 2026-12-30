@@ -2,7 +2,7 @@ import Foundation
 
 /// Where the copies of a book that were not kept go: the folder `_Duplicates` at the top of the folder they
 /// are in, under the path they had there, so that they can come back. The engine does not read it
-/// (Engine/config.py, DUPLICATES_DIRNAME).
+/// (EngineSwift/FolderWalk.swift).
 enum AsideFolder {
     static let name = "_Duplicates"
 
@@ -39,7 +39,7 @@ enum AsideFolder {
     }
 
     /// The folder beside the book's file, named as the file is, with all the book's Markdown and nothing of
-    /// another book in it. The engine takes any folder with Markdown for a book's (Engine/inventory.py), also
+    /// another book in it. The engine takes any folder with Markdown for a book's (EngineSwift/FolderWalk.swift), also
     /// one that holds other books.
     private static func isOwn(_ folder: String, of book: Book, among books: some Sequence<Book>) -> Bool {
         guard folder == book.key, book.markdown.allSatisfy({ isInside($0, folder) }) else { return false }

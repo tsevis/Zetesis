@@ -3,17 +3,25 @@ import Foundation
 /// Writes JSON byte for byte as Python's json.dumps(value, ensure_ascii=False) does, so that a file means the
 /// same to both engines and changes only where its content did.
 struct JSONWriter {
-    private let indent: Int?
+    private let indent: Int?, isASCII: Bool
     private var out: [UInt8] = []
 
     /// indent: as json.dumps has it; nil for everything on one line.
     static func write(_ value: JSONValue, indent: Int? = nil) -> Data {
-        var writer = JSONWriter(indent: indent)
+        var writer = JSONWriter(indent: indent, isASCII: false)
         writer.write(value, depth: 0)
         return Data(writer.out)
     }
 
-    private init(indent: Int?) { self.indent = indent }
+    /// As json.dumps(value), which spells out every letter past ASCII. The stamps of what was made from the index are
+    /// made of it.
+    static func inASCII(_ value: JSONValue) -> String {
+        var writer = JSONWriter(indent: nil, isASCII: true)
+        writer.write(value, depth: 0)
+        return String(decoding: writer.out, as: UTF8.self)
+    }
+
+    private init(indent: Int?, isASCII: Bool) { (self.indent, self.isASCII) = (indent, isASCII) }
 
     private mutating func put(_ text: String) { out.append(contentsOf: text.utf8) }
 
@@ -53,20 +61,34 @@ struct JSONWriter {
 
     private mutating func write(_ string: String) {
         put("\"")
-        for byte in string.utf8 {
-            switch byte {
-            case UInt8(ascii: "\""): put("\\\"")
-            case UInt8(ascii: "\\"): put("\\\\")
-            case 0x08: put("\\b")
-            case 0x09: put("\\t")
-            case 0x0A: put("\\n")
-            case 0x0C: put("\\f")
-            case 0x0D: put("\\r")
-            case ..<0x20: put("\\u00" + (byte < 0x10 ? "0" : "") + String(byte, radix: 16))
-            default: out.append(byte)
-            }
+        if isASCII, !string.utf8.allSatisfy({ $0 < 0x80 }) {
+            for scalar in string.unicodeScalars { scalar.isASCII ? write(ascii: UInt8(scalar.value)) : spell(scalar) }
+        } else {
+            for byte in string.utf8 { write(ascii: byte) }
         }
         put("\"")
+    }
+
+    private mutating func spell(_ scalar: Unicode.Scalar) {
+        for unit in String(scalar).utf16 {
+            let digits = String(unit, radix: 16)
+            put("\\u" + String(repeating: "0", count: 4 - digits.count) + digits)
+        }
+    }
+
+    /// A byte of ASCII, or of a letter that is written as it is.
+    private mutating func write(ascii byte: UInt8) {
+        switch byte {
+        case UInt8(ascii: "\""): put("\\\"")
+        case UInt8(ascii: "\\"): put("\\\\")
+        case 0x08: put("\\b")
+        case 0x09: put("\\t")
+        case 0x0A: put("\\n")
+        case 0x0C: put("\\f")
+        case 0x0D: put("\\r")
+        case ..<0x20: put("\\u00" + (byte < 0x10 ? "0" : "") + String(byte, radix: 16))
+        default: out.append(byte)
+        }
     }
 }
 

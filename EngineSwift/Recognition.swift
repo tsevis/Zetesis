@@ -14,6 +14,8 @@ enum Recognition {
     struct Scan {
         let name: String, pages: Int, withText: Int
 
+        init(name: String, pages: Int, withText: Int) { (self.name, self.pages, self.withText) = (name, pages, withText) }
+
         init(name: String, text: String) {
             self.name = name
             pages = text.utf8.reduce(0) { $0 + ($1 == String.pageEnd ? 1 : 0) }
@@ -31,11 +33,11 @@ enum Recognition {
         return .pending(files: wanted.map(\.name), share: Double(String(format: "%.3f", share)) ?? share)
     }
 
-    var json: JSONValue {
+    var note: JSONObject {
         switch self {
-        case .none: .object(JSONObject([("state", .string("none"))]))
-        case .done: .object(JSONObject([("state", .string("done"))]))
-        case .pending(let files, let share): .object(JSONObject([("state", .string("pending")), ("files", .strings(files)), ("share", .double(share))]))
+        case .none: JSONObject([("state", .string("none"))])
+        case .done: JSONObject([("state", .string("done"))])
+        case .pending(let files, let share): JSONObject([("state", .string("pending")), ("files", .strings(files)), ("share", .double(share))])
         }
     }
 

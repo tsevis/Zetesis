@@ -20,7 +20,7 @@ struct Book: Identifiable, Hashable, Sendable {
     let added: Date
 
     /// A person said what it is about: by choosing its topic, or by putting it in a folder of that name.
-    /// The engine's rule (Engine/witnesses.py, is_placed).
+    /// The engine's rule (EngineSwift/Witnesses.swift).
     var isPlaced: Bool {
         guard !Topic.isUnsorted(topic) else { return false }
         return !autoTopic || key.split(separator: "/").dropLast().contains {
@@ -68,7 +68,7 @@ struct PageHit: Identifiable, Hashable, Sendable {
 /// Topic names come from the library; the engine's empty name means "not sorted yet".
 enum Topic {
     static let unsorted = ""
-    /// What earlier versions of the engine called unsorted books (Engine/config.py, LEGACY_UNSORTED).
+    /// What earlier versions of the engine called unsorted books (EngineSwift/Witnesses.swift).
     static let legacyUnsorted = "Άλλα"
 
     static func isUnsorted(_ name: String) -> Bool { name == unsorted || name == legacyUnsorted }

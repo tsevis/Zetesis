@@ -37,8 +37,8 @@ struct FolderWalk {
     static let markdown = ".md"
     private static let imageKinds: Set<String> = [".jpg", ".jpeg", ".png", ".gif", ".webp"]
     /// Folders of the engine and of the app inside a library, which are not the library's.
-    private static let skipped: Set<String> = ["_SEARCH", "_ΘΕΜΑΤΑ", "_Topics", "_Duplicates"]
-    private static let converterEnding = "_jp2"
+    static let skipped: Set<String> = ["_SEARCH", TopicFolders.legacyName, TopicFolders.name, "_Duplicates"]
+    static let converterEnding = "_jp2"
     /// A folder changed so recently is kept without its time: HFS+ keeps whole seconds, so a file added later in the
     /// same second would leave the time as it is.
     private static let fresh: Int64 = 3_000_000_000

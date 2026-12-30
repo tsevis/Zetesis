@@ -47,6 +47,7 @@ struct BookDetailView: View {
                 PageHitCard(page: page, library: model.library, preview: $preview) {
                     open(page: page.page, rowid: page.id)
                 }
+                .contextMenu { Button("Copy Link to This Page") { OwnAddress.copy(book, page: page.page) } }
             }
         }
     }
@@ -93,6 +94,9 @@ struct BookHeader: View {
             }
             .frame(width: 110, height: 150)
             .shadow(radius: 2, y: 1)
+            // Out to any other program, as the file itself.
+            .onDrag { file.flatMap(HandedOut.file) ?? NSItemProvider() }
+            .contextMenu { Button("Copy Link") { OwnAddress.copy(book) } }
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(book.title).font(.title2.bold()).textSelection(.enabled)
@@ -171,6 +175,11 @@ struct BookHeader: View {
         .help("Change Language")
     }
 
+    private var file: URL? {
+        guard let file = book.mainFile, let library = model.library else { return nil }
+        return LibraryLocation.url(file, in: library)
+    }
+
     private var actions: some View {
         HStack {
             Button("Read", systemImage: "book", action: open)
@@ -190,6 +199,7 @@ struct BookHeader: View {
                 }
                 .help("Finder")
             }
+            if let file { ShareLink(item: file).help("Share…") }
             if let folder = book.folder, let library = model.library {
                 Button("md Folder", systemImage: "photo.on.rectangle") {
                     let url = LibraryLocation.url(folder, in: library)
@@ -234,6 +244,9 @@ struct PageHitCard: View {
                             }
                             .frame(height: 80)
                             .onTapGesture { preview = url }
+                            .accessibilityLabel("Image")
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { preview = url }
                         }
                     }
                 }

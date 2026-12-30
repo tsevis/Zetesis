@@ -31,39 +31,83 @@ struct HelperProgram: Sendable {
             .first { access($0, X_OK) == 0 && !PosixPath($0).isFolder }
     }
 
+    /// What came of a command: status is nil when it was stopped, out of time or past the limit (isCut).
+    struct Outcome {
+        let said: Data, errors: String, status: Int32?, isCut: Bool
+    }
+
     /// What the command prints, or its first limit bytes: then the command is stopped. With check, an error when it
     /// fails; otherwise what a failing one printed is good enough.
     func output(_ command: [String], timeout: Double, limit: Int = maxOutput, check: Bool = false) throws -> Data {
-        guard let name = command.first, let program = find(name) else { throw Missing(name: command.first ?? "") }
-        let (process, pipe) = try start(program, command)
-        defer { close(pipe) }
-        Running.add(process)
+        let outcome = try run(command, timeout: timeout, limit: limit), name = command.first ?? ""
+        if outcome.isCut { return outcome.said }
+        guard let status = outcome.status else { throw TooSlow(name: name, seconds: timeout) }
+        if check, status != 0 { throw Failed(name: name, status: status) }
+        return outcome.said
+    }
+
+    /// Runs the command to its end, or for so long. keepsErrors: what it writes of its troubles is kept too.
+    func run(_ command: [String], timeout: Double, limit: Int = maxOutput, keepsErrors: Bool = false) throws -> Outcome {
+        var said = try Outlet(limit: limit), errors = keepsErrors ? try Outlet(limit: Self.chunk) : nil
+        defer {
+            said.close()
+            errors?.close()
+        }
+        let process = try start(command, output: said.input, errors: errors?.input)
+        said.closeInput()
+        errors?.closeInput()
         defer { Running.remove(process) }
         let deadline = ContinuousClock.now + .seconds(timeout)
-        var said = Data(), isOver = false
-        while !isOver, said.count < limit, ContinuousClock.now < deadline {
-            isOver = try read(pipe, into: &said, limit: limit)
+        while !(said.isOver && errors?.isOver != false), said.data.count < limit, ContinuousClock.now < deadline {
+            var waiting = [said, errors].compactMap { $0 }.map { pollfd(fd: $0.isOver ? -1 : $0.output, events: Int16(POLLIN), revents: 0) }
+            guard poll(&waiting, nfds_t(waiting.count), Self.waitMilliseconds) > 0 else { continue }
+            if waiting[0].revents != 0 { said.read() }
+            if waiting.count > 1, waiting[1].revents != 0 { errors?.read() }
         }
         // The engine is ending, and what was read so far is not the book: this thread ends with it, and nothing records it.
         while Running.isStopping { sleep(1) }
-        let isCut = said.count == limit
+        let isCut = said.data.count == limit
         // A program may close its output and go on.
-        let status = isCut || !isOver ? nil : wait(for: process, until: deadline)
+        let status = isCut || !said.isOver ? nil : wait(for: process, until: deadline)
         while Running.isStopping { sleep(1) }
-        guard let status else {
-            stop(process)
-            if isCut { return said }
-            throw TooSlow(name: name, seconds: timeout)
+        if status == nil { stop(process) }
+        return Outcome(said: said.data, errors: String(decoding: errors?.data ?? Data(), as: UTF8.self), status: status, isCut: isCut)
+    }
+
+    /// A pipe that a program writes in, and what came out of it so far, limit bytes at most.
+    private struct Outlet {
+        let limit: Int, output: Int32
+        private(set) var input: Int32, data = Data(), isOver = false
+
+        init(limit: Int) throws {
+            var ends: [Int32] = [0, 0]
+            guard pipe(&ends) == 0 else { throw FileError(PosixPath("pipe")) }
+            (self.limit, output, input) = (limit, ends[0], ends[1])
         }
-        if check, status != 0 { throw Failed(name: name, status: status) }
-        return said
+
+        mutating func closeInput() {
+            if input >= 0 { Darwin.close(input) }
+            input = -1
+        }
+
+        mutating func close() {
+            closeInput()
+            Darwin.close(output)
+        }
+
+        mutating func read() {
+            var buffer = [UInt8](repeating: 0, count: HelperProgram.chunk)
+            let count = Darwin.read(output, &buffer, buffer.count)
+            if count < 0 && (errno == EINTR || errno == EAGAIN) { return }
+            data.append(contentsOf: buffer.prefix(min(max(count, 0), limit - data.count)))
+            isOver = count <= 0
+        }
     }
 
     /// Starts the program in a session of its own: it may be a script, and what that started holds the pipe after it.
-    private func start(_ program: String, _ command: [String]) throws -> (process: pid_t, pipe: Int32) {
-        var ends: [Int32] = [0, 0]
-        guard pipe(&ends) == 0 else { throw FileError(PosixPath(program)) }
-        defer { close(ends[1]) }
+    /// It ends with the engine, until it is taken out of Running. What it writes where nobody reads is lost.
+    func start(_ command: [String], adding variables: [String: String] = [:], output: Int32? = nil, errors: Int32? = nil) throws -> pid_t {
+        guard let name = command.first, let program = find(name) else { throw Missing(name: command.first ?? "") }
         var actions: posix_spawn_file_actions_t?, attributes: posix_spawnattr_t?
         posix_spawn_file_actions_init(&actions)
         posix_spawnattr_init(&attributes)
@@ -72,8 +116,13 @@ struct HelperProgram: Sendable {
             posix_spawnattr_destroy(&attributes)
         }
         posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0)
-        posix_spawn_file_actions_adddup2(&actions, ends[1], STDOUT_FILENO)
-        posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, "/dev/null", O_WRONLY, 0)
+        for (stream, end) in [(STDOUT_FILENO, output), (STDERR_FILENO, errors)] {
+            if let end {
+                posix_spawn_file_actions_adddup2(&actions, end, stream)
+            } else {
+                posix_spawn_file_actions_addopen(&actions, stream, "/dev/null", O_WRONLY, 0)
+            }
+        }
         // No file of ours goes to it, nor the pipe of another one started at the same moment.
         posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID | POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF))
         // The signals that the engine takes for itself (main.swift) are the program's own again.
@@ -81,41 +130,29 @@ struct HelperProgram: Sendable {
         sigemptyset(&signals)
         for signal in [SIGPIPE] + Running.stops { sigaddset(&signals, signal) }
         posix_spawnattr_setsigdefault(&attributes, &signals)
-        let arguments = command.map { strdup($0) } + [nil], variables = environment.map { strdup("\($0)=\($1)") } + [nil]
-        defer { (arguments + variables).forEach { free($0) } }
+        let arguments = command.map { strdup($0) } + [nil]
+        let environment = environment.merging(variables) { $1 }.map { strdup("\($0)=\($1)") } + [nil]
+        defer { (arguments + environment).forEach { free($0) } }
         var process: pid_t = 0
-        let failure = posix_spawn(&process, program, &actions, &attributes, arguments, variables)
-        guard failure == 0 else {
-            close(ends[0])
-            throw FileError(PosixPath(program), code: failure)
-        }
-        return (process, ends[0])
+        let failure = posix_spawn(&process, program, &actions, &attributes, arguments, environment)
+        guard failure == 0 else { throw FileError(PosixPath(program), code: failure) }
+        Running.add(process)
+        return process
     }
 
-    /// Adds what the pipe holds now, after a short wait at most. True when it has ended.
-    private func read(_ pipe: Int32, into said: inout Data, limit: Int) throws -> Bool {
-        var waiting = pollfd(fd: pipe, events: Int16(POLLIN), revents: 0)
-        guard poll(&waiting, 1, Self.waitMilliseconds) > 0 else { return false }
-        var buffer = [UInt8](repeating: 0, count: min(Self.chunk, limit - said.count))
-        let count = Darwin.read(pipe, &buffer, buffer.count)
-        if count < 0 && (errno == EINTR || errno == EAGAIN) { return false }
-        said.append(contentsOf: buffer.prefix(max(count, 0)))
-        return count <= 0
-    }
-
-    /// The status it ended with; nil when it still runs at the deadline.
-    private func wait(for process: pid_t, until deadline: ContinuousClock.Instant) -> Int32? {
+    /// The status it ended with, below zero for a signal; nil when it still runs at the deadline.
+    func wait(for process: pid_t, until deadline: ContinuousClock.Instant) -> Int32? {
         var status: Int32 = 0
         while true {
             let ended = waitpid(process, &status, WNOHANG)
-            if ended == process { return status & 0x7F == 0 ? status >> 8 & 0xFF : status & 0x7F }
+            if ended == process { return status & 0x7F == 0 ? status >> 8 & 0xFF : -(status & 0x7F) }
             if ended < 0 && errno != EINTR { return 0 }
             guard ContinuousClock.now < deadline else { return nil }
             usleep(1000)
         }
     }
 
-    private func stop(_ process: pid_t) {
+    func stop(_ process: pid_t) {
         killpg(process, SIGKILL)
         kill(process, SIGKILL)  // it may not have its own session yet
         var status: Int32 = 0
@@ -125,7 +162,7 @@ struct HelperProgram: Sendable {
 
 /// The programs that read books now, so that none runs on when the engine is stopped.
 enum Running {
-    /// The app quits, or launchd unloads the agent.
+    /// The app quits, or macOS ends the watch.
     static let stops = [SIGTERM, SIGINT]
 
     private struct State { var processes: Set<pid_t> = [], isStopping = false }
@@ -143,10 +180,19 @@ enum Running {
 
     static func remove(_ process: pid_t) { state.withLock { _ = $0.processes.remove(process) } }
 
+    /// Tells the engine to stop when the program that started it is gone.
+    static func stopWithParent() -> any DispatchSourceProcess {
+        let parent = getppid(), source = DispatchSource.makeProcessSource(identifier: parent, eventMask: .exit, queue: .global(qos: .utility))
+        source.setEventHandler { kill(getpid(), SIGTERM) }
+        source.resume()
+        // It may have ended before anybody listened.
+        if parent == 1 || getppid() != parent { kill(getpid(), SIGTERM) }
+        return source
+    }
+
     /// Ends the engine and every program it waits for, when it is told to stop.
-    static func stopWithEngine() -> [any DispatchSourceSignal] {
+    static func stopWithEngine(_ note: @escaping @Sendable () -> Void) -> [any DispatchSourceSignal] {
         stops.map { number in
-            signal(number, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: number, queue: .global(qos: .userInitiated))
             source.setEventHandler {
                 let processes = state.withLock { state in
@@ -154,9 +200,15 @@ enum Running {
                     return state.processes
                 }
                 for process in processes { killpg(process, SIGKILL) }
+                note()
                 _exit(128 + number)
             }
+            // Ignored only once the source listens: a stop that came in between would be lost.
+            let isListening = DispatchSemaphore(value: 0)
+            source.setRegistrationHandler { isListening.signal() }
             source.resume()
+            isListening.wait()
+            signal(number, SIG_IGN)
             return source
         }
     }

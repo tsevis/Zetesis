@@ -8,8 +8,6 @@ struct RoomsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var way = Way()
     @State private var width = 0.0
-    /// The part of the window where the rooms are.
-    @State private var stage = CGSize.zero
     @State private var journey = BookJourney()
     let exportFailed: (String) -> Void
 
@@ -22,17 +20,9 @@ struct RoomsView: View {
             journey.setOff(from: from, model: model) { room == .library || model.isOnShelf($0) }
         }
         BesidePanel(isOpen: model.isBesideOpen) {
-            ZStack {
-                RoomView(room: room, exportFailed: exportFailed)
-                    .id(room)
-                    .transition(Passage(way: way, room: room, size: stage, isStill: reducesMotion))
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { stage = $0 }
-            .clipped()
-            .animation(way.pace(isStill: reducesMotion), value: room)
-            .overlay { BookJourneyView(journey: journey, to: room) }
-            .environment(journey)
+            RoomStage(room: room, way: way, isStill: reducesMotion) { RoomView(room: $0, exportFailed: exportFailed).environment(journey) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay { BookJourneyView(journey: journey, to: room) }
         } beside: {
             BesideView()
         }

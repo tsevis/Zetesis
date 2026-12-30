@@ -102,7 +102,7 @@ struct GuideFound: View {
                 GuideRow(icon: "lock.fill", title: Text("\(total.unreadable) Kindle books"),
                          text: Text("AZW3 and KFX files cannot be read or converted here.")) {}
             }
-            if !EngineInstall.hasTool("tesseract") { tesseract }
+            if !EngineProgram.hasTool("tesseract") { tesseract }
         }
     }
 

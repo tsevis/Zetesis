@@ -84,7 +84,7 @@ enum QueryParser {
         return parsed
     }
 
-    /// Accents removed the way the engine removes them before indexing (Engine/textfold.py):
+    /// Accents removed the way the engine removes them before indexing (EngineSwift/PythonText.swift):
     /// canonical decomposition, then every combining mark dropped.
     static func fold(_ text: String) -> String {
         var scalars = String.UnicodeScalarView()

@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included; nothing in it is moved but the copies you choose not to keep, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.15.0.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.16.0.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
@@ -36,6 +36,16 @@ MiniMax-Music3; the print-shop rhythm under them was made in code.*
 </table>
 
 How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**.
+
+## New in 1.16
+
+- **[Everywhere on the Mac](MANUAL.md#25-zetesis-in-other-programs).** Spotlight finds your books and what you wrote in their notes. Shortcuts and
+  Siri search the library and open a book at a page, and so does the Services menu of other programs with the words you chose. A link opens
+  a book at its page, and a book's cover can be dragged out as a copy of its file.
+- **[Safety copies](MANUAL.md#17-settings).** Your topics and choices, and the index, are copied by themselves. A damaged index is put right from its copy.
+- **Calmer movement.** Rooms are ready before they come into view, and the shelves follow the hand while their size changes.
+- **An engine in Swift.** The part that reads the books is written anew, and waits while the Mac is hot or short of memory.
+- **Keyboard and VoiceOver.** Return opens the chosen book, and VoiceOver says more of the shelves.
 
 ## New since 1.4
 
@@ -194,48 +204,49 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   search hands it the words as a question. A book that its reports quote lists them, and AnaZetesis opens
   a book here at the page it quotes. It reads the index and never writes to it.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
-  has finished. A LaunchAgent, switched on in Settings, does the same while the app is closed. Only
-  new or changed books are processed.
+  has finished. Switched on in Settings, macOS does the same while the app is closed, and lists it in
+  System Settings under Login Items & Extensions. Only new or changed books are processed.
 - **Works without the disk.** The index lives on the internal disk, so search still works when the
   library's external drive is unplugged. Opening files needs the drive.
 
 ## How it is built
 
-- `Engine/` (Python 3.10+, standard library only; the app carries its own Python). It scans the library, extracts text per page
+- `EngineSwift/` (Swift). The indexing engine, `zetesis-engine`, a program of its own in `Contents/MacOS`. It scans the library, extracts text per page
   (`pdftotext` and `pdfinfo` from poppler, or PDFKit where poppler is not installed; `djvutxt` from djvulibre for DjVu, macOS's `textutil` for
   Word, RTF and OpenDocument), classifies new books and keeps the SQLite FTS5 index up to date.
-  The app copies it into `~/Library/Application Support/Zetesis/Engine` and runs it there.
+  It was written from the Python engine of versions up to 1.15.0, which stays in `Engine/` as the referee of the tests
+  and is not in the app. Both leave the same files, so an older version of the app goes on from where a newer one stopped.
 - `Zetesis/` (Swift). It reads the index directly through the system SQLite. Its strings are in
   `Zetesis/Resources/Localizable.xcstrings`.
 - `OCRTool/` (Swift, PDFKit and Vision). `zetesis-ocr`, embedded in `Contents/MacOS`, recognises the
   pages of a PDF that have no text of their own, handing Greek pages to Tesseract when it is
   installed; the engine runs it one book at a time. With `--pages` it reads the given pages whatever text they
-  have, for `mend.py`, which finds the garbled ones and judges the new reading.
-- Search by meaning. The engine (`embed.py`) runs `llama-server` with bge-m3 and stores one vector per
+  have, for `PageMending`, which finds the garbled ones and judges the new reading.
+- Search by meaning. The engine (`PageMeaning`) runs `llama-server` with bge-m3 and stores one vector per
   page in the index (int8 with a scale, about 1 KB a page), keeping them across full rebuilds for
   books whose text did not change. The app embeds the query with its own `llama-server`, stopped
   after ten idle minutes, and compares it with every page vector in memory (Accelerate). A page is
   kept when its cosine similarity is at least 0.45 and within 0.12 of the best page's
   (`VectorSearch.relevant`); both limits were set on a labelled sample of the library.
-- Topics. The engine (`book_vectors.py`) keeps one bge-m3 vector per book, made from its title, its author
+- Topics. The engine (`BookVectors`) keeps one bge-m3 vector per book, made from its title, its author
   and passages from six places in its text, in a small database beside the index. Three witnesses are
-  heard together (`witnesses.py`): the fifteen nearest books that a person placed, the topic's own name, and the
-  numbers librarians gave the books, which `catalogue.py` learns from Open Library through the app when the person lets
+  heard together (`Witnesses`): the fifteen nearest books that a person placed, the topic's own name, and the
+  numbers librarians gave the books, which `Catalogue` learns from Open Library through the app when the person lets
   it. A guess does not vouch for the next one, and is judged again when more is known. How this was measured:
   [documents/topics.md](documents/topics.md). The app's suggestions hear the first of them (`TopicAdvisor`), and
   its groups are found with k-means inside each topic (`TopicGroups`).
-- Missing books and copies. `report.py` reads each book once for its citations (`citations.py`: a place, a publisher and a year,
-  then the author and title before them) and for a sketch of its phrases (`duplicates.py`), and keeps both beside
+- Missing books and copies. `LibraryReport` reads each book once for its citations (`Citation`: a place, a publisher and a year,
+  then the author and title before them) and for a sketch of its phrases (`Duplicates`), and keeps both beside
   the index, so only new or changed books are read again. A title that two bibliographies agree on is counted through
   the full-text index, near its author's name.
-- The papers. `papers.py` tells papers from books by their marks (an abstract, a DOI or arXiv number, a list of works,
-  no ISBN) and leaves the uncertain ones to the reader. `references.py` cuts their lists into works and
-  `paper_title.py` and `paper_facts.py` read its title, authors, year and abstract. A paper cites another when the letters of the other's title
+- The papers. `Papers` tells papers from books by their marks (an abstract, a DOI or arXiv number, a list of works,
+  no ISBN) and leaves the uncertain ones to the reader. `WorksListed` cuts their lists into works and
+  `PaperTitle` and `PaperFacts` read its title, authors, year and abstract. A paper cites another when the letters of the other's title
   stand in its list, however the lines break. The result stays beside the index.
   `Course` makes of each topic a course, from who cites whom and the years. New papers come from OpenAlex, which only proposes: `ShootSearch` finds the library's papers there and asks what cites them, and
   `NewShoots` keeps what cites at least two and the library lacks, a preprint and its published paper as one.
 - The shop window. A book is shown when the library lacks it (by title, author and ISBN), its own pages name it
-  (`vouch.py`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite
+  (`Vouching`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite
   it (`WindowJudge`), or by the heading librarians file it under (`SubjectHeadings`). Open Library
   and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the door to the internet for books and papers: off until it is
   switched on, open to its own hosts alone (openlibrary.org and archive.org here, openalex.org and arxiv.org for the papers), without cookies. A download is asked for, checked to be a
@@ -247,12 +258,12 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   annotations, made and read with PDFKit (`NoteBook`; `NoteKind` tells a reader's notes from what a publisher
   put in the file). A change is written to a new file beside the book, read back, and only then moved into its
   place. A note changes the file's size, which would have the book read again at the next update, so the app
-  tells the engine (`noted.py`) which books changed only by their notes, with the size each file had before.
+  tells the engine (`Noted`) which books changed only by their notes, with the size each file had before.
 - The rack of duplicates. `CopyFacts` is what a file tells of the copy it holds without the book being read:
   typeset or scanned and how finely, in colour or not, its pages, size and year. `CopyChoice` orders the copies
   by those and names the one thing that decided. Setting a copy aside is kept by the app; the files are not
   touched.
-- The galaxy. `report.py` also records which of the library's own books its other books cite: a citation is
+- The galaxy. `LibraryReport` also records which of the library's own books its other books cite: a citation is
   given to a book only when its author is the one cited, one whole title holds the other and it is the same
   volume. `Model/Galaxy` makes the sky from that, the index and the book vectors: `Bonds` finds the ties,
   `Nearby` each book's nearest in meaning, and `SkyLayout` places the books by springs between tied books, a
@@ -283,7 +294,7 @@ file outside it.
 
 ```bash
 brew install xcodegen
-Scripts/fetch-python.sh                 # the Python that ships inside the app (Apple Silicon)
+Scripts/fetch-python.sh                 # the Python that Piper's voices need, inside the app (Apple Silicon)
 Scripts/fetch-piper.sh                  # Piper, for its voices; it runs with that Python
 brew install poppler djvulibre           # optional: poppler for PDF, djvulibre for DjVu books
 brew install tesseract tesseract-lang   # optional: OCR for Greek scans
@@ -297,11 +308,12 @@ xcodebuild -scheme Zetesis -configuration Release -derivedDataPath build/dd buil
 ## Tests
 
 ```bash
-xcodebuild test -scheme Zetesis -destination 'platform=macOS' -derivedDataPath build/dd -only-testing:ZetesisTests
+xcodebuild test -scheme Zetesis -destination 'platform=macOS' -derivedDataPath build/dd
 ```
 
-They are hostless and never open a window. `EngineIndexTests` builds a small index with the engine's own
-code (`EngineTests/fixture_index.py`), so they need Python 3.10 or later. The engine's tests:
+They are hostless and never open a window. `EngineSwiftTests` has both engines do each job on the same files, which must
+come out the same, and `EngineIndexTests` reads a small index made by `EngineTests/fixture_index.py`, so they need
+Python 3.10 or later. The tests of the Python engine:
 
 ```bash
 python3 EngineTests/test_engine.py

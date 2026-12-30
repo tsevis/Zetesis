@@ -1,6 +1,6 @@
 import Foundation
 
-/// One book's move to a topic, as the engine reads it (Engine/set_topic.py).
+/// One book's move to a topic, as the engine reads it (EngineSwift/SetTopic.swift).
 struct TopicMove: Codable, Hashable, Sendable {
     let key: String
     let topic: String

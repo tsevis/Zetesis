@@ -1,4 +1,4 @@
-/// Page rowids carry their book: id = bookID << bits | n (see Engine/build_index.py, PAGE_BITS).
+/// Page rowids carry their book: id = bookID << bits | n (see EngineSwift/IndexSchema.swift).
 enum PageID {
     static let bits: Int64 = 17
 

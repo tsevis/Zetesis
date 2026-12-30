@@ -49,7 +49,6 @@ struct RoomBar: View {
     /// In a narrow window only the room on screen is named.
     let isNarrow: Bool
     let enter: (Room) -> Void
-    @Namespace private var mark
 
     var body: some View {
         HStack(spacing: 2) {
@@ -62,7 +61,17 @@ struct RoomBar: View {
             }
         }
         .padding(.horizontal, 3)
-        .animation(.smooth(duration: 0.22), value: room)
+        // Only the mark moves. Were the names to move with it, the bar of the window would be laid out anew for seconds.
+        .backgroundPreferenceValue(Here.self) { here in
+            GeometryReader { bar in
+                if let place = here.map({ bar[$0] }) {
+                    Capsule().fill(.primary.opacity(0.09))
+                        .frame(width: place.width, height: place.height)
+                        .offset(x: place.minX, y: place.minY)
+                        .animation(.easeOut(duration: 0.22), value: room)
+                }
+            }
+        }
     }
 
     private func label(_ item: Room) -> some View {
@@ -78,10 +87,14 @@ struct RoomBar: View {
         .foregroundStyle(.primary.opacity(isHere ? 1 : 0.62))
         .padding(.horizontal, 11)
         .frame(height: 26)
-        .background {
-            if isHere { Capsule().fill(.primary.opacity(0.09)).matchedGeometryEffect(id: "here", in: mark) }
-        }
+        .anchorPreference(key: Here.self, value: .bounds) { isHere ? $0 : nil }
         .contentShape(Capsule())
+    }
+
+    /// Where the name of the room on screen stands.
+    private struct Here: PreferenceKey {
+        static var defaultValue: Anchor<CGRect>? { nil }
+        static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
     }
 }
 

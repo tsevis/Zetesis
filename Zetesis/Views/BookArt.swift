@@ -86,7 +86,7 @@ struct BookArt {
             drawWrap(clipped, picture, in: rect)
         }
         let ink = traits.spine.luminance > 0.5 ? Color.black.opacity(0.82) : Color.white.opacity(0.93)
-        if rect.width >= Self.narrowestTitled, !title.isEmpty { letter(clipped, ink, in: rect) }
+        letter(clipped, ink, in: rect)
         if rect.width > Self.widestPlain {
             for y in [rect.minY + 4, rect.maxY - 5] {
                 clipped.fill(Path(CGRect(x: rect.minX, y: y, width: rect.width, height: 0.8)), with: .color(ink.opacity(0.45)))
@@ -116,13 +116,18 @@ struct BookArt {
         faint.draw(Image(decorative: strip, scale: 1), in: rect)
     }
 
+    /// How the title is written on a back of this size; nil where none is.
+    func lettering(on back: CGSize, scale: Double) -> SpineLetters.Style? {
+        guard back.width >= Self.narrowestTitled, !title.isEmpty else { return nil }
+        let size = min(max(back.width * 0.56, Self.letterSizes.lowerBound), Self.letterSizes.upperBound)
+        // To a quarter of a point and a whole one: backs that are nearly alike share their letters.
+        return SpineLetters.Style(text: title, face: isLatin ? Self.faces[Int(id.magnitude % UInt64(Self.faces.count))] : nil,
+                                  size: (size * 4).rounded() / 4, smallest: Self.smallestShrunk, room: (back.height - 20).rounded(), scale: max(scale, 1))
+    }
+
     private func letter(_ context: GraphicsContext, _ ink: Color, in rect: CGRect) {
         let scale = max(context.environment.displayScale, 1)
-        let size = min(max(rect.width * 0.56, Self.letterSizes.lowerBound), Self.letterSizes.upperBound)
-        // To a quarter of a point and a whole one: backs that are nearly alike share their letters.
-        let style = SpineLetters.Style(text: title, face: isLatin ? Self.faces[Int(id.magnitude % UInt64(Self.faces.count))] : nil,
-                                       size: (size * 4).rounded() / 4, smallest: Self.smallestShrunk, room: (rect.height - 20).rounded(), scale: scale)
-        guard let title = SpineLetters.title(style) else { return }
+        guard let title = lettering(on: rect.size, scale: scale).flatMap(SpineLetters.title) else { return }
         func whole(_ x: Double) -> Double { (x * scale).rounded() / scale }
         var turned = context
         turned.translateBy(x: whole(rect.midX + title.size.height / 2), y: whole(rect.minY + 9))
