@@ -1,10 +1,21 @@
 # Zetesis Manual
 
-Version 1.4.1, macOS 15 or later. Free and open source under the MIT License.
+Version 1.15.0, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
-galaxy, AnaZetesis, and the settings. What the app is made of, and how to build it, is in the [README](README.md).
+galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, and the private collection. What the app is made of, and how to build it, is in the [README](README.md).
+
+**New since version 1.4**
+
+- **[The private collection](#24-the-private-collection).** Books that others who use your Mac should not come upon are
+  hidden inside Zetesis until you give a password.
+- **[The papers](#21-the-papers).** Papers apart from the books, each topic a course with the one to read next.
+- **[The shop window](#22-the-shop-window).** Books you do not have, one topic at a time.
+- **[The globe](#23-the-globe).** Your books on the countries that published them.
+- **[Books by language](#2-the-window)**, and all the books of an author on one shelf.
+- **[Reading aloud](#reading-aloud).** The voices of the Mac, or Piper's, read a book to you.
+- **[Duplicates](#12-duplicates).** All the suggested copies kept at once; the files of the others go to `_Duplicates`.
 
 **New in version 1.4**
 
