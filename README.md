@@ -4,10 +4,10 @@
 
 A native macOS app that searches inside every book of a large personal library: PDF (scanned
 ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdown with images. Any
-folder of books works, Calibre libraries included; nothing in it is moved, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
+folder of books works, Calibre libraries included; nothing in it is moved but the copies you choose not to keep, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.4.1.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.15.0.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
@@ -37,6 +37,22 @@ MiniMax-Music3; the print-shop rhythm under them was made in code.*
 
 How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**.
 
+## New since 1.4
+
+- **[A private collection](MANUAL.md#24-the-private-collection).** Books you would not have your children see leave the
+  shelves, the search and every other room, and come back only with a password. It hides them inside Zetesis; the files are not encrypted.
+- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, each topic a course: the basics, what came next and
+  what is new, with the one to read now, how far you are, BibTeX, the works your papers cite that you do not have and, if you
+  switch the internet on, papers that have just come out and cite yours.
+- **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
+  season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
+  of them from Open Library and free scans of old ones.
+- **[The globe](MANUAL.md#23-the-globe).** Your books on the countries that published them, by language and by author too.
+- **[Books by language](MANUAL.md#2-the-window)**, and all the books of an author on one shelf.
+- **[Reading aloud](MANUAL.md#reading-aloud).** The voices of the Mac, or Piper's, read a book to you.
+- **[Duplicates](MANUAL.md#12-duplicates).** All the suggested copies kept at once; the files of the others go to a folder
+  `_Duplicates`, and can be brought back.
+
 ## New in 1.4
 
 - **[Carts](MANUAL.md#9-topics).** Under each topic's shelves a librarian's cart brings the books of other
@@ -48,13 +64,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **[Notes](MANUAL.md#7-notes).** Markers in four colours, an underline and yellow slips, written into the PDF
   as Acrobat writes them. Books with notes show it on the shelves.
 - **[The rack of duplicates](MANUAL.md#12-duplicates).** The copies of each book side by side, compared file by
-  file, with a ribbon on the one to keep. Setting the others aside moves no file.
-- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, each topic a course: the basics, what came next and
-  what is new, with the one to read now, how far you are, BibTeX, the works your papers cite that you do not have and, if you
-  switch the internet on, papers that have just come out and cite yours.
-- **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
-  season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
-  of them from Open Library and free scans of old ones.
+  file, with a ribbon on the one to keep. The others leave the shelves and the search.
 - **[The galaxy](MANUAL.md#13-the-round-table-and-the-galaxy).** The library as a night sky in two or three dimensions: every book a
   star, every topic a cloud, and lines for everything that ties one book to another. Near enough, the stars
   are the books' covers.
@@ -98,7 +108,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   pages or a scrolling column take nearly the whole window, and round them stands a place seen out
   of focus: a library, a beach, a room, an evening by lamplight, a garden, or a picture of your own.
   A click on the margin brings up the room's choices.
-- **Reading aloud.** The voices of the Mac read a book from the page in view or from the words you choose,
+- **Reading aloud.** The voices of the Mac, or [Piper](MANUAL.md#reading-aloud)'s, read a book from the page in view or from the words you choose,
   light the sentence they say and turn the pages. Running heads, page numbers and footnote marks are left
   out, and every sentence is read in its own language, old Greek spelling included.
 - **Notes in the books.** Choose words in the reading room to mark them in four colours or underline
@@ -107,7 +117,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   the shelves a book with notes wears a slip of yellow paper on its cover.
 - **Titles from the books.** A file named `Title (Author)` is read as such. Otherwise the title and
   author come from the book itself: Calibre's `metadata.opf`, the EPUB's package or the PDF's info.
-- **Six rooms, one bar.** Library, Shelves, Papers, Shop Window, Round Table and Sorting stand side by side; ⌘1 to ⌘6 go
+- **Seven rooms, one bar.** Library, Shelves, Papers, Shop Window, Round Table, Sorting and Globe stand side by side; ⌘1 to ⌘7 go
   from one to the other: through a door, up over the roof, or down a floor. There is no sidebar.
 - **The library.** Every book on one wall of shelves without end, to walk along and go near to, in a national library,
   a university's reading room or steel stacks. A click goes near: the same books grow to their places on the shelves, and go back when you do.
@@ -140,7 +150,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **The rack of duplicates.** Every book the library has more than once stands on a rack of its own, its copies
   together between two bookends. Pointing at them brings up a balloon that compares the files (typeset or
   scanned and how finely, pages, size, year) and marks the copy to keep with a green ribbon, with the reason.
-  Keeping one sets the others aside: they leave the shelves and the search, and no file is moved or deleted.
+  Keeping one sets the others aside: they leave the shelves and the search, and their files go to a folder
+  `_Duplicates`, from where they can be brought back. Nothing is deleted.
   On the ordinary shelves copies stand together with a band of white paper round them.
 - **The round table.** One book in the middle of a table seen from above, and round it its company: the books it
   cites, those that cite it, the author's others, and those alike in meaning. Click one and it takes the middle,
@@ -154,8 +165,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **What is missing, and what is there twice.** Cards in the Shop Window name the books that several of yours
   cite in their notes and bibliographies but the library does not have, the most cited first, with every
   passage that names them, and say which can be had for free (`FreeCopies`). *Copies*, in Sorting, finds the same book in several files by the text they share, whatever they
-  are called: the same file, another scan or edition, or one book inside another. Files are only shown, never moved
-  or deleted. The bibliographies are read by rules, so a few entries are wrong: “Not Interested” hides them.
+  are called: the same file, another scan or edition, or one book inside another. No file is deleted. The bibliographies are read by rules, so a few entries are wrong: “Not Interested” hides them.
 - **Scanned books.** PDFs whose pages are mostly images are read with macOS's text recognition, in
   the background after the normal update, the ones with the least text first. A book becomes
   searchable as soon as it is done. Vision reads Latin and Cyrillic scripts, Chinese, Japanese,
