@@ -12,15 +12,18 @@ struct ScrollWatcher: NSViewRepresentable {
         case turn(CGFloat)
     }
 
+    /// Off while the pointer is on something over the view that scrolls by itself.
+    var isOn = true
     let onMove: (Move) -> Void
 
     func makeNSView(context: Context) -> Watcher { Watcher() }
 
-    func updateNSView(_ view: Watcher, context: Context) { view.onMove = onMove }
+    func updateNSView(_ view: Watcher, context: Context) { (view.isOn, view.onMove) = (isOn, onMove) }
 
     static func dismantleNSView(_ view: Watcher, coordinator: ()) { view.stop() }
 
     final class Watcher: NSView {
+        var isOn = true
         var onMove: ((Move) -> Void)?
         private var monitor: Any?
         private static let wheelStep = 0.12
@@ -46,7 +49,7 @@ struct ScrollWatcher: NSViewRepresentable {
 
         /// True when the event was over this view and is used up.
         private func heard(_ event: NSEvent) -> Bool {
-            guard event.window === window, window != nil else { return false }
+            guard isOn, event.window === window, window != nil else { return false }
             let point = convert(event.locationInWindow, from: nil)
             guard bounds.contains(point) else { return false }
             if event.type == .magnify {

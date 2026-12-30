@@ -116,7 +116,10 @@ final class LibraryModel {
     let updater = IndexUpdater()
     let desk = TopicDesk()
     let covers = CoverDesk()
-    let languages = LanguageDesk()
+    let languages = FactDesk(.language)
+    /// Where the books were published.
+    let countries = FactDesk(.country)
+    let globe = GlobeDesk()
     let reportDesk = ReportDesk()
     let guide = GuideDesk()
     /// The papers, apart from the books.
@@ -186,6 +189,8 @@ final class LibraryModel {
             desk.clear()
             covers.clear()
             languages.clear()
+            countries.clear()
+            globe.clear()
             // Another library's authors are not in this one.
             if case .author = place(in: .shelves) { visits = visits.visiting(.all) }
             if case .author = shelf { shelf = .all }
@@ -270,7 +275,7 @@ final class LibraryModel {
 
     private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
         switch shelf {
-        case .galaxy: true
+        case .galaxy, .globe: true
         case .library, .all: isShelved(book)
         case .recent: recentIDs.contains(book.id) && isShelved(book)
         case .unchecked: book.autoTopic
@@ -280,6 +285,7 @@ final class LibraryModel {
         case .study: papers.ids.contains(book.id)
         case .topic(let name): book.topic == name && isShelved(book)
         case .language(let code): languages.code(of: book) == code && isShelved(book)
+        case .country(let code): countries.code(of: book) == code && !papers.ids.contains(book.id)
         // Their papers too: everything of theirs that is in the library.
         case .author(let key): authors.wrote(key, book.id)
         }
@@ -299,8 +305,10 @@ final class LibraryModel {
         case .study: String(localized: "Papers")
         case .window: windowTopic.map(Topic.displayName) ?? String(localized: "Shop Window")
         case .topic(let name): Topic.displayName(name)
-        case .language(let code): LanguageDesk.name(of: code)
+        case .language(let code): BookFact.language.name(of: code)
         case .author(let key): authors.name(of: key)
+        case .country(let code): BookFact.country.name(of: code)
+        case .globe: String(localized: "Globe")
         }
     }
 
@@ -410,6 +418,7 @@ final class LibraryModel {
             self.engine = engine
             install(books)
             languages.read(books, library: library, database: url)
+            countries.read(books, library: library, database: url)
             await reportDesk.load(library: library)
             await study.load(library: library)
             let updated = await engine.lastUpdated()

@@ -11,6 +11,10 @@ struct Authors: Sendable {
         self.books = Dictionary(grouping: entries, by: \.person.key).mapValues { Set($0.map(\.book)) }
     }
 
+    /// Everybody, by their keys.
+    var everyone: some Collection<String> { books.keys }
+    func books(by key: String) -> Set<Int64> { books[key] ?? [] }
+
     /// The name as it was first met, for the key of a `Bonds.Person`.
     func name(of key: String) -> String { names[key] ?? key }
     func wrote(_ key: String, _ book: Int64) -> Bool { books[key]?.contains(book) ?? false }

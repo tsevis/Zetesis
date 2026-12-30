@@ -49,7 +49,10 @@ struct TopicStrip: View {
         label(.all, String(localized: "All Books"))
         label(.recent, String(localized: "Recent"))
         if model.count(on: .unchecked) > 0 { label(.unchecked, String(localized: "Sorted Automatically")) }
-        if case .author = place { label(place, model.shelfTitle) }
+        switch place {
+        case .author, .country: label(place, model.shelfTitle)
+        default: EmptyView()
+        }
         if isByLanguage { languageLabels } else { topicLabels }
     }
 
@@ -59,7 +62,7 @@ struct TopicStrip: View {
         ForEach(model.languageCodes.filter { counts[$0] != nil || place == .language($0) }, id: \.self) { code in
             let shelf = Shelf.language(code)
             Button { model.go(to: shelf) } label: {
-                ShelfTag(name: LanguageDesk.name(of: code), count: counts[code] ?? 0, isChosen: place == shelf)
+                ShelfTag(name: BookFact.language.name(of: code), count: counts[code] ?? 0, isChosen: place == shelf)
             }
             .buttonStyle(.plain)
             .id(shelf)

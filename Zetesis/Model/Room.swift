@@ -10,10 +10,14 @@ enum Shelf: Hashable, Sendable {
     case language(String)
     /// Everything one person wrote, by the key of `Bonds.Person`.
     case author(String)
+    /// The books published in a country, by its two letters; empty for those of which nobody can tell.
+    case country(String)
     case study
     /// The shop window, and every book the library cites and lacks.
     case window, lacking
     case galaxy
+    /// The books on the countries that published them.
+    case globe
     /// What waits for the person's word: books without a sure topic, copies, and books that must become PDF first.
     case suggestions, duplicates, formats
 
@@ -21,10 +25,11 @@ enum Shelf: Hashable, Sendable {
     var room: Room {
         switch self {
         case .library: .library
-        case .all, .recent, .unchecked, .topic, .language, .author: .shelves
+        case .all, .recent, .unchecked, .topic, .language, .author, .country: .shelves
         case .study: .study
         case .window, .lacking: .window
         case .galaxy: .galaxy
+        case .globe: .globe
         case .suggestions, .duplicates, .formats: .sorting
         }
     }
@@ -40,14 +45,14 @@ enum Shelf: Hashable, Sendable {
     var searched: Shelf {
         switch room {
         case .shelves, .study, .galaxy: self
-        case .library, .window, .sorting: .all
+        case .library, .window, .sorting, .globe: .all
         }
     }
 }
 
 /// The rooms, in the order they stand beside each other.
 enum Room: Int, CaseIterable, Identifiable, Sendable {
-    case library, shelves, study, window, galaxy, sorting
+    case library, shelves, study, window, galaxy, sorting, globe
 
     var id: Self { self }
 
@@ -60,6 +65,7 @@ enum Room: Int, CaseIterable, Identifiable, Sendable {
         case .window: .window
         case .galaxy: .galaxy
         case .sorting: .suggestions
+        case .globe: .globe
         }
     }
 }

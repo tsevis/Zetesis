@@ -30,7 +30,7 @@ enum Stage {
         }
     }
 
-    private nonisolated static func decoded(_ file: URL) -> CGImage? {
+    nonisolated static func decoded(_ file: URL) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
     }
