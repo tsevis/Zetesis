@@ -5,15 +5,20 @@ import os
 /// The room of the papers: which there are, which of them are in its list, and in what order.
 @MainActor @Observable
 final class StudyDesk {
+    /// The papers of the library, what grew from them, and what they rest on and it lacks.
+    enum Bench: Hashable {
+        case mine, shoots, roots
+    }
+
     private(set) var catalog = PaperCatalog.empty { didSet { revision += 1 } }
     /// The engine has looked for papers in this library.
     private(set) var isReady = false
     var record = StudyRecord() { didSet { if (record.kinds, record.corrections) != (oldValue.kinds, oldValue.corrections) { revision += 1 } } }
     var place = PaperList.Place.all
-    /// The room shows what is under its plants: the works that are missing.
-    var showsRoots = false
-    /// The missing works of one topic, and only those the person wants.
-    var rootsTopic: String?
+    /// Where in the room one stands.
+    var bench = Bench.mine
+    /// The works the library lacks for one topic, and only those the person wants.
+    var suggestedTopic: String?
     var showsOnlyWanted = false
     var order = PaperList.Order(rawValue: UserDefaults.standard.string(forKey: StudyDesk.orderKey) ?? "") ?? .essential {
         didSet { UserDefaults.standard.set(order.rawValue, forKey: Self.orderKey) }
@@ -29,14 +34,15 @@ final class StudyDesk {
 
     private static let apartKey = "papersStandApart", orderKey = "papersOrder"
     private static let log = Logger(subsystem: "com.tsevis.zetesis", category: "study")
-    private var revision = 0
+    /// Counts the changes of what the papers are.
+    private(set) var revision = 0
     @ObservationIgnored private var made: (books: Int, own: Int, papers: Papers)?
     @ObservationIgnored private var asked: URL?
 
     func clear() {
         (catalog, isReady, record) = (.empty, false, StudyRecord())
         (place, find, sought, asked) = (.all, "", nil, nil)
-        (showsRoots, rootsTopic, showsOnlyWanted) = (false, nil, false)
+        (bench, suggestedTopic, showsOnlyWanted) = (.mine, nil, false)
     }
 
     /// The papers, worked out once for each state of the books and of what was decided.

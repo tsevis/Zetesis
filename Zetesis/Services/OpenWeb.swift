@@ -2,17 +2,20 @@ import CryptoKit
 import Foundation
 import Synchronization
 
-/// The only door of Zetesis to the internet: Open Library and the Internet Archive, for the shop window and the
-/// librarians' numbers of the library's books, and only while the person has it open (`WindowDesk.isOnline`). Answers and covers are kept, so nothing is asked twice.
+/// The only kind of door Zetesis has to the internet. One leads to Open Library and the Internet Archive, for the shop
+/// window and the librarians' numbers of the library's books (`WindowDesk.isOnline`); another to OpenAlex and arXiv, for
+/// the new shoots of the papers (`ShootDesk.isOnline`). Each has its own switch, and lets out only to its own hosts.
+/// Answers and covers are kept, so nothing is asked twice.
 actor OpenWeb {
     enum Failure: LocalizedError {
-        case refused(Int), closed, foreign, tooLarge, noPDF, notPDF
+        case refused(Int), spent, closed, foreign, tooLarge, noPDF, notPDF
 
         var errorDescription: String? {
             switch self {
             case .refused(let status): String(localized: "The service answered with error \(status). Try again later.")
+            case .spent: String(localized: "OpenAlex answers a certain number of questions for free each day, and today’s are used up. Try again tomorrow.")
             case .closed: String(localized: "The internet is switched off.")
-            case .foreign: String(localized: "The address led outside the Internet Archive, so nothing was downloaded.")
+            case .foreign: String(localized: "The address led to another place, so nothing was downloaded.")
             case .tooLarge: String(localized: "The answer was larger than expected, so it was not read.")
             case .noPDF: String(localized: "The Internet Archive has no PDF of this book.")
             case .notPDF: String(localized: "What came is not a PDF, so it was not kept.")
@@ -27,22 +30,27 @@ actor OpenWeb {
     private static let keptFor: TimeInterval = 30 * 24 * 3600
     /// A scan of a thick book is some hundreds of megabytes.
     private static let mostScan: Int64 = 2_000_000_000
-    private static let hosts = ["openlibrary.org", "archive.org"]
+    /// A paper is much smaller, and arXiv does not say beforehand how large.
+    private static let mostPaper: Int64 = 300_000_000
+    static let bookHosts = ["openlibrary.org", "archive.org"], paperHosts = [OpenAlex.host, ArXiv.host]
+    /// Too many questions.
+    private static let tooMany = 429
 
     /// The switch, at the door itself: whatever is still on its way when it closes goes no further.
     private nonisolated let isOpen = Mutex(false)
     private let session: URLSession
     private let folder: URL
+    private let hosts: [String]
     /// When Open Library may be asked again.
     private var nextQuestion = ContinuousClock.now
 
-    init(folder: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "com.tsevis.zetesis/Window")) {
+    init(hosts: [String] = OpenWeb.bookHosts, folder: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "com.tsevis.zetesis/Window")) {
         let setup = URLSessionConfiguration.ephemeral
         setup.httpAdditionalHeaders = ["User-Agent": Self.agent, "Accept-Language": "en"]
         (setup.httpShouldSetCookies, setup.httpCookieAcceptPolicy, setup.urlCache) = (false, .never, nil)
         setup.timeoutIntervalForRequest = Self.patience
-        session = URLSession(configuration: setup, delegate: Guard(), delegateQueue: nil)
-        self.folder = folder
+        session = URLSession(configuration: setup, delegate: Guard(hosts: hosts), delegateQueue: nil)
+        (self.folder, self.hosts) = (folder, hosts)
         Self.dropOld(in: folder)
     }
 
@@ -76,7 +84,7 @@ actor OpenWeb {
     /// - Parameter isKept: false for what is kept elsewhere, or says too much of the person's own books.
     func data(at address: URL, isKept: Bool = true) async throws -> Data {
         try checkOpen()
-        guard Self.isAllowed(address) else { throw Failure.foreign }
+        guard address.isSafe(on: hosts) else { throw Failure.foreign }
         let kept = folder.appending(path: Self.name(of: address))
         if isKept, let made = try? kept.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
            made.timeIntervalSinceNow > -Self.keptFor, let data = try? Data(contentsOf: kept) { return data }
@@ -107,14 +115,26 @@ actor OpenWeb {
     /// The scan of a free book, which the person asked for, at the place the person chose.
     /// - Parameter told: hears which part of it came, from 0 to 1, where its size is known.
     func download(_ file: InternetArchive.File, of identifier: String, to target: URL, told: @escaping @Sendable (Double) -> Void) async throws {
+        guard let address = InternetArchive.file(file, of: identifier) else { throw Failure.foreign }
+        try await bring(address, bytes: file.bytes, atMost: Self.mostScan, to: target, isOwn: InternetArchive.isOwn, told: told)
+    }
+
+    /// The pages of a paper from arXiv, by its number.
+    func download(paper number: String, to target: URL) async throws {
+        guard let address = ArXiv.pdf(number) else { throw Failure.foreign }
+        try await bring(address, bytes: nil, atMost: Self.mostPaper, to: target, isOwn: ArXiv.isOwn) { _ in }
+    }
+
+    /// - Parameter size: what the service says it is, when it says.
+    private func bring(_ address: URL, bytes size: Int64?, atMost limit: Int64, to target: URL, isOwn: (URL) -> Bool, told: @escaping @Sendable (Double) -> Void) async throws {
         try checkOpen()
-        guard let address = InternetArchive.file(file, of: identifier), InternetArchive.isOwn(address) else { throw Failure.foreign }
+        guard isOwn(address) else { throw Failure.foreign }
         // The archive's word on the size may be any number; a tenth more is allowed, up to the most.
-        let said = min(max(file.bytes ?? Self.mostScan, 0), Self.mostScan), most = min(said + said / 10, Self.mostScan)
-        let (came, response) = try await session.download(from: address, delegate: Guard(mostBytes: most, size: file.bytes, told: told))
+        let said = min(max(size ?? limit, 0), limit), most = min(said + said / 10, limit)
+        let (came, response) = try await session.download(from: address, delegate: Guard(hosts: hosts, mostBytes: most, size: size, told: told))
         defer { try? FileManager.default.removeItem(at: came) }
         try Self.check(response)
-        guard let end = response.url, InternetArchive.isOwn(end) else { throw Failure.foreign }
+        guard let end = response.url, isOwn(end) else { throw Failure.foreign }
         guard try Int64(came.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= most else { throw Failure.tooLarge }
         let start = try FileHandle(forReadingFrom: came)
         defer { try? start.close() }
@@ -135,29 +155,27 @@ actor OpenWeb {
         }
     }
 
-    static func isAllowed(_ address: URL) -> Bool {
-        address.isSafe(on: hosts)
-    }
-
     private static func check(_ response: URLResponse) throws {
         guard let status = (response as? HTTPURLResponse)?.statusCode else { return }
+        guard status != tooMany || response.url?.host() != OpenAlex.host else { throw Failure.spent }
         guard (200..<300).contains(status) else { throw Failure.refused(status) }
     }
 
-    private static func name(of address: URL) -> String {
+    static func name(of address: URL) -> String {
         SHA256.hash(data: Data(address.absoluteString.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
     }
 
     /// Follows the services only to their own addresses, and stops a file that does not end.
     private final class Guard: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        private let hosts: [String]
         private let mostBytes: Int64
         private let size: Int64?
         private let told: (@Sendable (Double) -> Void)?
         private let lastPercent = Mutex(-1)
         private var watch: NSKeyValueObservation?  // set once, before the task starts
 
-        init(mostBytes: Int64 = .max, size: Int64? = nil, told: (@Sendable (Double) -> Void)? = nil) {
-            (self.mostBytes, self.size, self.told) = (mostBytes, size, told)
+        init(hosts: [String], mostBytes: Int64 = .max, size: Int64? = nil, told: (@Sendable (Double) -> Void)? = nil) {
+            (self.hosts, self.mostBytes, self.size, self.told) = (hosts, mostBytes, size, told)
         }
 
         func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
@@ -179,7 +197,7 @@ actor OpenWeb {
 
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                         newRequest request: URLRequest) async -> URLRequest? {
-            request.url.map(OpenWeb.isAllowed) == true ? request : nil
+            request.url?.isSafe(on: hosts) == true ? request : nil
         }
     }
 }

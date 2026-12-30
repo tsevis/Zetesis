@@ -126,15 +126,20 @@ extension URL {
 }
 
 extension WindowBook {
-    /// In bytes, as the disk counts them; it takes 255 with what else a name is given.
-    private static let longestName = 200
-
     /// "Barlow, The history and principles of weaving (1879).pdf": the library reads author and title from it.
-    var fileName: String {
-        let name = [surname, mainTitle].filter { !$0.isEmpty }.joined(separator: ", ") + (year.isEmpty ? "" : " (\(year))")
+    var fileName: String { PDFName.of(surname: surname, title: mainTitle, year: year) }
+}
+
+/// The name of a file that came from the internet.
+enum PDFName {
+    /// In bytes, as the disk counts them; it takes 255 with what else a name is given.
+    private static let longest = 200
+
+    static func of(surname: String, title: String, year: String) -> String {
+        let name = [surname, title].filter { !$0.isEmpty }.joined(separator: ", ") + (year.isEmpty ? "" : " (\(year))")
         let safe = name.map { "/:\\\0\n\r\t".contains($0) ? " " : $0 }.reduce(into: "") { $0.append($1) }
         var short = safe.trimmingCharacters(in: .whitespaces.union(["."]))
-        while short.utf8.count > Self.longestName { short.removeLast() }
+        while short.utf8.count > longest { short.removeLast() }
         return short + ".pdf"
     }
 }

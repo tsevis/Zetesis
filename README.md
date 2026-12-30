@@ -51,7 +51,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   file, with a ribbon on the one to keep. Setting the others aside moves no file.
 - **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, in a greenhouse of their own: first those that
   most of the others build on, each with its abstract, the papers that grew from it and those it rests on, how far you
-  are with it, BibTeX, and the works your papers cite that you do not have.
+  are with it, BibTeX, the works your papers cite that you do not have and, if you
+  switch the internet on, new papers that grew from yours.
 - **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
   season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
   of them from Open Library and free scans of old ones.
@@ -217,11 +218,13 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   no ISBN) and leaves the uncertain ones to the reader. `references.py` cuts their lists into works and
   `paper_title.py` and `paper_facts.py` read its title, authors, year and abstract. A paper cites another when the letters of the other's title
   stand in its list, however the lines break. The result stays beside the index.
+  New papers come from OpenAlex, which only proposes: `ShootSearch` finds the library's papers there and asks what cites them, and
+  `NewShoots` keeps what cites at least two and the library lacks, a preprint and its published paper as one.
 - The shop window. A book is shown when the library lacks it (by title, author and ISBN), its own pages name it
   (`vouch.py`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite
   it (`WindowJudge`), or by the heading librarians file it under (`SubjectHeadings`). Open Library
-  and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the app's only door to the internet: off until it is
-  switched on, open to openlibrary.org and archive.org alone, without cookies. A download is asked for, checked to be a
+  and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the app's only kind of door to the internet: off until it is
+  switched on, open to its own hosts alone (openlibrary.org and archive.org here, openalex.org and arxiv.org for the papers), without cookies. A download is asked for, checked to be a
   PDF, and marked for macOS as a file from the internet.
 - The reading room and notes. `Spread` says which pages are seen together in each layout. Notes are PDF
   annotations, made and read with PDFKit (`NoteBook`; `NoteKind` tells a reader's notes from what a publisher

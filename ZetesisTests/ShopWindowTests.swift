@@ -382,6 +382,6 @@ import Testing
         #expect(questions.count == 3)
         let first = try #require(questions.first.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems?.first?.value })
         #expect(first.contains("\"Title 2\"") && !first.contains("\"Title 3\"") && first.contains("TO 1930]"))
-        #expect(questions.allSatisfy(OpenWeb.isAllowed))
+        #expect(questions.allSatisfy { $0.isSafe(on: OpenWeb.bookHosts) })
     }
 }

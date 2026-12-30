@@ -58,11 +58,11 @@ struct ShopWindowView: View {
         .overlay(alignment: .bottom) {
             VStack(spacing: 0) {
                 if !model.window.isOnline {
-                    WindowInvitation(title: "Free books and covers from the internet", text: WindowDesk.promise) {
+                    InternetInvitation(title: "Free books and covers from the internet", text: WindowDesk.promise) {
                         Button("Turn On") { model.window.isOnline = true }.buttonStyle(.borderedProminent)
                     }
                 } else if model.window.asksAboutOwnBooks == nil {
-                    WindowInvitation(title: WindowDesk.ownBooksTitle, text: WindowDesk.ownBooksPromise) {
+                    InternetInvitation(title: WindowDesk.ownBooksTitle, text: WindowDesk.ownBooksPromise) {
                         Button("No, Thanks") { model.window.asksAboutOwnBooks = false }
                         Button("Allow") { model.window.asksAboutOwnBooks = true }.buttonStyle(.borderedProminent)
                     }
@@ -96,27 +96,6 @@ struct WindowTools: View {
                     .help("Brings back the books that were in the window before")
             }
         }
-    }
-}
-
-/// Asks before anything goes out to the internet.
-private struct WindowInvitation<Buttons: View>: View {
-    let title: LocalizedStringKey, text: LocalizedStringKey
-    @ViewBuilder let buttons: Buttons
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "globe").font(.title2).foregroundStyle(House.accent).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-            buttons
-        }
-        .padding(14)
-        .frame(maxWidth: 680)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-        .padding(.top, 14)
     }
 }
 

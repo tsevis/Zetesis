@@ -587,12 +587,13 @@ In the galaxy:
 
 | Folder | What is in it |
 |---|---|
-| `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, the librarians' numbers, and how many notes each book has |
+| `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, the librarians' numbers, how many notes each book has, and the new shoots of your papers |
 | `~/Library/Caches/com.tsevis.zetesis` | The covers, and what the shop window was told; they are made again if deleted |
 | `~/Library/Logs/Zetesis.log` | The log |
 
-Everything is done on your Mac. No book, note or search is sent anywhere. Only [the shop window](#22-the-shop-window), if you switch
-its internet on, asks with a topic's words and the titles and authors it shows; and Zetesis asks Open Library with
+Everything is done on your Mac. No book, note or search is sent anywhere. Two places ask the internet, each only if you switch it on. [The new shoots of
+your papers](#21-the-papers) ask OpenAlex with the numbers of your papers, and the titles of those it does not find by a number. [The shop window](#22-the-shop-window)
+asks with a topic's words and the titles and authors it shows; and Zetesis asks Open Library with
 the ISBNs, or the titles and authors, of your own books, to file them by the numbers librarians gave them. Your books are never moved or
 deleted, and nothing is written in them but the notes you make in the reading room.
 
@@ -607,7 +608,7 @@ shelves; a search still finds both. A topic's shelf says when it has papers too.
 switch off **Keep Papers off the Book Shelves** in the menu at the top right.
 
 The room is a greenhouse. What grew from a paper, the later papers of yours that build on it, are its **shoots**. What it
-rests on, the papers it cites, are its **roots**. At the top left you go from **My Papers** to **Missing Roots**.
+rests on, the papers it cites, are its **roots**. At the top left you go from **My Papers** to **New Shoots** and **Missing Roots**.
 
 **The list.** **The Essential** puts first the papers that most of your others build on; the number beside the leaf says how many
 do. **The Newest** goes by year. A paper you have more than once is there once. At the left you choose a topic, or how far
@@ -626,9 +627,19 @@ it too, and at the left you have the papers of each apart.
 **Correct the Details…** under the title puts them right, in the citations as well. The file does not change, and
 **As Zetesis Read It** takes your correction back.
 
+**New Shoots.** A card for each paper of the last ten years that cites two or more of yours and that you do not have, those that grew
+from most of yours first. Your library cannot know of them by itself: the place asks [OpenAlex](https://openalex.org), an open catalogue of papers, and only after you
+click **Turn On**. It sends the numbers (DOI) of your papers and the titles of those it does not find by a number; your files, notes and
+searches stay on your Mac. Click a title to read what the paper is about, or the line under it to see which of yours it cites.
+**Download the PDF…** brings it from arXiv, where it is free there, to the folder you choose; **To Its Page** opens it in your
+browser. Zetesis asks again after thirty days, or when you choose **Look Again** in the menu at the top right. **Ask OpenAlex** in
+the same menu, or in Settings, switches it off, and what was found is forgotten. OpenAlex answers a certain number of
+questions for free each day; when they are used up, try again the next day.
+
 **Missing Roots.** A card for each work that three or more of your papers cite and you do not have. **Look for It**
-opens Google Scholar in your browser with its title; nothing leaves your Mac until you click it. **I Want It** marks the card, and
-the menu at the top shows only those you want, or only one topic. **No** takes the card away for good; ⌘Z brings it back. Click
+opens Google Scholar in your browser with its title; nothing leaves your Mac until you click it.
+
+**I Want It**, on a shoot or a root, marks the card, and the menu at the top shows only those you want, or only one topic. **No** takes the card away for good; ⌘Z brings it back. Click
 the line that says how many of your papers rest on it to see which they are.
 
 **Paper or book?** When Zetesis is not sure, it asks you under **To Check**, at the left, where the papers without
