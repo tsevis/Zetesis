@@ -20,7 +20,7 @@ enum Stage {
     /// than a step of the walk into its room.
     static func prepare(_ scheme: ColorScheme) async {
         let light = scheme == .dark ? "Night" : "Day", season = Season(.now).rawValue.capitalized
-        let rooms = ["Shelf", "RoomWall", "RoomFloor", "Rack", "Window\(season)", "RoundTable", "RoomRest", "CourseBoard", "CourseLedge"].map { ($0 + light, "jpg") }
+        let rooms = ["Shelf", "RoomWall", "RoomFloor", "Rack", "Window\(season)", "RoundTable", "RoomRest", "CourseBoard", "CourseLedge", "GlobeRoom"].map { ($0 + light, "jpg") } + [("GlobeStand" + light, "png")]
         let between = [("PassageDoor", "jpg"), ("PassageStorey", "jpg"), ("PassageRoof", "png")]
         for (name, ext) in between + rooms where read[name] == nil {
             guard !Task.isCancelled, let file = Brand.file(name, ext) else { continue }

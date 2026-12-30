@@ -7,9 +7,12 @@ import simd
 final class GlobeScene {
     let scene = SCNScene()
     let eye = SCNNode()
-    private let globe = SCNNode(), books = SCNNode(), others = SCNNode(), held = SCNNode()
+    private let globe = SCNNode(), books = SCNNode(), others = SCNNode(), held = SCNNode(), pulled = SCNNode(), shades = SCNNode()
     private let sun = SCNLight(), sky = SCNLight()
+    private let shoulder = SCNNode()
     private var isDark: Bool?
+    /// The books that throw a shade.
+    private var standing: [GlobeBook] = []
 
     /// Meridians and parallels of the globe's body.
     private static let columns = 240, rows = 120
@@ -18,21 +21,22 @@ final class GlobeScene {
 
     init() {
         globe.geometry = Self.sphere()
-        for node in [globe, books, others, held, eye] { scene.rootNode.addChildNode(node) }
+        for node in [globe, shades, books, pulled, others, held, eye] { scene.rootNode.addChildNode(node) }
         let camera = SCNCamera()
         camera.projectionDirection = .vertical
         camera.fieldOfView = GlobeCamera.opening * 180 / .pi
         (camera.zNear, camera.zFar) = (0.02, 12)
         eye.camera = camera
-        // The sun stands behind the left shoulder of whoever looks, so that the side one sees is never dark.
+        // The light stands behind a shoulder of whoever looks, so that the side one sees is never dark.
         (sun.type, sky.type) = (.directional, .ambient)
-        let shoulder = SCNNode(), all = SCNNode()
+        let all = SCNNode()
         (shoulder.light, all.light) = (sun, sky)
-        shoulder.eulerAngles = SCNVector3(-0.62, -0.55, 0)
         eye.addChildNode(shoulder)
         scene.rootNode.addChildNode(all)
-        others.renderingOrder = 2
-        held.renderingOrder = 1
+        // The shades go over the land and under no book: the books are there before them.
+        shades.renderingOrder = 1
+        held.renderingOrder = 2
+        others.renderingOrder = 3
     }
 
     func look(from camera: GlobeCamera) {
@@ -44,13 +48,25 @@ final class GlobeScene {
     func paint(_ map: CGImage?, isDark: Bool) {
         guard self.isDark != isDark, let map else { return }
         self.isDark = isDark
-        globe.geometry?.materials = [Self.material(map)]
-        (sun.intensity, sky.intensity) = isDark ? (620, 560) : (560, 600)
+        let wood = Self.material(map)
+        wood.shaderModifiers = [.fragment: Self.polish]
+        globe.geometry?.materials = [wood]
+        (sun.intensity, sky.intensity) = isDark ? (640, 420) : (620, 560)
+        (sun.color, sky.color) = isDark ? (Self.lamplight, Self.lamplight) : (Self.daylight, NSColor.white)
+        // By day the window is at the left, by night the lamp at the right.
+        shoulder.eulerAngles = SCNVector3(-0.62, isDark ? 0.6 : -0.6, 0)
+        shade()
+    }
+
+    private func shade() {
+        shades.geometry = Self.shades(standing, side: isDark == true ? 1 : -1)
     }
 
     /// - Parameter shown: the books that are looked for; the others are only hinted at. Nil for all.
     func put(_ all: [GlobeBook], shown: Set<Int64>?, sheet: GlobeSheet, colour: (Int64) -> RGB) {
-        books.geometry = Self.geometry(all.filter { shown?.contains($0.id) ?? true }, sheet, colour)
+        standing = all.filter { shown?.contains($0.id) ?? true }
+        books.geometry = Self.geometry(standing, sheet, colour)
+        shade()
         others.geometry = Self.geometry(shown.map { shown in all.filter { !shown.contains($0.id) } } ?? [], .empty, colour)
         others.geometry?.materials.forEach { $0.transparency = Self.faded }
     }
@@ -59,6 +75,54 @@ final class GlobeScene {
     func hold(_ book: GlobeBook?, sheet: GlobeSheet, colour: RGB) {
         held.geometry = Self.geometry(book.map { [$0] } ?? [], sheet) { _ in colour }
     }
+
+    /// The book under the pointer, a little out of its pile.
+    func pull(_ book: GlobeBook?, sheet: GlobeSheet, colour: RGB) {
+        pulled.geometry = Self.geometry(book.map { [$0.pulled] } ?? [], sheet) { _ in colour }
+    }
+
+    // MARK: - Light
+
+    private static let daylight = NSColor(srgbRed: 1, green: 0.985, blue: 0.955, alpha: 1), lamplight = NSColor(srgbRed: 1, green: 0.945, blue: 0.88, alpha: 1)
+    /// Waxed wood: it darkens where it turns away and towards the bench.
+    private static let polish = """
+    float3 outward = normalize(_surface.normal);
+    float faced = saturate(dot(outward, normalize(_surface.view)));
+    _output.color.rgb *= mix(0.62, 1.0, smoothstep(0.0, 0.62, faced)) * mix(0.72, 1.0, smoothstep(-1.0, 0.0, outward.y));
+    """
+
+    private static func shades(_ books: [GlobeBook], side: Double) -> SCNGeometry? {
+        guard !books.isEmpty else { return nil }
+        let body = GlobeShades(books, side: side)
+        let geometry = SCNGeometry(sources: [source(body.points, .vertex), source(body.places, .texcoord)],
+                                   elements: [SCNGeometryElement(indices: body.corners, primitiveType: .triangles)])
+        let material = SCNMaterial()
+        material.lightingModel = .constant
+        material.diffuse.contents = softPatch
+        material.diffuse.mipFilter = .linear
+        material.blendMode = .alpha
+        material.writesToDepthBuffer = false
+        material.isDoubleSided = true
+        geometry.materials = [material]
+        return geometry
+    }
+
+    /// Dark in the middle, and nothing at its edges.
+    private static let softPatch: CGImage? = {
+        let side = 128, middle = 0.5 * Double(side - 1)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let points = context.data?.bindMemory(to: UInt8.self, capacity: side * side * 4) else { return nil }
+        func fade(_ n: Int) -> Double {
+            let left = min(max((1 - abs(Double(n) - middle) / middle) / 0.62, 0), 1)
+            return left * left * (3 - 2 * left)
+        }
+        for y in 0..<side {
+            for x in 0..<side { points[(y * side + x) * 4 + 3] = UInt8(fade(x) * fade(y) * 0.46 * 255) }
+        }
+        return context.makeImage()
+    }()
 
     // MARK: - Bodies
 

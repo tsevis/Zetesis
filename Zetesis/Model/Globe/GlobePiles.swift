@@ -14,6 +14,12 @@ struct GlobeBook: Equatable, Sendable {
 
     var top: Double { base + thickness }
 
+    /// The same book under the pointer: a little larger and out to the front, so that it covers the one in the pile.
+    var pulled: GlobeBook {
+        let out = GlobePlace(latitude: place.latitude - height * 0.07, longitude: place.longitude), rim = thickness * 0.06
+        return GlobeBook(id: id, place: out, base: base - rim, width: width * 1.15, height: height * 1.15, thickness: thickness + 2 * rim, twist: twist)
+    }
+
     /// The same book off its pile, in the hand: larger, and over `height`.
     func lifted(over height: Double) -> GlobeBook {
         GlobeBook(id: id, place: place, base: height + 0.012, width: width * 1.7, height: self.height * 1.7, thickness: thickness * 1.7, twist: 0)
@@ -105,10 +111,14 @@ extension GlobeBook {
 }
 
 extension Sequence<GlobeBook> {
-    /// The book that is seen at a point of the view.
+    /// Smaller than this, in points, a book is too small to take: a click there means its country.
+    private var smallest: Double { 12 }
+
+    /// The book that can be taken at a point of the view.
     func book(at point: CGPoint, camera: GlobeCamera, in size: CGSize) -> Int64? {
         let eye = camera.eye, ray = camera.ray(at: point, in: size), ground = camera.ground(along: ray) ?? .infinity
-        return compactMap { book in book.distance(from: eye, along: ray).map { (book.id, $0) } }.min { $0.1 < $1.1 }
-            .flatMap { $0.1 < ground ? $0.0 : nil }
+        guard let (book, away) = compactMap({ book in book.distance(from: eye, along: ray).map { (book, $0) } }).min(by: { $0.1 < $1.1 }),
+              away < ground, book.height * camera.scale(at: away, in: size) >= smallest else { return nil }
+        return book.id
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The countries' names over their books, each with how many there are.
+/// The countries' names over their books, each on a card with how many there are.
 struct GlobeNames: View {
     struct Name: Identifiable, Equatable {
         let id: String
@@ -22,14 +22,19 @@ struct GlobeNames: View {
     var body: some View {
         ForEach(names) { name in
             Button { onChoose(name.id) } label: {
-                HStack(spacing: 5) {
-                    Text(name.text).fontWeight(name.isChosen ? .semibold : .medium)
-                    Text(name.count.formatted()).monospacedDigit().opacity(0.65)
+                HStack(spacing: 6) {
+                    Text(name.text).font(.system(size: 12, weight: name.isChosen ? .semibold : .medium, design: .serif))
+                    Text(name.count.formatted()).font(.system(size: 10)).monospacedDigit().opacity(0.55)
                 }
-                .font(.caption)
-                .foregroundStyle(name.isChosen ? Color.white : .primary)
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(name.isChosen ? AnyShapeStyle(House.accent) : AnyShapeStyle(.regularMaterial), in: Capsule())
+                .foregroundStyle(Paper.ink)
+                .padding(.horizontal, 8)
+                .frame(height: 21)
+                .background {
+                    RoundedRectangle(cornerRadius: 2.5).fill(LinearGradient(colors: Paper.sheet, startPoint: .top, endPoint: .bottom))
+                        .shadow(color: .black.opacity(0.32), radius: 2.5, y: 1.5)
+                }
+                // The chosen one has a coloured edge, as the shelf on show has.
+                .overlay(alignment: .bottom) { if name.isChosen { House.accent.frame(height: 2.5) } }
                 .fixedSize()
             }
             .buttonStyle(.plain)

@@ -70,6 +70,43 @@ struct GlobePickingTests {
     }
 }
 
+struct GlobeTakingTests {
+    private let size = CGSize(width: 1200, height: 800)
+
+    /// Catches a click on a country from afar that takes a book too small to be seen, and piles seen well whose books cannot be taken.
+    @Test func onlyABookLargeEnoughIsTaken() throws {
+        let here = GlobePlace(degrees: 10, 40), volumes = [GlobePiles.Volume(id: 1, width: 17, height: 24, thickness: 3)]
+        let books = GlobePiles(countries: ["IT": volumes]) { _ in [here] }.books
+        func taken(_ near: Double) throws -> Int64? {
+            let camera = GlobeCamera(place: here, near: near), point = try #require(camera.seen(here.up * (1 + books[0].top), in: size))
+            return books.book(at: point, camera: camera, in: size)
+        }
+        #expect(try taken(0) == nil)
+        #expect(try taken(0.35) == 1)
+    }
+
+    /// Catches a photographed stand that parts from the globe while one comes nearer.
+    @Test func theStandKeepsToTheGlobe() throws {
+        for near in [0.0, 0.1, 0.25] {
+            let camera = GlobeCamera(near: near), middle = camera.middle(in: size), eye = simd_length(camera.eye)
+            // The edge of the globe is where the way from the eye only touches it.
+            let (right, _, back) = camera.axes, touch = back / eye + right * (1 - 1 / (eye * eye)).squareRoot()
+            let edge = try #require(camera.seen(touch * 1.0001, in: size)), whole = GlobeCamera()
+            let (first, _, behind) = whole.axes, far = simd_length(whole.eye)
+            let start = try #require(whole.seen((behind / far + first * (1 - 1 / (far * far)).squareRoot()) * 1.0001, in: size))
+            #expect(abs((edge.x - middle.x) / (start.x - size.width / 2) - camera.closeness) < 0.01)
+        }
+    }
+
+    /// Catches a book under the pointer behind which the same book is still seen in its pile.
+    @Test func thePulledBookCoversItself() {
+        let book = GlobeBook(id: 1, place: GlobePlace(degrees: 10, 40), base: 0.01, width: 0.012, height: 0.018, thickness: 0.002, twist: 0), out = book.pulled
+        let moved = simd_dot(out.place.up - book.place.up, book.place.north)
+        #expect(moved < 0 && moved + out.height / 2 >= book.height / 2 - 1e-6)
+        #expect(out.base < book.base && out.top > book.top)
+    }
+}
+
 struct GlobeCameraTests {
     private let size = CGSize(width: 1200, height: 800)
 

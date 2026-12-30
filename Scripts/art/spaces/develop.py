@@ -3,7 +3,8 @@
 The day's wall is brought to the white of the app's own colours, the night's to its graphite, and the
 shade that a piece throws fades out before the edge of its picture. FOLDER holds them all as wall-day.png,
 wall-night.png, rest-day.png, rest-night.png, floor-day.png, floor-night.png, shelf-day.png
-and shelf-night.png of shelf.py, sky.png, table.png,
+and shelf-night.png of shelf.py, globeroom-day.png, globeroom-night.png, globestand-day.png and
+globestand-night.png of globeroom.py, sky.png, table.png,
 top.png and foot.png. With names after RESOURCES, only those.
 """
 
@@ -19,10 +20,11 @@ MIDDLE = {
     "wall-day": (0.905, 0.902, 0.892),
     "wall-night": (0.128, 0.130, 0.136),
     "rest-day": (0.885, 0.882, 0.872),
+    "globeroom-day": (0.885, 0.882, 0.872),
 }
 # How much of its colour a picture keeps, where the lamp makes the wood yellow.
 COLOUR = {"floor-night": 0.3}
-SAME_LIGHT = {"floor-day": "wall-day", "floor-night": "wall-night"}
+SAME_LIGHT = {"floor-day": "wall-day", "floor-night": "wall-night", "globestand-day": "globeroom-day"}
 NAMES = {
     "wall-day": "RoomWallDay.jpg",
     "wall-night": "RoomWallNight.jpg",
@@ -32,12 +34,18 @@ NAMES = {
     "shelf-night": "ShelfNight.jpg",
     "rest-day": "RoomRestDay.jpg",
     "rest-night": "RoomRestNight.jpg",
+    "globeroom-day": "GlobeRoomDay.jpg",
+    "globeroom-night": "GlobeRoomNight.jpg",
+    "globestand-day": "GlobeStandDay.png",
+    "globestand-night": "GlobeStandNight.png",
     "sky": "GalaxySky.jpg",
     "table": "SortingTable.png",
     "top": "CabinetTop.png",
     "foot": "CabinetFoot.png",
 }
 FADE = 0.07
+# These stand over another picture, point on point, and are only brought to its light.
+LAID_OVER = ("globestand-day", "globestand-night")
 
 
 def gains(folder: Path, name: str) -> np.ndarray:
@@ -72,6 +80,14 @@ def cut_out(folder: Path, name: str) -> Image.Image:
     return Image.fromarray(np.concatenate([picture[..., :3], alpha], 2).round().astype(np.uint8), "RGBA")
 
 
+def laid_over(folder: Path, name: str) -> Image.Image:
+    """As it was photographed, in the light of the picture it lies on."""
+    picture = np.asarray(Image.open(folder / f"{name}.png").convert("RGBA"), np.float32)
+    light = SAME_LIGHT.get(name)
+    colours = picture[..., :3] * (gains(folder, light) if light else 1)
+    return Image.fromarray(np.concatenate([np.clip(colours, 0, 255), picture[..., 3:]], 2).round().astype(np.uint8), "RGBA")
+
+
 def main(folder: Path, resources: Path, only: tuple[str, ...] = ()) -> None:
     names = {name: file for name, file in NAMES.items() if not only or name in only}
     # Before the first is written: half of them new and half old would not fit each other.
@@ -84,7 +100,7 @@ def main(folder: Path, resources: Path, only: tuple[str, ...] = ()) -> None:
         raise SystemExit(f"missing in {folder}: {', '.join(missing)}")
     for name, file in names.items():
         if file.endswith(".png"):
-            cut_out(folder, name).save(resources / file, optimize=True)
+            (laid_over if name in LAID_OVER else cut_out)(folder, name).save(resources / file, optimize=True)
         else:
             developed(folder, name).save(resources / file, quality=QUALITY, optimize=True)
 

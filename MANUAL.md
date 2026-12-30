@@ -743,13 +743,17 @@ country may differ.
 
 ## 23. The globe
 
-**Globe** (⌘7) is a globe with your books on it, in piles, each on the country that published it. A name stands over each
+**Globe** (⌘7) is a wooden globe on a bench, with your books on it, in piles, each on the country that published it. A name stands over each
 country's piles, with how many books there are.
 
 **Moving about.** Drag, or slide two fingers on the trackpad, to turn it; pinch or turn the wheel to come nearer. From near
-one looks at the piles from their side. Click a country, or its name, to go to it. From near, point at a book to
-read its title, click it to take it off its pile and open its page at the side, and double-click it to read it. The buttons at
+one looks at the piles from their side. Click a country, or its name, to go to it. The buttons at
 the bottom right do the same as the wheel, and the one between them shows the whole globe again.
+
+**Taking a book.** Once the books are large enough to tell apart, the one under the pointer comes a little out of its pile and its title is
+read at the top right. Click it to take it off the pile and open its page at the side, double-click it to read it, right-click it for more.
+When you choose a country, a language or an author, all of its books also stand on a shelf before the globe, those too that lie deep in a
+pile: scroll along it, and click a book to see where it lies.
 
 At the top left you choose what the list beside the globe has:
 
