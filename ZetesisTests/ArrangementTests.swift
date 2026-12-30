@@ -55,6 +55,15 @@ struct AuthorsTests {
         #expect(Bonds.people(in: "Jobin, Bernhard, d. 1593").map(\.key) == ["bernhard jobin"])
         #expect(Bonds.people(in: "880-01 Ikeda, Eisen, 1790-1848").map(\.name) == ["Ikeda, Eisen"])
     }
+
+    /// Catches a book kept from its author's shelf by what the catalogue wrote around the name.
+    @Test func whatIsWrittenAroundANameIsNoPartOfIt() {
+        #expect(Bonds.people(in: "Edited by Bruno Munari").map(\.name) == ["Bruno Munari"])
+        #expect(Bonds.people(in: "by B.G. Thomas and M.A. Hann.").map(\.key) == ["thomas", "hann"])
+        #expect(Bonds.people(in: "EDITED  PUBLISHED BY VICTIONARY").map(\.key) == ["victionary"])
+        #expect(Bonds.people(in: "Butterworth, Charles F. [from old catalog]").map(\.key) == ["butterworth charles"])
+        #expect(Bonds.people(in: "Byrne, Oliver").map(\.name) == ["Byrne, Oliver"])
+    }
 }
 
 struct WalkTests {

@@ -101,6 +101,7 @@ struct BookHeader: View {
                 ViewThatFits(in: .horizontal) {
                     HStack { topicMenu; counts }
                     VStack(alignment: .leading, spacing: 4) { topicMenu; counts }
+                    VStack(alignment: .leading, spacing: 4) { topicMenu; countsInLines }
                 }
                 if !book.tags.isEmpty {
                     Text(book.tags.joined(separator: " · ")).font(.callout).foregroundStyle(.secondary)
@@ -126,13 +127,19 @@ struct BookHeader: View {
     }
 
     private var counts: some View {
-        HStack {
-            Text("\(book.pages) pages")
-            if book.images > 0 { Text("· \(book.images) images") }
-            if case let code = model.languages.code(of: book), !code.isEmpty { Text(verbatim: "· \(BookFact.language.name(of: code))") }
-        }
-        .foregroundStyle(.secondary)
-        .fixedSize()
+        Text(countsText).foregroundStyle(.secondary).fixedSize()
+    }
+
+    /// Where the column is too narrow for one line.
+    private var countsInLines: some View {
+        Text(countsText).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var countsText: String {
+        let images = book.images > 0 ? String(localized: "· \(book.images) images") : ""
+        let code = model.languages.code(of: book)
+        return [String(localized: "\(book.pages) pages"), images, code.isEmpty ? "" : "· \(BookFact.language.name(of: code))"]
+            .filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     private var topicMenu: some View {
