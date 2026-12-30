@@ -81,7 +81,7 @@ Zetesis has six rooms, side by side, and one bar at the top that goes from one t
 | **[Round Table](#13-the-round-table-and-the-galaxy)** | ⌘5 | One book and its company, or the whole library as a night sky |
 | **[Sorting](#10-sorting)** | ⌘6 | Books that wait for your word. A dot on it says that there are some |
 
-Each room is as you left it when you come back.
+Each room is as you left it when you come back; only the shop window opens on the topic whose shelf you come from.
 
 - **The library** is a wall of shelves, storey over storey, with every book of yours on it. A topic has as many bays side by
   side as its books need, and its name on the rail under them. Drag, scroll or use the arrow keys to walk along the wall; pinch, or press
@@ -363,6 +363,19 @@ the copies there, or move them elsewhere. Zetesis does not read that folder, and
 been taken since stays in the folder. Zetesis brings back only what it moved there itself: anything else you keep in
 a folder of that name is left alone. A copy that cannot go whole only leaves the shelves, and the rack says so:
 its file could not be moved, or the folder of its Markdown is not the copy's own. In a library of several folders each folder has its own `_Duplicates`.
+
+A book in two editions is two books, and does not come on the rack; one edition in two files does. To tell them apart
+Zetesis reads both files, page against page. It calls them **the same edition** only when everything agrees: as many
+pages, the same words on each, in the same order from cover to cover, and the same ISBN and edition in the imprint.
+Another ISBN or edition number, or pages that say something else, make them two editions. When it cannot be certain, as with
+books of plates, a file that lacks pages, or an imprint that says more in one file than in the other, the card says
+**perhaps in different editions**, and you decide.
+
+**Keep All Suggested…** under the rack keeps the copy with the green ribbon of every book at once, where the copies are the same
+file or the same edition, and no others. It first reads the files that were not in view yet, then tells you how many copies stay,
+how many go and how many groups are left for you: also those where a copy that would go has a PDF, an EPUB or a Markdown
+version that the other lacks. Nothing moves before you say so. Just before the others go it looks once more
+that the copy to keep is in its place. ⌘Z brings all of them back together.
 
 **Not Duplicates** says that they are not copies of one book, or that you want them all: the group leaves the rack
 and the books stand apart again. **Show Again**, at the top right, brings such groups back. The files
@@ -648,7 +661,7 @@ authors or a year are too. **This Is a Book** and **This Is a Paper** in the men
 ## 22. The shop window
 
 **Shop Window** (⌘4) shows books you do not have, for one topic at a time. The topic changes every week, and
-you can choose another: click its name at the top left. The window follows the season, and is lit at night when macOS is in dark mode.
+you can choose another: click its name at the top left. When you come from a topic’s shelf, the window opens on the same topic. The window follows the season, and is lit at night when macOS is in dark mode.
 
 The topic's name is over the glass. Behind it, on the ledge, stand up to seven books, the best of them in the middle on a
 block of stone; behind them is the shop itself.

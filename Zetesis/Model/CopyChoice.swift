@@ -9,6 +9,8 @@ struct CopyChoice: Hashable, Sendable {
         let isFiledByHand: Bool
         /// Nil while the file has not been read, or cannot be.
         let facts: CopyFacts?
+        /// The kinds of file the book has, as "pdf" and "md".
+        var formats: Set<String> = []
     }
 
     enum Reason: Hashable, Sendable {
@@ -77,8 +79,8 @@ private typealias Test = ([Read]) -> (kept: [Read], why: CopyChoice.Reason)?
 private func tests(for kind: LibraryReport.Kind) -> [Test] {
     switch kind {
     case .contained: [holding, typeset, sharpest, coloured, newest, smallest]
-    case .edition: [typeset, sharpest, coloured, newest, longest, smallest]
-    case .file, .text: [typeset, sharpest, coloured, longest, newest, smallest]
+    case .edition, .text: [typeset, sharpest, coloured, newest, longest, smallest]
+    case .file, .copy: [typeset, sharpest, coloured, longest, newest, smallest]
     }
 }
 

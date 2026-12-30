@@ -36,6 +36,8 @@ struct Book: Identifiable, Hashable, Sendable {
              files: files, markdown: markdown, folder: folder, images: images, pages: pages, added: added)
     }
     var mainFile: String? { mainPDF ?? files.first }
+    /// The kinds of file it has, as "pdf" and "md".
+    var formats: Set<String> { Set((files + markdown).map { ($0 as NSString).pathExtension.lowercased() }) }
 }
 
 /// A book with matching pages for the current search.

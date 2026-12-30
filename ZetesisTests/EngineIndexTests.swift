@@ -91,6 +91,23 @@ final class EngineIndexTests: XCTestCase {
         XCTAssertEqual(report.duplicates, [.init(kind: .text, books: [1, 2])])
     }
 
+    /// A book in two editions is not there twice; its two copies of one edition are.
+    func testEditionsAreNotOnTheRackOfDuplicates() {
+        let twins = Twins(groups: [.init(kind: .copy, books: [1, 2]), .init(kind: .edition, books: [1, 2, 3])])
+        XCTAssertEqual(twins.groups, [.init(kind: .copy, books: [1, 2])])
+        XCTAssertNil(twins.groupOf[3])
+    }
+
+    /// "Not Duplicates" was said of all the books of a group, also when the engine gathers them otherwise afterwards.
+    func testAPartOfAHiddenGroupStaysHidden() {
+        var books = books
+        books[3] = Book(id: 3, key: "Architecture/Third", title: "", author: "", topic: "", tags: [], autoTopic: false, files: [],
+                        markdown: [], folder: nil, images: 0, pages: 1, added: .distantPast)
+        let all = LibraryReport.DuplicateGroup(kind: .text, books: [1, 2, 3]), part = LibraryReport.DuplicateGroup(kind: .copy, books: [1, 2])
+        let hidden: Set = [LibraryReport.key(of: all, books: books)]
+        XCTAssertTrue(LibraryReport(missing: [], duplicates: [part]).visible(books: books, hidden: hidden).duplicates.isEmpty)
+    }
+
     /// The report may name a book that has left the library since; hidden findings stay hidden after a rebuild.
     func testTheReportLeavesOutHiddenFindingsAndBooksThatLeft() {
         let title = LibraryReport.MissingBook(id: "tufte|x", title: "X", author: "", place: "", publisher: "", year: "",

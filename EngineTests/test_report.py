@@ -53,7 +53,7 @@ def _prose(seed: int, words: int = 400) -> str:
     return " ".join("".join(rng.choice("abcdeghilmnoprstuv") for _ in range(rng.randint(5, 9))) for _ in range(words))
 
 
-def _library(books: dict) -> tuple:
+def _library(books: dict, sources: dict | None = None) -> tuple:
     """An index of {id: (title, author, pages)}, and the report made from it."""
     folder = Path(tempfile.mkdtemp())
     con = build_index.connect(folder / "index.db")
@@ -61,7 +61,8 @@ def _library(books: dict) -> tuple:
     for book, (title, author, pages) in books.items():
         con.execute("INSERT INTO books(id, key, title, author, files, pages, text_stamp) VALUES(?, ?, ?, ?, '[]', ?, ?)",
                     (book, f"{title} ({author}) {book}", title, author, len(pages), f"{book}"))
-        build_index.insert_pages(con, book, [{"src": "pdf", "page": n, "text": t} for n, t in enumerate(pages, 1)])
+        src = (sources or {}).get(book, "pdf")
+        build_index.insert_pages(con, book, [{"src": src, "page": n, "text": t} for n, t in enumerate(pages, 1)])
     con.commit()
     build_index.finish(con)
     out = folder / "report.json"
@@ -155,14 +156,113 @@ def test_copies_of_one_book_count_once_among_the_books_that_cite():
     assert tufte["count"] == 3
 
 
+def _groups(books: dict, sources: dict | None = None) -> set:
+    return {(d["kind"], tuple(d["books"])) for d in _library(books, sources)[1]["duplicates"]}
+
+
 def test_the_same_text_is_a_duplicate_and_the_same_title_alone_is_not():
     text = [_prose(n) for n in range(20, 26)]
     books = {1: ("African Textiles", "John Picton", [_prose(n) for n in range(1, 7)]),
              2: ("African Textiles", "John Gillow", [_prose(n) for n in range(7, 13)]),
              3: ("Just My Type", "Simon Garfield", text), 4: ("scan0042", "", text),
              5: ("Collected Works", "Various", [*text, *(_prose(n) for n in range(30, 60))])}
-    found = {(d["kind"], tuple(sorted(d["books"]))) for d in _library(books)[1]["duplicates"]}
-    assert found == {("text", (3, 4)), ("contained", (3, 5))}
+    assert _groups(books) == {("copy", (3, 4)), ("contained", (3, 5))}
+
+
+def _misread(text: str, seed: int, share: float = 0.03) -> str:
+    """The same page through another scan: some of its words are read with a wrong letter."""
+    rng = random.Random(seed)
+    return " ".join(w[:-1] + "x" if rng.random() < share else w for w in text.split())
+
+
+SCAN = [_prose(n) for n in range(100, 130)]
+
+
+def _two(ours: list, theirs: list) -> set:
+    return _groups({1: ("Graphic Style", "Steven Heller", ours), 2: ("Graphic Style", "Steven Heller", theirs)})
+
+
+def test_another_scan_of_one_edition_is_a_copy_with_a_cover_more_and_words_misread():
+    assert _two(SCAN, ["Library stamp", *(_misread(page, n) for n, page in enumerate(SCAN))]) == {("copy", (1, 2))}
+
+
+def test_the_imprint_tells_two_editions_whose_pages_are_the_same():
+    front = "Graphic Style. Thames and Hudson."
+    imprints = [("Second edition", "Fourth revised edition"), ("2nd ed.", "Third edn"), ("arXiv:1804.02827v1", "arXiv:1804.02827v2")]
+    for one, other in imprints:
+        assert _two([f"{front} {one}", *SCAN], [f"{front} {other}", *SCAN]) == {("edition", (1, 2))}, (one, other)
+
+
+def test_what_only_one_imprint_says_leaves_the_edition_in_doubt():
+    for said in ("ISBN 978-0-13-468599-1", "Second edition", "3rd ed. 2004", "Revised edition", "Copyright 2011"):
+        assert _two([f"Graphic Style. {said}", *SCAN], ["Graphic Style.", *SCAN]) == {("text", (1, 2))}, said
+    assert _two(["Copyright 1988", *SCAN], ["Copyright 2011", *SCAN]) == {("text", (1, 2))}
+    # A book lists the ISBN of its earlier edition too, or an edition of another work of its author.
+    assert _two(["ISBN 978-0-13-468599-1", *SCAN], ["ISBN 978-0-13-468599-1 ISBN 978-0-262-03384-8", *SCAN]) == {("text", (1, 2))}
+    assert _two(["Second edition", *SCAN], ["Second edition. By the author: Basics, 8th edition", *SCAN]) == {("text", (1, 2))}
+
+
+def test_another_isbn_makes_another_edition_only_of_another_text():
+    # The same pages have one ISBN in print and another as an e-book.
+    ours, theirs = "ISBN 978-0-13-468599-1", "ISBN 978-0-262-03384-8"
+    assert _two([ours, *SCAN], [theirs, *SCAN]) == {("text", (1, 2))}
+    assert _two([ours, *SCAN], [theirs, *SCAN[:24], *(_prose(n) for n in range(200, 208))]) == {("edition", (1, 2))}
+
+
+def test_a_scan_of_two_pages_at_a_time_is_not_another_edition():
+    pages = [_prose(n) for n in range(300, 350)]
+    assert _two(pages, [f"{a} {b}" for a, b in zip(pages[::2], pages[1::2])]) == {("text", (1, 2))}
+
+
+def test_an_edition_with_new_pages_or_a_part_of_the_book_is_not_a_copy():
+    assert _two(SCAN, [*SCAN[:15], *(_prose(n) for n in range(200, 206)), *SCAN[15:]]) == {("text", (1, 2))}
+    assert _two(SCAN, SCAN[:26]) == {("text", (1, 2))}
+    # As many pages, but two are of other text.
+    assert _two(SCAN, [*SCAN[:13], *(_prose(n) for n in range(200, 202)), *SCAN[15:]]) == {("text", (1, 2))}
+
+
+def test_more_plates_or_another_order_of_the_pages_is_not_a_copy():
+    plates = [f"Plate {n}" for n in range(1, 12)]
+    assert _two(SCAN, [*SCAN, *plates]) == {("text", (1, 2))}
+    assert _two(SCAN, [page for n in range(0, 30, 2) for page in (SCAN[n + 1], SCAN[n])]) == {("text", (1, 2))}
+
+
+def test_the_chapters_of_an_epub_are_not_held_against_the_pages_of_a_pdf():
+    pages = [_prose(n) for n in range(300, 366)]
+    chapters = [" ".join(pages[n:n + 3]) for n in range(0, 66, 3)]
+    book = ("Graphic Style", "Steven Heller")
+    assert _groups({1: (*book, pages), 2: (*book, chapters)}, {2: "epub"}) == {("text", (1, 2))}
+
+
+def test_the_same_text_set_on_other_pages_is_not_a_copy():
+    words = " ".join(SCAN).split()
+    reset = [" ".join(words[n:n + 410]) for n in range(0, len(words), 410)]
+    assert "copy" not in {kind for kind, _ in _two(SCAN, reset)}
+
+
+def test_files_with_too_little_text_to_compare_are_left_to_the_person():
+    plates = [f"Plate {n}" for n in range(1, 40)]
+    assert _two([*SCAN[:3], *plates], [*SCAN[:3], *plates]) == {("text", (1, 2))}
+
+
+def test_two_copies_and_another_edition_are_not_one_group():
+    first, fourth = [["Graphic Style. " + said, *SCAN] for said in ("First edition", "Fourth edition")]
+    books = {n: ("Graphic Style", "Steven Heller", pages) for n, pages in enumerate((first, fourth, first, fourth), 1)}
+    assert _groups(books) == {("copy", (1, 3)), ("copy", (2, 4)), ("edition", (1, 2, 3, 4))}
+
+
+def test_two_editions_are_not_brought_together_by_a_file_that_may_be_either():
+    said = ("Second edition", "Fourth edition", "")
+    books = {n: ("Graphic Style", "Steven Heller", [f"Graphic Style. {one}", *SCAN]) for n, one in enumerate(said, 1)}
+    assert _groups(books) == {("text", (1, 3)), ("text", (2, 3)), ("edition", (1, 2, 3))}
+
+
+def test_a_work_of_very_many_files_is_left_to_the_person():
+    # Every file is held against every other: a series under one title would take hours at each update.
+    asked = []
+    files = [[n] for n in range(1, 41)]
+    assert duplicates._sorted_out(files, lambda a, b: asked.append((a, b)) or "copy") == [("text", list(range(1, 41)))]
+    assert not asked
 
 
 def test_the_words_of_a_title_are_not_taken_for_an_author():

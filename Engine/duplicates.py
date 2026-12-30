@@ -9,6 +9,8 @@ import re
 import zlib
 from bisect import bisect_left
 from collections import Counter, defaultdict
+from collections.abc import Callable
+from itertools import combinations
 from pathlib import Path
 
 from citations import fold, words
@@ -26,6 +28,7 @@ CONTAINED, MIN_CONTAINED = 0.4, 20
 SAME_LENGTH = 0.8
 TITLE_LIKE = 0.7
 TITLE_BEGINS = 3  # words
+MOST_COMPARED = 12  # files of one work held against one another; of more, as of a series under one title, a person decides
 FILE_PROBE = 1 << 20
 HASH_SLICE = 1 << 28
 NOT_DOWNLOADED = 0x40000000  # SF_DATALESS: reading such a file would fetch it from iCloud
@@ -74,12 +77,11 @@ def shared_phrases(sketches: dict) -> dict:
 
 
 def kind_of(a: dict, b: dict, share: float, count: int) -> str | None:
+    """Two files of one "work", in whatever edition, or one "contained" in the other."""
     like = same_title(a["title"], b["title"])
     shorter, longer = sorted((a["pages"], b["pages"]))
-    if share >= SAME_TEXT and shorter >= SAME_LENGTH * longer:
-        return "text"
-    if share >= SAME_WORK and like:
-        return "edition"
+    if (share >= SAME_TEXT and shorter >= SAME_LENGTH * longer) or (share >= SAME_WORK and like):
+        return "work"
     if share >= CONTAINED and count >= MIN_CONTAINED:
         return "contained"
     return None
@@ -138,36 +140,87 @@ class Groups:
             self._parent[max(a, b)] = min(a, b)
 
 
-RANK = {"file": 0, "text": 1, "edition": 2}
+ORDER = ("file", "copy", "text", "edition", "contained")
 
 
-def find(books: list, sketches: dict, root: Path) -> tuple[list, Groups]:
-    """([{"kind", "books"}], the groups of copies). A group is as sure as its least sure pair."""
+def _gathered(books: list, pairs: list) -> list:
+    """The books that the pairs join, as sorted lists."""
+    groups, members = Groups(), defaultdict(list)
+    for a, b in pairs:
+        groups.join(a, b)
+    for book in sorted(books):
+        members[groups.of(book)].append(book)
+    return list(members.values())
+
+
+def _without(apart: list, near: list) -> list:
+    """The pairs of `near` joined into groups, none of which holds a pair of `apart`: a file that may be either of
+    two editions does not make them one."""
+    groups = []
+    for a, b in near:
+        if any({a, b} <= group for group in groups):
+            continue
+        home = next((g for g in groups if (a in g or b in g) and not any(set(pair) <= g | {a, b} for pair in apart)), None)
+        if home is None:
+            groups.append({a, b})
+        else:
+            home |= {a, b}
+    return groups
+
+
+def _sorted_out(files: list, judge: Callable) -> list:
+    """What the files of one work are to one another; `files` are lists of books with the same file.
+
+    Copies of one edition stand together, each a copy of every other. Two such sets that may be one edition or
+    two are a group for the person to look at, and the whole work is a group of editions where it has several."""
+    if len(files) > MOST_COMPARED:
+        return [("file", sorted(same)) for same in files if len(same) > 1] + [("text", sorted(b for same in files for b in same))]
+    sets = []
+    for same in files:
+        home = next((s for s in sets if all(judge(same[0], other[0]) == "copy" for other in s)), None)
+        if home is None:
+            sets.append([same])
+        else:
+            home.append(same)
+    found = [("copy" if len(s) > 1 else "file", sorted(b for same in s for b in same)) for s in sets]
+    pairs = list(combinations(range(len(sets)), 2))
+    told = {pair: {judge(x[0], y[0]) for x in sets[pair[0]] for y in sets[pair[1]]} for pair in pairs}
+    two = [pair for pair in pairs if "edition" in told[pair]]
+    doubtful = [pair for pair in pairs if pair not in two]
+    groups = [(kind, books) for kind, books in found if len(books) > 1]
+    for near in _without(two, doubtful):
+        groups.append(("text", sorted(b for n in near for b in found[n][1])))
+    if two:
+        groups.append(("edition", sorted(b for _, books in found for b in books)))
+    return groups
+
+
+def find(books: list, sketches: dict, root: Path, judge: Callable[[int, int], str]) -> tuple[list, Groups]:
+    """([{"kind", "books"}], the groups of copies and editions).
+
+    The kinds: the same "file"; a "copy" of one edition; "text" that is much the same, in what may be one edition
+    or two; another "edition"; and a book "contained" in another. `judge` (editions.py) tells the middle three."""
     by_id = {b["id"]: b for b in books}
-    pairs = [("file", a, b) for a, b in identical_files(books, root)]
-    known = {(a, b) for _, a, b in pairs}
+    same_file = identical_files(books, root)
+    alike, inside = [], []
     for (a, b), (share, count) in sorted(shared_phrases(sketches).items()):
         kind = kind_of(by_id[a], by_id[b], share, count)
-        if kind and (a, b) not in known:
-            pairs.append((kind, a, b))
-    groups, worst, members = Groups(), {}, defaultdict(set)
-    # The surest pairs first: a pair already joined through surer ones adds no doubt to its group.
-    for kind, a, b in sorted((p for p in pairs if p[0] in RANK), key=lambda p: RANK[p[0]]):
-        if groups.of(a) == groups.of(b):
-            continue
-        rank = max(RANK[kind], worst.get(groups.of(a), 0), worst.get(groups.of(b), 0))
+        if kind == "contained" and judge(a, b) != "copy":
+            inside.append((a, b))
+        elif kind:
+            alike.append((a, b))
+    groups = Groups()
+    for a, b in same_file + alike:
         groups.join(a, b)
-        worst[groups.of(a)] = rank
-    for _, a, b in (p for p in pairs if p[0] in RANK):
-        members[groups.of(a)] |= {a, b}
-    names = {rank: kind for kind, rank in RANK.items()}
-    found = [{"kind": names[worst[g]], "books": sorted(m)} for g, m in members.items()]
-    inside = {}
-    for kind, a, b in pairs:
-        if kind == "contained" and groups.of(a) != groups.of(b):
+    works = defaultdict(list)
+    joined = sorted({b for pair in same_file + alike for b in pair})
+    for same in _gathered(joined, same_file):
+        works[groups.of(same[0])].append(same)
+    found = [{"kind": kind, "books": its} for work in works.values() for kind, its in _sorted_out(work, judge)]
+    holding = {}
+    for a, b in inside:
+        if groups.of(a) != groups.of(b):
             small, large = sorted((a, b), key=lambda i: by_id[i]["pages"])
-            inside.setdefault((groups.of(small), groups.of(large)), [small, large])
-    found += [{"kind": "contained", "books": pair} for pair in inside.values()]
-    order = [*RANK, "contained"]
-    return sorted(found, key=lambda d: (order.index(d["kind"]), -len(d["books"]),
-                                        fold(by_id[d["books"][0]]["title"]))), groups
+            holding.setdefault((groups.of(small), groups.of(large)), [small, large])
+    found += [{"kind": "contained", "books": pair} for pair in holding.values()]
+    return sorted(found, key=lambda d: (ORDER.index(d["kind"]), -len(d["books"]), fold(by_id[d["books"][0]]["title"]))), groups

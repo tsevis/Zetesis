@@ -75,9 +75,14 @@ private struct RackBar: View {
     var body: some View {
         FootBar {
             Text("Books you have more than once: \(groups)").foregroundStyle(.secondary)
+            if groups > 0 { KeepAllSuggested() }
             Spacer()
             if model.copiesNotMoved > 0 {
                 Label("Some copies could not be moved. They only left the shelves.", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+            }
+            if model.keptNotFound > 0 {
+                Label("Left as they were, because the copy to keep is not in its place: \(model.keptNotFound)", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
             }
             if !model.setAside.isEmpty { Text("Set aside: \(model.setAside.count)").foregroundStyle(.secondary) }

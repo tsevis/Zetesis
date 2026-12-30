@@ -25,6 +25,12 @@ enum Shelf: Hashable, Sendable {
         }
     }
 
+    /// The topic the shop window opens on for a person who comes from here; nil leaves it as it was.
+    var topicForWindow: String? {
+        guard case .topic(let name) = self, !Topic.isUnsorted(name) else { return nil }
+        return name
+    }
+
     /// Where a search looks from here. The places that hold no books of the library's own, or only
     /// some to decide on, look through all of it.
     var searched: Shelf {

@@ -11,7 +11,13 @@ extension LibraryModel {
         // The other rooms have nothing to show of a search.
         if room != .shelves, !(room == .galaxy && table.showsGalaxy) { searchText = "" }
         guard room != shelf.room else { return }
-        go(to: place(in: room))
+        if room == .window, let topic = shelf.topicForWindow, topics.contains(where: { $0.name == topic }) {
+            // From a topic's shelf one comes to that topic's window, wherever in the room one was last.
+            window.topic = topic
+            go(to: .window)
+        } else {
+            go(to: place(in: room))
+        }
     }
 
     /// Where one stands in a room, or stood last. What a room shows goes by this and not by `shelf`,

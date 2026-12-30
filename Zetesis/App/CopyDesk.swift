@@ -29,6 +29,17 @@ final class CopyDesk {
         (atWork, round) = (0, round + 1)
     }
 
+    /// What there is to know of a copy is known: its file was read, or it is not there.
+    func isSettled(_ book: Book) -> Bool { facts[book.key] != nil || unread.contains(book.key) }
+
+    /// Reads all these files, and looks again for those that were not there.
+    func readAll(_ books: [Book], in library: URL) {
+        let missing = unread.intersection(books.map(\.key))
+        asked.subtract(missing)
+        unread.subtract(missing)
+        read(books, in: library)
+    }
+
     func read(_ books: [Book], in library: URL, first isFirst: Bool = false) {
         // A file that was not there is looked for again: the disk may be back.
         asked.subtract(unread.intersection(books.map(\.key)))

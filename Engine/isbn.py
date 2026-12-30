@@ -32,12 +32,15 @@ def on_page(text: str, most: int = MOST) -> set:
     return found if len(found) <= most else set()
 
 
+def of_book(con: sqlite3.Connection, book: int) -> set:
+    first, last = page_range(book)
+    found = set()
+    for order, limit, most in (("ASC", FRONT, MOST), ("DESC", BACK, MOST_AT_BACK)):
+        rows = con.execute(f"SELECT z FROM pages WHERE id BETWEEN ? AND ? ORDER BY id {order} LIMIT ?", (first, last, limit))
+        found.update(*(on_page(unz(z) or "", most) for z, in rows))
+    return found
+
+
 def of_library(con: sqlite3.Connection, books: list) -> list:
     """The ISBNs of all the library's books, in order."""
-    found = set()
-    for book in books:
-        first, last = page_range(book["id"])
-        for order, limit, most in (("ASC", FRONT, MOST), ("DESC", BACK, MOST_AT_BACK)):
-            rows = con.execute(f"SELECT z FROM pages WHERE id BETWEEN ? AND ? ORDER BY id {order} LIMIT ?", (first, last, limit))
-            found.update(*(on_page(unz(z) or "", most) for z, in rows))
-    return sorted(found)
+    return sorted(set().union(*(of_book(con, book["id"]) for book in books)))

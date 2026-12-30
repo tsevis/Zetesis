@@ -92,18 +92,28 @@ struct AsideMover {
     /// Makes the copies in `_Duplicates` those of `target`, from `current`: the others come back, the new ones go.
     /// Says which are there afterwards: also one that could not come back, and not one that could not go.
     func settle(_ current: [AsideFolder.Copy], as target: [AsideFolder.Copy]) -> [AsideFolder.Copy] {
-        let staying = current.filter { target.contains($0) && !standing($0).isEmpty }
+        let staying = current.filter { target.contains($0) && holds($0) }
         let waiting = current.filter { !target.contains($0) }.filter { !comesBack($0) }
         let gone = target.filter { !current.contains($0) }.filter { !moveTogether($0.moves).isEmpty }
         return staying + waiting + gone
     }
 
-    /// All of `moves` or none of them: what was moved before one failed goes back.
+    /// The file of `book` is where the index has it, and is no link: it may be kept for the others.
+    func isThere(_ book: Book) -> Bool {
+        guard let file = book.mainFile ?? book.markdown.first, isInPlace(file),
+              let its = try? url(file).resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]) else { return false }
+        return its.isRegularFile == true && (its.fileSize ?? 0) > 0
+    }
+
+    /// `copy` is in `_Duplicates`, or its disk is away and it may be.
+    func holds(_ copy: AsideFolder.Copy) -> Bool { isAway(copy) || !standing(copy).isEmpty }
+
+    /// All of `moves` or none of them: what was moved before one failed goes back. Says what stays moved: nothing
+    /// after a failure, unless something could not go back either.
     func moveTogether(_ moves: [AsideFolder.Move]) -> [AsideFolder.Move] {
         let done = moves.filter(move)
         guard done.count < moves.count else { return done }
-        done.forEach { _ = move($0.back) }
-        return []
+        return done.reversed().filter { !move($0.back) }
     }
 
     /// What is still in `_Duplicates` of `copy`: the person may have deleted it there, or a part of it.
@@ -111,10 +121,20 @@ struct AsideMover {
         copy.moves.filter { files.fileExists(atPath: url($0.to).path) }
     }
 
-    /// False when `copy` has to wait: something stands where it was.
+    /// The folder of the library that `copy` is in cannot be seen: its disk is not connected, or it was taken off the list.
+    private func isAway(_ copy: AsideFolder.Copy) -> Bool {
+        copy.moves.contains { move in
+            let first = move.to.split(separator: "/").first.map(String.init) ?? ""
+            guard first != AsideFolder.name else { return !files.fileExists(atPath: library.path) }
+            return folders[first].map { !files.fileExists(atPath: $0) } ?? true
+        }
+    }
+
+    /// False when `copy` has to wait: its disk is away, or something stands where it was.
     private func comesBack(_ copy: AsideFolder.Copy) -> Bool {
+        guard !isAway(copy) else { return false }
         let there = standing(copy)
-        return there.isEmpty || !moveTogether(there.map(\.back)).isEmpty
+        return moveTogether(there.map(\.back)).count == there.count
     }
 
     /// False when the file is not there, is a link, or something stands in its place.
