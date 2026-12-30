@@ -7,7 +7,7 @@ import simd
 final class GlobeScene {
     let scene = SCNScene()
     let eye = SCNNode()
-    private let globe = SCNNode(), books = SCNNode(), others = SCNNode(), held = SCNNode(), pulled = SCNNode(), shades = SCNNode()
+    private let globe = SCNNode(), books = SCNNode(), others = SCNNode(), veil = SCNNode(), held = SCNNode(), pulled = SCNNode(), shades = SCNNode()
     private let sun = SCNLight(), sky = SCNLight()
     private let shoulder = SCNNode()
     private var isDark: Bool?
@@ -17,11 +17,11 @@ final class GlobeScene {
     /// Meridians and parallels of the globe's body.
     private static let columns = 240, rows = 120
     /// How much is seen of the books that are not looked for.
-    private static let faded = 0.16
+    private static let faded = 0.36
 
     init() {
         globe.geometry = Self.sphere()
-        for node in [globe, shades, books, pulled, others, held, eye] { scene.rootNode.addChildNode(node) }
+        for node in [globe, shades, books, pulled, veil, others, held, eye] { scene.rootNode.addChildNode(node) }
         let camera = SCNCamera()
         camera.projectionDirection = .vertical
         camera.fieldOfView = GlobeCamera.opening * 180 / .pi
@@ -36,7 +36,9 @@ final class GlobeScene {
         // The shades go over the land and under no book: the books are there before them.
         shades.renderingOrder = 1
         held.renderingOrder = 2
-        others.renderingOrder = 3
+        // Of the books that are only hinted at, those behind others are not seen through them.
+        veil.renderingOrder = 3
+        others.renderingOrder = 4
     }
 
     func look(from camera: GlobeCamera) {
@@ -67,8 +69,11 @@ final class GlobeScene {
         standing = all.filter { shown?.contains($0.id) ?? true }
         books.geometry = Self.geometry(standing, sheet, colour)
         shade()
-        others.geometry = Self.geometry(shown.map { shown in all.filter { !shown.contains($0.id) } } ?? [], .empty, colour)
-        others.geometry?.materials.forEach { $0.transparency = Self.faded }
+        let rest = Self.geometry(shown.map { shown in all.filter { !shown.contains($0.id) } } ?? [], .empty, colour)
+        veil.geometry = rest?.copy() as? SCNGeometry
+        veil.geometry?.materials = [Self.unseen]
+        others.geometry = rest
+        others.geometry?.materials.forEach { ($0.transparency, $0.shaderModifiers) = (Self.faded, [.fragment: Self.overWall]) }
     }
 
     /// The book in the hand, off its pile.
@@ -90,6 +95,26 @@ final class GlobeScene {
     float faced = saturate(dot(outward, normalize(_surface.view)));
     _output.color.rgb *= mix(0.62, 1.0, smoothstep(0.0, 0.62, faced)) * mix(0.72, 1.0, smoothstep(-1.0, 0.0, outward.y));
     """
+
+    /// Beside the globe there is nothing under a book but the photograph, which is laid under the light as it is written and
+    /// not as it is: unless it is made darker, what is faded shines white there.
+    private static let overWall = """
+    float3 middle = (scn_frame.viewTransform * float4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float along = dot(normalize(_surface.position), middle);
+    if (dot(middle, middle) - along * along > 1.0) { _output.color.rgb *= \(pow(faded, 1.2)); }
+    """
+
+    /// Only says how far the books are, a hair behind where they are drawn.
+    private static let unseen: SCNMaterial = {
+        let material = SCNMaterial()
+        material.lightingModel = .lambert
+        material.colorBufferWriteMask = []
+        material.shaderModifiers = [.geometry: """
+        float3 eye = (scn_frame.inverseViewTransform * float4(0.0, 0.0, 0.0, 1.0)).xyz;
+        _geometry.position.xyz += normalize(_geometry.position.xyz - eye) * 0.0003;
+        """]
+        return material
+    }()
 
     private static func shades(_ books: [GlobeBook], side: Double) -> SCNGeometry? {
         guard !books.isEmpty else { return nil }

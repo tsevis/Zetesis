@@ -132,6 +132,19 @@ struct GlobeCamera: Equatable, Sendable {
         return next
     }
 
+    /// The same view, from as much farther as it takes for a point over the globe to be seen inside `room`. The globe turns
+    /// to the point where that keeps it nearer.
+    func keeping(_ point: SIMD3<Double>, inside room: CGRect, of size: CGSize) -> GlobeCamera {
+        let there = GlobePlace(under: point)
+        for near in stride(from: near, to: 0, by: -0.02) {
+            for place in [place, there] {
+                let camera = GlobeCamera(place: place, near: near)
+                if let seen = camera.seen(point, in: size), room.contains(seen) { return camera }
+            }
+        }
+        return GlobeCamera(place: there)
+    }
+
     /// Part of the way to another place, by the shorter side of the globe. A long way goes over a height.
     func going(to end: GlobeCamera, done: Double) -> GlobeCamera {
         let eased = Self.smooth(done), turn = (end.place.longitude - place.longitude).remainder(dividingBy: 2 * .pi)

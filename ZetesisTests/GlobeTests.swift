@@ -98,6 +98,30 @@ struct GlobeTakingTests {
         }
     }
 
+    /// Catches a country's name that lies on the ring of the stand, before the country it names.
+    @Test func whatIsBehindTheRingIsCovered() {
+        for near in [0.0, 0.2] {
+            let camera = GlobeCamera(near: near), bench = GlobeBench(camera, in: size), middle = camera.middle(in: size)
+            let unit = size.height * camera.closeness
+            #expect(bench.covers(CGPoint(x: middle.x, y: middle.y + 0.32 * unit)))
+            #expect(bench.covers(CGPoint(x: middle.x + 0.2 * unit, y: middle.y + 0.3 * unit)))
+            #expect(!bench.covers(CGPoint(x: middle.x, y: middle.y + 0.29 * unit)))
+        }
+        let near = GlobeCamera(near: 0.7)
+        #expect(!GlobeBench(near, in: size).covers(CGPoint(x: size.width / 2, y: size.height - 1)))
+    }
+
+    /// Catches a book taken from a high pile that is held over the edge of the view, and a globe that turns when it need not.
+    @Test func theBookInTheHandIsSeen() throws {
+        let room = CGRect(x: 300, y: 70, width: 830, height: 500), pile = GlobePlace(degrees: -2, 53)
+        let camera = GlobeCamera(place: GlobePlace(degrees: 12, 43), near: 0.6), high = pile.up * 1.25
+        #expect(camera.seen(high, in: size).map(room.contains) != true)
+        let next = camera.keeping(high, inside: room, of: size)
+        #expect(room.contains(try #require(next.seen(high, in: size))))
+        #expect(next.near > 0)
+        #expect(next.keeping(high, inside: room, of: size) == next)
+    }
+
     /// Catches a book under the pointer behind which the same book is still seen in its pile.
     @Test func thePulledBookCoversItself() {
         let book = GlobeBook(id: 1, place: GlobePlace(degrees: 10, 40), base: 0.01, width: 0.012, height: 0.018, thickness: 0.002, twist: 0), out = book.pulled

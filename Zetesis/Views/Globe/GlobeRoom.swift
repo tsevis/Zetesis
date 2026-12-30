@@ -34,9 +34,14 @@ private struct GlobeView: View {
     @State private var isOverShelf = false
     /// The book off its pile.
     @State private var lifted: GlobeBook?
+    /// The book just taken here: the globe turns so that it is seen in the hand.
+    @State private var taken: Int64?
+    @State private var size = CGSize.zero
 
     private static let zoomStep = 1.6
     private static let panel = 236.0
+    /// Room for a book in the hand at the sides of the view.
+    private static let clear = 70.0
     /// So near that one book is told from another.
     private static let beside = 0.6
 
@@ -79,6 +84,7 @@ private struct GlobeView: View {
             }
         }
         .clipped()
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .task(id: scheme) { await paint() }
         .task(id: Pile(stamp: model.globeStamp, placed: globe.atlas.placed, covers: model.covers.traits.count, isMapped: map.isReady, shown: globe.shown)) { pile() }
         .task(id: Covers(placed: globe.atlas.placed, covers: model.covers.traits.count)) { await readCovers() }
@@ -126,7 +132,7 @@ private struct GlobeView: View {
 
     private func click(at point: CGPoint, in size: CGSize) {
         if let book = book(at: point, in: size) {
-            model.selectedBookIDs = [book]
+            (model.selectedBookIDs, taken) = ([book], book)
         } else if let code = globe.camera.place(at: point, in: size).flatMap(map.country(at:)), piles.heights[code] != nil {
             choose(code)
         } else {
@@ -166,7 +172,7 @@ private struct GlobeView: View {
 
     /// Takes a book of the shelf off its pile, and turns to it.
     private func show(_ book: Book) {
-        model.selectedBookIDs = [book.id]
+        (model.selectedBookIDs, taken) = ([book.id], book.id)
         guard let own = piles.books.first(where: { $0.id == book.id }) else { return }
         globe.fly(to: GlobeCamera(place: own.place, near: max(globe.camera.near, Self.beside)), isStill: reducesMotion)
     }
@@ -198,9 +204,10 @@ private struct GlobeView: View {
         let counted = globe.atlas.countries.map { ($0, shown.map($0.books.intersection)?.count ?? $0.books.count) }
             .filter { $0.1 > 0 }.sorted { ($0.0.id == chosen ? 1 : 0, $0.1) > ($1.0.id == chosen ? 1 : 0, $1.1) }
         var names: [GlobeNames.Name] = [], taken: [CGRect] = []
+        let bench = GlobeBench(globe.camera, in: size)
         for (country, count) in counted {
             guard let place = map.spots(of: country.id).first,
-                  let point = globe.camera.seen(place.up * (1 + (piles.heights[country.id] ?? 0)), in: size) else { continue }
+                  let point = globe.camera.seen(place.up * (1 + (piles.heights[country.id] ?? 0)), in: size), !bench.covers(point) else { continue }
             let name = GlobeNames.Name(id: country.id, text: country.name, count: count, at: CGPoint(x: point.x, y: point.y - 20), isChosen: country.id == chosen)
             guard !taken.contains(where: name.room.intersects) else { continue }
             names.append(name)
@@ -265,6 +272,17 @@ private struct GlobeView: View {
         lifted = inHand
         scene.hold(inHand, sheet: cover, colour: colour(of: book.id))
         point(at: nil)
+        if taken == book.id { follow(inHand) }
+        taken = nil
+    }
+
+    /// Brings the book in the hand into the view, clear of what lies over the globe.
+    private func follow(_ book: GlobeBook) {
+        let now = globe.goal ?? globe.camera, shelf = onShelf.isEmpty ? 0 : GlobeShelf.height
+        let room = CGRect(x: Self.panel + Self.clear, y: Self.clear, width: max(size.width - Self.panel - 2 * Self.clear, 1),
+                          height: max(size.height - shelf - 2 * Self.clear, 1))
+        let next = now.keeping(book.place.up * (1 + book.top), inside: room, of: size)
+        if next != now { globe.fly(to: next, isStill: reducesMotion) }
     }
 
     /// Made off the main thread; given up when nobody waits for it any more.

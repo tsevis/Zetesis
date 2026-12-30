@@ -9,22 +9,14 @@ struct GlobePhotograph: View {
     let part: Part
     let camera: GlobeCamera
 
-    /// The picture's sides, for the height of the view when the globe is seen whole.
-    private static let wide = 2.5, tall = 1.25
-    /// Nearer than this the wall would lose its grain.
-    private static let nearest = 2.6
-
     var body: some View {
         GeometryReader { geometry in
-            let size = geometry.size, scale = min(camera.closeness, Self.nearest)
-            let height = size.height * Self.tall * scale, sunk = camera.middle(in: size).y - size.height / 2
-            // Never so low that the picture ends inside the view.
-            let low = min(max(sunk, 0), (height - size.height) / 2)
+            let size = geometry.size, bench = GlobeBench(camera, in: size)
             ZStack {
-                if part == .room { picture.frame(width: size.width, height: height) }
-                if part == .room || camera.closeness < Self.nearest { picture.frame(width: size.height * Self.wide * scale, height: height) }
+                if part == .room { picture.frame(width: size.width, height: bench.height) }
+                if part == .room || bench.hasStand { picture.frame(width: bench.width, height: bench.height) }
             }
-            .position(x: size.width / 2, y: size.height / 2 + low)
+            .position(bench.middle)
         }
         .clipped()
         .allowsHitTesting(false)
