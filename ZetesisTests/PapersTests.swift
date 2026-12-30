@@ -66,18 +66,19 @@ import Testing
         #expect(Papers(catalog: catalog, record: record.correcting("key2", nil), books: Self.books).entry(2)?.title == "kim02 final pr")
     }
 
-    /// Catches a work the person said no to coming back, and one that no paper of the topic cites standing under it.
-    @Test func theRootsThatAreMissingAreOfTheTopicAndNotRefused() {
+    /// Catches a work the person said no to coming back, one that no paper of the topic cites standing under it, and
+    /// one that is wanted lost among the others.
+    @Test func theWorksThatAreMissingAreOfTheTopicAndNotRefused() {
         let work = { (id: String, by: [Int64]) in PaperCatalog.MissingWork(id: id, title: "Work \(id)", author: "", year: "", by: by) }
-        let roots = { (topic: String?, record: StudyRecord, onlyWanted: Bool) in
-            MissingRoots(works: [work("few", [1, 4]), work("many", [1, 2, 3]), work("gone", [5])], papers: [1, 2, 3, 4], topics: [1: "A", 4: "A", 2: "B", 3: "B"],
-                         answers: record.answers).standing(topic: topic, onlyWanted: onlyWanted, find: "").map { "\($0.work.id) \($0.citing.count)" }
+        let missing = { (topic: String, record: StudyRecord) in
+            MissingWorks(works: [work("few", [1, 4]), work("many", [1, 2, 3]), work("gone", [5])], papers: [1, 2, 3, 4], topics: [1: "A", 4: "A", 2: "B", 3: "B"],
+                         answers: record.answers).standing(topic: topic).map { "\($0.work.id) \($0.citing.count)" }
         }
-        #expect(roots(nil, StudyRecord(), false) == ["many 3", "few 2"])
-        #expect(roots("A", StudyRecord(), false) == ["few 2", "many 1"])
-        let refused = StudyRecord().answering("many", .no).answering("few", .wanted)
-        #expect(roots(nil, refused, false) == ["few 2"] && roots(nil, refused, true) == ["few 2"])
-        #expect(roots(nil, refused.answering("many", nil), false) == ["many 3", "few 2"])
+        #expect(missing("A", StudyRecord()) == ["few 2", "many 1"] && missing("B", StudyRecord()) == ["many 2"])
+        #expect(missing("A", StudyRecord().answering("many", .wanted)) == ["many 1", "few 2"])
+        let refused = StudyRecord().answering("many", .no)
+        #expect(missing("A", refused) == ["few 2"] && missing("B", refused).isEmpty)
+        #expect(missing("B", refused.answering("many", nil)) == ["many 2"])
     }
 
     @Test func whatWasDecidedComesBackAsItWasKept() throws {
@@ -130,11 +131,9 @@ import Testing
 
     @Test func aCopyInAnotherTopicStillStandsThere() {
         #expect(Self.listed(.topic("New")) == [2, 3])
-        #expect(Self.listed(.buildingOn(1)) == [3, 4])
-        let record = StudyRecord().putting("key4", in: .toRead).putting("key1", in: .done)
-        #expect(Self.listed(.tray(.toRead), record: record) == [4] && Self.listed(.tray(.done), record: record) == [1])
+        let record = StudyRecord().putting("key4", in: .toRead).putting("key2", in: .done)
         // A copy that was read is read, whichever of them the list names.
-        #expect(Self.listed(.unread, record: record) == [3, 4])
+        #expect(Self.listed(.tray(.toRead), record: record) == [4] && Self.listed(.tray(.done), record: record) == [1])
         #expect(Self.listed(.unlabelled, record: record) == [4])
     }
 

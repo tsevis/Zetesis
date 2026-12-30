@@ -3,13 +3,11 @@ import Foundation
 /// Which papers are in the list, and in what order.
 struct PaperList {
     enum Place: Hashable, Sendable {
-        case all, unread
+        case all
         case tray(StudyRecord.Tray)
         case topic(String)
         /// Those whose authors or year nobody knows, and what may be no paper.
         case unlabelled
-        /// The papers whose lists name one.
-        case buildingOn(Int64)
     }
 
     enum Order: String, CaseIterable, Identifiable, Sendable {
@@ -52,11 +50,9 @@ struct PaperList {
     private func stands(_ id: Int64, in place: Place) -> Bool {
         switch place {
         case .all: true
-        case .unread: [nil, .toRead].contains(tray(of: id))
         case .tray(let tray): self.tray(of: id) == tray
         case .unlabelled: papers.unlabelled.contains(id)
         case .topic(let name): books[id]?.topic == name
-        case .buildingOn(let other): papers.isBuilding(id, on: other)
         }
     }
 

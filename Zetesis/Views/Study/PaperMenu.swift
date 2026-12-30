@@ -9,11 +9,36 @@ struct PaperMenu: View {
     var body: some View {
         OpenBookButtons(book: book, read: read)
         ReadingMenu(book: book)
+        CourseMenu(book: book)
         Divider()
         CiteButtons(book: book)
         Divider()
         MoveToTopicMenu(books: [book])
         Button("This Is a Book") { model.call([book], paper: false) }
+    }
+}
+
+/// Where a paper stands in its topic's course.
+private struct CourseMenu: View {
+    @Environment(LibraryModel.self) private var model
+    let book: Book
+
+    var body: some View {
+        if let part = model.part(of: book) {
+            Menu("Place in the Course") {
+                Picker("Place in the Course", selection: Binding { part } set: { model.place(book, in: $0) }) {
+                    ForEach(Course.Part.lessons) { Text($0.title).tag($0) }
+                    Text("Not a Lesson").tag(Course.Part.further)
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                Divider()
+                Button("Earlier") { model.move(book, by: -1) }.disabled(!model.canMove(book, by: -1))
+                Button("Later On") { model.move(book, by: 1) }.disabled(!model.canMove(book, by: 1))
+                Divider()
+                Button("As Zetesis Placed It") { model.place(book, in: nil) }
+            }
+        }
     }
 }
 

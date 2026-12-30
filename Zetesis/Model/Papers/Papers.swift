@@ -58,8 +58,6 @@ struct Papers: Sendable {
     /// The papers of the library that build on this one.
     func after(_ id: Int64) -> [Int64] { ranked(citing[name(id)] ?? []) }
 
-    func isBuilding(_ id: Int64, on other: Int64) -> Bool { citing[name(other)]?.contains(id) ?? false }
-
     /// How many of the library's papers build on this one, each counted once.
     func weight(_ id: Int64) -> Int { weights[name(id)] ?? 0 }
 

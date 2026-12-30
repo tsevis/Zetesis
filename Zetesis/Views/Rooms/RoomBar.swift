@@ -27,7 +27,7 @@ extension Room {
         switch self {
         case .library: "The whole library at once, a bookcase for every topic"
         case .shelves: "All your books, by topic"
-        case .study: "Your papers, what grew from each and what each rests on"
+        case .study: "Your papers as courses: what to read first, and what comes next"
         case .window: "Books you do not have: those your books cite, and free ones"
         case .galaxy: "One book in the middle and round it those that have to do with it; or the whole library as a galaxy"
         case .sorting: "Books that wait for your word: which topic, and which copy to keep"

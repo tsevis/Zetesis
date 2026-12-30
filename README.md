@@ -49,10 +49,9 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   as Acrobat writes them. Books with notes show it on the shelves.
 - **[The rack of duplicates](MANUAL.md#12-duplicates).** The copies of each book side by side, compared file by
   file, with a ribbon on the one to keep. Setting the others aside moves no file.
-- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, in a greenhouse of their own: first those that
-  most of the others build on, each with its abstract, the papers that grew from it and those it rests on, how far you
-  are with it, BibTeX, the works your papers cite that you do not have and, if you
-  switch the internet on, new papers that grew from yours.
+- **[The papers](MANUAL.md#21-the-papers).** Papers apart from the books, each topic a course: the basics, what came next and
+  what is new, with the one to read now, how far you are, BibTeX, the works your papers cite that you do not have and, if you
+  switch the internet on, papers that have just come out and cite yours.
 - **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
   season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
   of them from Open Library and free scans of old ones.
@@ -221,7 +220,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   no ISBN) and leaves the uncertain ones to the reader. `references.py` cuts their lists into works and
   `paper_title.py` and `paper_facts.py` read its title, authors, year and abstract. A paper cites another when the letters of the other's title
   stand in its list, however the lines break. The result stays beside the index.
-  New papers come from OpenAlex, which only proposes: `ShootSearch` finds the library's papers there and asks what cites them, and
+  `Course` makes of each topic a course, from who cites whom and the years. New papers come from OpenAlex, which only proposes: `ShootSearch` finds the library's papers there and asks what cites them, and
   `NewShoots` keeps what cites at least two and the library lacks, a preprint and its published paper as one.
 - The shop window. A book is shown when the library lacks it (by title, author and ISBN), its own pages name it
   (`vouch.py`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite

@@ -25,16 +25,19 @@ struct StudyRecord: Codable, Equatable, Sendable {
     private(set) var corrections: [String: Correction] = [:]
     /// By the work's id.
     private(set) var answers: [String: Answer] = [:]
+    /// What the person changed in the courses.
+    private(set) var plan = Course.Plan()
 
     init() {}
 
-    /// What an older version kept has no corrections and no answers.
+    /// What an older version kept has no corrections, no answers and no plan.
     init(from decoder: any Decoder) throws {
         let kept = try decoder.container(keyedBy: CodingKeys.self)
         kinds = try kept.decodeIfPresent([String: Bool].self, forKey: .kinds) ?? [:]
         trays = try kept.decodeIfPresent([Tray: [String]].self, forKey: .trays) ?? [:]
         corrections = try kept.decodeIfPresent([String: Correction].self, forKey: .corrections) ?? [:]
         answers = try kept.decodeIfPresent([String: Answer].self, forKey: .answers) ?? [:]
+        plan = try kept.decodeIfPresent(Course.Plan.self, forKey: .plan) ?? Course.Plan()
     }
 
     func calling(_ keys: [String], paper: Bool) -> StudyRecord {
@@ -74,6 +77,12 @@ struct StudyRecord: Codable, Equatable, Sendable {
         let written = corrections[key]
         let alike = copies.filter { correction.map { $0.title == title } ?? (corrections[$0] == written) }
         return alike.reduce(correcting(key, correction)) { $0.correcting($1, correction) }
+    }
+
+    func planning(_ plan: Course.Plan) -> StudyRecord {
+        var next = self
+        next.plan = plan
+        return next
     }
 
     /// Nil takes the answer back.

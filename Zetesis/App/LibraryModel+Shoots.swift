@@ -1,28 +1,20 @@
 import Foundation
 
-/// The new shoots of the papers: what the catalogue is asked with, and which of its answers are shown.
+/// The new papers: what the catalogue is asked with, and which of its answers are shown.
 extension LibraryModel {
-    /// The new shoots that are shown: not those the person said no to, nor what came to the library since.
-    var newShoots: [Shoot] {
-        let books = papersByKey, owned = ownedWorks, record = study.record
-        return (shoots.kept?.shoots ?? []).filter { shoot in
-            let answer = record.answers[shoot.id], from = shoot.from.compactMap { books[$0] }
-            return answer != .no && (!study.showsOnlyWanted || answer == .wanted) && from.count >= NewShoots.leastTies
+    /// The new papers for a topic's course, those the person wants first: not those they said no to, nor what came to
+    /// the library since.
+    func newPapers(for topic: String) -> [Shoot] {
+        let books = papersByKey, owned = ownedWorks, answers = study.record.answers
+        let shown = (shoots.kept?.shoots ?? []).filter { shoot in
+            let from = shoot.from.compactMap { books[$0] }
+            return answers[shoot.id] != .no && from.count >= NewShoots.leastTies && from.contains { $0.topic == topic }
                 && !owned.titles.contains(NewShoots.plain(shoot.title))
-                && (study.suggestedTopic == nil || from.contains { $0.topic == study.suggestedTopic })
-                && PaperList.has(study.find, in: [shoot.title, shoot.byline])
         }
+        return shown.filter(isWanted) + shown.filter { !isWanted($0) }
     }
 
-    /// The topics whose papers have new shoots, or cite works that are missing, as the place has it.
-    var suggestedTopics: [String] {
-        guard study.bench == .shoots else { return topicsOfRoots }
-        let books = papersByKey
-        let topics = Set((shoots.kept?.shoots ?? []).flatMap(\.from).compactMap { books[$0]?.topic })
-        return paperTopics.map(\.name).filter(topics.contains)
-    }
-
-    /// The papers a shoot grew from, as the list names them.
+    /// The papers of the library a new one cites, as the list names them.
     func sources(of shoot: Shoot) -> [Book] {
         let books = papersByKey
         return shoot.from.compactMap { books[$0] }
@@ -36,7 +28,7 @@ extension LibraryModel {
 
     func isWanted(_ shoot: Shoot) -> Bool { study.record.answers[shoot.id] == .wanted }
 
-    func answer(_ shoot: Shoot, _ answer: StudyRecord.Answer?) { say(answer, to: shoot.id, named: String(localized: "New Shoots")) }
+    func answer(_ shoot: Shoot, _ answer: StudyRecord.Answer?) { say(answer, to: shoot.id, named: String(localized: "Just Out")) }
 
     /// Each paper once, with its number from whichever copy carries one.
     private var seeds: [NewShoots.Seed] {

@@ -13,6 +13,7 @@ household.py  topic COVER COVER COVER                                the guide's
 walls.py      PIECE [night]                                          the walls, the floor, the long table, also at rest, the cabinet and the sky,
               for develop.py to finish: see there
 greenhouse.py  WIDTH HEIGHT SAMPLES bench|bed day|night               the greenhouse of the papers: see there
+classroom.py  WIDTH HEIGHT SAMPLES board|ledge day|night              the board of the papers and its ledge: see there
 shelf.py      SAMPLES day|night                                      the bookcase of the shelves, one shelf of it: see there
 emblem.py     the icon, for ../icon.py; cart.py  the cart in pieces, for cartsheet.py: see there
 The letters are of PF Centro, which has to be installed.

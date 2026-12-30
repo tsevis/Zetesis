@@ -76,7 +76,7 @@ Zetesis has six rooms, side by side, and one bar at the top that goes from one t
 |---|---|---|
 | **Library** | ⌘1 | All of it at once: a wall of shelves without end |
 | **Shelves** | ⌘2 | Your books from near, and what a search finds |
-| **[Papers](#21-the-papers)** | ⌘3 | Your papers, the essential first |
+| **[Papers](#21-the-papers)** | ⌘3 | Your papers as courses: what to read first, and what comes next |
 | **[Shop Window](#22-the-shop-window)** | ⌘4 | Books you do not have |
 | **[Round Table](#13-the-round-table-and-the-galaxy)** | ⌘5 | One book and its company, or the whole library as a night sky |
 | **[Sorting](#10-sorting)** | ⌘6 | Books that wait for your word. A dot on it says that there are some |
@@ -619,60 +619,65 @@ In the galaxy:
 
 | Folder | What is in it |
 |---|---|
-| `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, the librarians' numbers, how many notes each book has, and the new shoots of your papers |
+| `~/Library/Application Support/Zetesis` | The index, your topics, the text of the books, the librarians' numbers, how many notes each book has, and the new papers of your courses |
 | `~/Library/Caches/com.tsevis.zetesis` | The covers, and what the shop window was told; they are made again if deleted |
 | `~/Library/Logs/Zetesis.log` | The log |
 
-Everything is done on your Mac. No book, note or search is sent anywhere. Two places ask the internet, each only if you switch it on. [The new shoots of
-your papers](#21-the-papers) ask OpenAlex with the numbers of your papers, and the titles of those it does not find by a number. [The shop window](#22-the-shop-window)
+Everything is done on your Mac. No book, note or search is sent anywhere. Two places ask the internet, each only if you switch it on. [The new papers of
+your courses](#21-the-papers) come from OpenAlex, asked with the numbers of your papers, and the titles of those it does not find by a number. [The shop window](#22-the-shop-window)
 asks with a topic's words and the titles and authors it shows; and Zetesis asks Open Library with
 the ISBNs, or the titles and authors, of your own books, to file them by the numbers librarians gave them. Your books are never moved or
 deleted, and nothing is written in them but the notes you make in the reading room.
 
 ## 21. The papers
 
-A paper is a short scholarly text: a journal article, a conference talk, a thesis. **Papers** (⌘3) holds yours, and shows which speaks of
-which: every paper ends with a list of the works it cites, and Zetesis reads these lists and finds in them the other
-papers you have. So you can start from one paper and go back to what it rests on, or forward to what came of it.
+A paper is a short scholarly text: a journal article, a conference talk, a thesis. **Papers** (⌘3) holds yours, and makes of each
+topic a course: what to read first, what came of it, and what is new.
 
 Zetesis tells papers from books at each update, and they leave the book
 shelves; a search still finds both. A topic's shelf says when it has papers too. To keep them with the books as well,
 switch off **Keep Papers off the Book Shelves** in the menu at the top right.
 
-The room is a greenhouse. What grew from a paper, the later papers of yours that build on it, are its **shoots**. What it
-rests on, the papers it cites, are its **roots**. At the top left you go from **My Papers** to **New Shoots** and **Missing Roots**.
+1. **Choose a course** at the left; in a narrow window the courses are in a menu at the top. The numbers say how many of its lessons you have read.
+2. **Read Next**, the large one on the board, is the paper to read now. **Read** opens it.
+3. **I Have Read It** puts it behind you, and the next one takes its place. On the ledges it gets a tick, and the next one a red frame.
 
-**The list.** **The Essential** puts first the papers that most of your others build on; the number beside the leaf says how many
-do. **The Newest** goes by year. A paper you have more than once is there once. At the left you choose a topic, or how far
-you are with your papers; in a narrow window the same choices are in a menu over the list. The field at the top finds a paper by words of
-its title, its authors or its year. Double-click a paper to read it. The arrow keys go from one to the next, and Return opens it.
+**The course.** Every paper ends with a list of the works it cites. Zetesis reads these lists, finds in them the other papers you have, and
+orders the course by them. **The Basics** are the papers that most of your others cite, the oldest first. **What Came Next** has
+those cited less, none older than the first of the basics. **Today** has the papers of the last years that cite most of yours. Each part
+stands on a ledge of its own. All the others are under **Further Reading**, which opens with a click below the ledges, like **Just Out** and
+**Missing from the Course**. Under the paper to read now it says how many of your papers cite it, or how many of them it cites.
+It is a guess made from your own library, not a judgement of what matters in a field. A topic with fewer than six
+papers, or whose papers do not cite each other, only has them all on the board.
 
-**One paper.** Click it, and at the right you see its plant: the shoots over the wood, the roots under it. Click one
-to go to it. When there are many, **See All** shows the rest. Under the plant is what the paper is about, in the words of
-its own abstract. **Cite** copies the citation, or BibTeX for your bibliography; the menu at the top right copies all that
-are in the list.
+**Your own order.** Right-click a paper and choose **Place in the Course**: put it in another part, move it **Earlier** or **Later On**, or
+take it out with **Not a Lesson**. **As Zetesis Placed It** takes your word back.
 
-**How far you are.** The button beside **Cite** says it: **Unread**, **For Later**, **Reading** or **Read Already**. The list shows
-it too, and at the left you have the papers of each apart.
+**One paper.** Click it, or go to it with the arrow keys, and at the right you see what it is about, in the words of its own abstract. Click the lines under
+the buttons to see which of your papers cite it and which it cites, and to go to one. **Cite** copies the citation, or BibTeX
+for your bibliography; the menu at the top right copies all that are in the course or the list.
+
+**How far you are.** The button beside **Cite** says it: **Unread**, **For Later**, **Reading** or **Read Already**. A paper you are
+**Reading** is the one the course goes on with. At the left, under the courses, you have the papers of each apart, and **All Papers**.
+The field at the top finds a paper in any course by words of its title, its authors or its year.
 
 **A wrong label.** Zetesis reads the title, the authors and the year from the paper's own pages, and sometimes reads them badly.
 **Correct the Details…** under the title puts them right, in the citations as well. The file does not change, and
-**As Zetesis Read It** takes your correction back.
+**As Zetesis Read It** takes your correction back. A paper without a year has no place in the order, and stands under **Further Reading**.
 
-**New Shoots.** A card for each paper of the last ten years that cites two or more of yours and that you do not have, those that grew
-from most of yours first. Your library cannot know of them by itself: the place asks [OpenAlex](https://openalex.org), an open catalogue of papers, and only after you
-click **Turn On**. It sends the numbers (DOI) of your papers and the titles of those it does not find by a number; your files, notes and
+**Just Out.** In broken lines stand papers of the last ten years that cite two or more of yours and that you do not have.
+Your library cannot know of them by itself: Zetesis asks [OpenAlex](https://openalex.org), an open catalogue of papers, and only after you
+click **See What Has Just Come Out…** and **Turn On**. It sends the numbers (DOI) of your papers and the titles of those it does not find by a number; your files, notes and
 searches stay on your Mac. Click a title to read what the paper is about, or the line under it to see which of yours it cites.
 **Download the PDF…** brings it from arXiv, where it is free there, to the folder you choose; **To Its Page** opens it in your
-browser. Zetesis asks again after thirty days, or when you choose **Look Again** in the menu at the top right. **Ask OpenAlex** in
+browser. Zetesis asks again after thirty days, or when you choose **Look for New Papers Again** in the menu at the top right. **Ask OpenAlex** in
 the same menu, or in Settings, switches it off, and what was found is forgotten. OpenAlex answers a certain number of
 questions for free each day; when they are used up, try again the next day.
 
-**Missing Roots.** A card for each work that three or more of your papers cite and you do not have. **Look for It**
+**Missing from the Course.** The works that three or more of your papers cite, some of them in this course, and you do not have. **Look for It**
 opens Google Scholar in your browser with its title; nothing leaves your Mac until you click it.
 
-**I Want It**, on a shoot or a root, marks the card, and the menu at the top shows only those you want, or only one topic. **No** takes the card away for good; ⌘Z brings it back. Click
-the line that says how many of your papers rest on it to see which they are.
+**I Want It**, on a work you do not have, marks it and puts it first. **No** takes it away for good; ⌘Z brings it back.
 
 **Paper or book?** When Zetesis is not sure, it asks you under **To Check**, at the left, where the papers without
 authors or a year are too. **This Is a Book** and **This Is a Paper** in the menu of any item put it right at any time.
