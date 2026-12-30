@@ -22,7 +22,7 @@ import report
 from citations import main_title, words
 from config import current_db, read_only
 
-MOST = 2500  # books of one question
+MOST = 4000  # books of one question
 # Words between an author and a title of a word or two: "Ruder, Emil. Typography", not "typography" on Ruder's page.
 BESIDE = 10
 # Bodies that catalogues name as authors. Their last word stands beside any title in any bibliography.

@@ -5,7 +5,7 @@ import os
 /// The engine's report: what the library lacks and has twice, what is shown of it, and what is chosen in it.
 @MainActor @Observable
 final class ReportDesk {
-    private(set) var report = LibraryReport.empty { didSet { revision += 1 } }
+    private(set) var report = LibraryReport.empty { didSet { (revision, reports) = (revision + 1, reports + 1) } }
     /// The engine has written a report for this library.
     private(set) var isReady = false
     /// Books of the library's folders in formats that must become PDF first.
@@ -13,6 +13,8 @@ final class ReportDesk {
     var hidden: Set<String> = [] { didSet { revision += 1 } }
     /// Counts the changes of what is shown of the report.
     private(set) var revision = 0
+    /// Counts the reports read, whatever is hidden of them.
+    private(set) var reports = 0
     @ObservationIgnored private var twinsMade: (books: Int, findings: Int, twins: Twins)?
     var chosenMissing: LibraryReport.MissingBook.ID?
     private static let log = Logger(subsystem: "com.tsevis.zetesis", category: "report")

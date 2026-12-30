@@ -5,7 +5,19 @@ struct WindowBookView: View {
     @Environment(LibraryModel.self) private var model
     let book: WindowBook
 
+    private enum Part { case citations }
+
     var body: some View {
+        ScrollViewReader { page in
+            content.task(id: model.window.isAtCitations) {
+                guard model.window.isAtCitations else { return }
+                withAnimation(.smooth(duration: 0.25)) { page.scrollTo(Part.citations, anchor: .top) }
+                model.window.isAtCitations = false
+            }
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(book.title).font(.title2.bold()).textSelection(.enabled)
@@ -21,12 +33,17 @@ struct WindowBookView: View {
                 if let scan = book.scan { FreeBookActions(book: book, scan: scan) } else { BookshopLinks(book: book) }
                 HStack { RefusalButtons(book: book) }.controlSize(.small)
                 if let citation = model.citation(of: book), !citation.books.isEmpty {
-                    Text("Where Your Books Name It").font(.title3.bold()).padding(.top, 6)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Where Your Books Name It").font(.title3.bold())
+                        Text("Books of your library that mention this one in their text or bibliography. The page number opens the page.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 6)
+                    .id(Part.citations)
                     MentionCards(book: citation)
                 }
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .besidePage()
         }
     }
 }
@@ -81,10 +98,10 @@ struct BookshopLinks: View {
     private func links(_ title: LocalizedStringKey, _ places: [Bookshop]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            HStack(spacing: 14) {
-                ForEach(places) { place in if let address = place.address(of: book) { Link(place.name, destination: address) } }
+            // On a narrow page they go on in the next line.
+            LabelFlow(spacing: 14, narrowest: 0) {
+                ForEach(places) { place in if let address = place.address(of: book) { Link(place.name, destination: address).lineLimit(1) } }
             }
-            .lineLimit(1).fixedSize()
         }
     }
 }

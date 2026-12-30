@@ -57,7 +57,7 @@ struct WindowSearch: Sendable {
     func look(about words: [String], on date: Date, told: @escaping @MainActor @Sendable (WindowProgress) -> Void) async throws -> Answer {
         let headings = words.map { $0.lowercased() }.filter(SubjectHeadings.isKnown)
         let catalogue = headings.map(OpenLibrary.core) + OpenLibrary.Order.allCases.map { OpenLibrary.search(about: words, by: $0) }
-        let archive = [InternetArchive.search(about: words, on: date)]
+        let archive = InternetArchive.questions(about: words, on: date)
         let count = Counted(questions: catalogue.count + archive.count, told: told)
         async let books = ask(catalogue, read: OpenLibrary.books) { await count.answered($0) }
         async let scans = ask(archive, read: InternetArchive.books) { await count.answered($0) }

@@ -29,8 +29,7 @@ struct MissingBookView: View {
                 Text("Cited by \(book.count) of your books").font(.title3.bold()).padding(.top, 6)
                 MentionCards(book: book)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .besidePage()
         }
     }
 }
