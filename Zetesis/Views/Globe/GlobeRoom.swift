@@ -154,7 +154,7 @@ private struct GlobeView: View {
         OpenBookButtons(book: book, read: { read(book) })
         AuthorButtons(book: book)
         Divider()
-        MoveToTopicMenu(books: [book])
+        FilingMenus(books: [book])
     }
 
     /// The books that stand before the globe: those of the chosen country, or those that are looked for everywhere.

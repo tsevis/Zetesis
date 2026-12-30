@@ -65,21 +65,6 @@ struct OpenBookButtons: View {
     }
 }
 
-struct MoveToTopicMenu: View {
-    @Environment(LibraryModel.self) private var model
-    let books: [Book]
-
-    var body: some View {
-        if !books.isEmpty {
-            Menu("Move to Topic") {
-                ForEach(model.topics, id: \.name) { topic in
-                    Button(Topic.displayName(topic.name)) { model.setTopic(topic.name, for: books) }
-                }
-            }
-        }
-    }
-}
-
 struct BookRow: View {
     @Environment(\.listMargin) private var margin
     let book: Book

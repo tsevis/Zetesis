@@ -206,7 +206,7 @@ struct ShelfRowView: View {
             AuthorButtons(book: book)
             Divider()
         }
-        MoveToTopicMenu(books: books)
+        FilingMenus(books: books)
         PaperOrBookButton(books: books)
     }
 

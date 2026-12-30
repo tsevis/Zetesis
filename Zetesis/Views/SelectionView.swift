@@ -24,6 +24,7 @@ struct SelectionView: View {
                 }
             }
             .fixedSize()
+            Menu("Move to Language") { LanguageButtons(books: books) }.fixedSize()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { SelectionCart() }
         .alert("New Topic", isPresented: $isNamingTopic) {

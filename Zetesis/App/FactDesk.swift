@@ -9,6 +9,8 @@ final class FactDesk {
     let fact: BookFact
     /// By the books' keys; a book that is not here was not read yet.
     private var codes: [String: String] = [:] { didSet { revision += 1 } }
+    /// What a person said instead: it goes before what was recognised.
+    var chosen = ChosenLanguages() { didSet { revision += 1 } }
     /// Counts the changes of what is known.
     private(set) var revision = 0
     /// How many of the books that had to be read are done; nil when none is left.
@@ -21,13 +23,13 @@ final class FactDesk {
     init(_ fact: BookFact) { self.fact = fact }
 
     /// Empty while it is not known.
-    func code(of book: Book) -> String { codes[book.key] ?? "" }
+    func code(of book: Book) -> String { chosen.code(of: book.key, recognised: codes[book.key] ?? "") }
 
     func name(of code: String) -> String { fact.name(of: code) }
 
     func clear() {
         work?.cancel()
-        (work, codes, progress) = (nil, [:], nil)
+        (work, codes, chosen, progress) = (nil, [:], ChosenLanguages(), nil)
     }
 
     /// Takes what is known of these books and reads the rest.

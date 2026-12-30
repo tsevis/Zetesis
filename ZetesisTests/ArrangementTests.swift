@@ -34,6 +34,23 @@ struct BookLanguageTests {
     }
 }
 
+struct ChosenLanguagesTests {
+    /// Catches a book that goes back to the wrong language when it is read anew, and one that cannot be set down as unknown.
+    @Test func thePersonsWordGoesFirst() {
+        let chosen = ChosenLanguages().changed(["urdu": "ur", "pictures": ""])
+        #expect(chosen.code(of: "urdu", recognised: "ar") == "ur")
+        #expect(chosen.code(of: "pictures", recognised: "fr") == "")
+        #expect(chosen.code(of: "another", recognised: "ar") == "ar")
+    }
+
+    /// Catches an undo that leaves a book with a chosen language it did not have, or loses the one it had.
+    @Test func undoBringsBackWhatWasSaid() {
+        let before = ChosenLanguages().changed(["a": "ur"]), after = before.changed(["a": "fa", "b": "la"])
+        #expect(after.changed(before.back(for: ["a", "b"])) == before)
+        #expect(after.changed(["a": nil, "b": nil]) == ChosenLanguages())
+    }
+}
+
 struct AuthorsTests {
     private func book(_ id: Int64, _ author: String) -> Book {
         Book(id: id, key: "\(id)", title: "Book \(id)", author: author, topic: "t", tags: [], autoTopic: false,

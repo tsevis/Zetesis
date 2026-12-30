@@ -87,7 +87,7 @@ struct RoundTableView: View {
                 }
                 OpenBookButtons(book: place.book, read: { read(place.book) })
                 AuthorButtons(book: place.book)
-                MoveToTopicMenu(books: [place.book])
+                FilingMenus(books: [place.book])
             }
             .help(isHost ? Text("Click to see more about it. Double-click to read it.") : Text(verbatim: ""))
             .accessibilityElement(children: .ignore)

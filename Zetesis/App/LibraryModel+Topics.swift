@@ -121,13 +121,17 @@ extension LibraryModel {
         move(books.map { TopicMove(key: $0.key, topic: topic, auto: false) })
     }
 
-    /// Books dropped on a topic: a dragged book that is part of the selection brings the whole selection.
+    /// Books dropped on a topic.
     func fileDropped(_ ids: [Int64], under topic: String) -> Bool {
+        let books = heldBooks(ids)
+        setTopic(topic, for: books.filter { $0.topic != topic || $0.autoTopic })
+        return !books.isEmpty
+    }
+
+    /// The books in the hand: a dragged book that is part of the selection brings the whole selection.
+    func heldBooks(_ ids: [Int64]) -> [Book] {
         let dropped = Set(ids)
-        let moving = dropped.isDisjoint(with: selectedBookIDs) ? dropped : dropped.union(selectedBookIDs)
-        let books = moving.compactMap { booksByID[$0] }.filter { $0.topic != topic || $0.autoTopic }
-        setTopic(topic, for: books)
-        return !moving.isEmpty
+        return (dropped.isDisjoint(with: selectedBookIDs) ? dropped : dropped.union(selectedBookIDs)).compactMap { booksByID[$0] }
     }
 
     /// Shows the moves at once, has the engine write them, and registers the way back.
