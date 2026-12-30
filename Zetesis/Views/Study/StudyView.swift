@@ -1,23 +1,43 @@
 import SwiftUI
 
-/// The room of the papers, a greenhouse: what grew from a paper is its shoots, and what it rests on is its roots.
+/// The room of the papers: every topic is a course, with what to read first and what comes next.
 struct StudyView: View {
     @Environment(LibraryModel.self) private var model
+    @State private var width = 0.0
+
+    /// A room narrower than this has the courses in a menu.
+    private static let narrow = 680.0, places = 236.0, widest = 860.0, gap = 14.0
 
     var body: some View {
-        if model.papers.ids.isEmpty && model.papers.doubtful.isEmpty {
-            empty.background { Greenhouse(part: .bench) }
-        } else {
-            switch model.study.bench {
-            case .mine:
-                VStack(spacing: 0) {
-                    StudyStrip()
-                    PaperTable()
-                }
-                .background { Greenhouse(part: .bench) }
-            case .shoots: NewShootsView().overlay(alignment: .top) { StudyStrip() }
-            case .roots: MissingRootsView().overlay(alignment: .top) { StudyStrip() }
+        Group {
+            if model.papers.ids.isEmpty && model.papers.doubtful.isEmpty { empty } else { room }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+        .task(id: [model.shoots.isOnline, model.study.isReady]) { model.lookForShoots() }
+    }
+
+    private var room: some View {
+        let isNarrow = width < Self.narrow
+        return VStack(spacing: 0) {
+            StudyStrip(isNarrow: isNarrow)
+            HStack(alignment: .top, spacing: Self.gap) {
+                if !isNarrow { PaperPlaces().frame(width: Self.places) }
+                page.frame(maxWidth: Self.widest).sheet()
             }
+            .padding(.horizontal, Self.gap)
+            .padding(.bottom, Self.gap)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        if case .topic(let topic) = model.studyPlace, model.study.find.isEmpty {
+            CourseView(topic: topic).id(topic)
+        } else {
+            PaperTable()
         }
     }
 
@@ -31,6 +51,13 @@ struct StudyView: View {
         } actions: {
             if !model.study.isReady { Button("Update Now") { model.updater.run(now: true) }.disabled(model.updater.isRunning) }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private extension View {
+    /// A sheet of paper that lies in the room.
+    func sheet() -> some View {
+        clipShape(RoundedRectangle(cornerRadius: 10))
+            .background { RoundedRectangle(cornerRadius: 10).fill(RoomTrim()).shadow(color: .black.opacity(0.12), radius: 8, y: 3) }
     }
 }

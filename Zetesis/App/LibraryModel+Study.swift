@@ -15,8 +15,13 @@ extension LibraryModel {
 
     private var paperList: PaperList { PaperList(papers: papers, books: booksByID, record: study.record) }
 
-    /// The papers of the list, in their order.
-    var listedPapers: [Book] { paperList.papers(study.place, study.order, find: study.find).compactMap { booksByID[$0] } }
+    /// The papers of the place, in their order. What is looked for is looked for in all of them.
+    var listedPapers: [Book] {
+        paperList.papers(study.find.isEmpty ? studyPlace : .all, study.order, find: study.find).compactMap { booksByID[$0] }
+    }
+
+    /// The papers of a topic, each once, those most cited first.
+    func papersOf(_ topic: String) -> [Int64] { paperList.papers(.topic(topic), .essential, find: "") }
 
     /// The topics that have papers, those with most papers first.
     var paperTopics: [(name: String, count: Int)] { paperList.topics }
@@ -24,22 +29,11 @@ extension LibraryModel {
     /// How many papers a place has, whatever is looked for.
     func countOfPapers(in place: PaperList.Place) -> Int { paperList.papers(place, .essential, find: "").count }
 
-    /// The works that papers of the library cite and it lacks.
-    var missingRoots: [MissingRoots.Root] {
-        let study = study
-        return roots.standing(topic: study.suggestedTopic, onlyWanted: study.showsOnlyWanted, find: study.find)
-    }
-
-    /// The topics whose papers cite works that are missing.
-    var topicsOfRoots: [String] {
-        let topics = roots.topics, citing = Set(roots.standing(topic: nil, onlyWanted: false, find: "").flatMap(\.citing))
-        return paperTopics.map(\.name).filter { name in citing.contains { topics[$0] == name } }
-    }
-
-    private var roots: MissingRoots {
+    /// The works that papers of a topic cite and the library lacks.
+    func missingWorks(of topic: String) -> [MissingWorks.Work] {
         let ids = papers.ids
         let topics = Dictionary(ids.compactMap { id in booksByID[id].map { (id, $0.topic) } }) { first, _ in first }
-        return MissingRoots(works: study.catalog.missing, papers: ids, topics: topics, answers: study.record.answers)
+        return MissingWorks(works: study.catalog.missing, papers: ids, topics: topics, answers: study.record.answers).standing(topic: topic)
     }
 
     func paperTitle(_ book: Book) -> String { paperCitation(book).title }
@@ -64,34 +58,34 @@ extension LibraryModel {
         let papers = papers
         // Of a paper's copies the list has only one.
         let isIt: (Book) -> Bool = { papers.isSame($0.id, book.id) }
-        if study.bench != .mine || !listedPapers.contains(where: isIt) { showPapers(.all) }
+        if !listedPapers.contains(where: isIt) { showPapers(.topic(book.topic)) }
         study.sought = listedPapers.first(where: isIt)?.id
         selectedBookIDs = [study.sought ?? book.id]
     }
 
-    func showPapers(_ place: PaperList.Place) { (study.bench, study.place, study.find) = (.mine, place, "") }
+    func showPapers(_ place: PaperList.Place) { (study.place, study.find) = (place, "") }
 
     /// How far the person is with a paper; nil when it was not read.
-    func tray(of book: Book) -> StudyRecord.Tray? { study.record.tray(ofAny: copies(of: book)) }
+    func tray(of book: Book) -> StudyRecord.Tray? { study.record.tray(ofAny: keysOfCopies(of: book)) }
 
     func put(_ book: Book, in tray: StudyRecord.Tray?) {
-        decide(study.record.placing(book.key, in: tray, copies: copies(of: book)), named: String(localized: "Reading Progress"))
+        decide(study.record.placing(book.key, in: tray, copies: keysOfCopies(of: book)), named: String(localized: "Reading Progress"))
     }
 
     /// The person writes the label of a paper; nil goes back to what the engine read.
     func correct(_ book: Book, _ label: StudyRecord.Correction?) {
-        let record = study.record.correcting(book.key, label, title: paperTitle(book), copies: copies(of: book))
+        let record = study.record.correcting(book.key, label, title: paperTitle(book), copies: keysOfCopies(of: book))
         decide(record, named: String(localized: "Correct the Details"))
     }
 
-    func answer(_ root: MissingRoots.Root, _ answer: StudyRecord.Answer?) {
-        say(answer, to: root.id, named: String(localized: "Missing Roots"))
+    func answer(_ work: MissingWorks.Work, _ answer: StudyRecord.Answer?) {
+        say(answer, to: work.id, named: String(localized: "Missing from the Course"))
     }
 
     /// What the person says to a work the library lacks, by its id.
     func say(_ answer: StudyRecord.Answer?, to work: String, named: String) { decide(study.record.answering(work, answer), named: named) }
 
-    private func copies(of book: Book) -> [String] { papers.copies(of: book.id).compactMap { booksByID[$0]?.key } }
+    func keysOfCopies(of book: Book) -> [String] { papers.copies(of: book.id).compactMap { booksByID[$0]?.key } }
 
     /// The person says what an item is, whatever the engine thought.
     func call(_ books: [Book], paper: Bool) {
@@ -100,7 +94,7 @@ extension LibraryModel {
     }
 
     /// Keeps a decision; ⌘Z takes it back.
-    private func decide(_ record: StudyRecord, named name: String) {
+    func decide(_ record: StudyRecord, named name: String) {
         guard let library else { return }
         let before = study.record
         undoManager?.registerUndo(withTarget: self) { model in

@@ -34,7 +34,7 @@ struct LibrarySettings: View {
                 SettingsSwitch(icon: "books.vertical", title: WindowDesk.ownBooksTitle, text: WindowDesk.ownBooksPromise,
                                isOn: Binding { window.asksAboutOwnBooks == true } set: { window.asksAboutOwnBooks = $0 })
             }
-            SettingsSwitch(icon: "leaf", title: "New papers from the internet", text: ShootDesk.promise, isOn: $shoots.isOnline)
+            SettingsSwitch(icon: "doc.richtext", title: "New papers from the internet", text: ShootDesk.promise, isOn: $shoots.isOnline)
         } else {
             SettingsAction(icon: "folder", title: "No library yet", text: "The guide helps you make one.", button: "Get Started") {
                 model.settingsPage = nil

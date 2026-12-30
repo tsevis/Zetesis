@@ -23,7 +23,7 @@ struct PaperDetailView: View {
                     }
                 }
                 actions
-                PaperPlant(book: book, read: read)
+                PaperLinks(book: book)
                 about(papers.about(book.id))
                 LeafThrough(book: book)
                 QuotedIn(book: book)
@@ -76,4 +76,22 @@ struct PaperDetailView: View {
     private func read(_ book: Book) {
         openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
     }
+}
+
+/// Which of the library's papers cite this one, and which it cites.
+private struct PaperLinks: View {
+    @Environment(LibraryModel.self) private var model
+    let book: Book
+
+    var body: some View {
+        let citing = books(model.papers.after(book.id)), cited = books(model.papers.before(book.id))
+        if !citing.isEmpty || !cited.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                if !citing.isEmpty { SourcesMenu(title: "Your papers that cite it: \(citing.count)", books: citing) }
+                if !cited.isEmpty { SourcesMenu(title: "Of your papers, it cites: \(cited.count)", books: cited) }
+            }
+        }
+    }
+
+    private func books(_ ids: [Int64]) -> [Book] { ids.compactMap { model.booksByID[$0] } }
 }
