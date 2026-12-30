@@ -9,12 +9,11 @@ struct JustOut: View {
 
     var body: some View {
         if model.shoots.isOnline {
-            SearchState().selectionDisabled()
+            SearchState()
             FirstOf(model.newPapers(for: topic)) { NewPaperRow(paper: $0) }
         } else {
             Button("See What Has Just Come Out…", systemImage: "globe") { isAsking = true }.buttonStyle(.houseLink)
                 .padding(.vertical, 6)
-                .selectionDisabled()
                 .popover(isPresented: $isAsking, arrowEdge: .bottom) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(ShootDesk.promise).fixedSize(horizontal: false, vertical: true)
@@ -33,7 +32,7 @@ struct MissingFromCourse: View {
 
     var body: some View {
         if !works.isEmpty {
-            Section { FirstOf(works) { MissingWorkRow(work: $0) } } header: { PartTitle("Missing from the Course") }
+            FirstOf(works) { MissingWorkRow(work: $0) }
         }
     }
 }
@@ -49,9 +48,9 @@ private struct FirstOf<Item: Identifiable, Row: View>: View {
     init(_ items: [Item], @ViewBuilder row: @escaping (Item) -> Row) { (self.items, self.row) = (items, row) }
 
     var body: some View {
-        ForEach(showsAll ? items[...] : items.prefix(Self.few)) { row($0).selectionDisabled() }
+        ForEach(showsAll ? items[...] : items.prefix(Self.few)) { row($0) }
         if items.count > Self.few && !showsAll {
-            Button("See All \(items.count)") { showsAll = true }.buttonStyle(.houseLink).padding(.vertical, 4).selectionDisabled()
+            Button("See All \(items.count)") { showsAll = true }.buttonStyle(.houseLink).padding(.vertical, 4)
         }
     }
 }
@@ -170,7 +169,6 @@ private struct AbsentRow<Reason: View, Bring: View>: View {
         .padding(12)
         .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.primary.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
         .padding(.vertical, 3)
-        .listRowSeparator(.hidden)
         .contextMenu { Button("Copy the Title") { PaperPasteboard.copy(title) } }
     }
 

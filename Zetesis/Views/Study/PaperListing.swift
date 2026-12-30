@@ -15,7 +15,7 @@ struct PaperListing<Content: View>: View {
             List(selection: $model.selectedBookIDs) { content }
                 .listStyle(.inset)
                 .scrollContentBackground(.hidden)
-                .contextMenu(forSelectionType: Int64.self) { menu($0) } primaryAction: { ids in
+                .contextMenu(forSelectionType: Int64.self) { PapersMenu(ids: $0) } primaryAction: { ids in
                     if let book = only(ids) { read(book) }
                 }
                 .task(id: model.study.sought) {
@@ -32,19 +32,25 @@ struct PaperListing<Content: View>: View {
 
     private func only(_ ids: Set<Int64>) -> Book? { ids.count == 1 ? ids.first.flatMap { model.booksByID[$0] } : nil }
 
-    @ViewBuilder
-    private func menu(_ ids: Set<Int64>) -> some View {
-        if let book = only(ids) {
-            PaperMenu(book: book) { read(book) }
-        } else if !ids.isEmpty {
-            let books = ids.compactMap { model.booksByID[$0] }
+    private func read(_ book: Book) {
+        openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
+    }
+}
+
+/// What can be done with the papers that are chosen.
+struct PapersMenu: View {
+    @Environment(LibraryModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    let ids: Set<Int64>
+
+    var body: some View {
+        let books = ids.compactMap { model.booksByID[$0] }
+        if books.count == 1, let book = books.first {
+            PaperMenu(book: book) { openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil)) }
+        } else if !books.isEmpty {
             MoveToTopicMenu(books: books)
             PaperOrBookButton(books: books)
         }
-    }
-
-    private func read(_ book: Book) {
-        openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil))
     }
 }
 
@@ -52,21 +58,10 @@ struct PaperListing<Content: View>: View {
 struct PaperRow: View {
     @Environment(LibraryModel.self) private var model
     let book: Book
-    /// Its number among the lessons of a course.
-    var number: Int?
-
-    private static let numbers = 26.0
 
     var body: some View {
         let tray = model.tray(of: book)
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            if let number {
-                Group {
-                    if tray == .done { Image(systemName: "checkmark").foregroundStyle(House.accent) } else { Text(number, format: .number) }
-                }
-                .font(.system(size: 14, weight: .medium, design: .serif)).monospacedDigit().foregroundStyle(.secondary)
-                .frame(width: Self.numbers, alignment: .trailing)
-            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.paperTitle(book)).font(.system(size: 15, weight: .medium, design: .serif)).lineLimit(2)
                 let names = model.paperNames(book)

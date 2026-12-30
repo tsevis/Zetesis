@@ -620,20 +620,21 @@ shelves; a search still finds both. A topic's shelf says when it has papers too.
 switch off **Keep Papers off the Book Shelves** in the menu at the top right.
 
 1. **Choose a course** at the left; in a narrow window the courses are in a menu at the top. The numbers say how many of its lessons you have read.
-2. **Read Next** is the paper to read now. **Read** opens it.
-3. **I Have Read It** puts it behind you, and the next one takes its place.
+2. **Read Next**, the large one on the board, is the paper to read now. **Read** opens it.
+3. **I Have Read It** puts it behind you, and the next one takes its place. On the ledges it gets a tick, and the next one a red frame.
 
 **The course.** Every paper ends with a list of the works it cites. Zetesis reads these lists, finds in them the other papers you have, and
 orders the course by them. **The Basics** are the papers that most of your others cite, the oldest first. **What Came Next** has
-those cited less, none older than the first of the basics. **Today** has the papers of the last years that cite most of yours. All the others are under
-**Further Reading**. Under each title it says how many of your papers cite it, or how many of them it cites.
+those cited less, none older than the first of the basics. **Today** has the papers of the last years that cite most of yours. Each part
+stands on a ledge of its own. All the others are under **Further Reading**, which opens with a click below the ledges, like **Just Out** and
+**Missing from the Course**. Under the paper to read now it says how many of your papers cite it, or how many of them it cites.
 It is a guess made from your own library, not a judgement of what matters in a field. A topic with fewer than six
-papers, or whose papers do not cite each other, is only a list.
+papers, or whose papers do not cite each other, only has them all on the board.
 
 **Your own order.** Right-click a paper and choose **Place in the Course**: put it in another part, move it **Earlier** or **Later On**, or
 take it out with **Not a Lesson**. **As Zetesis Placed It** takes your word back.
 
-**One paper.** Click it, and at the right you see what it is about, in the words of its own abstract. Click the lines under
+**One paper.** Click it, or go to it with the arrow keys, and at the right you see what it is about, in the words of its own abstract. Click the lines under
 the buttons to see which of your papers cite it and which it cites, and to go to one. **Cite** copies the citation, or BibTeX
 for your bibliography; the menu at the top right copies all that are in the course or the list.
 
@@ -645,7 +646,7 @@ The field at the top finds a paper in any course by words of its title, its auth
 **Correct the Details…** under the title puts them right, in the citations as well. The file does not change, and
 **As Zetesis Read It** takes your correction back. A paper without a year has no place in the order, and stands under **Further Reading**.
 
-**Just Out.** Under **Today**, in a broken line, stand papers of the last ten years that cite two or more of yours and that you do not have.
+**Just Out.** In broken lines stand papers of the last ten years that cite two or more of yours and that you do not have.
 Your library cannot know of them by itself: Zetesis asks [OpenAlex](https://openalex.org), an open catalogue of papers, and only after you
 click **See What Has Just Come Out…** and **Turn On**. It sends the numbers (DOI) of your papers and the titles of those it does not find by a number; your files, notes and
 searches stay on your Mac. Click a title to read what the paper is about, or the line under it to see which of yours it cites.

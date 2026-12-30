@@ -3,41 +3,43 @@ import SwiftUI
 /// The room of the papers: every topic is a course, with what to read first and what comes next.
 struct StudyView: View {
     @Environment(LibraryModel.self) private var model
-    @State private var width = 0.0
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var size = CGSize.zero
 
     /// A room narrower than this has the courses in a menu.
     private static let narrow = 680.0, places = 236.0, widest = 860.0, gap = 14.0
 
     var body: some View {
         Group {
-            if model.papers.ids.isEmpty && model.papers.doubtful.isEmpty { empty } else { room }
+            if model.papers.ids.isEmpty && model.papers.doubtful.isEmpty { empty.onBoard(colorScheme) } else { room }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .windowBackgroundColor))
-        .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+        .background { CourseBoard() }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .task(id: [model.shoots.isOnline, model.study.isReady]) { model.lookForShoots() }
     }
 
     private var room: some View {
-        let isNarrow = width < Self.narrow
+        let isNarrow = size.width < Self.narrow
         return VStack(spacing: 0) {
             StudyStrip(isNarrow: isNarrow)
             HStack(alignment: .top, spacing: Self.gap) {
                 if !isNarrow { PaperPlaces().frame(width: Self.places) }
-                page.frame(maxWidth: Self.widest).sheet()
+                page
             }
             .padding(.horizontal, Self.gap)
-            .padding(.bottom, Self.gap)
+            .padding(.bottom, CourseBoard.foot(in: size))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onBoard(colorScheme)
         }
     }
 
     @ViewBuilder
     private var page: some View {
         if case .topic(let topic) = model.studyPlace, model.study.find.isEmpty {
-            CourseView(topic: topic).id(topic)
+            CourseView(topic: topic).id(topic).padding(.leading, Self.gap)
         } else {
-            PaperTable()
+            PaperTable().frame(maxWidth: Self.widest).sheet().frame(maxWidth: .infinity)
         }
     }
 
