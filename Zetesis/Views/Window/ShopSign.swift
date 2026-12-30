@@ -27,17 +27,27 @@ struct ShopSign: View {
 }
 
 /// Why a book is in the window, in small letters on the front of the ledge: how many books of the library cite it, or how
-/// many courses assign it.
+/// many courses assign it. It opens the book's page, at the places where they do.
 struct LedgeNote: View {
+    @Environment(LibraryModel.self) private var model
     let book: WindowBook
     let size: Double
     let isNight: Bool
 
+    /// Room around the small letters for the pointer.
+    private static let margin = 0.5
+
     var body: some View {
-        Text(book.citedBy > 0 ? "\(book.citedBy) citations" : "\(book.courses) courses")
-            .help(book.citedBy > 0 ? "How many of your books cite it" : "University courses that assign it: \(book.courses)")
-            .font(.system(size: size, weight: .medium)).monospacedDigit().lineLimit(1).fixedSize()
-            .foregroundStyle(isNight ? Color(hex: 0xF7F5F0).opacity(0.92) : Color(hex: 0x1D1E20).opacity(0.88))
+        Button { model.window.tell(of: book, atCitations: book.citedBy > 0) } label: {
+            Text(book.citedBy > 0 ? "\(book.citedBy) citations" : "\(book.courses) courses")
+                .font(.system(size: size, weight: .medium)).monospacedDigit().lineLimit(1).fixedSize()
+                .foregroundStyle(isNight ? Color(hex: 0xF7F5F0).opacity(0.92) : Color(hex: 0x1D1E20).opacity(0.88))
+                .padding(size * Self.margin)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .pointerStyle(.link)
+        .help(book.citedBy > 0 ? "How many of your books cite it. Click to see which, and where." : "University courses that assign it: \(book.courses)")
     }
 }
 

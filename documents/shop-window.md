@@ -50,6 +50,14 @@ Open Library), times how surely it belongs. The numbers are in `WindowJudge`.
 
 A topic that nothing vouches for has an empty window. That is meant.
 
+## The free books
+
+- The Internet Archive is asked about every word by itself. It gives 600 books at most, by downloads: asked for *typography*,
+  *type* and *lettering* together, it gave shipping registers and left typography out.
+- Only what libraries scanned is taken. A translation of Tschichold's *New Typography* that a person had put there said it was of 1928.
+- There are fewer of them than of the others, so their round begins again by itself. Before, the cart of a topic stayed empty
+  from the second ring until every other book had been seen.
+
 ## What the person teaches
 
 **Not About This Topic** on a book keeps it out of that topic's window, with every book whose own description is 0.75 or more like

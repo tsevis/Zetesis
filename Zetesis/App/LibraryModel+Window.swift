@@ -39,11 +39,11 @@ extension LibraryModel {
     }
 
     /// The report's missing books, weighed once the books' vectors are read, and again only when the library changes:
-    /// who comes back to the window finds it as it was.
+    /// who comes back to the window finds it as it was. The books in the window stay there meanwhile: an update in the
+    /// background is no reason for them to change under the person's eyes.
     func weighTheWindow() async {
-        let state = WindowDesk.Weighed(books: booksRevision, report: reportDesk.revision, hasVectors: desk.hasVectors)
+        let state = WindowDesk.Weighed(books: booksRevision, report: reportDesk.reports, hasVectors: desk.hasVectors)
         guard desk.hasLooked, window.weighed != state, let search = windowSearch else { return }
-        window.forgetEvidence()
         await window.weigh(reportDesk.report.missing, topics: topics.map(\.name).filter { !Topic.isUnsorted($0) }, as: state, with: search)
     }
 

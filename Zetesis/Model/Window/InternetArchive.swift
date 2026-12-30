@@ -42,24 +42,27 @@ enum InternetArchive {
     private static let oldest = 1500
     /// Rights end 95 years after a book came out, at the end of that year.
     private static let yearsOfRights = 95
+    /// Only what libraries scanned: what people put there by themselves says of new books that they are old.
+    private static let ownScans = " AND NOT collection:(inlibrary OR printdisabled OR internetarchivebooks OR opensource OR folkscanomy)"
 
     /// The latest year whose books are free, where the archive is.
     static func latestFreeYear(on date: Date) -> Int { Calendar(identifier: .gregorian).component(.year, from: date) - yearsOfRights - 1 }
 
-    static func search(about words: [String], on date: Date) -> URL? {
-        guard !words.isEmpty else { return nil }
-        let any = words.flatMap(TopicWords.forms).map { "\"\($0.quoted)\"" }.joined(separator: " OR ")
+    /// One question for each word: together, a word of many meanings would fill the answer with what it alone finds.
+    static func questions(about words: [String], on date: Date) -> [URL] { words.compactMap { search(about: $0, on: date) } }
+
+    private static func search(about word: String, on date: Date) -> URL? {
+        let any = TopicWords.forms(of: word).map { "\"\($0.quoted)\"" }.joined(separator: " OR ")
         return search("(title:(\(any)) OR subject:(\(any))) AND mediatype:texts AND year:[\(oldest) TO \(latestFreeYear(on: date))]"
-            + " AND NOT collection:(inlibrary OR printdisabled)")
+            + ownScans)
     }
 
-    /// Where one of these books, by title and author, is free. Only what libraries scanned: what people put there by
-    /// themselves says of new books that they are old.
+    /// Where one of these books, by title and author, is free.
     static func search(for books: [WindowBook], on date: Date) -> URL? {
         guard !books.isEmpty else { return nil }
         let any = books.map { "(title:(\"\($0.mainTitle.inWords)\") AND creator:(\"\($0.surname.inWords)\"))" }.joined(separator: " OR ")
         return search("(\(any)) AND mediatype:texts AND year:[\(oldest) TO \(latestFreeYear(on: date))]"
-            + " AND NOT collection:(inlibrary OR printdisabled OR internetarchivebooks OR opensource OR folkscanomy)")
+            + ownScans)
     }
 
     private static func search(_ query: String) -> URL? {

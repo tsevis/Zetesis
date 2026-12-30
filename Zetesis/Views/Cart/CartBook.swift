@@ -59,6 +59,12 @@ struct CartBookView: View {
                                                         width: frame.width - 2 * margin, height: frame.height - margin)
                 }
                 .offset(y: isHovered || isSelected ? -4 : 0)
+                .contentShape(Rectangle())
+                // On the cover alone: over the buttons, a hand that moved a little began to drag the book, a quick second
+                // click opened it, and every click also chose it and moved the cart from under the pointer.
+                .gesture(TapGesture(count: 2).onEnded { read() })
+                .simultaneousGesture(TapGesture().onEnded { picked(book) })
+                .draggable(BookDrag.payload(book.id))
         }
         .frame(minWidth: CGFloat(actions.count) * (Self.buttonSide + 5))
         .contentShape(Rectangle())
@@ -67,9 +73,6 @@ struct CartBookView: View {
             pointed(isOver ? book : nil)
         }
         .animation(.snappy(duration: 0.18), value: isHovered)
-        .gesture(TapGesture(count: 2).onEnded { read() })
-        .simultaneousGesture(TapGesture().onEnded { picked(book) })
-        .draggable(BookDrag.payload(book.id))
         .contextMenu {
             ForEach(actions, id: \.symbol) { action in
                 Button { action.run(book) } label: { Label(action.help, systemImage: action.symbol) }

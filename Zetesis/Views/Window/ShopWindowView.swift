@@ -6,7 +6,7 @@ struct ShopWindowView: View {
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
-        content.task(id: Weighing(books: model.booksRevision, report: model.reportDesk.revision, library: model.library, isReady: model.desk.hasLooked, hasVectors: model.desk.hasVectors)) {
+        content.task(id: Weighing(books: model.booksRevision, report: model.reportDesk.reports, library: model.library, isReady: model.desk.hasLooked, hasVectors: model.desk.hasVectors)) {
             guard await Passage.isOver() else { return }
             await model.weighTheWindow()
         }
@@ -21,7 +21,7 @@ struct ShopWindowView: View {
         } else if let topic = model.windowTopic {
             let plan = model.windowPlan(for: topic)
             stage(topic, plan)
-            .task(id: Question(topic: topic, words: model.windowWords(for: topic), isOnline: model.window.isOnline, books: model.booksRevision)) {
+            .task(id: Question(topic: topic, words: model.windowWords(for: topic), isOnline: model.window.isOnline, library: model.window.weighed)) {
                 guard await Passage.isOver() else { return }
                 await model.lookInTheWindow(for: topic)
             }
@@ -37,7 +37,7 @@ struct ShopWindowView: View {
     }
 
     private struct Question: Hashable {
-        let topic: String, words: [String], isOnline: Bool, books: Int
+        let topic: String, words: [String], isOnline: Bool, library: WindowDesk.Weighed?
     }
 
     private func stage(_ topic: String, _ plan: WindowPlan) -> some View {
@@ -121,7 +121,7 @@ private struct LiveCover: View {
             .scaleEffect(isHovered ? 1.04 : 1, anchor: .bottom)
             .animation(.snappy(duration: 0.18), value: isHovered)
             .onHover { isHovered = $0 }
-            .onTapGesture { model.window.chosen = book }
+            .onTapGesture { model.window.tell(of: book) }
             .help(Text(verbatim: "\(book.title)\n\(book.byline)"))
             .contextMenu {
                 WindowBookMenu(book: book, copy: book.scan == nil ? nil : book)

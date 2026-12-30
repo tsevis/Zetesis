@@ -24,7 +24,7 @@ struct BesidePanel<Room: View, Beside: View>: View {
                 room.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if isOpen {
                     beside
-                        .frame(width: shown)
+                        .frame(width: shown, alignment: .leading)
                         .frame(maxHeight: .infinity)
                         // Not under the bar: what scrolls there would be drawn over it.
                         .background(RoomTrim(), ignoresSafeAreaEdges: [])
@@ -53,4 +53,13 @@ struct BesidePanel<Room: View, Beside: View>: View {
                 .onEnded { _ in held = nil })
             .accessibilityHidden(true)
     }
+}
+
+extension View {
+    /// The content of a page beside a room, with its margins.
+    func besidePage() -> some View { padding(20).besideWidth() }
+
+    /// As wide as the page and no wider. Something that does not fit is cut at its end: a scrolling page would set it in the
+    /// middle, and cut the first letters of every line.
+    func besideWidth() -> some View { frame(minWidth: 0, maxWidth: .infinity, alignment: .leading) }
 }
