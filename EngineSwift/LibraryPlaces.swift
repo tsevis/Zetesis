@@ -21,6 +21,16 @@ struct LibraryPlaces: Sendable {
         }
     }
 
+    var names: [String] { added.map(\.name.string) }
+
+    func isAdded(_ name: ExactText) -> Bool { added.contains { $0.name == name } }
+
+    /// The path is in an added folder that cannot be reached now (its disk is not connected).
+    func isAway(_ path: String) -> Bool {
+        guard let first = PosixPath(path).parts.first, let folder = added.first(where: { $0.name == first })?.folder else { return false }
+        return !folder.isFolder
+    }
+
     /// The file or folder that a path of the inventory names.
     func place(_ path: String) -> PosixPath {
         let path = PosixPath(path)

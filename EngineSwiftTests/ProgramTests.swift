@@ -1,0 +1,78 @@
+import XCTest
+
+/// The engine as a program: how it begins beside another one, and how it ends.
+final class ProgramTests: XCTestCase {
+    private var engines: TwoEngines!
+
+    override func setUpWithError() throws {
+        engines = try TwoEngines()
+        try engines.useStandInTools()
+    }
+    override func tearDown() { engines.remove() }
+
+    private func start(_ job: String) throws -> (process: Process, out: Pipe) {
+        let process = Process(), out = Pipe()
+        process.executableURL = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appending(path: "zetesis-engine")
+        process.arguments = [job]
+        process.environment = engines.environment("swift")
+        process.standardOutput = out
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        return (process, out)
+    }
+
+    private func waitUntil(_ isDone: () -> Bool) -> Bool {
+        for _ in 0..<200 where !isDone() { usleep(50_000) }
+        return isDone()
+    }
+
+    /// Two updates at once would write each other's temporary files, and delete each other's index.
+    func testAJobLeavesTheLibraryToTheUpdateThatRuns() throws {
+        try engines.put("a.pdf", "words")
+        try FileManager.default.createDirectory(at: engines.support("swift"), withIntermediateDirectories: true)
+        let lock = open(engines.support("swift").appending(path: "\(engines.id).lock").path, O_WRONLY | O_CREAT, 0o600)
+        XCTAssertEqual(flock(lock, LOCK_EX), 0)
+        for isHeld in [true, false] {
+            let (process, out) = try start("inventory")
+            let said = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            process.waitUntilExit()
+            XCTAssertEqual(process.terminationStatus, 0)
+            XCTAssertEqual(said, isHeld ? "@busy\n" : "changed\n")
+            XCTAssertEqual(FileManager.default.fileExists(atPath: engines.data("swift").appending(path: "inventory.json").path), !isHeld)
+            if isHeld { close(lock) }
+        }
+    }
+
+    /// The app quits in the middle of a book: its reader must not run on alone, nor half of the book be kept.
+    func testStoppingTheEngineStopsTheReaderAndKeepsNothingOfTheBook() throws {
+        try engines.put("a.pdf", "words")
+        _ = try LibraryScan.refresh(home: engines.swiftHome(), full: false)
+        let note = engines.folder.appending(path: "reader.pid"), tool = engines.folder.appending(path: "bin/pdftotext")
+        try Data("#!/bin/sh\necho the first words of the book\necho $$ > '\(note.path)'\nexec sleep 60\n".utf8).write(to: tool)
+        let (process, _) = try start("text")
+        func reader() -> pid_t? { (try? String(contentsOf: note, encoding: .utf8)).flatMap { pid_t($0.trimmingCharacters(in: .newlines)) } }
+        XCTAssertTrue(waitUntil { reader() != nil })
+        process.terminate()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 128 + SIGTERM)
+        let pid = try XCTUnwrap(reader())
+        defer { kill(pid, SIGKILL) }
+        XCTAssertTrue(waitUntil { kill(pid, 0) != 0 }, "the reader runs on")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: engines.data("swift").appending(path: "text").path), [])
+    }
+
+    /// An EPUB of a few kilobytes whose title unfolds to gigabytes.
+    func testAPackageMadeToUnfoldWithoutEndIsRefusedInTime() throws {
+        let bomb = "<!DOCTYPE p [<!ENTITY b \"\(String(repeating: "x", count: 100_000))\">]><package><title>\(String(repeating: "&b;", count: 50_000))</title></package>"
+        try engines.put("Book/a.pdf", "words")
+        try engines.put("Book/metadata.opf", bomb)
+        let home = try engines.swiftHome(), clock = ContinuousClock()
+        let time = clock.measure { XCTAssertNil(EmbeddedTitle.read([home.folders.place("Book/a.pdf")], home: home)) }
+        XCTAssertLessThan(time, .seconds(1))
+    }
+
+    func testAnEmptyPieceOfPageTextIsAnErrorAndNotACrash() throws {
+        let db = try Database(PosixPath(engines.folder.appending(path: "x.db").path), creating: true)
+        XCTAssertThrowsError(try db.run("SELECT unz(x'')"))
+    }
+}

@@ -75,6 +75,40 @@ struct TwoEngines {
 
     func swiftHome() throws -> EngineHome { try EngineHome(environment: environment("swift")) }
 
+    // MARK: A library to read
+
+    func put(_ path: String, _ text: String) throws { try put(path, Data(text.utf8)) }
+
+    func put(_ path: String, _ data: Data) throws {
+        let file = library.appending(path: path)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: file)
+    }
+
+    /// Stand-ins for poppler and djvulibre that print a file as it is, so a test decides what a book says.
+    mutating func useStandInTools(_ names: [String] = ["pdftotext", "pdfinfo", "djvutxt"]) throws {
+        let bin = folder.appending(path: "bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let scripts = ["pdftotext": "cat \"$4\"", "pdfinfo": "cat \"$3.info\"", "djvutxt": "cat \"$1\""]
+        for name in names {
+            let tool = bin.appending(path: name)
+            try Data("#!/bin/sh\n\(scripts[name] ?? "exit 1")\n".utf8).write(to: tool)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
+        }
+        extra["PATH"] = "\(bin.path):/usr/bin:/bin"
+    }
+
+    /// The Swift engine's home becomes a copy of the Python engine's, times and all.
+    func copyPythonHome() throws {
+        try FileManager.default.removeItem(at: home("swift"))
+        let copy = Process()
+        copy.executableURL = URL(filePath: "/bin/cp")
+        copy.arguments = ["-Rp", home("python").path, home("swift").path]
+        try copy.run()
+        copy.waitUntilExit()
+        XCTAssertEqual(copy.terminationStatus, 0)
+    }
+
     static func cacheName(_ key: String) -> String {
         String(Insecure.SHA1.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined().prefix(16))
     }

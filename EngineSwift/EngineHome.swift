@@ -11,6 +11,7 @@ struct EngineHome: Sendable {
     private static let legacyDataName = "_SEARCH"
     private static let idLength = 12
 
+    let environment: [String: String]
     let library: PosixPath
     let folders: LibraryPlaces
     let libraryID: String
@@ -21,10 +22,25 @@ struct EngineHome: Sendable {
     var textFolder: PosixPath { dataFolder / "text" }
     var inventory: PosixPath { dataFolder / "inventory.json" }
     var topics: PosixPath { dataFolder / "topics.json" }
+    var metadata: PosixPath { dataFolder / "metadata.json" }
+    var folderListings: PosixPath { dataFolder / "dirs.json" }
+    var addedFolderNames: PosixPath { dataFolder / "folders.json" }
+    var readingLog: PosixPath { dataFolder / "extract.log" }
+    var programs: HelperProgram { HelperProgram(environment: environment) }
+    /// The app's own reader of PDFs, for a Mac without poppler.
+    var ocrTool: String? { environment["ZETESIS_OCR"].flatMap { $0.isEmpty ? nil : $0 } }
+    /// Names the index file in use. A full rebuild writes a new file and moves the pointer, so a reader holding the old
+    /// file open never shares its WAL with the new one.
+    var pointer: PosixPath { supportFolder / "\(libraryID).json" }
+    /// An index at a fixed place, whatever the pointer says.
+    var fixedIndex: PosixPath? { environment["ZETESIS_DB"].flatMap { $0.isEmpty ? nil : PosixPath($0) } }
+    /// Held for as long as an update runs, by either engine: two at once would write each other's files.
+    var updateLock: PosixPath { supportFolder / "\(libraryID).lock" }
     /// Held only while topics.json is read and rewritten, so setting a topic never waits for an update.
     var topicsLock: PosixPath { supportFolder / "\(libraryID).topics.lock" }
 
     init(environment: [String: String]) throws {
+        self.environment = environment
         guard let named = environment["ZETESIS_LIBRARY"], !named.isEmpty else { throw NoLibrary() }
         let person = PosixPath(environment["HOME"] ?? NSHomeDirectory())
         library = Self.expanded(PosixPath(named), person: person).resolved()

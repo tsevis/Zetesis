@@ -111,6 +111,11 @@ targets:
       - EngineSwiftTests
       - path: EngineSwift
         excludes: [main.swift]
+    dependencies:
+      # Built beside the tests, which run it as the app would.
+      - target: zetesis-engine
+        link: false
+        embed: false
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

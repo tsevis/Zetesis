@@ -12,7 +12,7 @@ struct JSONReader {
     private var at = 0
 
     static func read(_ data: Data) throws -> JSONValue {
-        guard String(data: data, encoding: .utf8) != nil else { throw Malformed(what: "text that is not UTF-8", at: 0) }
+        guard String(validating: data, as: UTF8.self) != nil else { throw Malformed(what: "text that is not UTF-8", at: 0) }
         var reader = JSONReader(bytes: [UInt8](data))
         let value = try reader.value(depth: 0)
         reader.skipSpace()
@@ -115,13 +115,16 @@ struct JSONReader {
     private mutating func string() throws -> String {
         at += 1
         var found: [UInt8] = []
-        while let byte = next {
+        while at < bytes.count {
+            let run = at
+            while at < bytes.count, bytes[at] >= 0x20, bytes[at] != UInt8(ascii: "\""), bytes[at] != UInt8(ascii: "\\") { at += 1 }
+            found.append(contentsOf: bytes[run..<at])
+            guard let byte = next else { break }
             at += 1
             switch byte {
             case UInt8(ascii: "\""): return String(decoding: found, as: UTF8.self)
             case UInt8(ascii: "\\"): found.append(contentsOf: try escaped())
-            case ..<0x20: throw malformed("a control character in a string")
-            default: found.append(byte)
+            default: throw malformed("a control character in a string")
             }
         }
         throw malformed("a string without an end")
