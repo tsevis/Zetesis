@@ -14,7 +14,7 @@ struct PaperMenu: View {
         Divider()
         CiteButtons(book: book)
         Divider()
-        MoveToTopicMenu(books: [book])
+        FilingMenus(books: [book])
         Button("This Is a Book") { model.call([book], paper: false) }
     }
 }

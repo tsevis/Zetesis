@@ -79,7 +79,7 @@ struct CartBookView: View {
             }
             Divider()
             OpenBookButtons(book: book, read: read)
-            MoveToTopicMenu(books: [book])
+            FilingMenus(books: [book])
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(book.title)

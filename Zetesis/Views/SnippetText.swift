@@ -19,16 +19,25 @@ struct TopicChip: View {
     let book: Book
 
     var body: some View {
-        HStack(spacing: 3) {
+        FilingChip {
             Text(Topic.displayName(book.topic)).lineLimit(1)
             if book.autoTopic {
                 Image(systemName: "sparkles").help("The topic was given automatically")
             }
         }
-        .font(.caption)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 1)
-        .background(Capsule().fill(.primary.opacity(0.06)))
-        .foregroundStyle(.secondary)
+    }
+}
+
+/// What a book is filed under, in small letters.
+struct FilingChip<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: 3) { content }
+            .font(.caption)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 1)
+            .background(Capsule().fill(.primary.opacity(0.06)))
+            .foregroundStyle(.secondary)
     }
 }

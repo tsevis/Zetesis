@@ -99,7 +99,10 @@ Each room is as you left it when you come back; only the shop window opens on th
 - **By topic or by language.** The word before the labels, **Topics**, opens a small menu: choose **Books by Language** and the labels
   become the languages of your books, and in **All Books** the shelves stand language by language. Zetesis recognises the language from a few pages
   of each book, once, on your Mac; until it is done the labels say how far it is. Books with too few words to tell stand under **Unknown
-  Language**. The same choice is in the **Go** menu. While you hold a book, the topics come out to drop it on.
+  Language**. The same choice is in the **Go** menu. While you hold a book, the languages and the topics come out to drop it on.
+- **Putting a book under another language.** Right-click it and choose **Move to Language**, click the language in its page, or, where the
+  labels are languages, drop it on one. It works for many books at once, when they are selected. **Other Language** has those that no book of yours is in yet.
+  Your word stays when the book is read again; **As It Was Recognised**, in the same menu, takes it back, and so does ⌘Z.
 - **An author's books.** Click an author's name, in a book's page, in the list or in what a search found, and all of that person's books and papers
   stand on one shelf, however each file writes the name. On the shelves, right-click a book and choose **All Books by…**.
 - **The right** shows the book, the paper or the finding you chose.
@@ -273,7 +276,7 @@ With the books:
 - **Click** to open it beside the shelves. ⌘-click to choose several.
 - **Double-click** to read it.
 - **Drag** across it, or press **Space**, to leaf through it (see below).
-- **⌥-drag** it to file it: the labels of all the topics come out as you lift it, and you drop it on one.
+- **⌥-drag** it to file it: the labels of all the topics, and of the languages where the books stand by language, come out as you lift it, and you drop it on one.
 - **Right-click** to read it, leaf through it, open it in Acrobat or move it to a topic.
 
 **Leafing through.** In every room, the page of a chosen book has the button **Leaf Through**: the book opens there, and

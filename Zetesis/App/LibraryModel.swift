@@ -189,6 +189,7 @@ final class LibraryModel {
             desk.clear()
             covers.clear()
             languages.clear()
+            languages.chosen = ChosenLanguagesStore.load(for: folder)
             countries.clear()
             globe.clear()
             // Another library's authors are not in this one.

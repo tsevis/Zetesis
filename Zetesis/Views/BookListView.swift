@@ -87,7 +87,7 @@ private struct BookListLook: ViewModifier {
             AuthorButtons(book: book)
             Divider()
         }
-        MoveToTopicMenu(books: ids.compactMap { model.booksByID[$0] })
+        FilingMenus(books: ids.compactMap { model.booksByID[$0] })
         PaperOrBookButton(books: ids.compactMap { model.booksByID[$0] })
     }
 

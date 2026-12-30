@@ -99,9 +99,9 @@ struct BookHeader: View {
                 if !book.author.isEmpty { AuthorLine(author: book.author).font(.title3) }
                 // Beside the shelves the column is narrow: the counts go under the topic.
                 ViewThatFits(in: .horizontal) {
-                    HStack { topicMenu; counts }
-                    VStack(alignment: .leading, spacing: 4) { topicMenu; counts }
-                    VStack(alignment: .leading, spacing: 4) { topicMenu; countsInLines }
+                    HStack { topicMenu; languageMenu; counts }
+                    VStack(alignment: .leading, spacing: 4) { HStack { topicMenu; languageMenu }; counts }
+                    VStack(alignment: .leading, spacing: 4) { topicMenu; languageMenu; countsInLines }
                 }
                 if !book.tags.isEmpty {
                     Text(book.tags.joined(separator: " · ")).font(.callout).foregroundStyle(.secondary)
@@ -137,9 +137,7 @@ struct BookHeader: View {
 
     private var countsText: String {
         let images = book.images > 0 ? String(localized: "· \(book.images) images") : ""
-        let code = model.languages.code(of: book)
-        return [String(localized: "\(book.pages) pages"), images, code.isEmpty ? "" : "· \(BookFact.language.name(of: code))"]
-            .filter { !$0.isEmpty }.joined(separator: " ")
+        return [String(localized: "\(book.pages) pages"), images].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     private var topicMenu: some View {
@@ -162,6 +160,16 @@ struct BookHeader: View {
         .buttonStyle(.plain)
         .fixedSize()
         .help("Change topic")
+    }
+
+    private var languageMenu: some View {
+        Menu { LanguageButtons(books: [book]) } label: {
+            FilingChip { Text(BookFact.language.name(of: model.languages.code(of: book))).lineLimit(1) }
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .fixedSize()
+        .help("Change Language")
     }
 
     private var actions: some View {

@@ -36,8 +36,7 @@ struct TopicStrip: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// While a book is held the labels are the topics it can be dropped on.
-    private var isByLanguage: Bool { model.arrangement == .language && !model.isFiling }
+    private var isByLanguage: Bool { model.arrangement == .language }
 
     private var topics: [String] { model.topics.map(\.name) }
 
@@ -53,19 +52,17 @@ struct TopicStrip: View {
         case .author, .country: label(place, model.shelfTitle)
         default: EmptyView()
         }
-        if isByLanguage { languageLabels } else { topicLabels }
+        if isByLanguage { languageLabels }
+        // A book that is held can be dropped on a topic, too, where the labels are languages.
+        if isByLanguage, model.isFiling { Divider().frame(height: ShelfTag.height) }
+        if !isByLanguage || model.isFiling { topicLabels }
     }
 
     @ViewBuilder
     private var languageLabels: some View {
         let counts = model.countsByLanguage
-        ForEach(model.languageCodes.filter { counts[$0] != nil || place == .language($0) }, id: \.self) { code in
-            let shelf = Shelf.language(code)
-            Button { model.go(to: shelf) } label: {
-                ShelfTag(name: BookFact.language.name(of: code), count: counts[code] ?? 0, isChosen: place == shelf)
-            }
-            .buttonStyle(.plain)
-            .id(shelf)
+        ForEach(model.languageCodes.filter { model.isFiling || counts[$0] != nil || place == .language($0) }, id: \.self) { code in
+            LanguageLabel(code: code, count: counts[code] ?? 0, isChosen: place == .language(code)).id(Shelf.language(code))
         }
         if let progress = model.languages.progress {
             Text("Recognising languages: \(progress.done) of \(progress.total)")
@@ -159,6 +156,25 @@ extension Arrangement {
         case .topic: "tag"
         case .language: "globe"
         }
+    }
+}
+
+private struct LanguageLabel: View {
+    @Environment(LibraryModel.self) private var model
+    let code: String
+    let count: Int
+    let isChosen: Bool
+    @State private var isTargeted = false
+
+    var body: some View {
+        Button { model.go(to: .language(code)) } label: {
+            ShelfTag(name: BookFact.language.name(of: code), count: count, isChosen: isChosen, isTargeted: isTargeted)
+        }
+        .buttonStyle(.plain)
+        .dropDestination(for: String.self) { items, _ in
+            model.showsAllTopics = false
+            return model.languageDropped(BookDrag.ids(in: items), under: code)
+        } isTargeted: { isTargeted = $0 }
     }
 }
 

@@ -48,7 +48,7 @@ struct PapersMenu: View {
         if books.count == 1, let book = books.first {
             PaperMenu(book: book) { openWindow(id: ReaderTarget.windowID, value: model.readerTarget(for: book, page: 1, rowid: nil)) }
         } else if !books.isEmpty {
-            MoveToTopicMenu(books: books)
+            FilingMenus(books: books)
             PaperOrBookButton(books: books)
         }
     }
