@@ -27,8 +27,7 @@ struct BookDetailView: View {
                     SimilarBooks(book: book)
                 }
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .besidePage()
         }
         .quickLookPreview($preview)
         .task(id: "\(model.searchGeneration)#\(book.id)") { await load() }

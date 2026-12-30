@@ -18,7 +18,7 @@ final class WindowDesk {
     }
 
     /// The library for which the missing books were weighed.
-    struct Weighed: Equatable {
+    struct Weighed: Hashable {
         let books: Int, report: Int, hasVectors: Bool
     }
 
@@ -47,6 +47,8 @@ final class WindowDesk {
     private(set) var standing: [String: [WindowBook]] = [:]
     let service = ShopService()
     var chosen: WindowBook?
+    /// The page of the chosen book is to open at the places where the library's books name it.
+    var isAtCitations = false
     /// What the person taught the window, by topic; and what the refused books say they are about, by their words.
     private(set) var lessons: [String: TopicLessons] = [:] { didSet { revision += 1 } }
     private(set) var meanings: [String: [Float]] = [:] { didSet { revision += 1 } }
@@ -56,8 +58,8 @@ final class WindowDesk {
     private(set) var headings: [String: [String]] = [:]
     /// What is known of the books the report misses; nil until they are weighed.
     private(set) var missing: [WindowJudge.Evidence]? { didSet { revision += 1 } }
-    /// What the open services proposed, by topic, with the words they were asked.
-    private(set) var found: [String: (asked: [String], answer: WindowSearch.Answer)] = [:] { didSet { revision += 1 } }
+    /// What the open services proposed, by topic, with the words they were asked and the library it was held against.
+    private(set) var found: [String: (asked: [String], library: Weighed?, answer: WindowSearch.Answer)] = [:] { didSet { revision += 1 } }
     private(set) var revision = 0
     /// Cover numbers of Open Library, by the book's id.
     private(set) var covers: [String: Int] = [:]
@@ -96,7 +98,7 @@ final class WindowDesk {
     /// Called when the person allowed that, or took it back.
     @ObservationIgnored var onOwnBooks: (() -> Void)?
 
-    @ObservationIgnored private(set) var weighed: Weighed?
+    private(set) var weighed: Weighed?
     @ObservationIgnored let web = OpenWeb()
     @ObservationIgnored let vectors = TextVectors()
     @ObservationIgnored private var counted: (revision: Int, words: TopicWords)?
@@ -142,6 +144,9 @@ final class WindowDesk {
     }
 
     func refused(in topic: String) -> RefusedBooks { RefusedBooks(lessons[topic]?.refused ?? [], vectors: meanings) }
+
+    /// Opens the page of a book beside the window.
+    func tell(of book: WindowBook, atCitations: Bool = false) { (chosen, isAtCitations) = (book, atCitations) }
 
     /// Puts away the books that are in a topic's window, for the next ones.
     func turn(_ topic: String, from plan: WindowPlan, in library: URL?) {
@@ -192,14 +197,16 @@ final class WindowDesk {
             (headings, missing, self.weighed) = (named, weighed, state)
         } catch {
             guard !Task.isCancelled else { return }
-            (missing, trouble) = ([], error.localizedDescription)
+            (missing, trouble) = (missing ?? [], error.localizedDescription)
             Self.log.error("the missing books were not weighed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
-    /// Asks the open services about a topic, once for the same words.
+    /// Asks the open services about a topic, once for the same words and the same library. What they said before stays in
+    /// the window until the new answer is here.
     func look(for topic: String, asked: [String], with search: WindowSearch) async {
-        guard isOnline, !asked.isEmpty, found[topic]?.asked != asked else { return }
+        let library = weighed
+        guard isOnline, !asked.isEmpty, found[topic]?.asked != asked || found[topic]?.library != library else { return }
         looks += 1
         let look = looks
         (progress, trouble) = (WindowProgress(), nil)
@@ -212,7 +219,12 @@ final class WindowDesk {
             }
             guard !Task.isCancelled, isOnline else { return }
             trouble = answer.trouble
-            if answer.trouble == nil || !answer.toBuy.isEmpty || !answer.free.isEmpty { found[topic] = (asked, answer) }
+            if answer.trouble == nil {
+                found[topic] = (asked, library, answer)
+            } else if found[topic]?.asked != asked, !answer.toBuy.isEmpty || !answer.free.isEmpty {
+                // Half an answer is better than none, but not than the one that is here. Asked again at the next visit.
+                found[topic] = (asked, nil, answer)
+            }
         } catch {
             guard !Task.isCancelled else { return }
             trouble = error.localizedDescription
@@ -235,9 +247,6 @@ final class WindowDesk {
         trouble = refused
         if refused == nil { sought.formUnion(new.map(\.id)) }
     }
-
-    /// The books changed: what was weighed among the old ones is weighed again.
-    func forgetEvidence() { (missing, found, weighed) = (nil, [:], nil) }
 
     /// The covers of the books cited by the library, which only their titles are known of.
     func lookForCovers(of books: [WindowBook]) async {
