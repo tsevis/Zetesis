@@ -9,7 +9,7 @@ struct SortingRoom: View {
         let place = model.place(in: .sorting)
         Group {
             switch place {
-            case .duplicates: DuplicateRack().overlay(alignment: .top) { strip(place) }
+            case .duplicates: DuplicateRack { strip(place) }
             case .formats: OtherFormats().safeAreaInset(edge: .top, spacing: 0) { strip(place) }.withFoot()
             default: SortingTable().safeAreaInset(edge: .top, spacing: 0) { strip(place) }.withFoot()
             }
