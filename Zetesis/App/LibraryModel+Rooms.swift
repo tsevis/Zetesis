@@ -45,9 +45,10 @@ extension LibraryModel {
         guard new != arrangement else { return }
         showsAllTopics = false
         arrangement = new
+        // Straight to the place: to pass by the shelf one was last at would bring its own labels back.
         switch place(in: .shelves) {
-        case .topic, .language: if room == .shelves { go(to: .all) } else { enter(.shelves); go(to: .all) }
-        default: enter(.shelves)
+        case .topic, .language: go(to: .all)
+        case let place: go(to: place)
         }
     }
 

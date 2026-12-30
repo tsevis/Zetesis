@@ -46,6 +46,8 @@ enum Bonds {
         "ed", "eds", "et", "al", "none", "null", "joint",
     ]
     private static let site = #"[\w-]+\.(sk|com|org|net|io|ru|cc|se|me|info)\b"#
+    /// What the catalogues write around a name: "Edited by", "[from old catalog]".
+    private static let aroundNames = #"^\s*((edited|published|written|compiled|translated|illustrated|designed|preface|foreword|introduction)\s+)*by\s+|\[from old catalog\]"#
     /// A tag that more books than this share says too little to tie them.
     static let rareTag = 12
     private static let most = 4
@@ -69,7 +71,9 @@ enum Bonds {
     /// The names between the commas, which part people and also surnames from first names.
     private static func names(in chunk: String) -> [String] {
         // Library catalogues put "880-01" before a name that they also have in its own script.
-        let all = chunk.replacing(/^\s*880-\d+\s+/, with: "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        let all = chunk.replacing(/^\s*880-\d+\s+/, with: "").split(separator: ",").map {
+            $0.replacingOccurrences(of: aroundNames, with: "", options: [.regularExpression, .caseInsensitive]).trimmingCharacters(in: .whitespaces)
+        }
         // The years of a life and what one did for the book are no names.
         let parts = all.filter { !$0.contains(where: \.isNumber) && !words(of: $0).isEmpty || isInitials($0) }
         guard parts.count > 1 else { return parts }
