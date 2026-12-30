@@ -1,6 +1,6 @@
 # Zetesis Manual
 
-Version 1.16.0, macOS 15 or later. Free and open source under the MIT License.
+Version 1.16.1, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
@@ -90,6 +90,8 @@ The first indexing of a large library takes a while. After that only new and cha
 ## 2. The window
 
 Zetesis has seven rooms, side by side, and one bar at the top that goes from one to the other.
+
+![The Library room: every book on one wall of shelves, each topic with its name on the rail, and the bar of the seven rooms at the top](documents/screenshots/library.jpg)
 
 | Room | Keys | What is in it |
 |---|---|---|
@@ -200,7 +202,7 @@ its arrows turn the pages; so do the left and right arrow keys and the space bar
 click the page number on the slip (or press ⌥⌘G), type the page and press Return; Esc leaves you where you were.
 A number past the end of the book goes to its last page.
 
-![The reading room: two facing pages of a book, a plate and its text, with an evening room out of focus round them](documents/screenshots/reading-room.jpg)
+![The reading room: two facing pages of a book, a plate and its text, with a place out of focus round them](documents/screenshots/reading-room.jpg)
 
 Click the margin, anywhere beside the pages, for the room's choices:
 
@@ -250,7 +252,7 @@ In the [reading room](#6-the-reading-room) you can write in a book, as with a pe
 
 ![A few lines chosen on a page, with the markers beside them: four colours, the underline and the marker with a note](documents/screenshots/notes.jpg)
 
-![The same lines marked in yellow, with the note about them on its slip: the words marked, the note, the colours, the bin and Done](documents/screenshots/note.jpg)
+![Lines of another book marked in yellow, with the note about them on its slip: the words marked, the note, the colours, the bin and Done](documents/screenshots/note.jpg)
 
 The notes are written **into the book's PDF**, as Acrobat writes them, so every other reader shows them too.
 This is the one thing Zetesis ever writes in a book. It writes the new file beside the old one, reads it back,
@@ -261,7 +263,7 @@ On the shelves a book with notes wears a slip of yellow paper on its cover, or a
 whoever made the notes. The books are looked through as they come into view, so the slips appear a moment
 after the covers.
 
-![On the shelves, the book that has the note wears a slip of yellow paper on its cover](documents/screenshots/note-shelf.jpg)
+![A book found on the shelves: it has notes, and wears a slip of yellow paper on its cover](documents/screenshots/note-shelf.jpg)
 
 A note changes the book's file, so Zetesis tells its index that only notes were added: the book is not read
 again, and what a search finds in it stays as it was.
@@ -359,6 +361,8 @@ and **New Topic…**: a topic gathered from a handful of books.
 The room for what Zetesis would change. Nothing happens until you say so. At its top left you choose between **Topics**,
 **Copies** (see [Duplicates](#12-duplicates)) and, when there are any, **Other Formats**.
 
+![Sorting: a book on the table beside the two drawers it could go in, and under it the carts of the topics](documents/screenshots/sorting.jpg)
+
 - **Which Topic?** One book at a time stands on the long table, beside the drawers it could go in. Click a drawer to file it there
   and the next book comes. **Keep in …** leaves it where it is, **Later** puts it behind the others, and **Move All** files at
   once all the books that go the same way. Click the book to see what is in it, double-click to read it.
@@ -428,7 +432,7 @@ and the books stand apart again. **Show Again**, at the top right, brings such g
 are read when a group comes into view, so the ribbons appear a moment after the books, and not at all while the
 library's disk is away.
 
-![The rack of duplicates: copies between bookends, a green ribbon on the one to keep, and a balloon comparing three scans of one book](documents/screenshots/duplicates.jpg)
+![The rack of duplicates: copies between bookends, a green ribbon on the one to keep, and a balloon comparing four scans of one book](documents/screenshots/duplicates.jpg)
 
 On the ordinary shelves the copies of one book stand together with a band of white paper round them, which
 carries their number; a copy whose others stand on another shelf wears a band alone. Point at the tape, or click
@@ -443,6 +447,8 @@ and the Trash is yours to use.
 all of them; Zetesis remembers which you left.
 
 ### The company of a book
+
+![The round table: one book in the middle, the books it cites at its left and those that speak of the same below it](documents/screenshots/round-table.jpg)
 
 A book lies in the middle of the table, and round it those that have to do with it, each side for a reason of its own:
 
@@ -560,6 +566,8 @@ PDF, so copying from the PDF gives the old text. It needs a library large enough
 Choose **Settings…** in the **…** menu at the top right, or choose **Zetesis → Settings…** in the menu bar (⌘,). Settings take the main window: a card
 catalogue, with a drawer for each page. Click a drawer and its card comes out. **Back to the Books** or Escape returns.
 
+![Settings, open at the drawer of the updates and the safety copies](documents/screenshots/settings.jpg)
+
 - **Library** shows the folders of the library. **Change…** opens another library; each keeps its own index.
   **Add Folder…** adds a folder to this one, and **Remove** takes an added folder's books out of it; the files stay
   where they are.
@@ -672,6 +680,8 @@ deleted, and nothing is written in them but the notes you make in the reading ro
 A paper is a short scholarly text: a journal article, a conference talk, a thesis. **Papers** (⌘3) holds yours, and makes of each
 topic a course: what to read first, what came of it, and what is new.
 
+![The Papers room: a topic as a course, with the paper to read next, the basics, what came next and what is new](documents/screenshots/papers.jpg)
+
 Zetesis tells papers from books at each update, and they leave the book
 shelves; a search still finds both. A topic's shelf says when it has papers too. To keep them with the books as well,
 switch off **Keep Papers off the Book Shelves** in the menu at the top right.
@@ -726,6 +736,8 @@ authors or a year are too. **This Is a Book** and **This Is a Paper** in the men
 **Shop Window** (⌘4) shows books you do not have, for one topic at a time. The topic changes every week, and
 you can choose another: click its name at the top left. When you come from a topic’s shelf, the window opens on the same topic. The window follows the season, and is lit at night when macOS is in dark mode.
 
+![The shop window in winter: books on typography that the library does not have, and a barrow of free ones on the snow](documents/screenshots/shop-window.jpg)
+
 The topic's name is over the glass. Behind it, on the ledge, stand up to seven books, the best of them in the middle on a
 block of stone; behind them is the shop itself.
 
@@ -771,6 +783,8 @@ country may differ.
 
 **Globe** (⌘7) is a wooden globe on a bench, with your books on it, in piles, each on the country that published it. A name stands over each
 country's piles, with how many books there are.
+
+![The globe on its bench, with the countries and their books listed at the left](documents/screenshots/globe.jpg)
 
 **Moving about.** Drag, or slide two fingers on the trackpad, to turn it; pinch or turn the wheel to come nearer. From near
 one looks at the piles from their side. Click a country, or its name, to go to it. The buttons at

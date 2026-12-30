@@ -36,7 +36,8 @@ struct BesidePanel<Room: View, Beside: View>: View {
                             // Not under the bar: what scrolls there would be drawn over it.
                             .background(RoomTrim(), ignoresSafeAreaEdges: [])
                             .clipped()
-                            .overlay(alignment: .leading) { Divider() }
+                            // Not a Divider: alone in an overlay it lies across the page.
+                            .overlay(alignment: .leading) { Rectangle().fill(.separator).frame(width: 1) }
                             .overlay(alignment: .leading) { edge(shown) }
                             .transition(reducesMotion ? .opacity : .move(edge: .trailing))
                     }

@@ -2,12 +2,14 @@ import SwiftUI
 
 /// The rack of duplicates: every book the library has more than once, its copies standing together
 /// between two bookends. Pointing at a group brings up what tells the copies apart, and which to keep.
-struct DuplicateRack: View {
+struct DuplicateRack<Strip: View>: View {
+    /// What floats over the head of the rack, under the balloon.
+    @ViewBuilder let strip: Strip
     @Environment(LibraryModel.self) private var model
     @State private var width = 0.0
     @State private var height = 0.0
     /// The back of the first shelf, which the strip of the room floats over.
-    private static let head = RoomStrip<Int, EmptyView>.height + 14
+    private static var head: Double { RoomStrip<Int, EmptyView>.height + 14 }
     @State private var balloon = CopyBalloonDesk()
 
     var body: some View {
@@ -34,6 +36,7 @@ struct DuplicateRack: View {
         .clipped()
         .coordinateSpace(.named(CopyBalloonDesk.space))
         .onScrollPhaseChange { _, phase in if phase != .idle { balloon.close() } }
+        .overlay(alignment: .top) { strip }
         .overlay { CopyBalloonLayer(desk: balloon) }
         .overlay {
             if twins.groups.isEmpty {

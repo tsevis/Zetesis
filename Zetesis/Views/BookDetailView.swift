@@ -186,7 +186,9 @@ struct BookHeader: View {
                 .buttonStyle(.borderedProminent)
                 .help("Read")
             if let pdf = Acrobat.pdf(of: book, in: model.library) {
-                Button { Acrobat.open(pdf) } label: { Text(verbatim: "Acrobat") }.help("Open in Acrobat")
+                // With a picture of its own: where only the pictures fit, a name alone leaves an empty button.
+                Button { Acrobat.open(pdf) } label: { Label { Text(verbatim: "Acrobat") } icon: { Image(systemName: "doc.richtext") } }
+                    .help("Open in Acrobat")
             }
             if let file = book.mainFile, let library = model.library {
                 Button("Preview", systemImage: "arrow.up.forward.app") {
