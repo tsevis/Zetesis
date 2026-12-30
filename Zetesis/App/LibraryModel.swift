@@ -42,6 +42,8 @@ final class LibraryModel {
     var errorMessage: String?
     private var averagePages = 1.0
     private var recentIDs: Set<Int64> = []
+    /// Who wrote what.
+    private(set) var authors = Authors([])
     var declaredTopics: [String] = []
     var dismissedGroups: [Set<String>] = []
     /// Copies the person chose not to keep, as their keys: they leave the shelves and the search.
@@ -78,11 +80,24 @@ final class LibraryModel {
     private(set) var canCompareBooks = false
 
     var shelf: Shelf = .library {
-        didSet { visits = visits.visiting(shelf) }
+        didSet {
+            visits = visits.visiting(shelf)
+            // The labels go with the shelf, wherever one came to it from.
+            if case .topic = shelf, arrangement != .topic { arrangement = .topic }
+            if case .language = shelf, arrangement != .language { arrangement = .language }
+        }
     }
     private(set) var visits = RoomVisits()
     /// The labels of all the topics are out over the shelves, not only a row of them.
-    var showsAllTopics = false
+    var showsAllTopics = false {
+        didSet { if !showsAllTopics { isFiling = false } }
+    }
+    /// A book is held to be dropped on a topic: the topics' labels are out even where the books stand by language.
+    var isFiling = false
+    /// By topic or by language.
+    var arrangement = Arrangement(rawValue: UserDefaults.standard.string(forKey: LibraryModel.arrangementKey) ?? "") ?? .topic {
+        didSet { UserDefaults.standard.set(arrangement.rawValue, forKey: Self.arrangementKey) }
+    }
     var sortOrder: SortOrder = .relevance
     var selectedBookIDs: Set<Int64> = []
     var searchText = "" {
@@ -101,6 +116,7 @@ final class LibraryModel {
     let updater = IndexUpdater()
     let desk = TopicDesk()
     let covers = CoverDesk()
+    let languages = LanguageDesk()
     let reportDesk = ReportDesk()
     let guide = GuideDesk()
     /// The papers, apart from the books.
@@ -169,6 +185,10 @@ final class LibraryModel {
             outcome = .empty
             desk.clear()
             covers.clear()
+            languages.clear()
+            // Another library's authors are not in this one.
+            if case .author = place(in: .shelves) { visits = visits.visiting(.all) }
+            if case .author = shelf { shelf = .all }
             reportDesk.clear()
             copyDesk.clear()
             galaxy.clear()
@@ -259,6 +279,9 @@ final class LibraryModel {
         case .lacking, .window, .formats: false
         case .study: papers.ids.contains(book.id)
         case .topic(let name): book.topic == name && isShelved(book)
+        case .language(let code): languages.code(of: book) == code && isShelved(book)
+        // Their papers too: everything of theirs that is in the library.
+        case .author(let key): authors.wrote(key, book.id)
         }
     }
 
@@ -276,6 +299,8 @@ final class LibraryModel {
         case .study: String(localized: "Papers")
         case .window: windowTopic.map(Topic.displayName) ?? String(localized: "Shop Window")
         case .topic(let name): Topic.displayName(name)
+        case .language(let code): LanguageDesk.name(of: code)
+        case .author(let key): authors.name(of: key)
         }
     }
 
@@ -384,6 +409,7 @@ final class LibraryModel {
             guard opening == openings, library == self.library else { return }
             self.engine = engine
             install(books)
+            languages.read(books, library: library, database: url)
             await reportDesk.load(library: library)
             await study.load(library: library)
             let updated = await engine.lastUpdated()
@@ -420,6 +446,7 @@ final class LibraryModel {
         booksByTitle = books.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         averagePages = books.isEmpty ? 1 : Double(books.reduce(0) { $0 + $1.pages }) / Double(books.count)
         recentIDs = Set(books.sorted { $0.added > $1.added }.prefix(Self.recentCount).map(\.id))
+        authors = Authors(booksByTitle)
         listTopics()
         booksRevision += 1
         let stillThere = selectedBookIDs.filter { booksByID[$0] != nil }

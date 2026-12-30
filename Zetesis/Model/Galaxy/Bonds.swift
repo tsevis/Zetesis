@@ -43,7 +43,7 @@ enum Bonds {
     /// Words that stand where an author should and name nobody.
     private static let nobody: Set<String> = [
         "unknown", "author", "authors", "auth", "anonymous", "anon", "various", "etc", "editor", "editors",
-        "ed", "eds", "et", "al", "none", "null",
+        "ed", "eds", "et", "al", "none", "null", "joint",
     ]
     private static let site = #"[\w-]+\.(sk|com|org|net|io|ru|cc|se|me|info)\b"#
     /// A tag that more books than this share says too little to tie them.
@@ -56,18 +56,37 @@ enum Bonds {
         let chunks = author.replacingOccurrences(of: " and ", with: ";", options: .caseInsensitive)
             .split(whereSeparator: { ";&/".contains($0) }).map(String.init)
         let found = chunks.flatMap { chunk -> [Person] in
-            let parts = chunk.split(separator: ",").map(String.init)
-            // "Steven Heller, Louise Fili" is two people; "Heller, Steven" is one.
-            let isList = parts.count > 1 && parts.allSatisfy { words(of: $0).count >= 2 }
-            return (isList ? parts : [chunk]).compactMap { part in
-                let key = words(of: part).sorted().joined(separator: " ")
-                return key.isEmpty ? nil : Person(key: key, name: part.trimmingCharacters(in: .whitespaces))
+            names(in: chunk).compactMap { name in
+                let key = words(of: name).sorted().joined(separator: " ")
+                return key.isEmpty ? nil : Person(key: key, name: name)
             }
         }
         return found.reduce(into: [Person]()) { kept, person in
             if !kept.contains(where: { $0.key == person.key }) { kept.append(person) }
         }
     }
+
+    /// The names between the commas, which part people and also surnames from first names.
+    private static func names(in chunk: String) -> [String] {
+        // Library catalogues put "880-01" before a name that they also have in its own script.
+        let all = chunk.replacing(/^\s*880-\d+\s+/, with: "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        // The years of a life and what one did for the book are no names.
+        let parts = all.filter { !$0.contains(where: \.isNumber) && !words(of: $0).isEmpty || isInitials($0) }
+        guard parts.count > 1 else { return parts }
+        // "Steven Heller, Louise Fili" and "Pottmann H., Hofer M." are two people; "Heller, Steven" is one.
+        let isList = parts.allSatisfy { $0.split(whereSeparator: { !$0.isLetter }).count >= 2 } || parts.allSatisfy(isUnspaced)
+        // "Preziosi, Donald, Hitchcock, Louise": surnames and first names take turns.
+        return isList ? parts : stride(from: 0, to: parts.count, by: 2).map { parts[$0..<min($0 + 2, parts.count)].joined(separator: ", ") }
+    }
+
+    /// "E. R.", the first name of "Tufte, E. R.".
+    private static func isInitials(_ part: String) -> Bool {
+        let letters = part.split(whereSeparator: { !$0.isLetter })
+        return !letters.isEmpty && letters.allSatisfy { $0.count == 1 && $0.first?.isUppercase == true }
+    }
+
+    /// Chinese, Japanese and Korean names are written in one piece.
+    private static func isUnspaced(_ part: String) -> Bool { part.unicodeScalars.first.map { $0.value >= 0x2E80 } ?? false }
 
     /// A name's words, without initials, dates and what is not a name.
     private static func words(of name: String) -> [String] {

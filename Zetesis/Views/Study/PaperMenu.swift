@@ -8,6 +8,7 @@ struct PaperMenu: View {
 
     var body: some View {
         OpenBookButtons(book: book, read: read)
+        AuthorButtons(book: book)
         ReadingMenu(book: book)
         CourseMenu(book: book)
         Divider()

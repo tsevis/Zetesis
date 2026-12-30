@@ -109,7 +109,7 @@ private struct BookInFront: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Which Topic? · \(deck.advice.count)").font(.callout.weight(.semibold)).foregroundStyle(House.accent).monospacedDigit()
             Text(book.title).font(.system(size: 25, weight: .semibold, design: .serif)).lineLimit(3).padding(.top, 8)
-            if !book.author.isEmpty { Text(book.author).font(.title3).foregroundStyle(.secondary).lineLimit(1).padding(.top, 3) }
+            if !book.author.isEmpty { AuthorLine(author: book.author).font(.title3).lineLimit(1).padding(.top, 3) }
             choices.padding(.top, 20)
         }
     }

@@ -203,6 +203,7 @@ struct ShelfRowView: View {
         let books = acted
         if books.count == 1, let book = books.first {
             OpenBookButtons(book: book, read: { open(book) }, leaf: { leaves.asked = book.id })
+            AuthorButtons(book: book)
             Divider()
         }
         MoveToTopicMenu(books: books)

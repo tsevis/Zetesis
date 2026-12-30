@@ -94,6 +94,12 @@ Each room is as you left it when you come back; only the shop window opens on th
 - **The labels of the topics** stand over the shelves: all the books, the recent ones, those sorted automatically, and each
   topic. A click goes to its shelf. The arrow at their end, or ⌘T, brings all of them out. During a search there are
   only the topics that have something of it, and the numbers count the books that match. ⌘] and ⌘[ go to the next and the previous topic.
+- **By topic or by language.** The word before the labels, **Topics**, opens a small menu: choose **Books by Language** and the labels
+  become the languages of your books, and in **All Books** the shelves stand language by language. Zetesis recognises the language from a few pages
+  of each book, once, on your Mac; until it is done the labels say how far it is. Books with too few words to tell stand under **Unknown
+  Language**. The same choice is in the **Go** menu. While you hold a book, the topics come out to drop it on.
+- **An author's books.** Click an author's name, in a book's page, in the list or in what a search found, and all of that person's books and papers
+  stand on one shelf, however each file writes the name. On the shelves, right-click a book and choose **All Books by…**.
 - **The right** shows the book, the paper or the finding you chose.
 - **The foot** says when the index was last brought up to date, or what Zetesis is doing. Click it for more.
 - **The … button** at the top right has the order of the books, search by meaning when it is ready,
@@ -150,7 +156,7 @@ highlighted passages; books found only by meaning list their **Nearest Pages by 
 
 ## 5. A book and its pages
 
-Choose a book to see its cover, its topic and its files. **Read** opens it in Zetesis, **Preview** in your
+Choose a book to see its cover, its topic, its language and its files. Click its author to see everything else by them. **Read** opens it in Zetesis, **Preview** in your
 PDF app, **Finder** shows the file, and **md Folder** opens its Markdown folder when it has one.
 
 During a search, every matching page is listed with its passage. Click a page number, or double-click the
@@ -279,7 +285,7 @@ cover, title, author, topic and pages, and beside the switch the order they are 
 shelves. To file a book, drag it onto a topic's label over the list; the arrow at their end brings out the rest. Zetesis
 remembers which of the two you left. A search has its own choice, above what it found.
 
-In **All Books** the books stand by topic. Order them by matches or by date added and they stand in one
+In **All Books** the books stand by topic, or by language if you chose so. Order them by matches or by date added and they stand in one
 line instead.
 
 The first time you open the shelves, Zetesis makes the covers in the background, beginning with the books on

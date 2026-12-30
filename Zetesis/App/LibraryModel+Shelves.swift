@@ -4,6 +4,7 @@ import AppKit
 extension LibraryModel {
     static let showsShelvesKey = "showsShelves"
     static let listsBooksKey = "listsBooks"
+    static let arrangementKey = "arrangement"
 
     /// The chosen order runs across topics, so the books are not kept together by topic.
     var isSortedAcrossTopics: Bool { sortOrder == .added || sortOrder == .hits }
@@ -25,7 +26,7 @@ extension LibraryModel {
         }
     }
 
-    /// All the books stand by topic, unless an order was asked for that runs across topics.
+    /// All the books stand by topic or by language, unless an order was asked for that runs across topics.
     private func shelfGroups(_ level: ShelfZoom.Level) -> [(name: String?, books: [Book])] {
         // Copies of one book stand together, unless an order was asked for that parts them.
         let books = isQuerying || isSortedAcrossTopics ? shelfBooks
@@ -34,6 +35,10 @@ extension LibraryModel {
             level == .wall && !isSortedAcrossTopics ? ShelfPlan.byColour(books, traits: covers.traits(for:)) : books
         }
         guard (isQuerying ? shelf.searched : place(in: .shelves)) == .all, !isSortedAcrossTopics else { return [(nil, ordered(books))] }
+        if arrangement == .language {
+            let byLanguage = Dictionary(grouping: books, by: languages.code(of:))
+            return languageCodes.compactMap { code in byLanguage[code].map { (LanguageDesk.name(of: code), ordered($0)) } }
+        }
         let byTopic = Dictionary(grouping: books, by: \.topic)
         return topics.compactMap { topic in
             byTopic[topic.name].map { (Topic.displayName(topic.name), ordered($0)) }

@@ -96,7 +96,7 @@ struct BookHeader: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(book.title).font(.title2.bold()).textSelection(.enabled)
-                if !book.author.isEmpty { Text(book.author).font(.title3).foregroundStyle(.secondary) }
+                if !book.author.isEmpty { AuthorLine(author: book.author).font(.title3) }
                 // Beside the shelves the column is narrow: the counts go under the topic.
                 ViewThatFits(in: .horizontal) {
                     HStack { topicMenu; counts }
@@ -129,6 +129,7 @@ struct BookHeader: View {
         HStack {
             Text("\(book.pages) pages")
             if book.images > 0 { Text("· \(book.images) images") }
+            if case let code = model.languages.code(of: book), !code.isEmpty { Text(verbatim: "· \(LanguageDesk.name(of: code))") }
         }
         .foregroundStyle(.secondary)
         .fixedSize()

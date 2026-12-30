@@ -105,10 +105,7 @@ struct VoicePicker: View {
     }
 
     /// A language's name, in the language of the buttons.
-    static func name(of code: String) -> String {
-        let locale = Locale(identifier: AppLanguage.shown.rawValue)
-        return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
-    }
+    static func name(of code: String) -> String { AppLanguage.name(of: code) }
 }
 
 extension AppVoice {

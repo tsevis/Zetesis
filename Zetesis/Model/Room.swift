@@ -6,6 +6,10 @@ enum Shelf: Hashable, Sendable {
     case library
     case all, recent, unchecked
     case topic(String)
+    /// The books in a language, by its code; empty for those whose language nobody can tell.
+    case language(String)
+    /// Everything one person wrote, by the key of `Bonds.Person`.
+    case author(String)
     case study
     /// The shop window, and every book the library cites and lacks.
     case window, lacking
@@ -17,7 +21,7 @@ enum Shelf: Hashable, Sendable {
     var room: Room {
         switch self {
         case .library: .library
-        case .all, .recent, .unchecked, .topic: .shelves
+        case .all, .recent, .unchecked, .topic, .language, .author: .shelves
         case .study: .study
         case .window, .lacking: .window
         case .galaxy: .galaxy
@@ -78,11 +82,20 @@ struct RoomVisits: Equatable, Sendable {
     }
 }
 
+/// How the books stand on the shelves, and what the labels over them name.
+enum Arrangement: String, CaseIterable, Identifiable, Sendable {
+    case topic, language
+    var id: Self { self }
+}
+
 /// The topics beside one on the shelves, in the order the library has them.
 enum TopicWalk {
     /// The shelf `step` places on, going round at the ends; all the books stand before the first topic.
     static func shelf(from shelf: Shelf, by step: Int, topics: [String]) -> Shelf {
-        let places = [Shelf.all] + topics.map(Shelf.topic)
+        self.shelf(from: shelf, by: step, places: [.all] + topics.map(Shelf.topic))
+    }
+
+    static func shelf(from shelf: Shelf, by step: Int, places: [Shelf]) -> Shelf {
         let at = places.firstIndex(of: shelf) ?? 0
         return places[((at + step) % places.count + places.count) % places.count]
     }
