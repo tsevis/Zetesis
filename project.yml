@@ -27,6 +27,11 @@ targets:
         type: folder
         buildPhase: resources
         excludes: ["__pycache__", "**/__pycache__", ".ruff_cache", "**/.ruff_cache"]
+      # What reads aloud with Piper's voices, as a program of its own; Copy Piper puts Piper beside it.
+      - path: Piper
+        type: folder
+        buildPhase: resources
+        excludes: ["__pycache__", "**/__pycache__", ".ruff_cache", "**/.ruff_cache"]
       # The licence, so it travels with the app.
       - path: LICENSE
         buildPhase: resources
@@ -46,6 +51,17 @@ targets:
             rsync -a --delete "$SRCROOT/Vendor/Python/" "$to/"
           elif [ "$CONFIGURATION" = Release ]; then
             echo "error: run Scripts/fetch-python.sh first"
+            exit 1
+          fi
+      - name: Copy Piper
+        basedOnDependencyAnalysis: false
+        # Without it, or without the Python above, Settings offers no voices of Piper.
+        script: |
+          to="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Piper/site"
+          if [ -d "$SRCROOT/Vendor/Piper" ]; then
+            rsync -a --delete "$SRCROOT/Vendor/Piper/" "$to/"
+          elif [ "$CONFIGURATION" = Release ]; then
+            echo "error: run Scripts/fetch-piper.sh first"
             exit 1
           fi
     settings:
@@ -91,6 +107,7 @@ targets:
       - Zetesis/Services/BookVectorStore.swift
       - Zetesis/Services/Listener.swift
       - Zetesis/Services/OpenWeb.swift
+      - Zetesis/Services/PiperStore.swift
       - Zetesis/Services/NoteChange.swift
       - Zetesis/Services/NoteCounter.swift
       - Zetesis/Services/NoteJournal.swift

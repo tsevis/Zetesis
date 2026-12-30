@@ -179,8 +179,13 @@ final class ReadingVoice {
         light = SpokenLight(sentence: sentence.ranges(of: sentence.all))
         move(to: sentence.places.first?.page)
         state = .speaking
-        mouth.say(sentence.text, as: desk?.instrument(of: desk?.voice(for: language)), speed: desk?.speed ?? SpokenSpeed.usual)
+        mouth.say(sentence.text, as: instrument(for: language), speed: desk?.speed ?? SpokenSpeed.usual)
+        guard sentences.indices.contains(index + 1) else { return }
+        let next = sentences[index + 1].text
+        mouth.prepare(next, as: instrument(for: SpokenLanguage.of(next, onPageIn: pageLanguage)), speed: desk?.speed ?? SpokenSpeed.usual)
     }
+
+    private func instrument(for code: String) -> Instrument { desk.map { $0.instrument(of: $0.voice(for: code)) } ?? .mac(nil) }
 
     private func takeTurn() {
         if Self.speaking !== self { Self.hush() }
