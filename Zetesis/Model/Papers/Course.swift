@@ -26,6 +26,9 @@ struct Course: Equatable, Sendable {
     /// A paper is of today for so many years.
     private static let recent = 4
 
+    /// The first of the years that are of today.
+    static func today(in thisYear: Int) -> Int { thisYear - recent + 1 }
+
     private(set) var papers: [Part: [Int64]] = [:]
 
     var lessons: [Int64] { Part.lessons.flatMap { papers[$0] ?? [] } }
@@ -56,7 +59,7 @@ struct Course: Equatable, Sendable {
     /// Where each paper stands before the person says anything. Without a year a paper has no place in time.
     private static func guess(_ ranked: [Int64], in papers: Papers, thisYear: Int, year: (Int64) -> Int?) -> [Int64: Part] {
         let dated = ranked.compactMap { id in year(id).map { (id: id, year: $0) } }
-        let isRecent = { (year: Int) in year > thisYear - recent }
+        let isRecent = { (year: Int) in year >= today(in: thisYear) }
         let basics = dated.filter { !isRecent($0.year) && papers.weight($0.id) >= citingBasics }.prefix(mostBasics)
         guard let first = basics.map(\.year).min() else { return [:] }
         let later = dated.filter { one in
