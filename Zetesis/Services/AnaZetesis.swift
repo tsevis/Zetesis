@@ -7,7 +7,7 @@ enum AnaZetesis {
     /// Of the same family as this copy: a test copy speaks only to a test copy.
     private static let bundleID = (Bundle.main.bundleIdentifier ?? "com.tsevis.zetesis").replacingOccurrences(of: "zetesis", with: "anazetesis")
 
-    static var app: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) }
+    static var app: URL? { Sibling.installed(among: NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID)) }
 
     /// Its own icon, small enough for a button.
     static let icon: NSImage? = app.map { app in

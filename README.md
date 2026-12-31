@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included; nothing in it is moved but the copies you choose not to keep, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.16.2.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.16.3.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
@@ -54,7 +54,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **Calmer movement.** Rooms are ready before they come into view, and the shelves follow the hand while their size changes.
 - **An engine in Swift.** The part that reads the books is written anew, and waits while the Mac is hot or short of memory.
 - **Keyboard and VoiceOver.** Return opens the chosen book, and VoiceOver says more of the shelves.
-- **In 1.16.2**, AnaZetesis stands in the bar of every room, one click away.
+- **In 1.16.3**, AnaZetesis stands in the bar of every room, one click away.
 - **In 1.16.1**, small corrections to the look of the book's column and of the duplicates.
 
 ## New since 1.4

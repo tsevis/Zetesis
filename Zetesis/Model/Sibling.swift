@@ -5,6 +5,11 @@ import Foundation
 enum Sibling {
     static let longestQuestion = 2000
 
+    /// Of all the copies on this Mac, the one that is installed: macOS may prefer one that was only built or put aside.
+    static func installed(among copies: [URL], folders: [URL] = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])) -> URL? {
+        folders.lazy.compactMap { folder in copies.first { $0.standardizedFileURL.path.hasPrefix(folder.standardizedFileURL.path + "/") } }.first ?? copies.first
+    }
+
     /// A book AnaZetesis asks to see.
     struct Asked: Equatable, Sendable {
         let title: String, author: String
