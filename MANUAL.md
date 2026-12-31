@@ -362,7 +362,7 @@ and **New Topic…**: a topic gathered from a handful of books.
 The room for what Zetesis would change. Nothing happens until you say so. At its top left you choose between **Topics**,
 **Copies** (see [Duplicates](#12-duplicates)) and, when there are any, **Other Formats**.
 
-![Sorting: a book on the table beside the two drawers it could go in, and under it the carts of the topics](documents/screenshots/sorting.jpg)
+![Sorting: a book on the table beside the drawer it could go in, and under it the carts of the topics](documents/screenshots/sorting.jpg)
 
 - **Which Topic?** One book at a time stands on the long table, beside the drawers it could go in. Click a drawer to file it there
   and the next book comes. **Keep in …** leaves it where it is, **Later** puts it behind the others, and **Move All** files at
@@ -449,7 +449,7 @@ all of them; Zetesis remembers which you left.
 
 ### The company of a book
 
-![The round table: one book in the middle, the books it cites at its left and those that speak of the same below it](documents/screenshots/round-table.jpg)
+![The round table: one book in the middle, the books it cites at its left, those that cite it at its right, and those that speak of the same below it](documents/screenshots/round-table.jpg)
 
 A book lies in the middle of the table, and round it those that have to do with it, each side for a reason of its own:
 
