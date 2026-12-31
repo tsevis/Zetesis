@@ -105,7 +105,7 @@ struct PlacePlate: View {
     let window: Double
     private static let widths = 124.0...260.0
     /// What the rest of the bar takes in a narrow window.
-    private static let others = 834.0
+    private static let others = 878.0
 
     private var widest: Double { min(max(window - Self.others, Self.widths.lowerBound), Self.widths.upperBound) }
 

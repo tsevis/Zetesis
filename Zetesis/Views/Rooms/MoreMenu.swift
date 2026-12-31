@@ -10,7 +10,6 @@ struct MoreMenu: View {
             if model.canSearchByMeaning { Toggle("Search by Meaning", isOn: $model.searchesByMeaning) }
             SortPicker().pickerStyle(.menu)
             Divider()
-            Button("AnaZetesis", systemImage: "text.book.closed") { AnaZetesis.open(nil) }
             Button("Update Index", systemImage: "arrow.clockwise") { model.updater.run(now: true) }
                 .disabled(model.updater.isRunning)
             Divider()

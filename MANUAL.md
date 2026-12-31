@@ -127,8 +127,9 @@ Each room is as you left it when you come back; only the shop window opens on th
   stand on one shelf, however each file writes the name. On the shelves, right-click a book and choose **All Books by…**.
 - **The right** shows the book, the paper or the finding you chose.
 - **The foot** says when the index was last brought up to date, or what Zetesis is doing. Click it for more.
+- **The button with the icon of [AnaZetesis](#14-anazetesis)**, before the … button, opens it from every room.
 - **The … button** at the top right has the order of the books, search by meaning when it is ready,
-  [AnaZetesis](#14-anazetesis), **Update Index** (⌘R), the [private collection](#24-the-private-collection) and **Settings…**.
+  **Update Index** (⌘R), the [private collection](#24-the-private-collection) and **Settings…**.
 
 ## 3. Searching
 
@@ -518,7 +519,7 @@ as [the missing books](#11-not-in-the-library), so they appear after the first u
 answer. It reads the pages of this library that speak about a question and writes a report with the quotations,
 the books and the pages. It reads the index of Zetesis and never changes it, or your books.
 
-- **AnaZetesis** in the **…** menu opens it. During a search a button above the results reads **Ask AnaZetesis** and
+- The button with its icon, at the top of every room, opens it. During a search a button above the results reads **Ask AnaZetesis** and
   takes the words of the search there as a question; nothing is read until you start the research there.
 - A book that its reports quote lists them on its page, under **Quoted in … researches**. Click one to open
   the report in AnaZetesis.
