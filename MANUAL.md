@@ -1,6 +1,6 @@
 # Zetesis Manual
 
-Version 1.16.1, macOS 15 or later. Free and open source under the MIT License.
+Version 1.16.2, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
