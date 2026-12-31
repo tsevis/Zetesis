@@ -27,10 +27,12 @@ struct StudyRecord: Codable, Equatable, Sendable {
     private(set) var answers: [String: Answer] = [:]
     /// What the person changed in the courses.
     private(set) var plan = Course.Plan()
+    /// The works the person wants, the latest first.
+    private(set) var wants: [Want] = []
 
     init() {}
 
-    /// What an older version kept has no corrections, no answers and no plan.
+    /// What an older version kept has no corrections, no answers, no plan and no wants.
     init(from decoder: any Decoder) throws {
         let kept = try decoder.container(keyedBy: CodingKeys.self)
         kinds = try kept.decodeIfPresent([String: Bool].self, forKey: .kinds) ?? [:]
@@ -38,6 +40,7 @@ struct StudyRecord: Codable, Equatable, Sendable {
         corrections = try kept.decodeIfPresent([String: Correction].self, forKey: .corrections) ?? [:]
         answers = try kept.decodeIfPresent([String: Answer].self, forKey: .answers) ?? [:]
         plan = try kept.decodeIfPresent(Course.Plan.self, forKey: .plan) ?? Course.Plan()
+        wants = try kept.decodeIfPresent([Readable<Want>].self, forKey: .wants)?.compactMap(\.value) ?? []
     }
 
     func calling(_ keys: [String], paper: Bool) -> StudyRecord {
@@ -89,6 +92,7 @@ struct StudyRecord: Codable, Equatable, Sendable {
     func answering(_ work: String, _ answer: Answer?) -> StudyRecord {
         var next = self
         next.answers[work] = answer
+        if answer != .wanted { next.wants = wants.filter { $0.id != work } }
         return next
     }
 }
@@ -102,4 +106,39 @@ extension StudyRecord.Correction {
 
     /// It has a title, and its year is a year or is not known.
     var isFit: Bool { !title.isEmpty && (year.isEmpty || year.wholeMatch(of: /[0-9]{4}/) != nil) }
+}
+
+// MARK: - What is wanted
+
+extension StudyRecord {
+    /// The work goes on top of the list, once.
+    func wanting(_ work: FoundWork, on date: Date = .now) -> StudyRecord {
+        guard !wants.contains(where: { $0.work.isExactly(work) }) else { return self }
+        var next = self
+        next.wants = [Want(work: work, added: date)] + wants
+        return next
+    }
+
+    /// The work leaves the list, and what was said of it in the papers' room is taken back.
+    /// - Parameter marked: the works that can be marked there, where one may stand under several numbers.
+    func unwanting(_ work: FoundWork, marked: [FoundWork] = []) -> StudyRecord {
+        let gone = Set((wants.map(\.work) + marked).filter { $0.isExactly(work) }.map(\.id) + [work.id])
+        var next = self
+        next.wants = wants.filter { !gone.contains($0.id) }
+        next.answers = answers.filter { !gone.contains($0.key) || $0.value != .wanted }
+        return next
+    }
+
+    /// The list, and what was marked in the papers' room before there was one.
+    func allWants(marked: [FoundWork]) -> [Want] {
+        marked.filter { answers[$0.id] == .wanted }.reduce(into: wants) { all, work in
+            if !all.contains(where: { $0.work.isExactly(work) }) { all.append(Want(work: work, added: .distantPast)) }
+        }
+    }
+
+    func noting(_ note: String, on want: String) -> StudyRecord {
+        var next = self
+        next.wants = wants.map { $0.id == want ? Want(work: $0.work, note: note, added: $0.added) : $0 }
+        return next
+    }
 }

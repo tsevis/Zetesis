@@ -1,12 +1,13 @@
 import Foundation
 
-/// A paper as it is cited, in words and in BibTeX.
+/// A paper, or a book that is wanted, as it is cited, in words and in BibTeX.
 struct PaperCitation: Sendable {
     let title: String
     let author: String
     let year: String
     let doi: String
     let arxiv: String
+    var isbn = "", isBook = false
 
     init(book: Book, entry: PaperCatalog.Entry?) {
         title = entry.map(\.title).flatMap { $0.isEmpty ? nil : $0 } ?? book.title
@@ -15,9 +16,14 @@ struct PaperCitation: Sendable {
         (year, doi, arxiv) = (entry?.year ?? "", entry?.doi ?? "", entry?.arxiv ?? "")
     }
 
+    init(_ work: FoundWork) {
+        (title, author, year, doi, arxiv) = (work.title, work.author, work.year, work.doi, work.arxiv)
+        (isbn, isBook) = (work.isbn, work.kind == .book)
+    }
+
     /// "Alejo Hausner. Simulating Decorative Mosaics. 2001. https://doi.org/…"
     var text: String {
-        let number = !doi.isEmpty ? "https://doi.org/\(doi)" : arxiv.isEmpty ? "" : "arXiv:\(arxiv)"
+        let number = !doi.isEmpty ? "https://doi.org/\(doi)" : !arxiv.isEmpty ? "arXiv:\(arxiv)" : isbn.isEmpty ? "" : "ISBN \(isbn)"
         let sentences = [author, title, year].filter { !$0.isEmpty }.map { $0.hasSuffix(".") || $0.hasSuffix("?") ? $0 : $0 + "." }
         return (sentences + [number].filter { !$0.isEmpty }).joined(separator: " ")
     }
@@ -39,9 +45,9 @@ struct PaperCitation: Sendable {
 
     private func record(named name: String) -> String {
         let fields = [("title", title), ("author", authors), ("year", year), ("doi", doi), ("eprint", arxiv),
-                      ("archivePrefix", arxiv.isEmpty ? "" : "arXiv")]
+                      ("archivePrefix", arxiv.isEmpty ? "" : "arXiv"), ("isbn", isbn)]
         let lines = fields.filter { !$0.1.isEmpty }.map { "  \($0.0) = {\(Self.escaped($0.1))}" }
-        return "@article{\(name),\n\(lines.joined(separator: ",\n"))\n}"
+        return "@\(isBook ? "book" : "article"){\(name),\n\(lines.joined(separator: ",\n"))\n}"
     }
 
     /// BibTeX parts its authors with "and". A name written "Surname, Name" keeps its comma.

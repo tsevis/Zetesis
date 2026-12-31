@@ -8,6 +8,7 @@ struct LibrarySettings: View {
     var body: some View {
         @Bindable var window = model.window
         @Bindable var shoots = model.shoots
+        @Bindable var finding = model.finding
         @Bindable var spotlight = model.spotlight
         GuideTitle(title: "Your library", text: "The folders Zetesis reads. It never moves your books, and writes nothing in them but your notes.")
         if let library = model.library {
@@ -38,6 +39,7 @@ struct LibrarySettings: View {
                                isOn: Binding { window.asksAboutOwnBooks == true } set: { window.asksAboutOwnBooks = $0 })
             }
             SettingsSwitch(icon: "doc.richtext", title: "New papers from the internet", text: ShootDesk.promise, isOn: $shoots.isOnline)
+            SettingsSwitch(icon: "magnifyingglass.circle", title: "Find books and papers on the internet", text: FindDesk.promise, isOn: $finding.isOnline)
         } else {
             SettingsAction(icon: "folder", title: "No library yet", text: "The guide helps you make one.", button: "Get Started") {
                 model.settingsPage = nil

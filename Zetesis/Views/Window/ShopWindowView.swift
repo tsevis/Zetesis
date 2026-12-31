@@ -125,6 +125,8 @@ private struct LiveCover: View {
             .accessibilityAction { model.window.tell(of: book) }
             .help(Text(verbatim: "\(book.title)\n\(book.byline)"))
             .contextMenu {
+                WantButton(work: FoundWork(book))
+                Divider()
                 WindowBookMenu(book: book, copy: book.scan == nil ? nil : book)
                 RefusalButtons(book: book)
             }

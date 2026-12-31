@@ -31,6 +31,8 @@ struct MissingBooks: View {
         .buttonStyle(.plain)
         .help("Cited by \(book.count) of your books. Right-click to look for it.")
         .contextMenu {
+            WantButton(work: FoundWork(WindowBook(book)))
+            Divider()
             WindowBookMenu(book: WindowBook(book), copy: copy)
             Divider()
             Button("I Have It") { model.hideFinding(book.id) }
