@@ -13,6 +13,10 @@ struct PageImages: Sendable {
     private static let fairShare = 0.1
     /// Forms inside forms are followed this deep; a file made to go deeper is not followed further.
     private static let deepest = 4
+    /// So many forms are followed on a page: one that draws itself many times over would never end.
+    private static let mostForms = 500
+    /// Finer than any scanner; a file may say anything.
+    private static let finest = 10_000.0
 
     static func survey(_ page: CGPDFPage) -> PageImages {
         let box = page.getBoxRect(.cropBox), area = Double(box.width * box.height)
@@ -35,7 +39,7 @@ struct PageImages: Sendable {
     private final class Found {
         var pictures: [Picture] = []
         var matrices: [CGAffineTransform] = [.identity]
-        var depth = 0
+        var depth = 0, forms = 0
         var matrix: CGAffineTransform {
             get { matrices[matrices.count - 1] }
             set { matrices[matrices.count - 1] = newValue }
@@ -87,14 +91,22 @@ struct PageImages: Sendable {
         guard CGPDFDictionaryGetName(dictionary, "Subtype", &kind), let kind else { return }
         switch String(cString: kind) {
         case "Image": measure(dictionary, into: found)
-        case "Form" where found.depth < deepest:
-            found.depth += 1
-            found.matrices.append(formMatrix(dictionary).concatenating(found.matrix))
-            scan(CGPDFContentStreamCreateWithStream(object, dictionary, stream), into: found)
-            found.matrices.removeLast()
+        case "Form" where found.depth < deepest && found.forms < mostForms:
+            // The form has a pile of its own: whatever it takes off, the page finds its measure as it was.
+            let outside = found.matrices
+            found.matrices = [formMatrix(dictionary).concatenating(found.matrix)]
+            (found.depth, found.forms) = (found.depth + 1, found.forms + 1)
+            scan(CGPDFContentStreamCreateWithStream(object, resources(of: dictionary), stream), into: found)
             found.depth -= 1
+            found.matrices = outside
         default: break
         }
+    }
+
+    /// The names a form draws by. One without any uses those of the page, which are asked where a name is not found.
+    private static func resources(of form: CGPDFDictionaryRef) -> CGPDFDictionaryRef {
+        var own: CGPDFDictionaryRef?
+        return CGPDFDictionaryGetDictionary(form, "Resources", &own) ? own ?? form : form
     }
 
     private static func formMatrix(_ dictionary: CGPDFDictionaryRef) -> CGAffineTransform {
@@ -114,8 +126,8 @@ struct PageImages: Sendable {
               wide > 0, high > 0 else { return }
         let matrix = found.matrix
         let across = Double(hypot(matrix.a, matrix.b)), up = Double(hypot(matrix.c, matrix.d))
-        guard across > 0, up > 0 else { return }
-        let dpi = max(Double(wide) / across, Double(high) / up) * 72
+        guard across > 0, up > 0, (across * up).isFinite else { return }
+        let dpi = min(max(Double(wide) / across, Double(high) / up) * 72, finest)
         found.pictures.append(Picture(area: across * up, dpi: dpi, isColour: isColour(dictionary)))
     }
 

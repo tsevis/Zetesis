@@ -398,13 +398,26 @@ final class LibraryModel {
         errorMessage = trouble
     }
 
+    /// What the index answers, or nil when it cannot be read. That is then told, and a damaged index mended: no pages is
+    /// an answer too, and must not stand for a failure.
+    func reading<Answer: Sendable>(_ ask: @MainActor () async throws -> Answer) async -> Answer? {
+        do {
+            return try await ask()
+        } catch {
+            guard !(error is CancellationError), !Task.isCancelled else { return nil }
+            errorMessage = error.localizedDescription
+            mendIndex(after: error)
+            return nil
+        }
+    }
+
     /// The best passages of a result row, fetched once per search.
     func bestPages(for book: Int64) async -> [PageHit] {
         if let cached = bestPages[book] { return cached }
         guard let engine, isQuerying else { return [] }
         let generation = searchGeneration
         // What was cut short is not kept: the row asks again when it is back in view.
-        guard let pages = try? await pages(of: book, limit: Self.bestPagesPerRow, engine: engine) else { return [] }
+        guard let pages = await reading({ try await pages(of: book, limit: Self.bestPagesPerRow, engine: engine) }) else { return [] }
         if generation == searchGeneration { bestPages[book] = pages }
         return pages
     }

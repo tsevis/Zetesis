@@ -18,7 +18,7 @@ struct VectorMatrix: Sendable {
             vDSP.multiply(scale, floats[range], result: &floats[range])
         }
         values = floats
-        rows = Dictionary(uniqueKeysWithValues: block.ids.enumerated().map { ($1, $0) })
+        rows = Dictionary(block.ids.enumerated().map { ($1, $0) }) { first, _ in first }
     }
 
     func row(of id: Int64) -> Int? { rows[id] }

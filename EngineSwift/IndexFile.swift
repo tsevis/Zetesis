@@ -2,6 +2,12 @@ import Foundation
 
 /// Which file is the library's index, and which was (config.py and build_index.py).
 enum IndexFile {
+    /// The name in the pointer; nil when there is no pointer, or it is damaged or another library's.
+    static func pointed(home: EngineHome) -> String? {
+        guard let note = (try? JSONReader.read(home.pointer.contents()))?.object, note["library"]?.string == home.library.text else { return nil }
+        return note["db"]?.string
+    }
+
     /// The index in use; nil when there is none.
     static func current(home: EngineHome) throws -> PosixPath? {
         if let fixed = home.fixedIndex { return try fixed.isMissing() ? nil : fixed }

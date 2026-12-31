@@ -107,7 +107,7 @@ final class LeafDesk {
         if let pdf = book.mainPDF {
             var found: [PageHit] = []
             if model.isQuerying {
-                found = (try? await model.pages(of: book.id, limit: LeafPlan.limit, engine: engine)) ?? []
+                found = await model.reading { try await model.pages(of: book.id, limit: LeafPlan.limit, engine: engine) } ?? []
             }
             let pages = Set(found.filter(\.isPDFPage).map(\.page)).sorted()
             for await leaf in LeafMaker.leaves(of: LibraryLocation.url(pdf, in: library), pages: pages.isEmpty ? nil : pages) {
@@ -116,9 +116,10 @@ final class LeafDesk {
             }
             return
         }
-        guard let every = try? await engine.everyPage(of: book.id) else { return }
+        guard let every = await model.reading({ try await engine.everyPage(of: book.id) }) else { return }
         for (id, index) in LeafPlan.spread(every.count).enumerated() {
-            let text = (try? await engine.pageText(rowid: every[index].id)) ?? ""
+            let text = await model.reading { try await engine.pageText(rowid: every[index].id) }
+                ?? String(localized: "The index could not be read here.")
             guard !Task.isCancelled else { return }
             leaves.append(Leaf(id: id, page: every[index].page, rowid: every[index].id,
                                content: .text(String(text.prefix(Self.characters)))))

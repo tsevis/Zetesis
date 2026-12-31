@@ -1,13 +1,6 @@
 import Foundation
 import Observation
 
-/// What the voice reads from: the pages of a book, in order.
-struct SpokenBook {
-    let count: Int
-    /// The text of a page, from 1; nil where it cannot be read.
-    let text: @MainActor (Int) async -> String?
-}
-
 /// What the voice is saying, as ranges of the pages' own text.
 struct SpokenLight: Equatable {
     let sentence: [Int: NSRange]
@@ -135,7 +128,7 @@ final class ReadingVoice {
         loading = Task {
             await desk?.ready()
             var page = first, empty = 0
-            while (1...max(book.count, 1)).contains(page), empty < Self.patience {
+            while book.holds(page), empty < Self.patience {
                 let isRead = await read(page, of: book, from: page == first ? offset : 0)
                 guard !Task.isCancelled else { return }
                 if isRead {
@@ -155,7 +148,7 @@ final class ReadingVoice {
     private func read(_ page: Int, of book: SpokenBook, from offset: Int) async -> Bool {
         let text = await book.text(page) ?? ""
         var neighbours: [String] = []
-        for near in [page - 2, page - 1, page + 1, page + 2] where (1...book.count).contains(near) {
+        for near in [page - 2, page - 1, page + 1, page + 2] where book.holds(near) {
             neighbours.append(await book.text(near) ?? "")
         }
         guard !Task.isCancelled else { return false }

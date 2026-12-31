@@ -138,6 +138,8 @@ targets:
       - Zetesis/Services/SQLite.swift
       - Zetesis/Services/VectorStore.swift
       - Zetesis/Services/BookVectorStore.swift
+      - Zetesis/Services/PageImages.swift
+      - Zetesis/Services/CopyInspector.swift
       - Zetesis/Services/Listener.swift
       - Zetesis/Services/OpenWeb.swift
       - Zetesis/Services/PiperStore.swift
