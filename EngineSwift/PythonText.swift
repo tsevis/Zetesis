@@ -23,6 +23,21 @@ extension Unicode.Scalar {
     var isWordLetter: Bool { isPythonAlphanumeric && !isDecimal }
 }
 
+extension Collection<Unicode.Scalar> {
+    /// Every letter taken apart from its accents (NFD), the accents of one letter in no certain order. Foundation takes
+    /// a long text apart in a time that grows with the square of its length, so it is given a piece at a time.
+    var decomposed: [Unicode.Scalar] {
+        var found: [Unicode.Scalar] = [], rest = self[...]
+        found.reserveCapacity(count)
+        while !rest.isEmpty {
+            let piece = rest.prefix(1024)
+            found.append(contentsOf: String(String.UnicodeScalarView(piece)).decomposedStringWithCanonicalMapping.unicodeScalars)
+            rest = rest[piece.endIndex...]
+        }
+        return found
+    }
+}
+
 extension String {
     /// Without the white space at both ends, as str.strip().
     var stripped: String {
@@ -67,9 +82,7 @@ extension String {
     var folded: String {
         if utf8.allSatisfy({ $0 < 0x80 }) { return self }
         var kept = String.UnicodeScalarView()
-        for scalar in decomposedStringWithCanonicalMapping.unicodeScalars where scalar.properties.canonicalCombiningClass == .notReordered {
-            kept.append(scalar)
-        }
+        for scalar in unicodeScalars.decomposed where scalar.properties.canonicalCombiningClass == .notReordered { kept.append(scalar) }
         return String(kept)
     }
 

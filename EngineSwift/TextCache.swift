@@ -104,11 +104,11 @@ struct TextCache {
     func write(note: JSONObject) throws { try SafeWrite.write(JSONWriter.write(.object(note)), to: recognition) }
 
     /// The book's files as they are now, as far as they are there and the library's: a link listed earlier may lead
-    /// elsewhere now.
+    /// elsewhere now. A file we may not read is left out, so that the book is read again when we may.
     static func sources(of files: [String], in places: LibraryPlaces) -> [Source] {
         files.compactMap { file in
             let place = places.place(file)
-            guard places.holds(place), let size = place.size, let path = places.relative(place) else { return nil }
+            guard places.holds(place), place.isReadable, let size = place.size, let path = places.relative(place) else { return nil }
             return Source(path: ExactText(path), size: size)
         }
     }

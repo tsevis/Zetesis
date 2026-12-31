@@ -23,6 +23,8 @@ struct ReaderView: View {
     /// The pages of the file on the table; the index's count until the file has been opened.
     @State private var count = 0
     @State private var showsHits: Bool
+    /// The index did not answer: that nothing was found would not be true.
+    @State private var isUnread = false
     @State private var menuAt: CGPoint?
     @State private var menuSize = CGSize(width: RoomMenu.width, height: 360)
     @State private var picture: CGImage?
@@ -117,6 +119,10 @@ struct ReaderView: View {
             VStack(spacing: 6) {
                 if notes.isPlacing {
                     Text("Click the page where the note belongs.").font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(.regularMaterial, in: Capsule())
+                }
+                if isUnread {
+                    Text("The index could not be read here.").font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
                         .background(.regularMaterial, in: Capsule())
                 }
                 if voice.foundNothing {
@@ -246,7 +252,7 @@ struct ReaderView: View {
     private func readLeaves() {
         guard let engine = model.engine, let book else { return }
         Task {
-            let all = (try? await engine.everyPage(of: book.id)) ?? []
+            guard let all = await ask({ try await engine.everyPage(of: book.id) }) else { return }
             let source = currentHit?.source ?? all.first?.source
             leaves = all.filter { $0.source == source }
             let shown = current ?? hits.first?.id
@@ -255,7 +261,7 @@ struct ReaderView: View {
                 guard last.map({ ids[$0 - 1] == current }) ?? true else { return }
                 show(leaf: next)
             }
-            voice.start(SpokenBook(count: ids.count) { try? await engine.pageText(rowid: ids[$0 - 1]) },
+            voice.start(SpokenBook(count: ids.count) { page in await ask { try await engine.pageText(rowid: ids[page - 1]) } },
                         at: SpokenPlace(page: start + 1, offset: 0), with: model.voices)
         }
     }
@@ -296,11 +302,19 @@ struct ReaderView: View {
         withAnimation(.spring(duration: 0.22)) { menuAt = menuAt == nil ? point : nil }
     }
 
+    /// What the index answers; the reader is told when it does not.
+    private func ask<Answer: Sendable>(_ question: @MainActor () async throws -> Answer) async -> Answer? {
+        let answer = await model.reading(question)
+        if answer == nil, !Task.isCancelled { isUnread = true }
+        return answer
+    }
+
     private func find() async {
         guard let engine = model.engine else { return }
+        isUnread = false
         if count == 0 { count = book?.pages ?? 0 }
         if target.query.isEmpty && target.nearest == nil && book?.mainPDF == nil {
-            hits = (try? await engine.everyPage(of: target.bookID)) ?? []
+            hits = await ask { try await engine.everyPage(of: target.bookID) } ?? []
             wordHits = 0
             listsEveryPage = true
             showsHits = true
@@ -308,11 +322,11 @@ struct ReaderView: View {
         }
         // Pages with the words first, then the pages nearest in meaning that are not among them.
         let words = target.query.isEmpty ? []
-            : (try? await engine.allPages(book: target.bookID, query: target.query)) ?? []
+            : await ask { try await engine.allPages(book: target.bookID, query: target.query) } ?? []
         let shown = Set(words.map(\.id))
         let near = (target.nearest ?? []).filter { !shown.contains($0) }
         wordHits = words.count
-        hits = words + ((try? await engine.pages(ids: near)) ?? [])
+        hits = words + (await ask { try await engine.pages(ids: near) } ?? [])
     }
 }
 
@@ -392,8 +406,11 @@ struct TextPage: View {
             }
         }
         .task(id: "\(rowid)#\(model.engine?.databaseURL.path ?? "")") {
-            raw = (try? await model.engine?.pageText(rowid: rowid)) ?? ""
-            text = Self.highlight(raw, terms: terms)
+            guard let engine = model.engine else { return }
+            let found = await model.reading { try await engine.pageText(rowid: rowid) }
+            guard !Task.isCancelled else { return }
+            raw = found ?? ""
+            text = found == nil ? AttributedString(String(localized: "The index could not be read here.")) : Self.highlight(raw, terms: terms)
         }
     }
 

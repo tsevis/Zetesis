@@ -21,7 +21,7 @@ enum IndexBuild {
         let written = try sync(db, books, kept: [:], home: home)
         finish(db)
         // The app finds the index only through the pointer.
-        if try home.pointer.isMissing() { try IndexFile.point(to: current, home: home) }
+        if IndexFile.pointed(home: home) != current.name { try IndexFile.point(to: current, home: home) }
         return written
     }
 

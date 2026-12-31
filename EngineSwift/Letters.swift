@@ -28,10 +28,21 @@ extension Collection where Element == Unicode.Scalar {
     }
 
     /// Without accents: decomposed, and every combining mark dropped.
-    var folded: Letters { isASCII ? Letters(self) : string.decomposedStringWithCanonicalMapping.unicodeScalars.filter { !$0.traits.contains(.combining) } }
+    var folded: Letters { isASCII ? Letters(self) : decomposed.filter { !$0.traits.contains(.combining) } }
 
-    /// normalize("NFC")
-    var composed: Letters { isASCII ? Letters(self) : string.precomposedStringWithCanonicalMapping.letters }
+    /// What Unicode calls stream-safe: no letter of any language has more accents.
+    private static var mostMarks: Int { 30 }
+
+    /// normalize("NFC"), of the first accents of a letter: Foundation puts endless ones in order in a time that grows
+    /// with the square of their number.
+    var composed: Letters {
+        if isASCII { return Letters(self) }
+        var marks = 0
+        return filter {
+            marks = $0.traits.contains(.combining) ? marks + 1 : 0
+            return marks <= Self.mostMarks
+        }.string.precomposedStringWithCanonicalMapping.letters
+    }
 
     /// isupper()
     var isUpper: Bool {

@@ -26,8 +26,7 @@ final class ZipArchive {
     private(set) var entries: [Entry] = []
 
     init(_ path: PosixPath) throws {
-        file = open(path.text, O_RDONLY | O_CLOEXEC)
-        guard file >= 0 else { throw FileError(path) }
+        file = try path.openToRead()
         length = Int(lseek(file, 0, SEEK_END))
         entries = try directory()
     }
@@ -145,7 +144,8 @@ final class ZipArchive {
         guard local.number(0, 4) == 0x0403_4B50 else { throw Damaged(what: "the header of \(entry.name)") }
         let name = local.number(26, 2), start = entry.offset + Self.localSize + name + local.number(28, 2)
         guard try bytes(at: entry.offset + Self.localSize, count: name) == entry.rawName else { throw Damaged(what: "\(entry.name) has two names") }
-        guard start + entry.packedSize <= entry.end else { throw Damaged(what: "\(entry.name) runs into the next entry") }
+        // Not by a sum: a size near the largest number there is would end the engine.
+        guard start <= entry.end, entry.packedSize <= entry.end - start else { throw Damaged(what: "\(entry.name) runs into the next entry") }
         let wanted = min(limit, entry.size)
         let data = entry.method == Self.stored ? try Data(bytes(at: start, count: min(wanted, entry.packedSize))) : try inflate(entry, at: start, wanted)
         // Read to its end, it must be what was packed.

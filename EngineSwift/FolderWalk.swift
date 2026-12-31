@@ -99,7 +99,7 @@ struct FolderWalk {
             let file = path / name, kind = PosixPath.split(name).ending.pythonLowercased
             if isFolder(file, type: Int32(entry.pointee.d_type)) {
                 folders.append(name)
-            } else if (Self.bookKinds.contains(kind) || kind == Self.markdown) && places.holds(file) {
+            } else if (Self.bookKinds.contains(kind) || kind == Self.markdown) && !isDevice(file, type: Int32(entry.pointee.d_type)) && places.holds(file) {
                 files.append(name)
             } else if Self.imageKinds.contains(kind) {
                 images += 1
@@ -112,6 +112,15 @@ struct FolderWalk {
     /// A link to a folder is not one.
     private func isFolder(_ file: PosixPath, type: Int32) -> Bool {
         type == DT_DIR || (type == DT_UNKNOWN && file.isFolder && !file.isLink)
+    }
+
+    /// A pipe, a socket or a device, or a link to one: whoever opens it may wait for ever.
+    private func isDevice(_ file: PosixPath, type: Int32) -> Bool {
+        switch type {
+        case DT_FIFO, DT_SOCK, DT_CHR, DT_BLK: true
+        case DT_LNK, DT_UNKNOWN: file.exists && !file.isFile && !file.isFolder
+        default: false
+        }
     }
 
     func save(to path: PosixPath) throws {

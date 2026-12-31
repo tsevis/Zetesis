@@ -4,7 +4,8 @@ enum TitleWords {
     static let common = Set(["the", "a", "an", "of", "and", "in", "on", "for", "to", "with", "from", "by", "de", "la", "le", "les", "der", "die",
                              "das", "und", "des", "et", "il", "i", "e", "di", "del", "l", "d", "s", "its"].map(\.letters))
     private static let word = Pattern(#"[^\W_]+"#), possessive = Pattern(#"['’]s\b"#)
-    private static let joined = Pattern("(\\w)[-\u{AD}]\\s*\\n\\s*(\\w)")
+    /// Up to the first new line, then past the others: `\s*\n\s*` would try every way to share many of them out.
+    private static let joined = Pattern("(\\w)[-\u{AD}][^\\S\\n]*\\n\\s*(\\w)")
     private static let subtitle = Pattern(#"[:;(]|(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<!\bSte)(?<!\bProf)(?<!\bVol)(?<!\bNo)\. |—| – "#)
 
     /// Runs of letters and digits.

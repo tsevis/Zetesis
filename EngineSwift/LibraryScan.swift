@@ -10,7 +10,7 @@ enum LibraryScan {
     /// is taken at its word only by a full rebuild, which the person asks for after clearing books out; otherwise it is
     /// most likely a disk that is not mounted.
     static func refresh(home: EngineHome, full: Bool) throws -> Bool {
-        let old = try home.inventory.isMissing() ? [] : JSONReader.read(home.inventory.contents()).array ?? []
+        let old = try lastInventory(home: home)
         let walk = try FolderWalk(home: home)
         for folder in walk.closed { complain("a folder cannot be read, its books stay as they were: \(folder.string)") }
         let new = Inventory(walk).json
@@ -29,9 +29,34 @@ enum LibraryScan {
         return old.map(withoutID) != found.map(withoutID)
     }
 
+    /// The books that the library had. Where the list of them is damaged, those of the index, by their keys, or as many
+    /// as there are texts: with nothing to compare, a disk that is not connected would pass for a library that was emptied.
+    private static func lastInventory(home: EngineHome) throws -> [JSONValue] {
+        guard try !home.inventory.isMissing() else { return [] }
+        do {
+            if let books = try JSONReader.read(home.inventory.contents()).array { return books }
+        } catch is JSONReader.Malformed {}
+        complain("the list of the books is damaged and is made anew")
+        let keys = try IndexFile.current(home: home).map { try IndexFile.ids(in: $0).keys.map(\.string) } ?? []
+        if !keys.isEmpty { return keys.map { .object(JSONObject([("key", .string($0))])) } }
+        guard try !home.textFolder.isMissing() else { return [] }
+        return try FileManager.default.contentsOfDirectory(atPath: home.textFolder.text).filter { $0.ends(with: ".jsonl") }.map { _ in .object(JSONObject()) }
+    }
+
+    /// The folders that were added to the library; none when the list of them is damaged, which is then written anew.
+    private static func lastFolders(home: EngineHome) throws -> [String] {
+        guard try !home.addedFolderNames.isMissing() else { return [] }
+        do {
+            return try JSONReader.read(home.addedFolderNames.contents()).strings ?? []
+        } catch let error as JSONReader.Malformed {
+            complain("the list of the folders is made anew: \(error.localizedDescription)")
+            return []
+        }
+    }
+
     /// The books that should be there still: those of a folder the person took out of the library are not lost.
     private static func expectedBooks(_ old: [JSONValue], home: EngineHome) throws -> [JSONValue] {
-        let before = try home.addedFolderNames.isMissing() ? [] : JSONReader.read(home.addedFolderNames.contents()).strings ?? []
+        let before = try lastFolders(home: home)
         let takenOut = Set(before.map { ExactText($0) }).subtracting(home.folders.names.map { ExactText($0) })
         return old.filter { book in
             guard let first = (book.object?["key"]?.string).flatMap({ PosixPath($0).parts.first }) else { return true }
