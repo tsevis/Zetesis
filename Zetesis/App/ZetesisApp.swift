@@ -26,7 +26,7 @@ struct ZetesisApp: App {
                 ContentView()
             }
             .environment(model)
-            .frame(minWidth: 960, minHeight: 600)
+            .frame(minWidth: 1010, minHeight: 600)
             .task { await finishOpening() }
             .onOpenURL { address in
                 if model.open(address: address) { closeAbout() }
