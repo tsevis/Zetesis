@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Zetesis
 
 /// Which copy of AnaZetesis its button opens. macOS put a built copy first, and the button opened that one.
 struct InstalledSiblingTests {
