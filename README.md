@@ -29,7 +29,7 @@ MiniMax-Music3; the print-shop rhythm under them was made in code.*
     <td width="50%"><img src="documents/screenshots/shop-window.jpg" alt="The shop window: books on typography that the library does not have, on the ledge behind the glass, and a barrow of free ones on the snow."></td>
   </tr>
   <tr>
-    <td width="50%"><img src="documents/screenshots/round-table.jpg" alt="The round table: one book in the middle, the books it cites at its left and those that speak of the same below it."></td>
+    <td width="50%"><img src="documents/screenshots/round-table.jpg" alt="The round table: one book in the middle, the books it cites at its left, those that cite it at its right, and those that speak of the same below it."></td>
     <td width="50%"><img src="documents/screenshots/globe.jpg" alt="The globe: a wooden globe on a bench, with piles of books on the countries that published them."></td>
   </tr>
 </table>
