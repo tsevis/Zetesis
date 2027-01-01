@@ -1,6 +1,6 @@
 # Zetesis Manual
 
-Version 1.16.3, macOS 15 or later. Free and open source under the MIT License.
+Version 1.16.4, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
@@ -10,6 +10,7 @@ galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, the pr
 
 - **[Zetesis in other programs](#25-zetesis-in-other-programs).** Spotlight, Shortcuts, Siri, the Services menu, and links to a page.
 - **[Safety copies](#17-settings)** of your topics, your choices and the index.
+- **[Free books you downloaded](#22-the-shop-window)** leave the shop window's cart and stand in a list of their own (1.16.4).
 
 **New since version 1.4**
 
@@ -394,7 +395,7 @@ bookshops and libraries. The search opens in your browser.
 
 **Find the Free Ones** asks the Internet Archive which of these books are old enough to be free. Those it has wear a green
 mark, and **Only the Free Ones** shows just them. To bring one, right-click it and choose **Download the PDF…**, or press
-the same button on its page. What is said of a download at the foot fades away by itself a little after it ends; keep the pointer
+the same button on its page; it is then no more among the free ones, and **Downloaded** at the top lists it. What is said of a download at the foot fades away by itself a little after it ends; keep the pointer
 on it to hold it there. Most of what is cited is too new to be free.
 
 Bibliographies are printed in many ways and scans are read with mistakes, so some entries are wrong. **I Have
@@ -667,6 +668,8 @@ In the galaxy:
 | The rack shows no green ribbons | The library's disk is away: the copies cannot be compared until it is connected. |
 | The galaxy says the books stand by topic | llama.cpp or the bge-m3 model is missing ([Searching by meaning](#4-searching-by-meaning)). |
 | The galaxy shows no citations between your books | They are read with the missing books, at the first update after this version is installed. Press ⌘R. |
+| *The Mac's disk is full, and the update stopped* | Make room on it. Nothing was lost; the next update goes on from there, with the scans that were waiting too. |
+| *Some of your choices for this library could not be read* | Nothing was deleted. Go back to a safety copy, in **Settings → Updates**. |
 | Results look wrong or incomplete | **Settings → Updates → Rebuild the Index from Scratch**. |
 
 ## 20. Where things are kept
