@@ -1,10 +1,16 @@
 # Zetesis Manual
 
-Version 1.16.4, macOS 15 or later. Free and open source under the MIT License.
+Version 1.17.0, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
 galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, the private collection, and Zetesis in other programs. What the app is made of, and how to build it, is in the [README](README.md).
+
+**New in version 1.17**
+
+- **[A new shelf](#9-topics)** opens with three places, its sign and a cart of first books for it. Choose others from your whole
+  library, several at once, or from a folder of your Mac.
+- **[Papers on a topic's shelf](#21-the-papers)**, where you want them there.
 
 **New in version 1.16**
 
