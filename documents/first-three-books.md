@@ -8,7 +8,7 @@ none, so it had no help at all. Until it has three, its name speaks for it (`Top
 - **The name is read in up to three ways**: the words the person adds (**In other words…**), the name itself, and the
   librarians' heading for each (`SubjectHeadings`), which is how a Greek name finds English books. Each way ranks the books
   by meaning, and a title with the name's words counts for a little more. The cart takes the first of each, then the second of each.
-- **A heading is asked only where the name is near no book**, under 0.65. *Pattern and texture algorithms* took the
+- **A heading is asked only where the name is near no book**, under 0.65. A topic on the algorithms of patterns took the
   heading of *pattern*, and half its cart was books on ornament.
 - **One or two books on the shelf** are one more way, beside the name. **Three** take its place.
 - **Not for This Shelf** takes the book away, and puts those like it further back: 0.2 of their likeness to it is taken off.
@@ -25,15 +25,15 @@ none, so it had no help at all. Until it has three, its name speaks for it (`Top
 On 1 January 2027, on the library Zetesis was made for. Each topic was taken for a new one, and the first 12 books its name
 alone brought were compared with those its owner has in it.
 
-| Topic | Of 12 |
+| Right, of 12 | Topics |
 | --- | --- |
-| Ισλαμική Τέχνη; Steve Jobs & Apple | 12 |
-| Υφάσματα; Τυπογραφία; Μαθηματικά | 10 |
-| Cinema | 8 |
-| Φωτογραφία; Χρώμα | 7 |
-| Εικονογράφηση & Κόμικς | 2 |
-| Αρχιτεκτονική; Ασιατική Τέχνη & Design | 1 |
-| CLASSICAL MOSAICS | 0 |
+| 12 | 2 |
+| 10 | 3 |
+| 8 | 1 |
+| 7 | 2 |
+| 2 | 1 |
+| 1 | 2 |
+| 0 | 1 |
 
 A book counts as wrong when it stands under another topic, even where it would fit: *Architectural geometry* is under digital art.
 
