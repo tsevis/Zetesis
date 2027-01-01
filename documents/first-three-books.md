@@ -12,10 +12,10 @@ none, so it had no help at all. Until it has three, its name speaks for it (`Top
   heading of *pattern*, and half its cart was books on ornament.
 - **One or two books on the shelf** are one more way, beside the name. **Three** take its place.
 - **Not for This Shelf** takes the book away, and puts those like it further back: 0.2 of their likeness to it is taken off.
-- **Books filed by hand elsewhere are offered**, with their pin: a new shelf is most often made out of others. They move one by one, by a click.
+- **Books filed by hand elsewhere are offered**, with their pin: a new shelf is most often made out of others. They move only by a click on each.
 - **A shelf begun while Zetesis is open keeps this cart until it has twelve books**; then the usual one comes.
 - **Papers are not offered to a shelf with fewer than three books**, while there are enough books: they would go to their own room and leave it empty.
-- **The person can choose any book**: an empty place and the cart's **Find a Book** open the library (`LibraryFinder`). Title and
+- **The person can choose any books, several at once**: an empty place and the cart's **Find Books** open the library (`LibraryFinder`). Title and
   author are looked through first (`BookFinder`, the round table's search too); below come the books that have the words in their
   pages, from the same index as the search of the shelves, which stays as it was.
 - **Without the model** only the words of the titles answer.
