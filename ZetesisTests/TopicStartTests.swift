@@ -33,7 +33,7 @@ struct TopicStartTests {
         #expect(found.prefix(2) == [1, 4])
     }
 
-    /// "Pattern and texture algorithms" was half filled with books on ornament, which the heading of "pattern" brought.
+    /// A topic on the algorithms of patterns was half filled with books on ornament, which the heading of "pattern" brought.
     @Test func aHeadingIsAskedOnlyWhereTheNameFindsNothingNear() {
         let heading = TopicStart.Reading(words: [], vectors: [Self.film], isHeading: true)
         let books = [book(1), book(2)], vectors: [Int64: [Float]] = [1: [0.2, 1, 0, 0], 2: Self.film]
