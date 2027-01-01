@@ -25,6 +25,8 @@ final class BookFlights {
     /// it is emptied: nothing is drawn again for it.
     @ObservationIgnored var standing: [Int64: CGRect] = [:]
 
+    /// The height a book leaves with from a place lower than a book, such as a button.
+    private static let lowest = 90.0
     /// Seconds a book is in the air.
     static let duration = 0.5
     /// Seconds from the first book's leaving to the last one's, at most, and between two books, at most.
@@ -43,6 +45,15 @@ final class BookFlights {
                           from: stood.offsetBy(dx: x - stood.minX, dy: 0), delay: gap * Double(place))
         }
         (inAir, start, launches) = (Set(leaving.map(\.id)), .now, launches + 1)
+    }
+
+    /// Sends off one book that stands on no cart, from the middle of a place in the window. It leaves in its own shape,
+    /// whatever the place's is.
+    func launch(_ book: Book, from place: CGRect, covers: CoverDesk) {
+        let size = CartBookFace.size(of: covers.traits(for: book), height: max(place.height, Self.lowest))
+        standing[book.id] = CGRect(x: place.midX - size.width / 2, y: place.midY - size.height / 2, width: size.width, height: size.height)
+        launch([book], within: .infinite, covers: covers)
+        standing[book.id] = nil
     }
 
     /// Gives each book its place on the shelf as it comes down. Shelves that leave the window meanwhile

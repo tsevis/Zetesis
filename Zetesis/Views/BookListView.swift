@@ -17,11 +17,20 @@ struct BookListView: View {
             .onAppear { if let book = model.selectedBook { scroller.scrollTo(book.id, anchor: .center) } }
         }
         .bookList()
-        .overlay { if books.isEmpty { ContentUnavailableView("No Books Here", systemImage: "books.vertical") } }
+        .overlay {
+            if books.isEmpty {
+                if let topic = model.startingTopic { StartSign(topic: topic) } else { ContentUnavailableView("No Books Here", systemImage: "books.vertical") }
+            }
+        }
+        .lightsSign(of: model.cartTopic)
         .safeAreaInset(edge: .top, spacing: 0) { PapersElsewhere() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
-                if let topic = model.cartTopic { TopicCart(topic: topic).id(topic) }
+                if let topic = model.startingTopic {
+                    StartCart(topic: topic).id(topic)
+                } else if let topic = model.cartTopic {
+                    TopicCart(topic: topic).id(topic)
+                }
                 FootBar {
                     Spacer(minLength: 12)
                     SortPicker().pickerStyle(.menu).labelsHidden().fixedSize()

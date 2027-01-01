@@ -73,7 +73,7 @@ struct LibraryRoom: View {
             Button("Create") { model.addTopic(newTopic) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("To file books in it, lift them off the shelf and drop them on its label.")
+            Text("Its shelf opens with a cart of books that may belong there.")
         }
     }
 

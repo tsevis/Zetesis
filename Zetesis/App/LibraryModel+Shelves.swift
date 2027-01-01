@@ -17,7 +17,8 @@ extension LibraryModel {
 
     /// The shelves at this distance, as wide as the window leaves them.
     func shelfRows(_ zoom: ShelfZoom, width: Double) -> [ShelfRow] {
-        let plan = ShelfPlan(zoom: zoom, found: isQuerying ? pagesFound : nil)
+        let plan = ShelfPlan(zoom: zoom, found: isQuerying ? pagesFound : nil,
+                             facesOut: cartTopic.map(isStarting) ?? false)
         let font = zoom.level == .wall ? ShelfRowView.tileLabelFont : ShelfRowView.labelFont
         let padding = zoom.level == .wall ? 0 : 2 * ShelfRowView.platePadding
         let sections = plan.sections(shelfGroups(zoom.level), traits: covers.traits(for:))

@@ -85,14 +85,7 @@ private struct TableFinder: View {
         .onAppear { isFocused = true }
     }
 
-    /// Every word of the search stands in the title or in the author.
-    private var found: [Book] {
-        let words = text.split(separator: " ")
-        guard !words.isEmpty else { return Array(model.booksByTitle.prefix(Self.most)) }
-        return Array(model.booksByTitle.lazy.filter { book in
-            words.allSatisfy { book.title.localizedStandardContains($0) || book.author.localizedStandardContains($0) }
-        }.prefix(Self.most))
-    }
+    private var found: [Book] { Array(BookFinder.find(text, in: model.booksByTitle).named.prefix(Self.most)) }
 
     private func choose(_ book: Book) {
         model.table.seat(book.id)

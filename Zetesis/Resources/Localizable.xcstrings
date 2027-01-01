@@ -1498,6 +1498,58 @@
         }
       }
     },
+    "A good start. Two more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein guter Anfang. Noch zwei."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ωραία αρχή. Άλλα δύο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buen comienzo. Dos más."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon début. Encore deux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un buon inizio. Altri due."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een goed begin. Nog twee."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um bom começo. Mais dois."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гарний початок. Ще дві."
+          }
+        }
+      }
+    },
     "A large library takes a while the first time; after that only new books are read.": {
       "localizations": {
         "de": {
@@ -2538,6 +2590,58 @@
         }
       }
     },
+    "Bring Others": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere bringen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φέρε άλλα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traer otros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En apporter d’autres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portane altri"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breng andere"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trazer outros"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принести інші"
+          }
+        }
+      }
+    },
     "Bringing it from the Internet Archive…": {
       "localizations": {
         "el": {
@@ -2846,6 +2950,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вибрати"
+          }
+        }
+      }
+    },
+    "Choose a book from your library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Buch aus Ihrer Bibliothek wählen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάλεξε ένα βιβλίο από τη βιβλιοθήκη σου"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un libro de tu biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un livre de votre bibliothèque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un libro dalla tua biblioteca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een boek uit je bibliotheek"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher um livro da sua biblioteca"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрати книжку з вашої бібліотеки"
           }
         }
       }
@@ -5294,6 +5450,58 @@
         }
       }
     },
+    "In other words…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit anderen Worten …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με άλλα λόγια…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En otras palabras…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En d’autres mots…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In altre parole…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met andere woorden…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por outras palavras…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іншими словами…"
+          }
+        }
+      }
+    },
     "In the title, author or topic · %lld": {
       "localizations": {
         "de": {
@@ -5394,6 +5602,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "У вітрині"
+          }
+        }
+      }
+    },
+    "In Their Pages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf ihren Seiten"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μέσα στις σελίδες τους"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sus páginas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans leurs pages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nelle loro pagine"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op hun pagina’s"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas suas páginas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На їхніх сторінках"
           }
         }
       }
@@ -6102,6 +6362,58 @@
         }
       }
     },
+    "Its shelf opens with a cart of books that may belong there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Regal öffnet sich mit einem Bücherwagen voller Bücher, die dorthin gehören könnten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το ράφι του ανοίγει με ένα καρότσι βιβλία που ίσως ταιριάζουν εκεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su estante se abre con un carrito de libros que quizá vayan ahí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son étagère s’ouvre avec un chariot de livres qui pourraient y avoir leur place."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo scaffale si apre con un carrello di libri che potrebbero starci."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De plank opent met een boekenkar vol boeken die er misschien thuishoren."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A estante abre-se com um carrinho de livros que talvez pertençam ali."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полиця відкриється з візком книжок, які, можливо, сюди пасують."
+          }
+        }
+      }
+    },
     "Keep in %@": {
       "localizations": {
         "el": {
@@ -6618,6 +6930,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пошук відсутніх книжок і дублікатів…"
+          }
+        }
+      }
+    },
+    "Looking through your books…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Bücher werden durchgesehen …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ψάχνω στα βιβλία σου…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando entre tus libros…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche parmi vos livres…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerco tra i tuoi libri…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je boeken worden doorzocht…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A procurar nos seus livros…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглядаю ваші книжки…"
           }
         }
       }
@@ -7194,6 +7558,58 @@
         }
       }
     },
+    "Near the name of this shelf. Click a book to put it up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passend zum Namen dieses Regals. Klicken Sie auf ein Buch, um es hinaufzustellen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ταιριάζουν με το όνομα του ραφιού. Κάνε κλικ σε ένα βιβλίο για να ανέβει."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca del nombre de este estante. Haz clic en un libro para subirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proches du nom de cette étagère. Cliquez sur un livre pour l’y placer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vicini al nome di questo scaffale. Fai clic su un libro per metterlo su."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passend bij de naam van deze plank. Klik op een boek om het erop te zetten."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos do nome desta estante. Clique num livro para o colocar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Близькі до назви цієї полиці. Клацніть книжку, щоб поставити її."
+          }
+        }
+      }
+    },
     "Nearer": {
       "localizations": {
         "el": {
@@ -7658,6 +8074,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Наступна тема"
+          }
+        }
+      }
+    },
+    "No book of yours is near this name. Say it in other words.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keines Ihrer Bücher passt zu diesem Namen. Sagen Sie es mit anderen Worten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κανένα βιβλίο σου δεν ταιριάζει με αυτό το όνομα. Πες το με άλλα λόγια."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún libro tuyo se acerca a este nombre. Dilo con otras palabras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun de vos livres n’est proche de ce nom. Dites-le autrement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno dei tuoi libri è vicino a questo nome. Dillo con altre parole."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen van je boeken past bij deze naam. Zeg het met andere woorden."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum livro seu se aproxima deste nome. Diga-o por outras palavras."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жодна ваша книжка не близька до цієї назви. Скажіть іншими словами."
           }
         }
       }
@@ -8442,6 +8910,58 @@
         }
       }
     },
+    "One more, and it knows what it is about.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch eins, dann weiß es, worum es geht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ένα ακόμη και το έπιασε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno más y sabrá de qué trata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore un, et elle saura de quoi elle parle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora uno e saprà di che cosa tratta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog een, en ze weet waar ze over gaat."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais um e saberá de que trata."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще одна, і вона знатиме, про що вона."
+          }
+        }
+      }
+    },
     "Open ${target} at page ${page}": {
       "localizations": {
         "el": {
@@ -8906,6 +9426,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Порядок, оновлення й налаштування"
+          }
+        }
+      }
+    },
+    "Other books come in place of these": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Bücher kommen an die Stelle dieser"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έρχονται άλλα βιβλία στη θέση αυτών"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros libros ocupan el lugar de estos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’autres livres prennent la place de ceux-ci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri libri prendono il posto di questi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere boeken komen in de plaats van deze"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros livros ocupam o lugar destes"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замість цих з’являться інші книжки"
           }
         }
       }
@@ -9582,6 +10154,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Надруковано досить давно, щоб бути вільною у США. Правила вашої країни можуть відрізнятися."
+          }
+        }
+      }
+    },
+    "Put three books here, and the shelf will know what it is about.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stellen Sie drei Bücher hierher, dann weiß das Regal, worum es geht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βάλε εδώ τρία βιβλία και το ράφι θα καταλάβει τι αφορά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon aquí tres libros y el estante sabrá de qué trata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placez trois livres ici, et l’étagère saura de quoi elle parle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti qui tre libri e lo scaffale saprà di che cosa tratta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet hier drie boeken neer en de plank weet waar ze over gaat."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponha aqui três livros e a estante saberá de que trata."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставте сюди три книжки, і полиця знатиме, про що вона."
           }
         }
       }
@@ -11926,6 +12550,58 @@
         }
       }
     },
+    "That is it! The cart now brings books like these.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschafft! Der Wagen bringt jetzt Bücher wie diese."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το έπιασε! Το καρότσι φέρνει τώρα βιβλία σαν αυτά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Eso es! El carrito trae ahora libros como estos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est ça ! Le chariot apporte maintenant des livres comme ceux-ci."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ecco! Il carrello ora porta libri come questi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat is het! De boekenkar brengt nu boeken zoals deze."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É isso! O carrinho traz agora livros como estes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так, саме це! Тепер візок привозить книжки, схожі на ці."
+          }
+        }
+      }
+    },
     "The answer was larger than expected, so it was not read.": {
       "localizations": {
         "el": {
@@ -12286,6 +12962,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Деякі твої рішення щодо цієї бібліотеки не вдалося прочитати. Нічого не видалено. Повернися до резервної копії в Параметрах, у розділі «Оновлення»."
+          }
+        }
+      }
+    },
+    "Title, author or words in the pages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel, Autor oder Wörter auf den Seiten"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τίτλος, συγγραφέας ή λέξεις στις σελίδες"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título, autor o palabras de las páginas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre, auteur ou mots des pages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titolo, autore o parole nelle pagine"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel, auteur of woorden op de pagina’s"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título, autor ou palavras nas páginas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва, автор або слова на сторінках"
+          }
+        }
+      }
+    },
+    "Write what the shelf is about in other words, in any language, and press Return": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben Sie mit anderen Worten, in beliebiger Sprache, worum es in diesem Regal geht, und drücken Sie den Zeilenschalter"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψε με άλλα λόγια, σε όποια γλώσσα θέλεις, τι αφορά το ράφι και πάτησε Return"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe con otras palabras, en cualquier idioma, de qué trata el estante y pulsa Intro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrivez en d’autres mots, dans n’importe quelle langue, le sujet de l’étagère et appuyez sur Retour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi con altre parole, in qualsiasi lingua, di che cosa tratta lo scaffale e premi Invio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijf in andere woorden, in welke taal ook, waar de plank over gaat en druk op Return"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreva por outras palavras, em qualquer língua, de que trata a estante e prima Return"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напишіть іншими словами, будь-якою мовою, про що ця полиця, і натисніть Return"
           }
         }
       }
@@ -29293,58 +30073,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає нічого на цю тему, у чому Zetesis певен."
-          }
-        }
-      }
-    },
-    "To file books in it, lift them off the shelf and drop them on its label.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um Bücher darin abzulegen, nehmen Sie sie aus dem Regal und legen Sie sie auf sein Schild."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Για να βάλεις βιβλία σε αυτό, σήκωσέ τα από το ράφι και άφησέ τα πάνω στην ετικέτα του."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para archivar libros en él, sáquelos del estante y suéltelos sobre su etiqueta."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour y ranger des livres, prenez-les sur l’étagère et déposez-les sur son étiquette."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per archiviarvi dei libri, prendili dallo scaffale e rilasciali sulla sua etichetta."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Om er boeken in te zetten, neemt u ze van de plank en laat u ze los op het label."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para arquivar livros nele, tire-os da prateleira e solte-os sobre a sua etiqueta."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щоб додати до неї книжки, зніміть їх із полиці й відпустіть на її етикетці."
           }
         }
       }
