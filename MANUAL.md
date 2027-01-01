@@ -259,6 +259,8 @@ The notes are written **into the book's PDF**, as Acrobat writes them, so every 
 This is the one thing Zetesis ever writes in a book. It writes the new file beside the old one, reads it back,
 and only then puts it in its place, a moment after you stop writing and again when the window closes. A file
 that is protected, or that stands where nothing can be written, can only be read: the tools are dimmed.
+When another program writes in the same file at that very moment, what both wrote is kept. Were Zetesis to end before it could tell, the
+other program's file stands beside the book the next time, with a 2 after its name.
 
 On the shelves a book with notes wears a slip of yellow paper on its cover, or a yellow tab on its spine,
 whoever made the notes. The books are looked through as they come into view, so the slips appear a moment
@@ -334,6 +336,9 @@ never moves a book you placed.
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
 | Rename, merge or remove a topic | Right-click its label or its bay in the library |
+
+A book you filed yourself keeps its topic when its file is renamed or goes to another folder: Zetesis knows the file again by what it
+holds. A file that was changed and moved between two updates is a new book for it.
 
 Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
 books would go. **⌘Z** undoes any of these. Your files stay where they are.
@@ -584,6 +589,8 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
   - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
   - **Safety copies** of your topics and choices are made by themselves whenever they change. **Go Back to…** returns to one of them; what you have
     then is copied first. The private collection and its password are not changed by it, unless they were lost: then they come back.
+    When some of your choices cannot be read, Zetesis says so when the library opens: nothing is deleted, and going back to a copy brings
+    them back. If it is the list of the library's folders, the index is not updated until then, so that no book leaves it.
 - **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
 - **Language and Voices**
   - The language of the buttons: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.

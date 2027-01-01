@@ -72,6 +72,7 @@ extension LibraryModel {
     func buildFromGuide() {
         guard let first = guide.folders.first else { return }
         let isSame = first == library
+        guard !isSame || LibraryFolders.areKnown(for: first) else { return errorMessage = DecisionStore.trouble }
         let before = library.map(LibraryFolders.load)
         LibraryFolders.set(Array(guide.folders.dropFirst()), for: first)
         if !isSame {
@@ -84,6 +85,7 @@ extension LibraryModel {
     /// Adds a folder to the library in use, or says why not.
     func addFolder(_ folder: URL) -> String? {
         guard let library else { return nil }
+        guard LibraryFolders.areKnown(for: library) else { return DecisionStore.trouble }
         let folders = LibraryFolders.urls(for: library)
         if let other = FolderNames.overlapping(folder, with: [library] + folders) {
             return String(localized: "“\(folder.lastPathComponent)” is already covered: it and “\(other.lastPathComponent)” share books.")

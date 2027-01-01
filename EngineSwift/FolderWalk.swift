@@ -29,6 +29,30 @@ struct FolderListing {
     }
 }
 
+extension FolderListing {
+    /// The folders of an inventory with the books in them, for when the listings themselves are lost; none when it is
+    /// lost too. Each is to be listed again as soon as that can be done.
+    static func remembered(from inventory: PosixPath) -> [ExactText: FolderListing] {
+        let books = (try? JSONReader.read(inventory.contents()).array)?.compactMap(\.object) ?? []
+        var folders: [ExactText: Set<ExactText>] = [:], files: [ExactText: Set<ExactText>] = [:], images: [ExactText: Int] = [:]
+        for book in books {
+            if let folder = book["folder"]?.string, let count = book["images"]?.integer { images[ExactText(folder)] = Int(count) }
+            for path in (book["files"]?.strings ?? []) + (book["md"]?.strings ?? []) {
+                var path = PosixPath(path)
+                files[ExactText(path.parent.text), default: []].insert(ExactText(path.name))
+                while path.parent.parts.count > 0 {
+                    path = path.parent
+                    folders[ExactText(path.parent.text), default: []].insert(ExactText(path.name))
+                }
+            }
+        }
+        return Dictionary(uniqueKeysWithValues: Set(folders.keys).union(files.keys).map { folder in
+            (folder, FolderListing(folders: (folders[folder] ?? []).sorted().map(\.string), files: (files[folder] ?? []).sorted().map(\.string),
+                                   images: images[folder] ?? 0, modified: noTime))
+        })
+    }
+}
+
 /// Every folder of the library, by its path in the inventory, in the order they are visited (walk in
 /// Engine/inventory.py). A folder is listed again only when its modification time changed, which happens whenever an
 /// entry in it is added, removed or renamed; so a large library costs a look at every folder, not at every file.
@@ -43,14 +67,16 @@ struct FolderWalk {
     /// same second would leave the time as it is.
     private static let fresh: Int64 = 3_000_000_000
 
-    private let places: LibraryPlaces
+    private let places: LibraryPlaces, lastInventory: PosixPath
+    /// What the books of the last inventory say the folders held, asked for only when the listings do not.
+    private lazy var remembered = FolderListing.remembered(from: lastInventory)
     private(set) var order: [ExactText] = []
     private(set) var listings: [ExactText: FolderListing] = [:]
     /// The folders that could not be read, whose books stay as they were.
     private(set) var closed: Set<ExactText> = []
 
     init(home: EngineHome) throws {
-        places = home.folders
+        (places, lastInventory) = (home.folders, home.inventory)
         let kept = (try? JSONReader.read(home.folderListings.contents()).object) ?? JSONObject()
         var stack = places.names + [""]
         while let folder = stack.popLast() {
@@ -81,7 +107,7 @@ struct FolderWalk {
             let isAway = places.isAway(folder), isDeleted = [ENOENT, ENOTDIR].contains(error.code) && !isAway
             if !isDeleted && !isAway { closed.insert(ExactText(folder)) }
             // A folder that is there but cannot be read, or whose disk is away, keeps the books it had.
-            return isDeleted ? nil : kept
+            return isDeleted ? nil : kept ?? remembered[ExactText(folder)]
         }
     }
 

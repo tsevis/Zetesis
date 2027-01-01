@@ -39,7 +39,7 @@ struct PrivateTrail: Sendable {
 
     /// What the files of the books hold, by their places. A file that cannot be read says nothing.
     func marks(of books: [Book]) -> [String: [FileMark]] {
-        Dictionary(books.map { ($0.key, files(of: $0).compactMap(FileMark.init)) }) { first, _ in first }.filter { !$0.value.isEmpty }
+        Dictionary(books.map { ($0.key, files(of: $0).compactMap { FileMark(of: $0) }) }) { first, _ in first }.filter { !$0.value.isEmpty }
     }
 
     /// Changes when there is something new to look at; nil when nothing is lost.

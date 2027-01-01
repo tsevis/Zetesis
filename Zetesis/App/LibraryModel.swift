@@ -237,6 +237,7 @@ final class LibraryModel {
         library = folder
         LibraryLocation.library = folder
         OpenLibraryLock.hold(folder)
+        Task.detached(priority: .utility) { LibraryLocation.noteDrafts.clear() }
         // As the last session left them, before anything of this one changes them.
         keepSafetyCopy()
         declaredTopics = DeclaredTopics.load(for: folder)
@@ -478,7 +479,8 @@ final class LibraryModel {
             let updated = await engine.lastUpdated()
             guard opening == openings else { return }
             lastUpdated = updated
-            errorMessage = privacy.isReadable ? nil
+            let isKnown = DecisionStore.standard.unreadable(for: library).allSatisfy { $0 == .seenBooks }
+            errorMessage = privacy.isReadable ? (isKnown ? nil : DecisionStore.trouble)
                 : String(localized: "Your private collection could not be read: its books may be on the shelves. Go back to a safety copy, in Settings under Updates.")
             if !searchText.isEmpty { scheduleSearch() }
         } catch {

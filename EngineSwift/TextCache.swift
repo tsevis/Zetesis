@@ -62,6 +62,11 @@ struct TextCache {
         if try signature.isMissing() { try record(Attempt(errors: [], count: 0, of: [])) }
     }
 
+    /// Makes the book be read again, by this update or, should it end before, by the next.
+    func forget() throws {
+        if text.exists { try record(Attempt(errors: [], count: 0, of: [])) }
+    }
+
     func record(_ sources: [Source]) throws { try SafeWrite.write(JSONWriter.write(Self.json(sources)), to: signature) }
 
     func record(_ attempt: Attempt) throws {

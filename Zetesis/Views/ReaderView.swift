@@ -28,7 +28,7 @@ struct ReaderView: View {
     @State private var menuAt: CGPoint?
     @State private var menuSize = CGSize(width: RoomMenu.width, height: 360)
     @State private var picture: CGImage?
-    @State private var notes = NoteBook()
+    @State private var notes = NoteBook(drafts: LibraryLocation.noteDrafts)
     @State private var showsNotes = false
     @State private var voice = ReadingVoice()
     /// Every page of a book that has no PDF, once the voice has begun to read it.
