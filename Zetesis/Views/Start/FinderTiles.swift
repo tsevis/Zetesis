@@ -98,6 +98,7 @@ private struct TileFrame<Cover: View>: View {
 /// The foot of the finder: what is chosen so far, each with a click to leave it out, and the button that puts it up.
 struct FinderFoot: View {
     let desk: FinderDesk
+    let close: (() -> Void)?
     let put: () -> Void
 
     private static let height = 58.0, cover = CGSize(width: 32, height: 42)
@@ -124,6 +125,7 @@ struct FinderFoot: View {
                 Button("Clear") { desk.letGo() }.fixedSize()
                 Button("Put \(desk.count) Books on the Shelf", action: put).buttonStyle(.borderedProminent).fixedSize()
             }
+            if let close { Button("Cancel", role: .cancel, action: close).keyboardShortcut(.cancelAction).fixedSize() }
         }
         .padding(.horizontal, 14)
         .frame(height: Self.height)

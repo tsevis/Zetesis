@@ -23,7 +23,13 @@ struct BookListView: View {
             }
         }
         .lightsSign(of: model.cartTopic)
-        .safeAreaInset(edge: .top, spacing: 0) { PapersElsewhere() }
+        .takesFiles()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                PapersElsewhere()
+                NewcomersNote()
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 if let topic = model.startingTopic {

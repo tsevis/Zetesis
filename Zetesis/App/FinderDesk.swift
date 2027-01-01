@@ -21,6 +21,8 @@ final class FinderDesk {
     private(set) var files: [URL] = []
     private(set) var spot: Spot?
     private(set) var isLooking = false
+    /// It is opened for a folder that was dropped on a shelf, as a window of its own.
+    var isAsked = false
     @ObservationIgnored private var look: Task<Void, Never>?
 
     var count: Int { books.count + files.count }
@@ -28,6 +30,7 @@ final class FinderDesk {
     func clear() {
         look?.cancel()
         (topic, text, place, books, files, spot, isLooking, look) = (nil, "", nil, [], [], nil, false, nil)
+        isAsked = false
     }
 
     /// What was chosen for a shelf stays until it is put up, or until books are looked for another one.

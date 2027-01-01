@@ -126,7 +126,7 @@ extension LibraryModel {
     /// Books dropped on a topic.
     func fileDropped(_ ids: [Int64], under topic: String) -> Bool {
         let books = heldBooks(ids)
-        setTopic(topic, for: books.filter { $0.topic != topic || $0.autoTopic })
+        file(books.filter { $0.topic != topic || $0.autoTopic }, on: topic)
         return !books.isEmpty
     }
 

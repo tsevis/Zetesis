@@ -117,7 +117,12 @@ struct ShelfView: View {
         .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty && model.startingTopic == nil) }
         .leafsThrough(leaves)
         .background { RoomWall() }
-        .safeAreaInset(edge: .top, spacing: 0) { PapersElsewhere() }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                PapersElsewhere()
+                NewcomersNote()
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 // Each topic has a cart of its own: one topic's cart does not roll away for another's.
@@ -133,6 +138,7 @@ struct ShelfView: View {
         .environment(flights)
         .overlay { CopyBalloonLayer(desk: balloon) }
         .lightsSign(of: model.cartTopic)
+        .takesFiles()
         .environment(balloon)
         .onScrollPhaseChange { _, phase in if phase != .idle { balloon.close() } }
         .task(id: model.booksRevision) {
