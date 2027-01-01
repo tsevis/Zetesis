@@ -141,8 +141,10 @@ targets:
       - Zetesis/Services/PageImages.swift
       - Zetesis/Services/CopyInspector.swift
       - Zetesis/Services/Listener.swift
+      - Zetesis/Services/LocalSession.swift
       - Zetesis/Services/OpenWeb.swift
       - Zetesis/Services/PiperStore.swift
+      - Zetesis/Services/PrivateStore.swift
       - Zetesis/Services/NoteChange.swift
       - Zetesis/Services/NoteCounter.swift
       - Zetesis/Services/NoteJournal.swift

@@ -104,4 +104,24 @@ final class LibraryReportTests: XCTestCase {
         }
         XCTAssertTrue(said[0].contains("isbn:(9780819530127)") && said[1].contains("\"learnt\": 1"), said.joined(separator: "\n"))
     }
+
+    /// Catches the title of a private book on its way to the internet: only the books that the app names may be asked about.
+    func testOnlyTheBooksThatMayBeAskedAboutAre() throws {
+        func questions(_ input: String) throws -> [JSONValue] {
+            try XCTUnwrap(JSONReader.read(Catalogue.step(Data(input.utf8), home: engines.swiftHome())).object?["questions"]?.array)
+        }
+        let all = try questions("[]").flatMap { $0.object?["keys"]?.strings ?? [] }
+        let secret = try XCTUnwrap(all.first), others = all.dropFirst()
+        XCTAssertFalse(others.isEmpty)
+        let named = String(decoding: JSONWriter.write(.strings(Array(others))), as: UTF8.self)
+        let asked = try questions(#"{"answers": [], "books": \#(named)}"#)
+        XCTAssertEqual(Set(asked.flatMap { $0.object?["keys"]?.strings ?? [] }), Set(others))
+        let words = try XCTUnwrap(secret.split(separator: "/").last).lowercased().split(separator: " ").map(String.init).filter { $0.count > 7 }
+        XCTAssertFalse(asked.contains { question in words.contains { question.object?["query"]?.string?.contains($0) ?? false } })
+        // No book at all is not all the books: the numbers would be used before anything was asked.
+        try FileManager.default.removeItem(at: engines.support("swift").appending(path: "\(engines.id).catalogue.json"))
+        let none = try JSONReader.read(Catalogue.step(Data(#"{"answers": [], "books": []}"#.utf8), home: engines.swiftHome())).object
+        XCTAssertEqual(none?["questions"]?.array?.count, 0)
+        XCTAssertEqual(none?["ready"]?.bool, false)
+    }
 }

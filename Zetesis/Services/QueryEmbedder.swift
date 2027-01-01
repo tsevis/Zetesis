@@ -54,7 +54,7 @@ actor QueryEmbedder {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(server.key)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONEncoder().encode(["input": texts])
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await LocalSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let vectors = try? JSONDecoder().decode(Reply.self, from: data).data.map(\.embedding),
               vectors.count == texts.count, vectors.allSatisfy({ $0.count == VectorSearch.dims })
@@ -119,7 +119,7 @@ actor QueryEmbedder {
         let clock = ContinuousClock()
         let deadline = clock.now + startTimeout
         while clock.now < deadline, process.isRunning {
-            if let (_, response) = try? await URLSession.shared.data(from: server.url(path: "health")),
+            if let (_, response) = try? await LocalSession.shared.data(from: server.url(path: "health")),
                (response as? HTTPURLResponse)?.statusCode == 200 {
                 // Whatever said it is ready must be the server started here: the port was free, not ours.
                 guard Listener.isListening(process.processIdentifier, on: port) else { break }

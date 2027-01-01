@@ -11,14 +11,14 @@ enum SafetyChoices {
 
     /// What a copy holds; the same choices are the same bytes.
     static func pack(_ settings: [String: Any]) throws -> Data {
-        let kept = settings.filter { (decisions + onlyWhenLost).contains($0.key) }
+        let kept = settings.filter { (decisions + onlyWhenLost).contains($0.key) && !isDamaged($0.key, $0.value) }
         return try PropertyListSerialization.data(fromPropertyList: kept, format: .xml, options: 0)
     }
 
     /// The settings to write to go back to a copy; an empty value stands for a decision that was not made yet then.
     static func returning(to copy: Data, over settings: [String: Any], library: String) throws -> [String: Any] {
         guard let kept = try PropertyListSerialization.propertyList(from: copy, format: nil) as? [String: Any] else { throw CocoaError(.propertyListReadCorrupt) }
-        let lost = kept.filter { onlyWhenLost.contains($0.key) && settings[$0.key] == nil }
+        let lost = kept.filter { onlyWhenLost.contains($0.key) && settings[$0.key].map { [key = $0.key] in isDamaged(key, $0) } ?? true }
         return try decisions.reduce(into: lost) { all, key in
             guard kept[key] != nil || settings[key] != nil else { return }
             if kept[key] is Data || settings[key] is Data {
@@ -29,6 +29,11 @@ enum SafetyChoices {
                 all[key] = merged(kept[key] as? [String: Any] ?? [:], into: settings[key] as? [String: Any] ?? [:], library)
             }
         }
+    }
+
+    /// A private collection that cannot be read is as good as lost, and must not push a sound one out of the copies.
+    private static func isDamaged(_ key: String, _ value: Any) -> Bool {
+        key == "privateCollection" && (value as? Data).flatMap { try? JSONDecoder().decode(PrivateVault.self, from: $0) } == nil
     }
 
     private static func merged(_ kept: [String: Any], into now: [String: Any], _ library: String) -> [String: Any] {

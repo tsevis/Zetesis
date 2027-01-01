@@ -62,10 +62,12 @@ extension LibraryModel {
     /// judges its guesses by them.
     func askLibrarians() {
         guard window.isOnline, window.asksAboutOwnBooks == true else { return catalogue.stop() }
-        guard let library, libraryIsReachable, !updater.isRunning else { return }
-        catalogue.ask(about: library, through: window.web) { [weak self] in
+        guard let library, libraryIsReachable, !updater.isRunning, !booksForTheInternet.isEmpty else { return }
+        catalogue.ask(about: library, through: window.web, books: { [weak self] in
+            self?.library == library ? self?.booksForTheInternet.map(\.key) ?? [] : []
+        }, news: { [weak self] in
             if self?.library == library { self?.updater.run(now: true) }
-        }
+        })
     }
 
     /// Where the library's books name a book of the window, as the report tells it of its own.
@@ -112,7 +114,8 @@ extension LibraryModel {
         })
     }
 
+    /// Some of them are asked about on the internet.
     private var wordsOfTitles: TopicWords {
-        window.words(revision: booksRevision) { booksByID.values.sorted { $0.id < $1.id }.map { .init(text: $0.title, topic: $0.topic) } }
+        window.words(revision: booksRevision) { booksForTheInternet.filter { booksByID[$0.id] != nil }.sorted { $0.id < $1.id }.map { .init(text: $0.title, topic: $0.topic) } }
     }
 }
