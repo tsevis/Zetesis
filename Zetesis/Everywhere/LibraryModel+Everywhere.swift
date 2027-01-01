@@ -9,7 +9,7 @@ extension LibraryModel {
     /// `present`: also those behind the password, which are told apart so that Spotlight forgets them.
     func tellSpotlight(_ present: [Book], hidden: Set<Int64>) {
         guard let library else { return }
-        guard PrivateStore.isReadable else { return spotlight.forgetAll() }
+        guard privacy.isReadable else { return spotlight.forgetAll() }
         let counted = noteDesk.counted
         let noted = present.filter { counted.contains($0.key) && !hidden.contains($0.id) }.compactMap { book in
             book.mainPDF.map { (book.key, LibraryLocation.url($0, in: library)) }
@@ -20,7 +20,7 @@ extension LibraryModel {
     /// After notes were written in a book.
     func tellSpotlightAgain() {
         let present = Array(booksByID.values) + lockedBooks
-        if hasReadBooks { tellSpotlight(present, hidden: privacy.collection.ids(among: present)) }
+        if hasReadBooks { tellSpotlight(present, hidden: secretIDs) }
     }
 
     struct NotReady: Error, CustomLocalizedStringResourceConvertible {
@@ -31,14 +31,14 @@ extension LibraryModel {
     func booksForOthers() async throws -> [Book] {
         let deadline = ContinuousClock.now + Self.patience
         while !hasReadBooks, .now < deadline { try await Task.sleep(for: Self.step) }
-        guard hasReadBooks, PrivateStore.isReadable else { throw NotReady() }
+        guard hasReadBooks, privacy.isReadable else { throw NotReady() }
         return booksByTitle.filter { !privateIDs.contains($0.id) }
     }
 
     /// An address of Zetesis that was opened, by whatever program.
     func open(address: URL) -> Bool {
         if let words = Sibling.searched(address) {
-            (settingsPage, guide.isShown) = (nil, false)
+            uncover()
             searchText = words
         } else if let request = Sibling.Asked(address) {
             show(request)

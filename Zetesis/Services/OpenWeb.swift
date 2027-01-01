@@ -141,6 +141,11 @@ actor OpenWeb {
         try Self.check(response)
         guard let end = response.url, isOwn(end) else { throw Failure.foreign }
         guard try Int64(came.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= most else { throw Failure.tooLarge }
+        try Self.keep(came, at: target)
+    }
+
+    /// Puts what came in the place the person chose, when it is a PDF: an error page with a good answer is none.
+    static func keep(_ came: URL, at target: URL) throws {
         let start = try FileHandle(forReadingFrom: came)
         defer { try? start.close() }
         guard try start.read(upToCount: 5) == Data("%PDF-".utf8) else { throw Failure.notPDF }

@@ -78,6 +78,10 @@ struct PosixPath: Hashable, Sendable {
     }
 
     var size: Int64? { followed?.st_size }
+    /// Its contents are not on this Mac: whoever reads it waits for them to come down.
+    var isInTheCloud: Bool { followed.map { $0.st_flags & UInt32(SF_DATALESS) != 0 } ?? false }
+    /// It is a file, and we may read it.
+    var isReadable: Bool { isFile && access(text, R_OK) == 0 }
     var isFolder: Bool { followed.map { $0.st_mode & S_IFMT == S_IFDIR } ?? false }
     var isFile: Bool { followed.map { $0.st_mode & S_IFMT == S_IFREG } ?? false }
     /// When it was last written, in nanoseconds.

@@ -32,11 +32,12 @@ final class PiperEngine: @unchecked Sendable {
     private var running: Running?
     private var asked = 0
 
-    /// Both the Python inside the app and Piper are there; a build made without them offers no such voices.
+    /// Both the Python inside the app and Piper are there, and made for this Mac: a build without them, and a Mac with
+    /// an Intel processor, offer no such voices.
     static let program: (python: URL, script: URL)? = {
         guard let inside = Bundle.main.resourceURL?.absoluteURL else { return nil }
         let python = inside.appending(path: "Python/bin/python3"), piper = inside.appending(path: "Piper")
-        let isThere = FileManager.default.isExecutableFile(atPath: python.path) && FileManager.default.fileExists(atPath: piper.appending(path: "site/piper_tts").path)
+        let isThere = FileManager.default.isExecutableFile(atPath: python.path) && Chip.runs(python) && FileManager.default.fileExists(atPath: piper.appending(path: "site/piper_tts").path)
         return isThere ? (python, piper.appending(path: "speak.py")) : nil
     }()
 

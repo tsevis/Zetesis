@@ -10,6 +10,8 @@ struct BookDetailView: View {
     let book: Book
     @State private var pages: [PageHit] = []
     @State private var isLoading = false
+    /// The index did not answer: how many pages there are is not known.
+    @State private var isUnread = false
     @State private var preview: URL?
 
     var body: some View {
@@ -39,9 +41,10 @@ struct BookDetailView: View {
             Text(foundByMeaningOnly ? "Nearest Pages by Meaning" : "Pages with Matches").font(.title3.bold())
             if isLoading { ProgressView().controlSize(.small) }
             Spacer()
-            Text("\(pages.count)\(pages.count == SearchEngine.bookPageHitLimit ? "+" : "")")
+            Text(isUnread ? "–" : "\(pages.count)\(pages.count == SearchEngine.bookPageHitLimit ? "+" : "")")
                 .foregroundStyle(.secondary)
         }
+        if isUnread { Text("The index could not be read here.").foregroundStyle(.secondary) }
         LazyVStack(alignment: .leading, spacing: 10) {
             ForEach(pages) { page in
                 PageHitCard(page: page, library: model.library, preview: $preview) {
@@ -54,13 +57,13 @@ struct BookDetailView: View {
 
     private func load() async {
         guard let engine = model.engine, model.isQuerying else {
-            pages = []
+            (pages, isUnread) = ([], false)
             return
         }
         isLoading = true
-        let found = (try? await model.pages(of: book.id, limit: nil, engine: engine)) ?? []
+        let found = await model.reading { try await model.pages(of: book.id, limit: nil, engine: engine) }
         guard !Task.isCancelled else { return }  // another book or search took over this view
-        pages = found
+        (pages, isUnread) = (found ?? [], found == nil)
         isLoading = false
     }
 

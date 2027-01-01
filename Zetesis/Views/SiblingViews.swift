@@ -1,28 +1,33 @@
 import SwiftUI
 
-/// Sends the search to AnaZetesis as a question, or only opens it when nothing is searched.
+/// The way to AnaZetesis, in the bar of every room, as Zetesis stands in the bar of AnaZetesis.
+struct SiblingButton: View {
+    var body: some View {
+        Button { AnaZetesis.open() } label: {
+            Label { Text(verbatim: "AnaZetesis") } icon: { SiblingIcon() }
+        }
+        .help("Research over your books with AnaZetesis")
+    }
+}
+
+/// Sends the search to AnaZetesis as a question.
 struct AskButton: View {
     @Environment(LibraryModel.self) private var model
 
     var body: some View {
-        Button { AnaZetesis.open(model.isQuerying ? Sibling.ask(model.outcome.text) : nil) } label: {
-            Label { Text(model.isQuerying ? "Ask AnaZetesis" : "AnaZetesis") } icon: {
-                if let icon = AnaZetesis.icon { Image(nsImage: icon) } else { Image(systemName: "text.book.closed") }
+        Button { AnaZetesis.open(Sibling.ask(model.outcome.text)) } label: {
+            HStack(spacing: 5) {
+                SiblingIcon()
+                Text("Ask AnaZetesis")
             }
         }
-        .labelStyle(AskLabelStyle(showsTitle: model.isQuerying))
-        .help(model.isQuerying ? "AnaZetesis reads your books and answers this" : "Research over your books with AnaZetesis")
+        .help("AnaZetesis reads your books and answers this")
     }
 }
 
-private struct AskLabelStyle: LabelStyle {
-    let showsTitle: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 5) {
-            configuration.icon
-            if showsTitle { configuration.title }
-        }
+private struct SiblingIcon: View {
+    var body: some View {
+        if let icon = AnaZetesis.icon { Image(nsImage: icon) } else { Image(systemName: "text.book.closed") }
     }
 }
 

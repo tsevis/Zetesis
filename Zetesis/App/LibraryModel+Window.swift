@@ -18,8 +18,12 @@ extension LibraryModel {
 
     func windowPlan(for topic: String) -> WindowPlan {
         let shelves = windowShelves(for: topic)
-        return WindowPlan(toBuy: shelves.toBuy, scans: shelves.free, seen: window.seen[topic] ?? [], standing: window.standing[topic] ?? [])
+        return WindowPlan(toBuy: shelves.toBuy, scans: shelves.free, seen: window.seen[topic] ?? [], standing: window.standing[topic] ?? [],
+                          brought: window.brought.map(\.book))
     }
+
+    /// The free books of a topic that were not downloaded yet, in the cart or waiting for it.
+    func freeLeft(for topic: String) -> Int { WindowPlan.left(of: windowShelves(for: topic).free, without: window.brought.map(\.book)).count }
 
     /// Rings the shop's bell: the assistant brings the next books of the topic.
     func ringForBooks(isStill: Bool) {
@@ -62,10 +66,12 @@ extension LibraryModel {
     /// judges its guesses by them.
     func askLibrarians() {
         guard window.isOnline, window.asksAboutOwnBooks == true else { return catalogue.stop() }
-        guard let library, libraryIsReachable, !updater.isRunning else { return }
-        catalogue.ask(about: library, through: window.web) { [weak self] in
+        guard let library, libraryIsReachable, !updater.isRunning, !booksForTheInternet.isEmpty else { return }
+        catalogue.ask(about: library, through: window.web, books: { [weak self] in
+            self?.library == library ? self?.booksForTheInternet.map(\.key) ?? [] : []
+        }, news: { [weak self] in
             if self?.library == library { self?.updater.run(now: true) }
-        }
+        })
     }
 
     /// Where the library's books name a book of the window, as the report tells it of its own.
@@ -100,7 +106,7 @@ extension LibraryModel {
         }
     }
 
-    private var windowSearch: WindowSearch? {
+    var windowSearch: WindowSearch? {
         guard let library else { return nil }
         let books = booksByID, desk = desk, embedder = embedder, vectors = window.vectors
         return WindowSearch(web: window.web, library: library, compare: { texts in
@@ -112,7 +118,8 @@ extension LibraryModel {
         })
     }
 
+    /// Some of them are asked about on the internet.
     private var wordsOfTitles: TopicWords {
-        window.words(revision: booksRevision) { booksByID.values.sorted { $0.id < $1.id }.map { .init(text: $0.title, topic: $0.topic) } }
+        window.words(revision: booksRevision) { booksForTheInternet.filter { booksByID[$0.id] != nil }.sorted { $0.id < $1.id }.map { .init(text: $0.title, topic: $0.topic) } }
     }
 }

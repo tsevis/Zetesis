@@ -7,6 +7,8 @@ enum EngineProgram {
         let errorDescription: String?
     }
 
+    /// The jobs that look for the books in all the folders of the library.
+    private static let readers = ["update", "watch"]
     private static let toolPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
     /// A program the engine would find (poppler, djvulibre, Tesseract).
@@ -19,6 +21,8 @@ enum EngineProgram {
         guard let program = Bundle.main.url(forAuxiliaryExecutable: "zetesis-engine") else {
             throw Failed(errorDescription: String(localized: "The indexing engine is missing from the app."))
         }
+        // The books of a folder it is not told of would seem to have been taken out, and their text would go.
+        if readers.contains(arguments.first ?? ""), !LibraryFolders.areKnown(for: library) { throw Failed(errorDescription: DecisionStore.trouble) }
         let process = Process()
         process.executableURL = program.absoluteURL
         process.arguments = arguments

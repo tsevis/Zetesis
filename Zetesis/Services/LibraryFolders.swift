@@ -2,12 +2,10 @@ import Foundation
 
 /// The folders added to each library beside its first one, by the names FolderNames gave them.
 enum LibraryFolders {
-    private static let key = "libraryFolders"
+    static func load(for library: URL) -> [String: String] { DecisionStore.standard.load(.folders, for: library) ?? [:] }
 
-    static func load(for library: URL) -> [String: String] {
-        let all = UserDefaults.standard.dictionary(forKey: key) as? [String: [String: String]]
-        return all?[id(of: library)] ?? [:]
-    }
+    /// There are none, or they can be read. An update that did not know of them would take their books for removed.
+    static func areKnown(for library: URL) -> Bool { !DecisionStore.standard.unreadable(for: library).contains(.folders) }
 
     /// The added folders, in the order of their names.
     static func urls(for library: URL) -> [URL] {
@@ -21,10 +19,6 @@ enum LibraryFolders {
         let taken = Set((try? FileManager.default.contentsOfDirectory(atPath: library.path)) ?? [])
         let named = folders.filter { !kept.values.contains($0.path(percentEncoded: false)) }
             .reduce(kept) { FolderNames.adding($1, to: $0, taken: taken) }
-        var all = UserDefaults.standard.dictionary(forKey: key) as? [String: [String: String]] ?? [:]
-        all[id(of: library)] = named
-        UserDefaults.standard.set(all, forKey: key)
+        DecisionStore.standard.keep(named, as: .folders, for: library)
     }
-
-    private static func id(of library: URL) -> String { library.standardizedFileURL.path(percentEncoded: false) }
 }

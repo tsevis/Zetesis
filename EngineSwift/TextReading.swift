@@ -27,9 +27,9 @@ enum TextReading {
             return try list.map(Book.init)
         }
 
-        /// A file of it cannot be reached now: its disk went away, or it was deleted since the library listed it. What was
-        /// read from it before still holds.
-        func isOutOfReach(_ home: EngineHome) -> Bool { files.contains { !home.folders.place($0).exists } }
+        /// A file of it cannot be reached now: its disk went away, it was deleted since the library listed it, or we may
+        /// not read it. What was read from it before still holds.
+        func isOutOfReach(_ home: EngineHome) -> Bool { files.contains { !home.folders.place($0).isReadable } }
     }
 
     private enum Outcome {
@@ -42,9 +42,11 @@ enum TextReading {
         try home.textFolder.makeOwnFolder()
         let books = try Book.all(home: home)
         try prune(books, home: home)
+        let present = Set(books.map(\.key))
+        if let topics = try? Topics(home: home) { try BookMarks.prune(keeping: present.union(topics.keys), home: home) }
         let read = Counter()
         try sideBySide(books, atOnce: Self.readers) { book in
-            switch try outcome(of: book, home: home) {
+            switch try outcome(of: book, present: present, home: home) {
             case .cached(let errors): try note(errors, of: book, home: home)
             case .read(let pages, let errors):
                 try note(errors, of: book, home: home)
@@ -75,21 +77,25 @@ enum TextReading {
     // MARK: One book
 
     private static func isOutOfReach(_ book: Book, _ home: EngineHome) -> Bool {
-        (book.files + book.markdown).contains { !home.folders.place($0).exists }
+        (book.files + book.markdown).contains { !home.folders.place($0).isReadable }
     }
 
     /// The book is not read now: a part of it is out of reach, and what was read of it before is worth more than the
     /// rest. A new book is read from what is there, and again when the rest is back.
     private static func mustWait(_ book: Book, _ cache: TextCache, _ home: EngineHome) -> Bool {
-        let isThere = (book.files + book.markdown).map { home.folders.place($0).exists }
+        let isThere = (book.files + book.markdown).map { home.folders.place($0).isReadable }
         return !isThere.contains(true) || (isThere.contains(false) && cache.text.exists)
     }
 
-    private static func outcome(of book: Book, home: EngineHome) throws -> Outcome {
+    private static func outcome(of book: Book, present: Set<ExactText>, home: EngineHome) throws -> Outcome {
         let cache = TextCache(key: book.key, home: home)
-        let files = (book.files + book.markdown).map(home.folders.place).filter(home.folders.holds)
+        let listed = (book.files + book.markdown).map(home.folders.place)
+        for file in listed where file.exists && !file.isReadable { complain("a book's file may not be read: \(file.text)") }
+        let files = listed.filter { $0.isReadable && home.folders.holds($0) }
         let now = TextCache.sources(of: book.files + book.markdown, in: home.folders)
-        if try mustWait(book, cache, home) || cache.isFresh(now) { return .cached([]) }
+        if mustWait(book, cache, home) { return .cached([]) }
+        try BookMarks.look(at: book.key, files: book.files + book.markdown, home: home, present: present)
+        if try cache.isFresh(now) { return .cached([]) }
         var reading = Reading()
         for file in files { autoreleasepool { reading.read(file, home: home) } }
         // The disk went away meanwhile: what came out is no reading of the book, and what was read before, recognised
@@ -146,20 +152,22 @@ enum TextReading {
 
     /// Embedded titles for the books whose file name names no author, read once per set of files.
     private static func refreshTitles(_ books: [Book], home: EngineHome) throws {
-        let known = (try? JSONReader.read(home.metadata.contents()).object) ?? JSONObject()
+        let kept = try? JSONReader.read(home.metadata.contents()).object, known = kept ?? JSONObject()
         let wanted = books.filter { $0.author.isEmpty && !$0.files.isEmpty }
         let found = Titles()
         let unread = wanted.filter { known[$0.key]?.object?["files"]?.strings.map { $0.map { ExactText($0) } } != $0.files.map { ExactText($0) } }
         try sideBySide(unread, atOnce: Self.readers) { book in
-            let title = EmbeddedTitle.read(book.files.map(home.folders.place).filter(home.folders.holds), home: home)
-            // A book whose disk went away has shown no title: it is asked again.
-            if !isOutOfReach(book, home) { found.set(book.key, json(title, book.files)) }
+            let files = book.files.filter { home.folders.place($0).isReadable }
+            let title = EmbeddedTitle.read(files.map(home.folders.place).filter(home.folders.holds), home: home)
+            // A book whose disk went away has shown no title: it is asked again, and so are the files that are missing now.
+            if title != nil || !isOutOfReach(book, home) { found.set(book.key, json(title, files)) }
         }
         let keys = Set(wanted.map(\.key)), read = found.all
         let before = known.keys.compactMap { key in known[key].map { (key, $0) } }
         let new = wanted.compactMap { book in read[book.key].map { (book.key, $0) } }
         let current = JSONObject((before + new).filter { keys.contains($0.0) })
-        if current != known { try SafeWrite.write(JSONWriter.write(.object(current), indent: 1), to: home.metadata) }
+        let isDamaged = try kept == nil && !home.metadata.isMissing()
+        if current != known || isDamaged { try SafeWrite.write(JSONWriter.write(.object(current), indent: 1), to: home.metadata) }
     }
 
     private static func json(_ title: EmbeddedTitle?, _ files: [String]) -> JSONValue {

@@ -17,6 +17,12 @@ final class SafetyTests: XCTestCase {
         try SetTopic.run(Data(#"[{"key": "One", "topic": "\#(topic)", "auto": false}]"#.utf8), home: engines.swiftHome())
     }
 
+    /// What was put aside of topics that could not be read.
+    private func damagedTopics() throws -> [Data] {
+        try FileManager.default.contentsOfDirectory(at: topics.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("topics.json.damaged") }.map { try Data(contentsOf: $0) }
+    }
+
     func testGoingBackBringsTopicsAndChoicesAndCanBeUndone() throws {
         let copies = SafetyCopies(home: try engines.swiftHome()), noon = Date(timeIntervalSince1970: 1_800_000_000)
         try setTopic("Mosaics")
@@ -43,9 +49,11 @@ final class SafetyTests: XCTestCase {
     func testDamagedTopicsComeBackAtTheNextUpdate() throws {
         try setTopic("Mosaics")
         try SafetyCopies(home: try engines.swiftHome()).keep(choices: Data())
-        try Data(#"{"One": {"top"#.utf8).write(to: topics)
+        let broken = Data(#"{"One": {"top"#.utf8)
+        try broken.write(to: topics)
         XCTAssertEqual(try engines.runProgram(["update", "--now"]).status, 0)
         XCTAssertTrue(try String(contentsOf: topics, encoding: .utf8).contains("Mosaics"))
+        XCTAssertEqual(try damagedTopics(), [broken], "the damaged ones may still be mended by hand")
     }
 
     func testGoingBackLosesNothingOfWhatIsThereNow() throws {
@@ -58,8 +66,7 @@ final class SafetyTests: XCTestCase {
         try broken.write(to: topics)
         _ = try copies.goBack(.init(name: copies.list()[0].name, choices: Data("third".utf8)))
         XCTAssertTrue(try String(contentsOf: topics, encoding: .utf8).contains("Mosaics"))
-        let files = try FileManager.default.contentsOfDirectory(at: topics.deletingLastPathComponent(), includingPropertiesForKeys: nil)
-        XCTAssertTrue(try files.contains { try $0.lastPathComponent.hasPrefix("topics.json.damaged") && Data(contentsOf: $0) == broken })
+        XCTAssertEqual(try damagedTopics(), [broken])
         let newest = try XCTUnwrap(copies.list().last)
         XCTAssertEqual(try copies.goBack(.init(name: newest.name, choices: Data("first".utf8))), Data("third".utf8))
     }
@@ -69,7 +76,7 @@ final class SafetyTests: XCTestCase {
         let looks = Looks()
         var strain = Strain { looks.count += 1; return looks.count < 50 }
         strain.pause = 0.001
-        try UpdateLoop(home: engines.swiftHome(), strain: strain).run(now: true, full: false)
+        _ = try UpdateLoop(home: engines.swiftHome(), strain: strain).run(now: true, full: false)
         XCTAssertEqual(looks.count, 0)
     }
 

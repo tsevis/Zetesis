@@ -110,7 +110,7 @@ enum BookCarts {
 
     /// For every row, its mean similarity to the `nearest` of `seeds` most like it. A seed is not
     /// compared with itself, so its score says how like the other seeds it is.
-    private static func likeness(to seeds: [Int], matrix: VectorMatrix) -> [Float] {
+    static func likeness(to seeds: [Int], matrix: VectorMatrix) -> [Float] {
         let count = matrix.ids.count, kept = min(nearest, seeds.count)
         // Each row's best scores so far, the lowest first.
         var top = [Float](repeating: -.infinity, count: count * kept)

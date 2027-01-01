@@ -4,7 +4,7 @@ import Observation
 /// Piper's voices as Settings shows them: which are on the Mac, which are on their way and which did not come.
 @MainActor @Observable
 final class PiperShelf {
-    /// False in a build made without Piper.
+    /// False in a build made without Piper, and on a Mac that cannot run it.
     let isOffered = PiperEngine.program != nil
     private(set) var here: [PiperVoice]
     /// How much of each has come, from 0 to 1.

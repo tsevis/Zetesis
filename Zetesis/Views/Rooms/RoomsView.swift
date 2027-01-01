@@ -12,7 +12,7 @@ struct RoomsView: View {
     let exportFailed: (String) -> Void
 
     /// Narrower than this, the room bar names only the room on screen: in some languages the names take that much.
-    private static let narrow = 1500.0
+    private static let narrow = 1550.0
 
     var body: some View {
         let room = model.room

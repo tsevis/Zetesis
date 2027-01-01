@@ -1,7 +1,8 @@
+import SQLite3
 import XCTest
 
 final class UpdateLoopTests: XCTestCase {
-    private struct DiskFull: Error {}
+    private struct Failure: Error {}
     private var engines: TwoEngines!
 
     override func setUpWithError() throws {
@@ -25,8 +26,49 @@ final class UpdateLoopTests: XCTestCase {
 
     func testAnIndexPassThatFailsIsNotRunAgain() {
         var passes = 0
-        XCTAssertThrowsError(try steps { passes += 1; throw DiskFull() })
+        XCTAssertThrowsError(try steps { passes += 1; throw Failure() })
         XCTAssertEqual(passes, 1)
+    }
+
+    /// Catches a full disk told as "the update failed", with a number and no cause.
+    func testAFullDiskIsToldFromOtherFailures() {
+        let isFull: [any Error] = [FileError(PosixPath("/a"), code: ENOSPC), DatabaseError(code: SQLITE_FULL, message: ""), CocoaError(.fileWriteOutOfSpace)]
+        for error in isFull { XCTAssertEqual(UpdateLoop.status(after: error), 74, "\(error)") }
+        XCTAssertEqual(UpdateLoop.status(after: LibraryUnreachable(errorDescription: nil)), 75)
+        XCTAssertEqual(UpdateLoop.status(after: FileError(PosixPath("/a"), code: EACCES)), EXIT_FAILURE)
+    }
+
+    /// Catches a disk that fills up while a scan is read: the run that says all went well, and the book that is held to have
+    /// failed, waits for hours and after three such times is never read.
+    func testADiskThatFillsUpIsToldAndCostsNoBookItsTurn() throws {
+        let words = String(repeating: "recognised words of a page ", count: 20_000)
+        try engines.put("Scan.pdf", "\u{C}\u{C}\u{C}\u{C}")
+        try engines.put("Scan.pdf.said", "{\"page\": 1, \"text\": \"\(words)\"}\n")
+        // What is left has room for the note of a failure, and not for the text.
+        try engines.putTool("reader", """
+            dd if=/dev/zero of="$HOME/spare" bs=100k count=2 2>/dev/null
+            dd if=/dev/zero of="$HOME/filler" bs=4k 2>/dev/null
+            rm "$HOME/spare"
+            cat "$1.said"
+            """)
+        engines.extra["ZETESIS_OCR"] = engines.folder.appending(path: "bin/reader").path
+        let home = engines.home("swift"), image = engines.folder.appending(path: "small.dmg")
+        try hdiutil(["create", "-quiet", "-size", "12m", "-fs", "HFS+", "-volname", "small", image.path])
+        try hdiutil(["attach", "-quiet", "-nobrowse", "-mountpoint", home.path, image.path])
+        defer { try? hdiutil(["detach", "-quiet", "-force", home.path]) }
+        XCTAssertEqual(try engines.runProgram(["update", "--now"]).0, DiskFull.status)
+        // There is room again.
+        try FileManager.default.removeItem(at: home.appending(path: "filler"))
+        try engines.putTool("reader", "cat \"$1.said\"")
+        let (status, said) = try engines.runProgram(["update", "--now"])
+        XCTAssertEqual(status, EXIT_SUCCESS)
+        XCTAssertTrue(said.contains("@ocr 0 1"), said)
+    }
+
+    private func hdiutil(_ arguments: [String]) throws {
+        let process = try Process.run(URL(filePath: "/usr/bin/hdiutil"), arguments: arguments)
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0, "hdiutil \(arguments[0])")
     }
 
     /// A library that is not there has no newest change, which could read as "nothing changed: go on".

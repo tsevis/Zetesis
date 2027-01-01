@@ -1498,6 +1498,110 @@
         }
       }
     },
+    "A folder with books, or the books themselves": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ordner mit Büchern oder die Bücher selbst"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ένας φάκελος με βιβλία ή τα ίδια τα βιβλία"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carpeta con libros, o los propios libros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un dossier de livres, ou les livres eux-mêmes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una cartella con libri, o i libri stessi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een map met boeken, of de boeken zelf"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma pasta com livros, ou os próprios livros"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тека з книжками або самі книжки"
+          }
+        }
+      }
+    },
+    "A good start. Two more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein guter Anfang. Noch zwei."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ωραία αρχή. Άλλα δύο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buen comienzo. Dos más."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon début. Encore deux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un buon inizio. Altri due."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een goed begin. Nog twee."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um bom começo. Mais dois."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гарний початок. Ще дві."
+          }
+        }
+      }
+    },
     "A large library takes a while the first time; after that only new books are read.": {
       "localizations": {
         "de": {
@@ -1862,6 +1966,110 @@
         }
       }
     },
+    "As BibTeX": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ως BibTeX"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als BibTeX"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como BibTeX"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En BibTeX"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come BibTeX"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als BibTeX"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como BibTeX"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як BibTeX"
+          }
+        }
+      }
+    },
+    "As Text": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ως κείμενο"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como texto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En texte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come testo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als tekst"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como texto"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як текст"
+          }
+        }
+      }
+    },
     "Ask": {
       "localizations": {
         "el": {
@@ -1914,6 +2122,58 @@
         }
       }
     },
+    "Asking Open Library and OpenAlex…": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ρωτά το Open Library και το OpenAlex…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Library und OpenAlex werden gefragt…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntando a Open Library y OpenAlex…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Library et OpenAlex sont interrogés…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedo a Open Library e OpenAlex…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Library en OpenAlex worden gevraagd…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A perguntar à Open Library e ao OpenAlex…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запит до Open Library та OpenAlex…"
+          }
+        }
+      }
+    },
     "Author": {
       "localizations": {
         "de": {
@@ -1962,6 +2222,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Автор"
+          }
+        }
+      }
+    },
+    "Back to the Whole Library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zur ganzen Bibliothek"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πίσω σε όλη τη βιβλιοθήκη"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a toda la biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à toute la bibliothèque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna a tutta la biblioteca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar de hele bibliotheek"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar a toda a biblioteca"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад до всієї бібліотеки"
           }
         }
       }
@@ -2170,6 +2482,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Книги"
+          }
+        }
+      }
+    },
+    "Books and papers on the internet": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βιβλία και άρθρα στο διαδίκτυο"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher und Artikel im Internet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libros y artículos en internet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livres et articles sur internet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libri e articoli su internet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken en artikelen op internet"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livros e artigos na Internet"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжки та статті в інтернеті"
+          }
+        }
+      }
+    },
+    "Books and papers to look for": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βιβλία και άρθρα που ψάχνεις"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesuchte Bücher und Artikel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libros y artículos que buscas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livres et articles à chercher"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libri e articoli da cercare"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken en artikelen om te zoeken"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livros e artigos a procurar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Які книжки та статті шукати"
           }
         }
       }
@@ -2486,6 +2902,58 @@
         }
       }
     },
+    "Books You Do Not Have": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher, die Ihnen fehlen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βιβλία που δεν έχεις"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libros que no tienes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livres que vous n’avez pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libri che non hai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken die je niet hebt"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livros que não tem"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжки, яких у вас немає"
+          }
+        }
+      }
+    },
     "Books you do not have: those your books cite, and free ones": {
       "localizations": {
         "el": {
@@ -2534,6 +3002,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Книги, яких у вас немає: ті, на які посилаються ваші, і безкоштовні"
+          }
+        }
+      }
+    },
+    "Bring Others": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere bringen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φέρε άλλα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traer otros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En apporter d’autres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portane altri"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breng andere"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trazer outros"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принести інші"
           }
         }
       }
@@ -2954,6 +3474,58 @@
         }
       }
     },
+    "Choose books from your library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher aus Ihrer Bibliothek wählen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάλεξε βιβλία από τη βιβλιοθήκη σου"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige libros de tu biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir des livres de votre bibliothèque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli libri dalla tua biblioteca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies boeken uit je bibliotheek"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher livros da sua biblioteca"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрати книжки з вашої бібліотеки"
+          }
+        }
+      }
+    },
     "Choose Folder…": {
       "localizations": {
         "de": {
@@ -3002,6 +3574,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вибрати теку…"
+          }
+        }
+      }
+    },
+    "Choose I Want It on a book or a paper you do not have, and it waits for you here.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάλεξε «Το θέλω» σε ένα βιβλίο ή άρθρο που δεν έχεις, και σε περιμένει εδώ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie „Möchte ich“ bei einem Buch oder Artikel, den Sie nicht haben, und er wartet hier auf Sie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige «Lo quiero» en un libro o artículo que no tienes, y te espera aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez « Je le veux » sur un livre ou un article que vous n’avez pas, et il vous attend ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli «Lo voglio» su un libro o articolo che non hai, e ti aspetta qui."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies ‘Wil ik’ bij een boek of artikel dat je niet hebt, en het wacht hier op je."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha «Quero-o» num livro ou artigo que não tem, e ele espera por si aqui."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть «Хочу» біля книжки чи статті, якої не маєте, і вона чекатиме тут."
           }
         }
       }
@@ -3158,6 +3782,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цитують ваші книжки: %lld"
+          }
+        }
+      }
+    },
+    "Click the books that belong here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie auf die Bücher, die hierher gehören."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάνε κλικ στα βιβλία που ταιριάζουν εδώ."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en los libros que van aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur les livres qui ont leur place ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic sui libri che vanno qui."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik op de boeken die hier horen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique nos livros que pertencem aqui."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клацніть книжки, яким тут місце."
           }
         }
       }
@@ -3574,6 +4250,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копіювати посилання на цю сторінку"
+          }
+        }
+      }
+    },
+    "Copy the List": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αντιγραφή της λίστας"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la liste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia la lista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lijst kopiëren"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar a lista"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати список"
           }
         }
       }
@@ -4566,6 +5294,162 @@
         }
       }
     },
+    "Find": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βρες"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trova"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinden"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти"
+          }
+        }
+      }
+    },
+    "Find Books": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher suchen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βρες βιβλία"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar libros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver des livres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trova libri"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken zoeken"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrar livros"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти книжки"
+          }
+        }
+      }
+    },
+    "Find books and papers on the internet": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βρες βιβλία και άρθρα στο διαδίκτυο"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher und Artikel im Internet finden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar libros y artículos en internet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver des livres et des articles sur internet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trova libri e articoli su internet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken en artikelen op internet vinden"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrar livros e artigos na Internet"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати книжки та статті в інтернеті"
+          }
+        }
+      }
+    },
     "Finder": {
       "localizations": {
         "de": {
@@ -4874,6 +5758,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Безкоштовні книги й обкладинки з інтернету"
+          }
+        }
+      }
+    },
+    "Free to read": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διαβάζεται δωρεάν"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frei zu lesen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura gratuita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture gratuite"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura gratuita"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis te lezen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leitura gratuita"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можна читати безкоштовно"
+          }
+        }
+      }
+    },
+    "From a Folder…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus einem Ordner …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Από φάκελο…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde una carpeta…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis un dossier…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da una cartella…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit een map…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De uma pasta…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З теки…"
           }
         }
       }
@@ -5294,6 +6282,58 @@
         }
       }
     },
+    "In other words…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit anderen Worten …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Με άλλα λόγια…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En otras palabras…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En d’autres mots…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In altre parole…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met andere woorden…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por outras palavras…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іншими словами…"
+          }
+        }
+      }
+    },
     "In the title, author or topic · %lld": {
       "localizations": {
         "de": {
@@ -5394,6 +6434,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "У вітрині"
+          }
+        }
+      }
+    },
+    "In Their Pages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf ihren Seiten"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μέσα στις σελίδες τους"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sus páginas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans leurs pages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nelle loro pagine"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op hun pagina’s"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nas suas páginas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На їхніх сторінках"
+          }
+        }
+      }
+    },
+    "In your library now:": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το απέκτησες:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt in Ihrer Bibliothek:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya en tu biblioteca:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans votre bibliothèque :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora nella tua biblioteca:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu in je bibliotheek:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora na sua biblioteca:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тепер у вашій бібліотеці:"
           }
         }
       }
@@ -6102,6 +7246,58 @@
         }
       }
     },
+    "Its shelf opens with a cart of books that may belong there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Regal öffnet sich mit einem Bücherwagen voller Bücher, die dorthin gehören könnten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το ράφι του ανοίγει με ένα καρότσι βιβλία που ίσως ταιριάζουν εκεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su estante se abre con un carrito de libros que quizá vayan ahí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son étagère s’ouvre avec un chariot de livres qui pourraient y avoir leur place."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo scaffale si apre con un carrello di libri che potrebbero starci."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De plank opent met een boekenkar vol boeken die er misschien thuishoren."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A estante abre-se com um carrinho de livros que talvez pertençam ali."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полиця відкриється з візком книжок, які, можливо, сюди пасують."
+          }
+        }
+      }
+    },
     "Keep in %@": {
       "localizations": {
         "el": {
@@ -6206,6 +7402,58 @@
         }
       }
     },
+    "Keep Them off This Shelf": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus diesem Regal nehmen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βγάλ’ τα από αυτό το ράφι"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitarlos de este estante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les retirer de cette étagère"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toglili da questo scaffale"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haal ze van deze plank"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirá-los desta estante"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати їх із цієї полиці"
+          }
+        }
+      }
+    },
     "Keep topic folders in the library": {
       "localizations": {
         "de": {
@@ -6306,6 +7554,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пізніше"
+          }
+        }
+      }
+    },
+    "Leave out “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ weglassen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βγάλε το «%@»"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer « %@ »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Togli «%@»"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ weglaten"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirar “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати «%@»"
           }
         }
       }
@@ -6570,6 +7870,58 @@
         }
       }
     },
+    "Look in": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πού να ψάξει"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher dans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca in"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken in"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurar em"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати в"
+          }
+        }
+      }
+    },
     "Looking for missing and duplicate books…": {
       "localizations": {
         "de": {
@@ -6618,6 +7970,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пошук відсутніх книжок і дублікатів…"
+          }
+        }
+      }
+    },
+    "Looking through your books…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Bücher werden durchgesehen …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ψάχνω στα βιβλία σου…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando entre tus libros…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche parmi vos livres…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerco tra i tuoi libri…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je boeken worden doorzocht…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A procurar nos seus livros…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглядаю ваші книжки…"
           }
         }
       }
@@ -7194,6 +8598,58 @@
         }
       }
     },
+    "Near the name of this shelf. Click a book to put it up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passend zum Namen dieses Regals. Klicken Sie auf ein Buch, um es hinaufzustellen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ταιριάζουν με το όνομα του ραφιού. Κάνε κλικ σε ένα βιβλίο για να ανέβει."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca del nombre de este estante. Haz clic en un libro para subirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proches du nom de cette étagère. Cliquez sur un livre pour l’y placer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vicini al nome di questo scaffale. Fai clic su un libro per metterlo su."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passend bij de naam van deze plank. Klik op een boek om het erop te zetten."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos do nome desta estante. Clique num livro para o colocar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Близькі до назви цієї полиці. Клацніть книжку, щоб поставити її."
+          }
+        }
+      }
+    },
     "Nearer": {
       "localizations": {
         "el": {
@@ -7454,6 +8910,58 @@
         }
       }
     },
+    "New books being read for this shelf: %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Bücher, die für dieses Regal gelesen werden: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νέα βιβλία που διαβάζονται για αυτό το ράφι: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libros nuevos que se están leyendo para este estante: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveaux livres en cours de lecture pour cette étagère : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovi libri in lettura per questo scaffale: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe boeken die voor deze plank worden gelezen: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livros novos a serem lidos para esta estante: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові книжки, що читаються для цієї полиці: %lld"
+          }
+        }
+      }
+    },
     "New books: %lld. %@": {
       "localizations": {
         "el": {
@@ -7662,6 +9170,58 @@
         }
       }
     },
+    "No book of yours is near this name. Say it in other words.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keines Ihrer Bücher passt zu diesem Namen. Sagen Sie es mit anderen Worten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κανένα βιβλίο σου δεν ταιριάζει με αυτό το όνομα. Πες το με άλλα λόγια."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún libro tuyo se acerca a este nombre. Dilo con otras palabras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun de vos livres n’est proche de ce nom. Dites-le autrement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno dei tuoi libri è vicino a questo nome. Dillo con altre parole."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen van je boeken past bij deze naam. Zeg het met andere woorden."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum livro seu se aproxima deste nome. Diga-o por outras palavras."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жодна ваша книжка не близька до цієї назви. Скажіть іншими словами."
+          }
+        }
+      }
+    },
     "No Books Here": {
       "localizations": {
         "de": {
@@ -7710,6 +9270,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тут немає книжок"
+          }
+        }
+      }
+    },
+    "No books were found there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort wurden keine Bücher gefunden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν βρέθηκαν βιβλία εκεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han encontrado libros allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun livre n’a été trouvé à cet endroit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lì non sono stati trovati libri."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daar zijn geen boeken gevonden."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foram encontrados livros aí."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Там не знайдено книжок."
           }
         }
       }
@@ -8026,6 +9638,58 @@
         }
       }
     },
+    "Not in Your Library Yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht in Ihrer Bibliothek"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν είναι ακόμη στη βιβλιοθήκη σου"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no están en tu biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore dans votre bibliothèque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ancora nella tua biblioteca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog niet in je bibliotheek"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não estão na sua biblioteca"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще не у вашій бібліотеці"
+          }
+        }
+      }
+    },
     "Not Interested": {
       "localizations": {
         "de": {
@@ -8182,6 +9846,58 @@
         }
       }
     },
+    "Note": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σημείωση"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notitie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотатка"
+          }
+        }
+      }
+    },
     "Nothing Is Missing": {
       "localizations": {
         "el": {
@@ -8230,6 +9946,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нічого не бракує"
+          }
+        }
+      }
+    },
+    "Nothing on the List Yet": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η λίστα είναι ακόμη άδεια"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts auf der Liste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay nada en la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien encore sur la liste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nulla nella lista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog niets op de lijst"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda nada na lista"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список поки порожній"
           }
         }
       }
@@ -8438,6 +10206,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Одна книга в іншій"
+          }
+        }
+      }
+    },
+    "One more, and it knows what it is about.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch eins, dann weiß es, worum es geht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ένα ακόμη και το έπιασε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno más y sabrá de qué trata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore un, et elle saura de quoi elle parle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora uno e saprà di che cosa tratta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog een, en ze weet waar ze over gaat."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais um e saberá de que trata."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще одна, і вона знатиме, про що вона."
+          }
+        }
+      }
+    },
+    "Only part of it was looked through: choose a smaller folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ein Teil wurde durchgesehen: Wählen Sie einen kleineren Ordner."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κοίταξα μόνο ένα μέρος του: διάλεξε μικρότερο φάκελο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se ha mirado una parte: elige una carpeta más pequeña."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule une partie a été parcourue : choisissez un dossier plus petit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne è stata guardata solo una parte: scegli una cartella più piccola."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is maar een deel bekeken: kies een kleinere map."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só uma parte foi vista: escolha uma pasta mais pequena."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглянуто лише частину: виберіть меншу теку."
           }
         }
       }
@@ -8910,6 +10782,58 @@
         }
       }
     },
+    "Other books come in place of these": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Bücher kommen an die Stelle dieser"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έρχονται άλλα βιβλία στη θέση αυτών"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros libros ocupan el lugar de estos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’autres livres prennent la place de ceux-ci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri libri prendono il posto di questi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere boeken komen in de plaats van deze"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros livros ocupam o lugar destes"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замість цих з’являться інші книжки"
+          }
+        }
+      }
+    },
     "Other Formats · %lld": {
       "localizations": {
         "el": {
@@ -9222,6 +11146,58 @@
         }
       }
     },
+    "Papers on this shelf: %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufsätze in diesem Regal: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συγγράμματα σε αυτό το ράφι: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículos en este estante: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Articles sur cette étagère : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Articoli su questo scaffale: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikelen op deze plank: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artigos nesta estante: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статті на цій полиці: %lld"
+          }
+        }
+      }
+    },
     "Passages": {
       "localizations": {
         "el": {
@@ -9270,6 +11246,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Уривки"
+          }
+        }
+      }
+    },
+    "Point at a folder or at files anywhere on your Mac, and see the books in it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen Sie auf einen Ordner oder auf Dateien irgendwo auf Ihrem Mac und sehen Sie, welche Bücher dort sind"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δείξε έναν φάκελο ή αρχεία οπουδήποτε στο Mac σου και δες ποια βιβλία έχει"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señala una carpeta o archivos en cualquier lugar de tu Mac y mira qué libros hay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez un dossier ou des fichiers n’importe où sur votre Mac et voyez les livres qu’il contient"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica una cartella o dei file ovunque sul tuo Mac e guarda quali libri contiene"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijs een map of bestanden aan, waar dan ook op je Mac, en zie welke boeken erin staan"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique uma pasta ou ficheiros em qualquer lugar do seu Mac e veja que livros tem"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкажіть теку чи файли будь-де на вашому Mac і подивіться, які там книжки"
           }
         }
       }
@@ -9582,6 +11610,340 @@
           "stringUnit": {
             "state": "translated",
             "value": "Надруковано досить давно, щоб бути вільною у США. Правила вашої країни можуть відрізнятися."
+          }
+        }
+      }
+    },
+    "Put %lld Books on the Shelf": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Buch ins Regal stellen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Bücher ins Regal stellen"
+                }
+              }
+            }
+          }
+        },
+        "el": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Βάλε %lld βιβλίο στο ράφι"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Βάλε %lld βιβλία στο ράφι"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put %lld Book on the Shelf"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put %lld Books on the Shelf"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Poner %lld libro en el estante"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Poner %lld libros en el estante"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mettre %lld livre sur l’étagère"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mettre %lld livres sur l’étagère"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Metti %lld libro sullo scaffale"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Metti %lld libri sullo scaffale"
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Zet %lld boek op de plank"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Zet %lld boeken op de plank"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr %lld livro na estante"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr %lld livros na estante"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Поставити %lld книжку на полицю"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Поставити %lld книжки на полицю"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Поставити %lld книжок на полицю"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Поставити %lld книжки на полицю"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Put on the shelf “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ins Regal „%@“ stellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βάλε στο ράφι «%@»"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poner en el estante «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre sur l’étagère « %@ »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti sullo scaffale «%@»"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op de plank ‘%@’ zetten"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pôr na estante “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставити на полицю «%@»"
+          }
+        }
+      }
+    },
+    "Put Them on This Shelf": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In dieses Regal stellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βάλ’ τα σε αυτό το ράφι"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponerlos en este estante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mettre sur cette étagère"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettili su questo scaffale"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet ze op deze plank"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pô-los nesta estante"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставити їх на цю полицю"
+          }
+        }
+      }
+    },
+    "Put three books here, and the shelf will know what it is about.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stellen Sie drei Bücher hierher, dann weiß das Regal, worum es geht."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βάλε εδώ τρία βιβλία και το ράφι θα καταλάβει τι αφορά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon aquí tres libros y el estante sabrá de qué trata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placez trois livres ici, et l’étagère saura de quoi elle parle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti qui tre libri e lo scaffale saprà di che cosa tratta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet hier drie boeken neer en de plank weet waar ze over gaat."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponha aqui três livros e a estante saberá de que trata."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставте сюди три книжки, і полиця знатиме, про що вона."
           }
         }
       }
@@ -11926,6 +14288,58 @@
         }
       }
     },
+    "That is it! The cart now brings books like these.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschafft! Der Wagen bringt jetzt Bücher wie diese."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το έπιασε! Το καρότσι φέρνει τώρα βιβλία σαν αυτά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Eso es! El carrito trae ahora libros como estos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est ça ! Le chariot apporte maintenant des livres comme ceux-ci."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ecco! Il carrello ora porta libri come questi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat is het! De boekenkar brengt nu boeken zoals deze."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É isso! O carrinho traz agora livros como estes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так, саме це! Тепер візок привозить книжки, схожі на ці."
+          }
+        }
+      }
+    },
     "The answer was larger than expected, so it was not read.": {
       "localizations": {
         "el": {
@@ -12026,6 +14440,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цієї книжки немає в бібліотеці."
+          }
+        }
+      }
+    },
+    "The books of this folder are on the shelf already.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bücher dieses Ordners stehen schon im Regal."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα βιβλία αυτού του φακέλου είναι ήδη στο ράφι."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los libros de esta carpeta ya están en el estante."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les livres de ce dossier sont déjà sur l’étagère."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I libri di questa cartella sono già sullo scaffale."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De boeken van deze map staan al op de plank."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os livros desta pasta já estão na estante."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжки з цієї теки вже на полиці."
           }
         }
       }
@@ -12134,6 +14600,58 @@
         }
       }
     },
+    "The catalogues know nothing by these words. Open Library has few Greek books.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι κατάλογοι δεν ξέρουν τίποτα με αυτές τις λέξεις. Το Open Library έχει λίγα ελληνικά βιβλία."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kataloge kennen nichts zu diesen Wörtern. Open Library hat wenige griechische Bücher."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los catálogos no conocen nada con estas palabras. Open Library tiene pocos libros griegos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les catalogues ne connaissent rien avec ces mots. Open Library a peu de livres grecs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I cataloghi non conoscono nulla con queste parole. Open Library ha pochi libri greci."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De catalogi kennen niets met deze woorden. Open Library heeft weinig Griekse boeken."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os catálogos não conhecem nada com estas palavras. A Open Library tem poucos livros gregos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каталоги нічого не знають за цими словами. В Open Library мало грецьких книжок."
+          }
+        }
+      }
+    },
     "The Export Failed": {
       "localizations": {
         "de": {
@@ -12234,6 +14752,734 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдалося відкрити індекс: %@"
+          }
+        }
+      }
+    },
+    "Some of your choices for this library could not be read. Nothing was deleted. Go back to a safety copy, in Settings under Updates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige deiner Entscheidungen zu dieser Bibliothek konnten nicht gelesen werden. Es wurde nichts gelöscht. Kehre zu einer Sicherheitskopie zurück, in den Einstellungen unter „Aktualisierung“."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάποιες επιλογές σου για αυτή τη βιβλιοθήκη δεν διαβάζονται. Δεν σβήστηκε τίποτα. Γύρνα σε ένα αντίγραφο ασφαλείας, στις Ρυθμίσεις, στην Ενημέρωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer algunas de tus decisiones sobre esta biblioteca. No se ha borrado nada. Vuelve a una copia de seguridad, en Ajustes, en Actualizaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains de tes choix pour cette bibliothèque n’ont pas pu être lus. Rien n’a été supprimé. Reviens à une copie de sécurité, dans Réglages, sous Mises à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere alcune delle tue scelte per questa biblioteca. Non è stato cancellato nulla. Torna a una copia di sicurezza, in Impostazioni, sotto Aggiornamenti."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommige van je keuzes voor deze bibliotheek konden niet worden gelezen. Er is niets verwijderd. Ga terug naar een reservekopie, in Instellingen onder Updates."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler algumas das tuas escolhas para esta biblioteca. Nada foi apagado. Volta a uma cópia de segurança, em Definições, em Atualizações."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деякі твої рішення щодо цієї бібліотеки не вдалося прочитати. Нічого не видалено. Повернися до резервної копії в Параметрах, у розділі «Оновлення»."
+          }
+        }
+      }
+    },
+    "The shop window of this topic: books your library lacks, and free ones": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Schaufenster dieses Themas: Bücher, die Ihrer Bibliothek fehlen, und kostenlose"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η βιτρίνα αυτού του θέματος: βιβλία που λείπουν από τη βιβλιοθήκη σου, και δωρεάν"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El escaparate de este tema: libros que faltan en tu biblioteca, y gratuitos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vitrine de ce thème : les livres qui manquent à votre bibliothèque, et des livres gratuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vetrina di questo argomento: libri che mancano alla tua biblioteca, e gratuiti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De etalage van dit onderwerp: boeken die in je bibliotheek ontbreken, en gratis boeken"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A montra deste tema: livros que faltam na sua biblioteca, e gratuitos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вітрина цієї теми: книжки, яких бракує вашій бібліотеці, і безкоштовні"
+          }
+        }
+      }
+    },
+    "There is nothing here that Zetesis can put on this shelf. It reads PDF, EPUB, DjVu, Word, RTF, OpenDocument and plain text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist nichts, was Zetesis in dieses Regal stellen kann. Es liest PDF, EPUB, DjVu, Word, RTF, OpenDocument und reinen Text."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχει εδώ κάτι που μπορεί να βάλει το Zetesis σε αυτό το ράφι. Διαβάζει PDF, EPUB, DjVu, Word, RTF, OpenDocument και απλό κείμενο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí no hay nada que Zetesis pueda poner en este estante. Lee PDF, EPUB, DjVu, Word, RTF, OpenDocument y texto sin formato."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a rien ici que Zetesis puisse mettre sur cette étagère. Il lit les formats PDF, EPUB, DjVu, Word, RTF, OpenDocument et le texte brut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non c’è nulla che Zetesis possa mettere su questo scaffale. Legge PDF, EPUB, DjVu, Word, RTF, OpenDocument e testo semplice."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier is niets dat Zetesis op deze plank kan zetten. Het leest PDF, EPUB, DjVu, Word, RTF, OpenDocument en platte tekst."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há aqui nada que o Zetesis possa pôr nesta estante. Lê PDF, EPUB, DjVu, Word, RTF, OpenDocument e texto simples."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут немає нічого, що Zetesis може поставити на цю полицю. Він читає PDF, EPUB, DjVu, Word, RTF, OpenDocument і звичайний текст."
+          }
+        }
+      }
+    },
+    "These words go to Open Library and OpenAlex when you press Return.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι λέξεις αυτές πηγαίνουν στο Open Library και στο OpenAlex όταν πατήσεις Return."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Wörter gehen an Open Library und OpenAlex, wenn Sie den Zeilenschalter drücken."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas palabras van a Open Library y OpenAlex cuando pulsas Retorno."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces mots sont envoyés à Open Library et à OpenAlex quand vous appuyez sur Retour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste parole vanno a Open Library e OpenAlex quando premi Invio."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze woorden gaan naar Open Library en OpenAlex als je op Return drukt."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas palavras vão para a Open Library e o OpenAlex quando prime Return."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ці слова надсилаються до Open Library та OpenAlex, коли ви натискаєте Return."
+          }
+        }
+      }
+    },
+    "Those you choose are copied into it. The originals stay where they are.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Sie wählen, wird in sie kopiert. Die Originale bleiben, wo sie sind."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όσα διαλέξεις αντιγράφονται σε αυτήν. Τα πρωτότυπα μένουν εκεί που είναι."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los que elijas se copian en ella. Los originales se quedan donde están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceux que vous choisissez y sont copiés. Les originaux restent où ils sont."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelli che scegli vengono copiati lì. Gli originali restano dove sono."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je kiest, wordt erin gekopieerd. De originelen blijven waar ze zijn."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os que escolher são copiados para ela. Os originais ficam onde estão."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрані буде скопійовано до неї. Оригінали залишаться на місці."
+          }
+        }
+      }
+    },
+    "Title, author or words in the pages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel, Autor oder Wörter auf den Seiten"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τίτλος, συγγραφέας ή λέξεις στις σελίδες"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título, autor o palabras de las páginas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre, auteur ou mots des pages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titolo, autore o parole nelle pagine"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel, auteur of woorden op de pagina’s"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título, autor ou palavras nas páginas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва, автор або слова на сторінках"
+          }
+        }
+      }
+    },
+    "To be copied into your library: %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werden in Ihre Bibliothek kopiert: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Θα αντιγραφούν στη βιβλιοθήκη: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se copiarán en tu biblioteca: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À copier dans votre bibliothèque : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da copiare nella tua biblioteca: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te kopiëren naar je bibliotheek: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A copiar para a sua biblioteca: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Буде скопійовано до бібліотеки: %lld"
+          }
+        }
+      }
+    },
+    "Wanted": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα θέλω"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewünscht"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que quiero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souhaités"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desiderati"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewenst"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desejados"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бажане"
+          }
+        }
+      }
+    },
+    "Wanted: %lld": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα θέλω: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewünscht: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiero: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souhaités : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desiderati: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewenst: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desejados: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бажаних: %lld"
+          }
+        }
+      }
+    },
+    "What you write in Find is sent to Open Library and OpenAlex, two open catalogues, when you press Return. Nothing of your library is sent, and searches among your own books stay on your Mac.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ό,τι γράφεις στο «Βρες» στέλνεται στο Open Library και στο OpenAlex, δύο ανοιχτούς καταλόγους, όταν πατήσεις Return. Τίποτα από τη βιβλιοθήκη σου δεν στέλνεται, και οι αναζητήσεις στα δικά σου βιβλία μένουν στον Mac σου."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Sie unter „Finden“ schreiben, wird an Open Library und OpenAlex gesendet, zwei offene Kataloge, wenn Sie den Zeilenschalter drücken. Aus Ihrer Bibliothek wird nichts gesendet, und Suchen in Ihren eigenen Büchern bleiben auf Ihrem Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que escribes en Buscar se envía a Open Library y OpenAlex, dos catálogos abiertos, cuando pulsas Retorno. No se envía nada de tu biblioteca, y las búsquedas en tus propios libros se quedan en tu Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous écrivez dans Trouver est envoyé à Open Library et à OpenAlex, deux catalogues ouverts, quand vous appuyez sur Retour. Rien de votre bibliothèque n’est envoyé, et les recherches dans vos propres livres restent sur votre Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che scrivi in Trova viene inviato a Open Library e OpenAlex, due cataloghi aperti, quando premi Invio. Nulla della tua biblioteca viene inviato, e le ricerche tra i tuoi libri restano sul tuo Mac."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je bij Vinden schrijft, gaat naar Open Library en OpenAlex, twee open catalogi, als je op Return drukt. Van je bibliotheek wordt niets verstuurd, en zoekopdrachten in je eigen boeken blijven op je Mac."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que escreve em Encontrar é enviado à Open Library e ao OpenAlex, dois catálogos abertos, quando prime Return. Nada da sua biblioteca é enviado, e as pesquisas nos seus próprios livros ficam no seu Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те, що ви пишете у «Знайти», надсилається до Open Library та OpenAlex, двох відкритих каталогів, коли ви натискаєте Return. З вашої бібліотеки нічого не надсилається, а пошук у ваших книжках лишається на вашому Mac."
+          }
+        }
+      }
+    },
+    "Write what the shelf is about in other words, in any language, and press Return": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben Sie mit anderen Worten, in beliebiger Sprache, worum es in diesem Regal geht, und drücken Sie den Zeilenschalter"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψε με άλλα λόγια, σε όποια γλώσσα θέλεις, τι αφορά το ράφι και πάτησε Return"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe con otras palabras, en cualquier idioma, de qué trata el estante y pulsa Intro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrivez en d’autres mots, dans n’importe quelle langue, le sujet de l’étagère et appuyez sur Retour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi con altre parole, in qualsiasi lingua, di che cosa tratta lo scaffale e premi Invio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijf in andere woorden, in welke taal ook, waar de plank over gaat en druk op Return"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreva por outras palavras, em qualquer língua, de que trata a estante e prima Return"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напишіть іншими словами, будь-якою мовою, про що ця полиця, і натисніть Return"
+          }
+        }
+      }
+    },
+    "You have it:": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το έχεις:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben es:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo tienes:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous l’avez :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce l’hai:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt het:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já o tem:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вас є:"
+          }
+        }
+      }
+    },
+    "Your private collection could not be read: its books may be on the shelves. Go back to a safety copy, in Settings under Updates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine private Sammlung konnte nicht gelesen werden: Ihre Bücher stehen vielleicht in den Regalen. Kehre zu einer Sicherheitskopie zurück, in den Einstellungen unter „Aktualisierung“."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η ιδιωτική σου συλλογή δεν διαβάζεται: τα βιβλία της ίσως φαίνονται στα ράφια. Γύρνα σε ένα αντίγραφο ασφαλείας, στις Ρυθμίσεις, στην Ενημέρωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer tu colección privada: sus libros pueden estar en los estantes. Vuelve a una copia de seguridad, en Ajustes, en Actualizaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta collection privée n’a pas pu être lue : ses livres sont peut-être sur les étagères. Reviens à une copie de sécurité, dans Réglages, sous Mises à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere la tua raccolta privata: i suoi libri potrebbero essere sugli scaffali. Torna a una copia di sicurezza, in Impostazioni, sotto Aggiornamenti."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je privécollectie kon niet worden gelezen: de boeken ervan staan misschien op de planken. Ga terug naar een reservekopie, in Instellingen onder Updates."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a tua coleção privada: os livros dela podem estar nas estantes. Volta a uma cópia de segurança, em Definições, em Atualizações."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати твою приватну колекцію: її книжки можуть стояти на полицях. Повернися до резервної копії в Параметрах, у розділі «Оновлення»."
+          }
+        }
+      }
+    },
+    "The index could not be read here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Index konnte hier nicht gelesen werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το ευρετήριο δεν διαβάζεται σε αυτό το σημείο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el índice en este punto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’index n’a pas pu être lu à cet endroit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere l’indice in questo punto."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De index kon hier niet worden gelezen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o índice neste ponto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати індекс у цьому місці."
           }
         }
       }
@@ -29141,58 +32387,6 @@
         }
       }
     },
-    "To file books in it, lift them off the shelf and drop them on its label.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um Bücher darin abzulegen, nehmen Sie sie aus dem Regal und legen Sie sie auf sein Schild."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Για να βάλεις βιβλία σε αυτό, σήκωσέ τα από το ράφι και άφησέ τα πάνω στην ετικέτα του."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para archivar libros en él, sáquelos del estante y suéltelos sobre su etiqueta."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour y ranger des livres, prenez-les sur l’étagère et déposez-les sur son étiquette."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per archiviarvi dei libri, prendili dallo scaffale e rilasciali sulla sua etichetta."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Om er boeken in te zetten, neemt u ze van de plank en laat u ze los op het label."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para arquivar livros nele, tire-os da prateleira e solte-os sobre a sua etiqueta."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щоб додати до неї книжки, зніміть їх із полиці й відпустіть на її етикетці."
-          }
-        }
-      }
-    },
     "The whole library at once, a bookcase for every topic": {
       "localizations": {
         "de": {
@@ -43951,1042 +47145,262 @@
         }
       }
     },
-    "Find": {
+    "Downloaded: %lld": {
       "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Βρες"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finden"
+            "value": "Geladen: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κατέβηκαν: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar"
+            "value": "Descargados: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouver"
+            "value": "Téléchargés : %lld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trova"
+            "value": "Scaricati: %lld"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vinden"
+            "value": "Gedownload: %lld"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encontrar"
+            "value": "Descarregados: %lld"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знайти"
+            "value": "Завантажено: %lld"
           }
         }
       }
     },
-    "Wanted": {
+    "Free books left for this topic: %lld": {
       "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τα θέλω"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gewünscht"
+            "value": "Kostenlose Bücher, die zu diesem Thema bleiben: %lld"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δωρεάν βιβλία που μένουν σε αυτό το θέμα: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo que quiero"
+            "value": "Libros gratuitos que quedan de este tema: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Souhaités"
+            "value": "Livres gratuits restants pour ce thème : %lld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desiderati"
+            "value": "Libri gratuiti rimasti per questo argomento: %lld"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gewenst"
+            "value": "Gratis boeken die over dit onderwerp overblijven: %lld"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desejados"
+            "value": "Livros gratuitos que restam deste tema: %lld"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бажане"
+            "value": "Залишилося безкоштовних книжок на цю тему: %lld"
           }
         }
       }
     },
-    "Wanted: %lld": {
+    "The free books you have downloaded, and where they are": {
       "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τα θέλω: %lld"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gewünscht: %lld"
+            "value": "Die kostenlosen Bücher, die du geladen hast, und wo sie liegen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα δωρεάν βιβλία που έχεις κατεβάσει, και πού βρίσκονται"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quiero: %lld"
+            "value": "Los libros gratuitos que has descargado y dónde están"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Souhaités : %lld"
+            "value": "Les livres gratuits que vous avez téléchargés, et où ils se trouvent"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desiderati: %lld"
+            "value": "I libri gratuiti che hai scaricato, e dove si trovano"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gewenst: %lld"
+            "value": "De gratis boeken die je hebt gedownload, en waar ze staan"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desejados: %lld"
+            "value": "Os livros gratuitos que descarregou e onde estão"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бажаних: %lld"
+            "value": "Безкоштовні книжки, які ви завантажили, і де вони"
           }
         }
       }
     },
-    "Books and papers on the internet": {
+    "The file is no longer where you put it": {
       "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Βιβλία και άρθρα στο διαδίκτυο"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bücher und Artikel im Internet"
+            "value": "Die Datei liegt nicht mehr dort, wo du sie abgelegt hast"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το αρχείο δεν είναι πια εκεί που το έβαλες"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Libros y artículos en internet"
+            "value": "El archivo ya no está donde lo pusiste"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Livres et articles sur internet"
+            "value": "Le fichier n’est plus là où vous l’aviez mis"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Libri e articoli su internet"
+            "value": "Il file non è più dove l’hai messo"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boeken en artikelen op internet"
+            "value": "Het bestand staat niet meer waar je het hebt neergezet"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Livros e artigos na Internet"
+            "value": "O ficheiro já não está onde o colocou"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Книжки та статті в інтернеті"
+            "value": "Файлу вже немає там, куди ви його поклали"
           }
         }
       }
     },
-    "Find books and papers on the internet": {
+    "Put Back in the Cart": {
       "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Βρες βιβλία και άρθρα στο διαδίκτυο"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bücher und Artikel im Internet finden"
+            "value": "Zurück in den Karren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πίσω στο καρότσι"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar libros y artículos en internet"
+            "value": "Volver a ponerlo en el carrito"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouver des livres et des articles sur internet"
+            "value": "Remettre dans la charrette"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trova libri e articoli su internet"
+            "value": "Rimetti nel carretto"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boeken en artikelen op internet vinden"
+            "value": "Terug in de kar"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encontrar livros e artigos na Internet"
+            "value": "Voltar a pôr no carrinho"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шукати книжки та статті в інтернеті"
-          }
-        }
-      }
-    },
-    "What you write in Find is sent to Open Library and OpenAlex, two open catalogues, when you press Return. Nothing of your library is sent, and searches among your own books stay on your Mac.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ό,τι γράφεις στο «Βρες» στέλνεται στο Open Library και στο OpenAlex, δύο ανοιχτούς καταλόγους, όταν πατήσεις Return. Τίποτα από τη βιβλιοθήκη σου δεν στέλνεται, και οι αναζητήσεις στα δικά σου βιβλία μένουν στον Mac σου."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was Sie unter „Finden“ schreiben, wird an Open Library und OpenAlex gesendet, zwei offene Kataloge, wenn Sie den Zeilenschalter drücken. Aus Ihrer Bibliothek wird nichts gesendet, und Suchen in Ihren eigenen Büchern bleiben auf Ihrem Mac."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que escribes en Buscar se envía a Open Library y OpenAlex, dos catálogos abiertos, cuando pulsas Retorno. No se envía nada de tu biblioteca, y las búsquedas en tus propios libros se quedan en tu Mac."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce que vous écrivez dans Trouver est envoyé à Open Library et à OpenAlex, deux catalogues ouverts, quand vous appuyez sur Retour. Rien de votre bibliothèque n’est envoyé, et les recherches dans vos propres livres restent sur votre Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciò che scrivi in Trova viene inviato a Open Library e OpenAlex, due cataloghi aperti, quando premi Invio. Nulla della tua biblioteca viene inviato, e le ricerche tra i tuoi libri restano sul tuo Mac."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wat je bij Vinden schrijft, gaat naar Open Library en OpenAlex, twee open catalogi, als je op Return drukt. Van je bibliotheek wordt niets verstuurd, en zoekopdrachten in je eigen boeken blijven op je Mac."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que escreve em Encontrar é enviado à Open Library e ao OpenAlex, dois catálogos abertos, quando prime Return. Nada da sua biblioteca é enviado, e as pesquisas nos seus próprios livros ficam no seu Mac."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Те, що ви пишете у «Знайти», надсилається до Open Library та OpenAlex, двох відкритих каталогів, коли ви натискаєте Return. З вашої бібліотеки нічого не надсилається, а пошук у ваших книжках лишається на вашому Mac."
-          }
-        }
-      }
-    },
-    "These words go to Open Library and OpenAlex when you press Return.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Οι λέξεις αυτές πηγαίνουν στο Open Library και στο OpenAlex όταν πατήσεις Return."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Wörter gehen an Open Library und OpenAlex, wenn Sie den Zeilenschalter drücken."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estas palabras van a Open Library y OpenAlex cuando pulsas Retorno."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ces mots sont envoyés à Open Library et à OpenAlex quand vous appuyez sur Retour."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Queste parole vanno a Open Library e OpenAlex quando premi Invio."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deze woorden gaan naar Open Library en OpenAlex als je op Return drukt."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estas palavras vão para a Open Library e o OpenAlex quando prime Return."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ці слова надсилаються до Open Library та OpenAlex, коли ви натискаєте Return."
-          }
-        }
-      }
-    },
-    "Books and papers to look for": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Βιβλία και άρθρα που ψάχνεις"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gesuchte Bücher und Artikel"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Libros y artículos que buscas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Livres et articles à chercher"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Libri e articoli da cercare"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Boeken en artikelen om te zoeken"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Livros e artigos a procurar"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Які книжки та статті шукати"
-          }
-        }
-      }
-    },
-    "Look in": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Πού να ψάξει"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suchen in"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar en"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chercher dans"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerca in"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoeken in"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procurar em"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Шукати в"
-          }
-        }
-      }
-    },
-    "Asking Open Library and OpenAlex…": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ρωτά το Open Library και το OpenAlex…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Library und OpenAlex werden gefragt…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preguntando a Open Library y OpenAlex…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Library et OpenAlex sont interrogés…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chiedo a Open Library e OpenAlex…"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Library en OpenAlex worden gevraagd…"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A perguntar à Open Library e ao OpenAlex…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запит до Open Library та OpenAlex…"
-          }
-        }
-      }
-    },
-    "The catalogues know nothing by these words. Open Library has few Greek books.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Οι κατάλογοι δεν ξέρουν τίποτα με αυτές τις λέξεις. Το Open Library έχει λίγα ελληνικά βιβλία."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Kataloge kennen nichts zu diesen Wörtern. Open Library hat wenige griechische Bücher."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los catálogos no conocen nada con estas palabras. Open Library tiene pocos libros griegos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les catalogues ne connaissent rien avec ces mots. Open Library a peu de livres grecs."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I cataloghi non conoscono nulla con queste parole. Open Library ha pochi libri greci."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De catalogi kennen niets met deze woorden. Open Library heeft weinig Griekse boeken."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os catálogos não conhecem nada com estas palavras. A Open Library tem poucos livros gregos."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Каталоги нічого не знають за цими словами. В Open Library мало грецьких книжок."
-          }
-        }
-      }
-    },
-    "You have it:": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Το έχεις:"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sie haben es:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo tienes:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous l’avez :"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce l’hai:"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je hebt het:"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Já o tem:"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "У вас є:"
-          }
-        }
-      }
-    },
-    "In your library now:": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Το απέκτησες:"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt in Ihrer Bibliothek:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya en tu biblioteca:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans votre bibliothèque :"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ora nella tua biblioteca:"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nu in je bibliotheek:"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agora na sua biblioteca:"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тепер у вашій бібліотеці:"
-          }
-        }
-      }
-    },
-    "Free to read": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Διαβάζεται δωρεάν"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frei zu lesen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lectura gratuita"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lecture gratuite"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lettura gratuita"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis te lezen"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leitura gratuita"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Можна читати безкоштовно"
-          }
-        }
-      }
-    },
-    "Nothing on the List Yet": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Η λίστα είναι ακόμη άδεια"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch nichts auf der Liste"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay nada en la lista"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien encore sur la liste"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ancora nulla nella lista"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nog niets op de lijst"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ainda nada na lista"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Список поки порожній"
-          }
-        }
-      }
-    },
-    "Choose I Want It on a book or a paper you do not have, and it waits for you here.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Διάλεξε «Το θέλω» σε ένα βιβλίο ή άρθρο που δεν έχεις, και σε περιμένει εδώ."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wählen Sie „Möchte ich“ bei einem Buch oder Artikel, den Sie nicht haben, und er wartet hier auf Sie."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige «Lo quiero» en un libro o artículo que no tienes, y te espera aquí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez « Je le veux » sur un livre ou un article que vous n’avez pas, et il vous attend ici."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli «Lo voglio» su un libro o articolo che non hai, e ti aspetta qui."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kies ‘Wil ik’ bij een boek of artikel dat je niet hebt, en het wacht hier op je."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolha «Quero-o» num livro ou artigo que não tem, e ele espera por si aqui."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Виберіть «Хочу» біля книжки чи статті, якої не маєте, і вона чекатиме тут."
-          }
-        }
-      }
-    },
-    "Copy the List": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Αντιγραφή της λίστας"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liste kopieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar la lista"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier la liste"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia la lista"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lijst kopiëren"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar a lista"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копіювати список"
-          }
-        }
-      }
-    },
-    "As Text": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ως κείμενο"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als Text"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como texto"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En texte"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come testo"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als tekst"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como texto"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Як текст"
-          }
-        }
-      }
-    },
-    "As BibTeX": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ως BibTeX"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als BibTeX"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como BibTeX"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En BibTeX"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come BibTeX"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als BibTeX"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como BibTeX"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Як BibTeX"
-          }
-        }
-      }
-    },
-    "Note": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Σημείωση"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Note"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notitie"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нотатка"
+            "value": "Повернути у візок"
           }
         }
       }

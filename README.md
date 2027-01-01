@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included; nothing in it is moved but the copies you choose not to keep, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.16.1.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.17.1.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
@@ -29,7 +29,7 @@ MiniMax-Music3; the print-shop rhythm under them was made in code.*
     <td width="50%"><img src="documents/screenshots/shop-window.jpg" alt="The shop window: books on typography that the library does not have, on the ledge behind the glass, and a barrow of free ones on the snow."></td>
   </tr>
   <tr>
-    <td width="50%"><img src="documents/screenshots/round-table.jpg" alt="The round table: one book in the middle, the books it cites at its left and those that speak of the same below it."></td>
+    <td width="50%"><img src="documents/screenshots/round-table.jpg" alt="The round table: one book in the middle, the books it cites at its left, those that cite it at its right, and those that speak of the same below it."></td>
     <td width="50%"><img src="documents/screenshots/globe.jpg" alt="The globe: a wooden globe on a bench, with piles of books on the countries that published them."></td>
   </tr>
 </table>
@@ -54,6 +54,19 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **Calmer movement.** Rooms are ready before they come into view, and the shelves follow the hand while their size changes.
 - **An engine in Swift.** The part that reads the books is written anew, and waits while the Mac is hot or short of memory.
 - **Keyboard and VoiceOver.** Return opens the chosen book, and VoiceOver says more of the shelves.
+- **In 1.17.1**, files dragged from the Finder go to the [shelf of a topic](MANUAL.md#9-topics), and the cart of a new shelf opens its shop window.
+- **In 1.17**, a [new topic](MANUAL.md#9-topics) is no longer an empty shelf:
+  - It opens with three places, its sign, and a cart of books chosen by its name. With the third book the sign lights up, and the cart brings books like those on the shelf.
+  - A window of the whole library finds any book by title, author or words in the pages, and puts up as many as you choose.
+  - **From a Folder…** shows the books in any folder of your Mac, and copies those your library does not have yet.
+  - Papers can stand on the shelf of their topic, beside the books.
+- **In 1.16.4**, a round of checks over the whole program:
+  - A free book you download leaves the [shop window's cart](MANUAL.md#22-the-shop-window), and **Downloaded** lists what has come and how many are left.
+  - Odd or damaged files no longer stop the update, and a full disk is named as the cause when it does stop.
+  - A topic you set by hand, and a book's place in the private collection, follow its file when it is renamed or moved.
+  - Choices that cannot be read are put aside and never written over, and Zetesis tells you.
+  - The internet is never asked about private books, not even while their collection is open.
+- **In 1.16.3**, AnaZetesis stands in the bar of every room, one click away.
 - **In 1.16.1**, small corrections to the look of the book's column and of the duplicates.
 
 ## New since 1.4
@@ -211,8 +224,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   to the exact PDF pages. The JSON file names each book's files on this Mac.
 - **AnaZetesis.** [AnaZetesis](https://github.com/tsevis/AnaZetesis) is the app for questions that one
   search does not answer: it reads the pages of the same library that speak about a question and writes
-  a report with the quotations, the books and the pages. The … menu opens it, and during a
-  search hands it the words as a question. A book that its reports quote lists them, and AnaZetesis opens
+  a report with the quotations, the books and the pages. Its button in the bar of every room
+  opens it, and **Ask AnaZetesis** hands it the words of a search as a question. A book that its reports quote lists them, and AnaZetesis opens
   a book here at the page it quotes. It reads the index and never writes to it.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
   has finished. Switched on in Settings, macOS does the same while the app is closed, and lists it in
@@ -327,15 +340,10 @@ come out the same, and `EngineIndexTests` reads a small index made by `EngineTes
 Python 3.10 or later. The tests of the Python engine:
 
 ```bash
-python3 EngineTests/test_engine.py
-python3 EngineTests/test_catalogue.py
-python3 EngineTests/test_report.py
-python3 EngineTests/test_folders.py
-python3 EngineTests/test_untrusted_library.py
-python3 EngineTests/test_speak.py
+for test in EngineTests/test_*.py; do python3 "$test" || break; done
 ```
 
-`Scripts/pre-commit` runs ruff and the engine's tests (a few seconds) when a commit touches the engine.
+`Scripts/pre-commit` runs the tests of what a commit touches: ruff and the Python ones for Python, and the Swift ones, which are built first, for Swift.
 To use it: `ln -s ../../Scripts/pre-commit .git/hooks/pre-commit`.
 
 ## Release

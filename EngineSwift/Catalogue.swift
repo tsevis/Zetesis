@@ -37,13 +37,18 @@ struct Catalogue {
 
     // MARK: A step
 
-    /// Keeps what the answers say, and tells what to ask next.
+    /// Keeps what the answers say, and tells what to ask next. The input is the answers, or `{"answers": […], "books": [keys]}`,
+    /// where no other book is asked about.
     static func step(_ input: Data, home: EngineHome) throws -> Data {
-        guard let answers = try JSONReader.read(input).array else { throw CatalogueAnswer.NotUnderstood() }
+        let said = try JSONReader.read(input), call = said.object
+        guard let answers = said.array ?? call?["answers"]?.array else { throw CatalogueAnswer.NotUnderstood() }
+        // The app names the books that may be asked about: which are private only it knows.
+        let named = call?["books"].map { Set(($0.strings ?? []).map { ExactText($0) }) }
+        if call != nil, named == nil { throw CatalogueAnswer.NotUnderstood() }
         let answered = try answers.map(CatalogueAnswer.init)
         var catalogue = Catalogue(home: home)
         guard let path = try IndexFile.current(home: home) else { return told([], left: 0, learnt: 0, isReady: false) }
-        let before = catalogue.numbers, db = try Database(path), books = try CatalogueBook.all(db, home: home)
+        let before = catalogue.numbers, db = try Database(path), books = try CatalogueBook.all(db, home: home).filter { named?.contains($0.key) ?? true }
         let keys = Set(answered.flatMap(\.keys)), about = try books.filter { keys.contains($0.key) }.map { try $0.withISBNs(db, most: mostISBNs) }
         catalogue.keep(answered, about)
         let learnt = catalogue.numbers.keys.count { before[$0] == nil }
@@ -54,7 +59,9 @@ struct Catalogue {
             questions = catalogue.questions(batch)
             if questions.isEmpty { catalogue.leave(batch) }
         } while questions.isEmpty && !ahead.isEmpty
-        let isReady = Double(ahead.count) <= (1 - enough) * Double(books.count) || catalogue.isReady
+        // Of no book that may be asked about nothing is known, which is not that all were asked about.
+        let isDone = Double(ahead.count) <= (1 - enough) * Double(books.count) && !(books.isEmpty && named != nil)
+        let isReady = isDone || catalogue.isReady
         try home.supportFolder.makeFolder()
         try SafeWrite.write(JSONWriter.write(.object(JSONObject([("ready", .bool(isReady)), ("books", .object(catalogue.known))]))), to: home.catalogue)
         return told(questions, left: ahead.count, learnt: learnt, isReady: isReady)

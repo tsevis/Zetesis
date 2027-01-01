@@ -82,8 +82,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.reference
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Charis Tsevis"
         INFOPLIST_KEY_NSRemovableVolumesUsageDescription: "Zetesis reads the books of your library from the external disk."
-        MARKETING_VERSION: "1.16.1"
-        CURRENT_PROJECT_VERSION: "47"
+        MARKETING_VERSION: "1.17.1"
+        CURRENT_PROJECT_VERSION: "52"
         DEVELOPMENT_LANGUAGE: en
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -103,7 +103,10 @@ targets:
   zetesis-engine:
     type: tool
     platform: macOS
-    sources: [EngineSwift]
+    sources:
+      - EngineSwift
+      # How a file is known again, which the app's private collection uses too.
+      - Zetesis/Model/FileMark.swift
     settings:
       base:
         PRODUCT_NAME: zetesis-engine
@@ -117,6 +120,7 @@ targets:
       - EngineSwiftTests
       - path: EngineSwift
         excludes: [main.swift]
+      - Zetesis/Model/FileMark.swift
     dependencies:
       # Built beside the tests, which run it as the app would.
       - target: zetesis-engine
@@ -138,11 +142,17 @@ targets:
       - Zetesis/Services/SQLite.swift
       - Zetesis/Services/VectorStore.swift
       - Zetesis/Services/BookVectorStore.swift
+      - Zetesis/Services/PageImages.swift
+      - Zetesis/Services/CopyInspector.swift
+      - Zetesis/Services/Decisions.swift
       - Zetesis/Services/Listener.swift
+      - Zetesis/Services/LocalSession.swift
       - Zetesis/Services/OpenWeb.swift
       - Zetesis/Services/PiperStore.swift
+      - Zetesis/Services/PrivateStore.swift
       - Zetesis/Services/NoteChange.swift
       - Zetesis/Services/NoteCounter.swift
+      - Zetesis/Services/NoteDrafts.swift
       - Zetesis/Services/NoteJournal.swift
       - Zetesis/Services/NoteSaver.swift
       - Zetesis/Services/NoteWords.swift
@@ -159,4 +169,8 @@ schemes:
         ZetesisTests: [test]
         EngineSwiftTests: [test]
     test:
-      targets: [ZetesisTests, EngineSwiftTests]
+      targets:
+        - ZetesisTests
+        # Each of its tests makes a library of its own.
+        - name: EngineSwiftTests
+          parallelizable: true

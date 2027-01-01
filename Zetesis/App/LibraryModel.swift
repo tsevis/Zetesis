@@ -63,6 +63,8 @@ final class LibraryModel {
     private(set) var lockedBooks: [Book] = []
     /// The private books among those that are shown, once the password is given.
     private(set) var privateIDs: Set<Int64> = []
+    /// All the private books of this library, shown or not.
+    private(set) var secretIDs: Set<Int64> = []
     let copyDesk = CopyDesk()
     /// Which books carry notes.
     let noteDesk = NoteDesk()
@@ -70,6 +72,8 @@ final class LibraryModel {
     let table = TableDesk()
     /// Books sent back from a topic's cart, by topic, as their keys.
     var sentBack: [String: Set<String>] = [:]
+    /// The topics whose papers stand on their shelf too (PaperShelves).
+    var paperShelves: Set<String> = []
     private var searchTask: Task<Void, Never>?
     private var bestPages: [Int64: [PageHit]] = [:]
     /// Counts the searches shown, so passages fetched for an earlier one are not kept for this one
@@ -110,8 +114,8 @@ final class LibraryModel {
     var searchText = "" {
         didSet { if searchText != oldValue { scheduleSearch() } }
     }
-    /// How many times the menu has called for the search field: each time it takes the keys.
-    var searchCalls = 0
+    /// The menu called for the search field, which answers by taking the keys, as soon as it is on screen.
+    var isSearchCalled = false
     /// The search field looks for pages by meaning rather than by their words.
     var searchesByMeaning = EmbeddingTools.searchesByMeaning {
         didSet {
@@ -122,6 +126,8 @@ final class LibraryModel {
 
     let updater = IndexUpdater()
     let desk = TopicDesk()
+    /// The shelves that were begun, and the first books for them.
+    let starts = StartDesk()
     let covers = CoverDesk()
     let languages = FactDesk(.language)
     /// Where the books were published.
@@ -208,6 +214,7 @@ final class LibraryModel {
             pendingTopics = PendingTopics()
             outcome = .empty
             desk.clear()
+            starts.clear()
             covers.clear()
             languages.clear()
             languages.chosen = ChosenLanguagesStore.load(for: folder)
@@ -237,11 +244,13 @@ final class LibraryModel {
         library = folder
         LibraryLocation.library = folder
         OpenLibraryLock.hold(folder)
+        Task.detached(priority: .utility) { LibraryLocation.noteDrafts.clear() }
         // As the last session left them, before anything of this one changes them.
         keepSafetyCopy()
         declaredTopics = DeclaredTopics.load(for: folder)
         dismissedGroups = DismissedGroups.load(for: folder)
         sentBack = SentBack.load(for: folder)
+        paperShelves = PaperShelves.load(for: folder)
         setAside = SetAside.load(for: folder)
         movedAside = MovedAside.load(for: folder)
         study.record = StudyStore.load(for: folder)
@@ -274,7 +283,7 @@ final class LibraryModel {
     /// The shelf's books when nothing is searched.
     var shelfBooks: [Book] {
         let place = place(in: .shelves)
-        let books = booksByTitle.filter { isOn(isQuerying ? shelf.searched : place, $0) }
+        let books = booksByTitle.filter { isOn(isQuerying ? searchedShelf : place, $0) }
         switch sortOrder {
         case .added: return books.sorted { $0.added > $1.added }
         case .hits: return books.sorted { $0.pages > $1.pages }
@@ -301,7 +310,7 @@ final class LibraryModel {
         return counts
     }
 
-    func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? shelf.searched : shelf, book) }
+    func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? searchedShelf : shelf, book) }
 
     private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
         switch shelf {
@@ -323,7 +332,7 @@ final class LibraryModel {
     }
 
     var shelfTitle: String {
-        switch isQuerying ? shelf.searched : shelf {
+        switch isQuerying ? searchedShelf : shelf {
         case .library: String(localized: "Library")
         case .all: String(localized: "All Books")
         case .recent: String(localized: "Recent")
@@ -402,13 +411,26 @@ final class LibraryModel {
         errorMessage = trouble
     }
 
+    /// What the index answers, or nil when it cannot be read. That is then told, and a damaged index mended: no pages is
+    /// an answer too, and must not stand for a failure.
+    func reading<Answer: Sendable>(_ ask: @MainActor () async throws -> Answer) async -> Answer? {
+        do {
+            return try await ask()
+        } catch {
+            guard !(error is CancellationError), !Task.isCancelled else { return nil }
+            errorMessage = error.localizedDescription
+            mendIndex(after: error)
+            return nil
+        }
+    }
+
     /// The best passages of a result row, fetched once per search.
     func bestPages(for book: Int64) async -> [PageHit] {
         if let cached = bestPages[book] { return cached }
         guard let engine, isQuerying else { return [] }
         let generation = searchGeneration
         // What was cut short is not kept: the row asks again when it is back in view.
-        guard let pages = try? await pages(of: book, limit: Self.bestPagesPerRow, engine: engine) else { return [] }
+        guard let pages = await reading({ try await pages(of: book, limit: Self.bestPagesPerRow, engine: engine) }) else { return [] }
         if generation == searchGeneration { bestPages[book] = pages }
         return pages
     }
@@ -453,10 +475,13 @@ final class LibraryModel {
             let engine = try SearchEngine(databaseURL: url, vectors: vectors)
             let books = try await engine.loadBooks()
             await Self.readNames(of: books)
+            let followed = await followPrivate(among: books, in: library)
             guard opening == openings, library == self.library else { return }
+            keepFollowed(followed, among: books, in: library)
             self.engine = engine
             hasReadBooks = true
             install(books)
+            markPrivate()
             languages.read(books, library: library, database: url)
             countries.read(books, library: library, database: url)
             await reportDesk.load(library: library)
@@ -464,7 +489,9 @@ final class LibraryModel {
             let updated = await engine.lastUpdated()
             guard opening == openings else { return }
             lastUpdated = updated
-            errorMessage = nil
+            let isKnown = DecisionStore.standard.unreadable(for: library).allSatisfy { $0 == .seenBooks }
+            errorMessage = privacy.isReadable ? (isKnown ? nil : DecisionStore.trouble)
+                : String(localized: "Your private collection could not be read: its books may be on the shelves. Go back to a safety copy, in Settings under Updates.")
             if !searchText.isEmpty { scheduleSearch() }
         } catch {
             guard opening == openings else { return }
@@ -504,7 +531,8 @@ final class LibraryModel {
         // Copies that were set aside are kept apart, and come back when they are no longer set aside.
         let all = Dictionary((asideBooks + pendingTopics.shown(on: lockedBooks) + shown).map { ($0.id, $0) }) { _, latest in latest }.values
         asideBooks = all.filter { setAside.contains($0.key) }
-        let present = all.filter { !setAside.contains($0.key) }, secret = privacy.collection.ids(among: present)
+        secretIDs = library.map { privacy.collection.ids(among: Array(all), in: Self.id(of: $0)) } ?? []
+        let present = all.filter { !setAside.contains($0.key) }, secret = secretIDs.intersection(present.map(\.id))
         privateIDs = privacy.isOpen ? secret : []
         lockedBooks = privacy.isOpen ? [] : present.filter { secret.contains($0.id) }
         let books = privacy.isOpen ? present : present.filter { !secret.contains($0.id) }
@@ -521,6 +549,7 @@ final class LibraryModel {
         if let library, !books.isEmpty { desk.refresh(library: library, books: booksByID) }
         if hasReadBooks { tellSpotlight(present, hidden: secret) }
         openAsked()
+        fileNewcomers()
     }
 
     func listTopics() {
@@ -532,7 +561,7 @@ final class LibraryModel {
         guard let engine else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
         let outcome = outcome
         return try await SearchRecord.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
-                                            scope: shelf.searched == .all ? nil : shelfTitle, library: nil) { book in
+                                            scope: searchScope, library: nil) { book in
             try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine, in: outcome)
         }
     }
@@ -540,7 +569,7 @@ final class LibraryModel {
     /// `keepsFiles` links every book and page to its file on this Mac; without it the file can be given away.
     func exportMarkdown(keepsFiles: Bool) async throws -> String {
         guard let engine, let library else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
-        let (outcome, scope) = (outcome, shelf.searched == .all ? nil : shelfTitle)
+        let (outcome, scope) = (outcome, searchScope)
         return try await MarkdownExport.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
                                               scope: scope, library: keepsFiles ? library : nil,
                                               folders: LibraryFolders.load(for: library)) { book in

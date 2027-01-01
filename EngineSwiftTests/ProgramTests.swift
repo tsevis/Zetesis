@@ -71,14 +71,16 @@ final class ProgramTests: XCTestCase {
         XCTAssertEqual(process.terminationStatus, 128 + SIGTERM)
     }
 
-    /// An EPUB of a few kilobytes whose title unfolds to gigabytes.
-    func testAPackageMadeToUnfoldWithoutEndIsRefusedInTime() throws {
-        let bomb = "<!DOCTYPE p [<!ENTITY b \"\(String(repeating: "x", count: 100_000))\">]><package><title>\(String(repeating: "&b;", count: 50_000))</title></package>"
+    /// A few kilobytes of names for text can unfold to gigabytes: a package that gives any is refused, also one that does not use it.
+    func testAPackageThatNamesTextOfItsOwnIsRefused() throws {
         try engines.put("Book/a.pdf", "words")
-        try engines.put("Book/metadata.opf", bomb)
-        let home = try engines.swiftHome(), clock = ContinuousClock()
-        let time = clock.measure { XCTAssertNil(EmbeddedTitle.read([home.folders.place("Book/a.pdf")], home: home)) }
-        XCTAssertLessThan(time, .seconds(1))
+        let home = try engines.swiftHome(), book = home.folders.place("Book/a.pdf")
+        func title(_ names: String, _ title: String) throws -> String? {
+            try engines.put("Book/metadata.opf", "\(names)<package xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>\(title)</dc:title></package>")
+            return EmbeddedTitle.read([book], home: home)?.title
+        }
+        XCTAssertEqual(try title("", "On mosaics"), "On mosaics")
+        XCTAssertNil(try title("<!DOCTYPE p [<!ENTITY b \"x\">]>", "On mosaics"))
     }
 
     func testAnEmptyPieceOfPageTextIsAnErrorAndNotACrash() throws {

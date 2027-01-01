@@ -100,5 +100,5 @@ do {
     try withExtendedLifetime((stopping, parent)) { try job(home, Options(isFull: arguments.contains(full), isNow: arguments.contains(now), checksIndex: arguments.contains(check))) }
 } catch {
     complain(error.localizedDescription)
-    exit(error is LibraryUnreachable ? LibraryUnreachable.status : EXIT_FAILURE)
+    exit(UpdateLoop.status(after: error))
 }

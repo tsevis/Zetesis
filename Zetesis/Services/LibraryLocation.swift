@@ -4,6 +4,8 @@ import Foundation
 enum LibraryLocation {
     static let supportFolder = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Library/Application Support/Zetesis", directoryHint: .isDirectory)
+    /// What the saves of notes have under way.
+    static let noteDrafts = NoteDrafts(folder: supportFolder.appending(path: "Notes under way", directoryHint: .isDirectory))
     static let log = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/Zetesis.log")
     private static let libraryKey = "libraryPath"
     private static let topicFoldersKey = "topicFolders"

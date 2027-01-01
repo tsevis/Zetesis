@@ -19,11 +19,19 @@ struct RoomTests {
 
     /// Catches a search that finds nothing because it was typed before the shop window, which holds no book of the library.
     @Test func aSearchLooksWhereThereAreBooks() {
-        #expect(Shelf.window.searched == .all)
-        #expect(Shelf.lacking.searched == .all)
-        #expect(Shelf.duplicates.searched == .all)
-        #expect(Shelf.topic("Lace").searched == .topic("Lace"))
-        #expect(Shelf.study.searched == .study)
+        for amongStars in [false, true] {
+            #expect(Shelf.window.searched(amongStars: amongStars) == .all)
+            #expect(Shelf.lacking.searched(amongStars: amongStars) == .all)
+            #expect(Shelf.duplicates.searched(amongStars: amongStars) == .all)
+            #expect(Shelf.topic("Lace").searched(amongStars: amongStars) == .topic("Lace"))
+            #expect(Shelf.study.searched(amongStars: amongStars) == .study)
+        }
+    }
+
+    /// Catches the name of the round table over what a search found in the whole library.
+    @Test func aSearchFromTheRoundTableIsOfAllTheBooks() {
+        #expect(Shelf.galaxy.searched(amongStars: false) == .all)
+        #expect(Shelf.galaxy.searched(amongStars: true) == .galaxy)
     }
 
     /// Catches a walk that stops, or crashes, at the first or the last topic.

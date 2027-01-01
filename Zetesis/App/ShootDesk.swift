@@ -55,6 +55,12 @@ final class ShootDesk {
         (search, errands, progress) = (nil, [:], nil)
     }
 
+    /// A question that is on its way names papers that may not be asked about any more.
+    func stopLooking() {
+        search?.cancel()
+        (search, progress) = (nil, nil)
+    }
+
     /// Asks the catalogue about the papers, once at a time.
     func look(for seeds: [NewShoots.Seed], owned: NewShoots.Owned) {
         guard isOnline, progress == nil, let library, !seeds.isEmpty else { return }

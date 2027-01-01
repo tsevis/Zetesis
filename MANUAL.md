@@ -1,15 +1,23 @@
 # Zetesis Manual
 
-Version 1.16.1, macOS 15 or later. Free and open source under the MIT License.
+Version 1.17.1, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
 galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, the private collection, and Zetesis in other programs. What the app is made of, and how to build it, is in the [README](README.md).
 
+**New in version 1.17**
+
+- **[A new shelf](#9-topics)** opens with three places, its sign and a cart of first books for it. Choose others from your whole
+  library, several at once, or from a folder of your Mac.
+- **[Files from the Finder](#9-topics)** can be dragged onto the shelf of any topic (1.17.1).
+- **[Papers on a topic's shelf](#21-the-papers)**, where you want them there.
+
 **New in version 1.16**
 
 - **[Zetesis in other programs](#25-zetesis-in-other-programs).** Spotlight, Shortcuts, Siri, the Services menu, and links to a page.
 - **[Safety copies](#17-settings)** of your topics, your choices and the index.
+- **[Free books you downloaded](#22-the-shop-window)** leave the shop window's cart and stand in a list of their own (1.16.4).
 
 **New since version 1.4**
 
@@ -109,7 +117,7 @@ Each room is as you left it when you come back; only the shop window opens on th
   side as its books need, and its name on the rail under them. Drag, scroll or use the arrow keys to walk along the wall; pinch, or press
   ⌘+ and ⌘−, to go nearer and farther, until you read the titles on the spines; ⌘0 shows the whole library again. Point at a book to read its title
   below. Click a book or a bay and you go to it: the same books grow to their places on the shelves. The name at the top left of
-  the shelves takes you back. **New Topic**, at the bottom right, puts up an empty bay. The wall is that of a national
+  the shelves takes you back. **New Topic**, at the bottom right, puts up an empty bay and opens [its shelf](#9-topics), with a cart of first books for it. The wall is that of a national
   library, of a university's reading room, or of steel stacks: choose in [Settings](#17-settings), under **The Library Room**.
 - **From room to room** you walk: through a door to the one beside it, up over the roof when you left the round table at its galaxy, down a floor to
   Sorting. With **Reduce Motion** on in macOS the rooms only fade.
@@ -127,8 +135,9 @@ Each room is as you left it when you come back; only the shop window opens on th
   stand on one shelf, however each file writes the name. On the shelves, right-click a book and choose **All Books by…**.
 - **The right** shows the book, the paper or the finding you chose.
 - **The foot** says when the index was last brought up to date, or what Zetesis is doing. Click it for more.
+- **The button with the icon of [AnaZetesis](#14-anazetesis)**, before the … button, opens it from every room.
 - **The … button** at the top right has the order of the books, search by meaning when it is ready,
-  [AnaZetesis](#14-anazetesis), **Update Index** (⌘R), the [private collection](#24-the-private-collection) and **Settings…**.
+  **Update Index** (⌘R), the [private collection](#24-the-private-collection) and **Settings…**.
 
 ## 3. Searching
 
@@ -214,7 +223,8 @@ Click the margin, anywhere beside the pages, for the room's choices:
 - **Full Screen**, **Pages Found** to show or put away the list of matching pages, **Open in Acrobat** and
   **Show in Finder**.
 
-The choices are kept for the next book. Click the margin again, or press Esc, to put the card away.
+The choices are kept for the next book. Click the margin again, or press Esc, to put the card away. With **Reduce Motion** on in
+macOS the card, the lists beside the pages and the voice's bar appear without sliding.
 
 ![The room's choices, after a click on the margin: one page, two pages or scroll, the places round the book, and the width of the margin](documents/screenshots/reading-room-choices.jpg)
 
@@ -235,7 +245,7 @@ word a little more, and the pages turn with the voice.
 - A scanned book is read as well as its text was recognised; one with no text in it cannot be read.
 
 The voices are those of your Mac, or free ones from the Piper project that you download. Either way the book is read on this
-computer alone. Choose them in [Settings](#17-settings), under **Language and Voices**.
+computer alone. Choose them in [Settings](#17-settings), under **Language and Voices**. Piper's need a Mac with Apple silicon.
 
 ## 7. Notes
 
@@ -258,6 +268,8 @@ The notes are written **into the book's PDF**, as Acrobat writes them, so every 
 This is the one thing Zetesis ever writes in a book. It writes the new file beside the old one, reads it back,
 and only then puts it in its place, a moment after you stop writing and again when the window closes. A file
 that is protected, or that stands where nothing can be written, can only be read: the tools are dimmed.
+When another program writes in the same file at that very moment, what both wrote is kept. Were Zetesis to end before it could tell, the
+other program's file stands beside the book the next time, with a 2 after its name.
 
 On the shelves a book with notes wears a slip of yellow paper on its cover, or a yellow tab on its spine,
 whoever made the notes. The books are looked through as they come into view, so the slips appear a moment
@@ -328,14 +340,31 @@ never moves a book you placed.
 
 | To | Do this |
 |---|---|
-| Make a topic | Press **New Topic** at the bottom right of the library (⌘1) |
+| Make a topic | Press **New Topic** at the bottom right of the library (⌘1), and click the first three books on its cart |
 | File books | ⌥-drag them off the shelf onto a topic's label, drag them there from the results or the list, or right-click them. ⌘-click chooses several |
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
 | Rename, merge or remove a topic | Right-click its label or its bay in the library |
 
+A book you filed yourself keeps its topic when its file is renamed or goes to another folder: Zetesis knows the file again by what it
+holds. A file that was changed and moved between two updates is a new book for it.
+
 Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
 books would go. **⌘Z** undoes any of these. Your files stay where they are.
+
+**A new shelf.** A new topic opens with three empty places, its sign, and a cart of books that may belong there, chosen by its
+name. Click a book and it goes up to the shelf; **↩** sends back one that is not for it, and with it those like it. **Bring Others**
+changes the books on the cart. If they are not what you mean, write it in **In other words…**, in any language, and press Return.
+To choose books yourself, click one of the empty places, or **Find Books** on the cart: a window opens with your whole library,
+or one topic's books, and a search by title, by author and by words in the pages.
+Click as many as you want, also from one search after another, and then **Put … Books on the Shelf**; **⌘Z** takes them all back.
+When you remember where books are and not what they are called, **From a Folder…** lets you point at a folder, or at the files, anywhere
+on your Mac: you see the books in it. Files your library does not have yet stand under **Not in Your Library Yet**; those you choose are
+copied into a folder of the library with the shelf's name, the originals stay where they are, and they come to the shelf once Zetesis
+has read them. **⌘Z** does not take such a copy out of the library again. You can also drag files from the Finder onto the shelf of any
+topic: they go there at once, copied in the same way where the library lacks them. Drag a folder, and a window shows what is in it, for you to choose.
+When your library has little for the topic, **Books You Do Not Have** on the cart opens its [shop window](#22-the-shop-window). With the third book the sign lights up: the shelf knows what it is about, and the cart brings books like those on it. Books you
+filed elsewhere yourself come too, with a pin; a click moves them here, and **⌘Z** puts them back.
 
 **The cart.** Under a topic's books comes a cart, as a librarian leaves one by a shelf: on it wait the books
 of other topics that are like this one's. Point at a book and press **+** to put it on the shelf, or **↩** when
@@ -361,7 +390,7 @@ and **New Topic…**: a topic gathered from a handful of books.
 The room for what Zetesis would change. Nothing happens until you say so. At its top left you choose between **Topics**,
 **Copies** (see [Duplicates](#12-duplicates)) and, when there are any, **Other Formats**.
 
-![Sorting: a book on the table beside the two drawers it could go in, and under it the carts of the topics](documents/screenshots/sorting.jpg)
+![Sorting: a book on the table beside the drawer it could go in, and under it the carts of the topics](documents/screenshots/sorting.jpg)
 
 - **Which Topic?** One book at a time stands on the long table, beside the drawers it could go in. Click a drawer to file it there
   and the next book comes. **Keep in …** leaves it where it is, **Later** puts it behind the others, and **Move All** files at
@@ -387,7 +416,7 @@ bookshops and libraries. The search opens in your browser.
 
 **Find the Free Ones** asks the Internet Archive which of these books are old enough to be free. Those it has wear a green
 mark, and **Only the Free Ones** shows just them. To bring one, right-click it and choose **Download the PDF…**, or press
-the same button on its page. What is said of a download at the foot fades away by itself a little after it ends; keep the pointer
+the same button on its page; it is then no more among the free ones, and **Downloaded** at the top lists it. What is said of a download at the foot fades away by itself a little after it ends; keep the pointer
 on it to hold it there. Most of what is cited is too new to be free.
 
 Bibliographies are printed in many ways and scans are read with mistakes, so some entries are wrong. **I Have
@@ -448,7 +477,7 @@ all of them; Zetesis remembers which you left.
 
 ### The company of a book
 
-![The round table: one book in the middle, the books it cites at its left and those that speak of the same below it](documents/screenshots/round-table.jpg)
+![The round table: one book in the middle, the books it cites at its left, those that cite it at its right, and those that speak of the same below it](documents/screenshots/round-table.jpg)
 
 A book lies in the middle of the table, and round it those that have to do with it, each side for a reason of its own:
 
@@ -518,7 +547,7 @@ as [the missing books](#11-not-in-the-library), so they appear after the first u
 answer. It reads the pages of this library that speak about a question and writes a report with the quotations,
 the books and the pages. It reads the index of Zetesis and never changes it, or your books.
 
-- **AnaZetesis** in the **…** menu opens it. During a search a button above the results reads **Ask AnaZetesis** and
+- The button with its icon, at the top of every room, opens it. During a search a button above the results reads **Ask AnaZetesis** and
   takes the words of the search there as a question; nothing is read until you start the research there.
 - A book that its reports quote lists them on its page, under **Quoted in … researches**. Click one to open
   the report in AnaZetesis.
@@ -582,7 +611,9 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
     switching it off leaves the folder as it is.
   - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
   - **Safety copies** of your topics and choices are made by themselves whenever they change. **Go Back to…** returns to one of them; what you have
-    then is copied first. The password of the private collection is not changed by it.
+    then is copied first. The private collection and its password are not changed by it, unless they were lost: then they come back.
+    When some of your choices cannot be read, Zetesis says so when the library opens: nothing is deleted, and going back to a copy brings
+    them back. If it is the list of the library's folders, the index is not updated until then, so that no book leaves it.
 - **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
 - **Language and Voices**
   - The language of the buttons: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
@@ -596,7 +627,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
 
 | Keys | Action |
 |---|---|
-| ⌘1 to ⌘7 | Go to a room |
+| ⌘1 to ⌘7 | Go to a room, also from Settings or the guide |
 | ⌘F | Search the library |
 | ⌘T | Bring out the labels of all the topics |
 | ⌘] / ⌘[ | The next topic, the previous one |
@@ -658,6 +689,8 @@ In the galaxy:
 | The rack shows no green ribbons | The library's disk is away: the copies cannot be compared until it is connected. |
 | The galaxy says the books stand by topic | llama.cpp or the bge-m3 model is missing ([Searching by meaning](#4-searching-by-meaning)). |
 | The galaxy shows no citations between your books | They are read with the missing books, at the first update after this version is installed. Press ⌘R. |
+| *The Mac's disk is full, and the update stopped* | Make room on it. Nothing was lost; the next update goes on from there, with the scans that were waiting too. |
+| *Some of your choices for this library could not be read* | Nothing was deleted. Go back to a safety copy, in **Settings → Updates**. |
 | Results look wrong or incomplete | **Settings → Updates → Rebuild the Index from Scratch**. |
 
 ## 20. Where things are kept
@@ -685,7 +718,8 @@ topic a course: what to read first, what came of it, and what is new.
 
 Zetesis tells papers from books at each update, and they leave the book
 shelves; a search still finds both. A topic's shelf says when it has papers too. To keep them with the books as well,
-switch off **Keep Papers off the Book Shelves** in the menu at the top right.
+switch off **Keep Papers off the Book Shelves** in the menu at the top right. For one topic alone, press **Put Them on This Shelf** over its
+shelf; **Keep Them off This Shelf** takes them away again. Papers you choose yourself for a [new shelf](#9-topics) stand on it from the start.
 
 1. **Choose a course** at the left; in a narrow window the courses are in a menu at the top. The numbers say how many of its lessons you have read.
 2. **Read Next**, the large one on the board, is the paper to read now. **Read** opens it.
@@ -777,7 +811,9 @@ files them better by the numbers librarians gave them. Papers are left out, and 
 internet was on before Zetesis did this, the window asks you first. **Better topics from the librarians**, in Settings under
 Library, turns it off or on.
 
-**Download the PDF…** asks where to keep one; put it in your library and the next update reads it. The scans are of books old enough to be free in the United States; the rules of your
+**Download the PDF…** asks where to keep one; put it in your library and the next update reads it. A book that has come leaves the
+cart, and no other takes its place until you ring the bell. **Downloaded**, at the top right, says how many you have brought and opens their list,
+with how many free ones are left for the topic. There you find each in the Finder, or put it back in the cart. Zetesis remembers them for each library. The scans are of books old enough to be free in the United States; the rules of your
 country may differ.
 
 **Find.** The third place at the top left looks for any book or paper, not only for those of a topic. The first time, press **Turn On**. Choose **Topic**, **Title** or
@@ -828,21 +864,24 @@ For the books that others who use your Mac, your children for instance, should n
 
 **Putting books in.** Right-click a book, or several chosen ones, and choose **Move to the Private Collection**. The first time, you make a
 password of at least four characters. The books leave the shelves at once. Another copy with the same title and author goes with
-them, and a book stays private when its file is moved. ⌘Z does not bring them back: that would need no password.
+them, and a book stays private when its file is moved or renamed: Zetesis knows the file again by what it holds. Only a file that was
+changed, and moved or renamed before Zetesis saw the change, may come back to the shelves. ⌘Z does not bring books back: that
+would need no password.
 
 **Seeing them.** Choose **Private Collection…** in the **…** menu, or press ⇧⌘L, and give the password. While it is open its books stand on
 all the shelves and are found by the search, they have a label of their own over the shelves, and the **…** button shows an open lock.
 To take a book out for good, right-click it and choose **Take Out of the Private Collection**.
 
 **Locking it.** Press ⇧⌘L again. It also locks when you quit Zetesis, when the screen sleeps or is locked, and when another user takes the Mac.
-Reading windows with its books close. While it is locked its books are on no shelf, in no search and in no other room.
+Reading windows with its books close. While it is locked its books are on no shelf, in no search and in no other room. The internet is
+never asked about them, not even while it is open.
 
 **The password.** **Settings → Help** changes it. If you forgot it, press **Forgot Password…** where it is asked for: with Touch ID or the
 password of your Mac you set a new one. Whoever knows the password of your Mac can do that too.
 
 **What it does not hide.** The collection hides books inside Zetesis; it does not encrypt them. The files stay in their folder,
-where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers and the log on the disk
-still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.
+where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers, the log, the settings
+and the safety copies on the disk still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.
 
 ## 25. Zetesis in other programs
 

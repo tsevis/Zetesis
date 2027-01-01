@@ -1,17 +1,20 @@
 import SwiftUI
 
-/// The search field and the circle of its options, side by side at the end of the toolbar. The system's own field
+/// AnaZetesis, the circle of the options and the search field, side by side at the end of the toolbar. The system's own field
 /// takes a place of its own there and leaves the circle behind, farther the wider the window is.
 struct SearchCorner: ToolbarContent {
     var body: some ToolbarContent {
         if #available(macOS 26, *) {
             // Each has its own glass.
+            ToolbarItem(placement: .primaryAction) { SiblingButton() }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
             ToolbarItem(placement: .primaryAction) { MoreMenu() }
             ToolbarSpacer(.fixed, placement: .primaryAction)
             ToolbarItem(placement: .primaryAction) { SearchField() }
         } else {
             ToolbarItem(placement: .primaryAction) {
                 HStack(spacing: 6) {
+                    SiblingButton().labelStyle(.iconOnly).fixedSize()
                     MoreMenu().fixedSize()
                     SearchField().background(.primary.opacity(0.06), in: Capsule())
                 }
@@ -50,7 +53,12 @@ struct SearchField: View {
         .frame(width: Self.width, height: Self.height)
         .contentShape(Capsule())
         .onTapGesture { isFocused = true }
-        .onChange(of: model.searchCalls) { isFocused = true }
+        .onChange(of: model.isSearchCalled, initial: true) { _, isCalled in
+            guard isCalled else { return }
+            model.isSearchCalled = false
+            // A field that has just come on screen cannot take them yet.
+            Task { isFocused = true }
+        }
     }
 
     /// Esc empties the field; in an empty one it gives the keys back to the room.

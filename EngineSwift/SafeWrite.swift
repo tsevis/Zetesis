@@ -55,18 +55,27 @@ struct NotOurs: LocalizedError {
 }
 
 extension PosixPath {
-    func contents() throws -> Data {
-        let file = open(text, O_RDONLY | O_CLOEXEC)
+    /// Opens a file, and nothing else that may have its name: a pipe would be waited for until somebody writes to it.
+    func openToRead() throws -> Int32 {
+        let file = open(text, O_RDONLY | O_CLOEXEC | O_NONBLOCK)
         guard file >= 0 else { throw FileError(self) }
-        let handle = FileHandle(fileDescriptor: file, closeOnDealloc: true)
+        var about = stat()
+        guard fstat(file, &about) == 0, about.st_mode & S_IFMT == S_IFREG else {
+            close(file)
+            throw FileError(self, code: EFTYPE)
+        }
+        _ = fcntl(file, F_SETFL, 0)  // only the opening must not wait: a slow disk is waited for
+        return file
+    }
+
+    func contents() throws -> Data {
+        let handle = FileHandle(fileDescriptor: try openToRead(), closeOnDealloc: true)
         return try handle.readToEnd() ?? Data()
     }
 
     /// The first bytes of the file, limit of them at most.
     func contents(upTo limit: Int) throws -> Data {
-        let file = open(text, O_RDONLY | O_CLOEXEC)
-        guard file >= 0 else { throw FileError(self) }
-        return try FileHandle(fileDescriptor: file, closeOnDealloc: true).read(upToCount: limit) ?? Data()
+        try FileHandle(fileDescriptor: openToRead(), closeOnDealloc: true).read(upToCount: limit) ?? Data()
     }
 
     /// A folder of the engine's own, made when missing. An error when a link stands in its place.

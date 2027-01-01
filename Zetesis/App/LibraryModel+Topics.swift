@@ -86,6 +86,8 @@ extension LibraryModel {
         if let library {
             SentBack.rename(name, to: target, for: library)
             sentBack = SentBack.load(for: library)
+            PaperShelves.rename(name, to: target, for: library)
+            paperShelves = PaperShelves.load(for: library)
             window.learn(window.lessons.renaming(name, to: target), in: library)
         }
         let declared = declaredTopics.filter { $0 != name } + (declaredTopics.contains(name) ? [target] : [])
@@ -124,7 +126,7 @@ extension LibraryModel {
     /// Books dropped on a topic.
     func fileDropped(_ ids: [Int64], under topic: String) -> Bool {
         let books = heldBooks(ids)
-        setTopic(topic, for: books.filter { $0.topic != topic || $0.autoTopic })
+        file(books.filter { $0.topic != topic || $0.autoTopic }, on: topic)
         return !books.isEmpty
     }
 

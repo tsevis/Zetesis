@@ -30,7 +30,12 @@ enum SafetyCopyStore {
     static func goBack(to copy: SafetyCopy, for library: URL) async throws {
         let kept = try await EngineProgram.run("go-back", about: Return(name: copy.name, choices: try now()), library: library, failure: failure)
         let settings = UserDefaults.standard, id = library.standardizedFileURL.path(percentEncoded: false)
-        for (key, value) in try SafetyChoices.returning(to: kept, over: settings.dictionaryRepresentation(), library: id) { settings.set(value, forKey: key) }
+        for (key, value) in try SafetyChoices.returning(to: kept, over: settings.dictionaryRepresentation(), library: id) {
+            if let decision = Decision(rawValue: key) { DecisionStore.standard.keepUnreadable(decision, id) }
+            // It comes back only where the one there is cannot be read.
+            if key == PrivateStore.key, let old = settings.data(forKey: key) { settings.set(old, forKey: PrivateStore.unreadableKey) }
+            settings.set(value, forKey: key)
+        }
     }
 
     private static func failure(_ status: Int32) -> String { String(localized: "The safety copies did not work (code \(status)).") }

@@ -36,6 +36,8 @@ struct LibraryRoom: View {
 
     private struct Plan: Equatable {
         let books: Int, covers: Int, topics: [String]
+        /// The topics whose papers stand here; nil when all do.
+        let papers: Set<String>?
     }
 
     /// What has to be drawn: the bays in view, how fine, and in what light.
@@ -53,7 +55,8 @@ struct LibraryRoom: View {
             ZStack { wall }
                 .frame(width: area.size.width, height: area.size.height)
                 .onChange(of: area.size, initial: true) { settle(in: area.size) }
-                .onChange(of: Plan(books: model.booksRevision, covers: model.covers.traits.count, topics: model.topics.map(\.name))) { rebuild() }
+                .onChange(of: Plan(books: model.booksRevision, covers: model.covers.traits.count, topics: model.topics.map(\.name),
+                               papers: model.study.keepsPapersApart ? model.paperShelves : nil)) { rebuild() }
                 .onChange(of: camera) { keepPlace(area.frame(in: .global)) }
                 .onChange(of: area.frame(in: .global)) { keepPlace(area.frame(in: .global)) }
         }
@@ -73,7 +76,7 @@ struct LibraryRoom: View {
             Button("Create") { model.addTopic(newTopic) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("To file books in it, lift them off the shelf and drop them on its label.")
+            Text("Its shelf opens with a cart of books that may belong there.")
         }
     }
 

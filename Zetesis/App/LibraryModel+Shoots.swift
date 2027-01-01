@@ -33,9 +33,9 @@ extension LibraryModel {
 
     /// Each paper once, with its number from whichever copy carries one.
     private var seeds: [NewShoots.Seed] {
-        let papers = papers
+        let papers = papers, allowed = Set(booksForTheInternet.map(\.id))
         return papers.ranked(papers.ids).compactMap { id in
-            guard let book = booksByID[id] else { return nil }
+            guard allowed.contains(id), let book = booksByID[id] else { return nil }
             let label = paperCitation(book)
             let number = papers.copies(of: id).lazy.compactMap { papers.entry($0)?.number }.first ?? ""
             return NewShoots.Seed(key: book.key, title: label.title, year: label.year, number: number)

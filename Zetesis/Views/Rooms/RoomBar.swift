@@ -105,7 +105,7 @@ struct PlacePlate: View {
     let window: Double
     private static let widths = 124.0...260.0
     /// What the rest of the bar takes in a narrow window.
-    private static let others = 834.0
+    private static let others = 878.0
 
     private var widest: Double { min(max(window - Self.others, Self.widths.lowerBound), Self.widths.upperBound) }
 
@@ -165,28 +165,35 @@ struct RoomCommands: Commands {
     let model: LibraryModel
 
     var body: some Commands {
+        // What changes only how the shelves look waits until they are on screen.
+        let hasShelves = model.room == .shelves && !model.isCovered
         CommandMenu("Go") {
             ForEach(Room.allCases) { room in
-                Button(room.title) { model.enter(room) }.keyboardShortcut(room.key)
+                Button(room.title) {
+                    show()
+                    model.enter(room)
+                }
+                .keyboardShortcut(room.key)
+                .disabled(model.library == nil)
             }
             Divider()
             Button("Search the Library") {
-                openWindow(id: "main")
-                model.searchCalls += 1
+                show()
+                model.isSearchCalled = true
             }
             .keyboardShortcut("f")
             .disabled(model.library == nil)
             Divider()
-            Button("Topics") { model.showsAllTopics.toggle() }.keyboardShortcut("t").disabled(model.room != .shelves)
-            Button("Next Topic") { model.walk(by: 1) }.keyboardShortcut("]").disabled(model.room != .shelves)
-            Button("Previous Topic") { model.walk(by: -1) }.keyboardShortcut("[").disabled(model.room != .shelves)
+            Button("Topics") { model.showsAllTopics.toggle() }.keyboardShortcut("t").disabled(!hasShelves)
+            Button("Next Topic") { model.walk(by: 1) }.keyboardShortcut("]").disabled(!hasShelves)
+            Button("Previous Topic") { model.walk(by: -1) }.keyboardShortcut("[").disabled(!hasShelves)
             Divider()
             ForEach(Arrangement.allCases) { arrangement in
-                Button(arrangement.title) { model.arrange(by: arrangement) }.disabled(model.arrangement == arrangement || model.engine == nil)
+                Button(arrangement.title) { model.arrange(by: arrangement) }.disabled(model.arrangement == arrangement || model.engine == nil || model.isCovered)
             }
             Divider()
             Button(model.listsBooks ? "Books on the Shelves" : "Books as a List") { model.listsBooks.toggle() }
-                .keyboardShortcut("l").disabled(model.room != .shelves || model.isQuerying)
+                .keyboardShortcut("l").disabled(!hasShelves || model.isQuerying)
             Divider()
             Button(model.privacy.isOpen ? "Lock the Private Collection" : "Private Collection…") {
                 openWindow(id: "main")
@@ -194,5 +201,11 @@ struct RoomCommands: Commands {
             }
             .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(model.library == nil)
         }
+    }
+
+    /// The rooms come forward: out of a closed window, from behind a reader, from under Settings or the guide.
+    private func show() {
+        openWindow(id: "main")
+        model.uncover()
     }
 }
