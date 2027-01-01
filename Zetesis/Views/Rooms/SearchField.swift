@@ -53,7 +53,12 @@ struct SearchField: View {
         .frame(width: Self.width, height: Self.height)
         .contentShape(Capsule())
         .onTapGesture { isFocused = true }
-        .onChange(of: model.searchCalls) { isFocused = true }
+        .onChange(of: model.isSearchCalled, initial: true) { _, isCalled in
+            guard isCalled else { return }
+            model.isSearchCalled = false
+            // A field that has just come on screen cannot take them yet.
+            Task { isFocused = true }
+        }
     }
 
     /// Esc empties the field; in an empty one it gives the keys back to the room.

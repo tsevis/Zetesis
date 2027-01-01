@@ -215,7 +215,8 @@ Click the margin, anywhere beside the pages, for the room's choices:
 - **Full Screen**, **Pages Found** to show or put away the list of matching pages, **Open in Acrobat** and
   **Show in Finder**.
 
-The choices are kept for the next book. Click the margin again, or press Esc, to put the card away.
+The choices are kept for the next book. Click the margin again, or press Esc, to put the card away. With **Reduce Motion** on in
+macOS the card, the lists beside the pages and the voice's bar appear without sliding.
 
 ![The room's choices, after a click on the margin: one page, two pages or scroll, the places round the book, and the width of the margin](documents/screenshots/reading-room-choices.jpg)
 
@@ -236,7 +237,7 @@ word a little more, and the pages turn with the voice.
 - A scanned book is read as well as its text was recognised; one with no text in it cannot be read.
 
 The voices are those of your Mac, or free ones from the Piper project that you download. Either way the book is read on this
-computer alone. Choose them in [Settings](#17-settings), under **Language and Voices**.
+computer alone. Choose them in [Settings](#17-settings), under **Language and Voices**. Piper's need a Mac with Apple silicon.
 
 ## 7. Notes
 
@@ -604,7 +605,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
 
 | Keys | Action |
 |---|---|
-| ⌘1 to ⌘7 | Go to a room |
+| ⌘1 to ⌘7 | Go to a room, also from Settings or the guide |
 | ⌘F | Search the library |
 | ⌘T | Bring out the labels of all the topics |
 | ⌘] / ⌘[ | The next topic, the previous one |

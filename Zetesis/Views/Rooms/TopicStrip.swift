@@ -41,7 +41,7 @@ struct TopicStrip: View {
     private var topics: [String] { model.topics.map(\.name) }
 
     /// The shelf on show. A search from another room looks through all the books.
-    private var place: Shelf { model.isQuerying ? model.shelf.searched : model.place(in: .shelves) }
+    private var place: Shelf { model.isQuerying ? model.searchedShelf : model.place(in: .shelves) }
 
     @ViewBuilder
     private var labels: some View {

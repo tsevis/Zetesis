@@ -38,7 +38,7 @@ extension LibraryModel {
     /// An address of Zetesis that was opened, by whatever program.
     func open(address: URL) -> Bool {
         if let words = Sibling.searched(address) {
-            (settingsPage, guide.isShown) = (nil, false)
+            uncover()
             searchText = words
         } else if let request = Sibling.Asked(address) {
             show(request)

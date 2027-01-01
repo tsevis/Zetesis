@@ -6,6 +6,17 @@ extension LibraryModel {
     var room: Room { isQuerying && !isUnderStars ? .shelves : shelf.room }
     private var isUnderStars: Bool { shelf == .galaxy && table.showsGalaxy }
 
+    /// Where a search looks, and what its title and its export name.
+    var searchedShelf: Shelf { shelf.searched(amongStars: table.showsGalaxy) }
+    /// The part of the library that was searched; nil for all of it, which the galaxy is too.
+    var searchScope: String? { [.all, .galaxy].contains(searchedShelf) ? nil : shelfTitle }
+
+    /// The rooms are not on screen: Settings or the guide is, or there is no library yet.
+    var isCovered: Bool { settingsPage != nil || guide.isShown || library == nil }
+
+    /// Puts away what stands before the rooms.
+    func uncover() { (settingsPage, guide.isShown) = (nil, false) }
+
     /// Goes to a room, and to the place in it where the person was last.
     func enter(_ room: Room) {
         // The other rooms have nothing to show of a search.
