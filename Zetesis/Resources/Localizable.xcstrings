@@ -12238,6 +12238,58 @@
         }
       }
     },
+    "Your private collection could not be read: its books may be on the shelves. Go back to a safety copy, in Settings under Updates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine private Sammlung konnte nicht gelesen werden: Ihre Bücher stehen vielleicht in den Regalen. Kehre zu einer Sicherheitskopie zurück, in den Einstellungen unter „Aktualisierung“."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η ιδιωτική σου συλλογή δεν διαβάζεται: τα βιβλία της ίσως φαίνονται στα ράφια. Γύρνα σε ένα αντίγραφο ασφαλείας, στις Ρυθμίσεις, στην Ενημέρωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer tu colección privada: sus libros pueden estar en los estantes. Vuelve a una copia de seguridad, en Ajustes, en Actualizaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta collection privée n’a pas pu être lue : ses livres sont peut-être sur les étagères. Reviens à une copie de sécurité, dans Réglages, sous Mises à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere la tua raccolta privata: i suoi libri potrebbero essere sugli scaffali. Torna a una copia di sicurezza, in Impostazioni, sotto Aggiornamenti."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je privécollectie kon niet worden gelezen: de boeken ervan staan misschien op de planken. Ga terug naar een reservekopie, in Instellingen onder Updates."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a tua coleção privada: os livros dela podem estar nas estantes. Volta a uma cópia de segurança, em Definições, em Atualizações."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати твою приватну колекцію: її книжки можуть стояти на полицях. Повернися до резервної копії в Параметрах, у розділі «Оновлення»."
+          }
+        }
+      }
+    },
     "The index could not be read here.": {
       "localizations": {
         "de": {

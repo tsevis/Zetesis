@@ -7,26 +7,62 @@ struct PrivateCollectionTests {
              markdown: [], folder: nil, images: 0, pages: 10, added: .distantPast)
     }
 
+    private static let library = "/Books"
+
+    private func collection(_ books: Book...) -> PrivateCollection { PrivateCollection().adding(books, in: Self.library) }
+
     /// Catches a private book that shows itself again because its file was moved, or through a second copy of it.
     @Test func aBookStaysPrivateWhereverItsFileGoes() {
-        let collection = PrivateCollection().adding([book(1, "Novels/Justine", "Justine", by: "Sade")])
         let now = [book(1, "Moved/Justine", "Justine", by: "Sade"), book(2, "Novels/Justine-2", "justine", by: "SADE"),
                    book(3, "Novels/Justine-3", "Justine", by: "Durrell")]
-        #expect(collection.ids(among: now) == [1, 2])
+        #expect(collection(book(1, "Novels/Justine", "Justine", by: "Sade")).ids(among: now, in: Self.library) == [1, 2])
     }
 
     /// Catches a private book of no known author that takes every book of the same title along with it.
     @Test func aBookWithoutAnAuthorIsKnownByItsFileOnly() {
-        let collection = PrivateCollection().adding([book(1, "A/Diary", "Diary")])
-        #expect(collection.ids(among: [book(1, "A/Diary", "Diary"), book(2, "B/Diary", "Diary")]) == [1])
+        let books = [book(1, "A/Diary", "Diary"), book(2, "B/Diary", "Diary")]
+        #expect(collection(books[0]).ids(among: books, in: Self.library) == [1])
+    }
+
+    /// Catches a private book of no known author that is back on the shelves once its file is in another folder; and a
+    /// library that hides a book for one that another library has.
+    @Test func aBookWithoutAnAuthorIsFollowedToAnotherFolder() {
+        let hidden = collection(book(1, "A/Diary", "Diary")), now = [book(2, "B/Diary", "Diary"), book(3, "B/Letters", "Letters")]
+        #expect(hidden.ids(among: now, in: Self.library) == [2])
+        #expect(hidden.ids(among: now, in: "/Other").isEmpty)
+    }
+
+    /// Catches a followed book whose old place goes on hiding whatever has its file's name.
+    @Test func whatWasFollowedHidesNoOther() {
+        let moved = book(2, "B/Diary", "Diary"), another = book(3, "C/Diary", "Diary")
+        let after = collection(book(1, "A/Diary", "Diary")).following([moved], in: Self.library, found: [:])
+        #expect(after.ids(among: [moved, another], in: Self.library) == [2])
     }
 
     /// Catches a book that was taken out and stays hidden, by the entry of the place its file had before or of a copy.
     @Test func aBookTakenOutIsOutWhole() {
         let first = book(1, "A/Justine", "Justine", by: "Sade"), copy = book(2, "B/Justine", "Justine", by: "Sade")
-        let other = book(3, "A/Diary", "Diary")
-        let collection = PrivateCollection().adding([first, copy, other])
-        #expect(collection.removing([copy]).ids(among: [first, copy, other]) == [3])
+        let other = book(3, "A/Diary", "Diary"), all = [first, copy, other]
+        #expect(collection(first, copy, other).removing([copy], among: all, in: Self.library).ids(among: all, in: Self.library) == [3])
+    }
+
+    /// Catches a book of no known author that hides itself again after it was taken out in its new place, and one that is
+    /// shown because another of the same name was taken out.
+    @Test func aMovedBookTakenOutIsOut() {
+        let moved = [book(2, "B/Diary", "Diary")]
+        #expect(collection(book(1, "A/Diary", "Diary")).removing(moved, among: moved, in: Self.library).ids(among: moved, in: Self.library).isEmpty)
+        let two = [book(1, "A/Diary", "Diary"), book(2, "B/Diary", "Diary")]
+        #expect(collection(two[0], two[1]).removing([two[1]], among: two, in: Self.library).ids(among: two, in: Self.library) == [1])
+        // Nor one of another library, which is not among these.
+        let both = collection(two[0]).adding([two[1]], in: "/Other")
+        #expect(both.removing([two[1]], among: [two[1]], in: "/Other").ids(among: [two[0]], in: Self.library) == [1])
+    }
+
+    /// Catches a collection kept by an earlier version that is not read any more.
+    @Test func theCollectionOfAnEarlierVersionIsRead() throws {
+        let kept = Data(#"{"collection":{"entries":[{"key":"A/Diary","title":"Diary","author":""}]}}"#.utf8)
+        let vault = try JSONDecoder().decode(PrivateVault.self, from: kept)
+        #expect(vault.collection.ids(among: [book(2, "B/Diary", "Diary")], in: Self.library) == [2])
     }
 
     /// Catches a lock that opens with any password, or with none.

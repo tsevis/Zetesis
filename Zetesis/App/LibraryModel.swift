@@ -63,6 +63,8 @@ final class LibraryModel {
     private(set) var lockedBooks: [Book] = []
     /// The private books among those that are shown, once the password is given.
     private(set) var privateIDs: Set<Int64> = []
+    /// All the private books of this library, shown or not.
+    private(set) var secretIDs: Set<Int64> = []
     let copyDesk = CopyDesk()
     /// Which books carry notes.
     let noteDesk = NoteDesk()
@@ -462,10 +464,13 @@ final class LibraryModel {
             let engine = try SearchEngine(databaseURL: url, vectors: vectors)
             let books = try await engine.loadBooks()
             await Self.readNames(of: books)
+            let followed = await followPrivate(among: books, in: library)
             guard opening == openings, library == self.library else { return }
+            keepFollowed(followed, among: books, in: library)
             self.engine = engine
             hasReadBooks = true
             install(books)
+            markPrivate()
             languages.read(books, library: library, database: url)
             countries.read(books, library: library, database: url)
             await reportDesk.load(library: library)
@@ -473,7 +478,8 @@ final class LibraryModel {
             let updated = await engine.lastUpdated()
             guard opening == openings else { return }
             lastUpdated = updated
-            errorMessage = nil
+            errorMessage = privacy.isReadable ? nil
+                : String(localized: "Your private collection could not be read: its books may be on the shelves. Go back to a safety copy, in Settings under Updates.")
             if !searchText.isEmpty { scheduleSearch() }
         } catch {
             guard opening == openings else { return }
@@ -513,7 +519,8 @@ final class LibraryModel {
         // Copies that were set aside are kept apart, and come back when they are no longer set aside.
         let all = Dictionary((asideBooks + pendingTopics.shown(on: lockedBooks) + shown).map { ($0.id, $0) }) { _, latest in latest }.values
         asideBooks = all.filter { setAside.contains($0.key) }
-        let present = all.filter { !setAside.contains($0.key) }, secret = privacy.collection.ids(among: present)
+        secretIDs = library.map { privacy.collection.ids(among: Array(all), in: Self.id(of: $0)) } ?? []
+        let present = all.filter { !setAside.contains($0.key) }, secret = secretIDs.intersection(present.map(\.id))
         privateIDs = privacy.isOpen ? secret : []
         lockedBooks = privacy.isOpen ? [] : present.filter { secret.contains($0.id) }
         let books = privacy.isOpen ? present : present.filter { !secret.contains($0.id) }

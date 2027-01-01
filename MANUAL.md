@@ -583,7 +583,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
     switching it off leaves the folder as it is.
   - **Rebuild the Index from Scratch** is for when something looks wrong. Your topics are kept.
   - **Safety copies** of your topics and choices are made by themselves whenever they change. **Go Back to…** returns to one of them; what you have
-    then is copied first. The password of the private collection is not changed by it.
+    then is copied first. The private collection and its password are not changed by it, unless they were lost: then they come back.
 - **Search by Meaning**: see [Searching by meaning](#4-searching-by-meaning).
 - **Language and Voices**
   - The language of the buttons: English, Greek, Italian, German, French, Spanish, Portuguese, Dutch or Ukrainian. It changes when Zetesis is opened again.
@@ -818,21 +818,24 @@ For the books that others who use your Mac, your children for instance, should n
 
 **Putting books in.** Right-click a book, or several chosen ones, and choose **Move to the Private Collection**. The first time, you make a
 password of at least four characters. The books leave the shelves at once. Another copy with the same title and author goes with
-them, and a book stays private when its file is moved. ⌘Z does not bring them back: that would need no password.
+them, and a book stays private when its file is moved or renamed: Zetesis knows the file again by what it holds. Only a file that was
+changed, and moved or renamed before Zetesis saw the change, may come back to the shelves. ⌘Z does not bring books back: that
+would need no password.
 
 **Seeing them.** Choose **Private Collection…** in the **…** menu, or press ⇧⌘L, and give the password. While it is open its books stand on
 all the shelves and are found by the search, they have a label of their own over the shelves, and the **…** button shows an open lock.
 To take a book out for good, right-click it and choose **Take Out of the Private Collection**.
 
 **Locking it.** Press ⇧⌘L again. It also locks when you quit Zetesis, when the screen sleeps or is locked, and when another user takes the Mac.
-Reading windows with its books close. While it is locked its books are on no shelf, in no search and in no other room.
+Reading windows with its books close. While it is locked its books are on no shelf, in no search and in no other room. The internet is
+never asked about them, not even while it is open.
 
 **The password.** **Settings → Help** changes it. If you forgot it, press **Forgot Password…** where it is asked for: with Touch ID or the
 password of your Mac you set a new one. Whoever knows the password of your Mac can do that too.
 
 **What it does not hide.** The collection hides books inside Zetesis; it does not encrypt them. The files stay in their folder,
-where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers and the log on the disk
-still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.
+where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers, the log, the settings
+and the safety copies on the disk still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.
 
 ## 25. Zetesis in other programs
 

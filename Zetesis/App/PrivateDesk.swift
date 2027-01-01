@@ -24,7 +24,10 @@ final class PrivateDesk {
         }
     }
 
-    private(set) var vault = PrivateStore.load() { didSet { PrivateStore.save(vault) } }
+    private let store: PrivateStore
+    private(set) var vault: PrivateVault
+    /// False when there is a collection that cannot be read: which books are private is then not known.
+    private(set) var isReadable: Bool
     private(set) var isOpen = false
     /// Counts the times it was locked: the rooms are drawn anew, with nothing of it left on screen.
     private(set) var lockings = 0
@@ -33,16 +36,36 @@ final class PrivateDesk {
     private static let penalty = Duration.seconds(1)
     @ObservationIgnored private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
 
+    init(store: PrivateStore = PrivateStore(settings: .standard, spare: LibraryLocation.supportFolder.appending(path: "private-collection.kept"))) {
+        self.store = store
+        let kept = store.load()
+        (vault, isReadable) = (kept ?? PrivateVault(), kept != nil)
+    }
+
     var hasPassword: Bool { vault.password != nil }
     var collection: PrivateCollection { vault.collection }
 
-    func keep(_ collection: PrivateCollection) { vault = PrivateVault(password: vault.password, collection: collection) }
+    func keep(_ collection: PrivateCollection) { keep(PrivateVault(password: vault.password, collection: collection, looked: vault.looked)) }
+
+    /// The collection after its lost files were looked for in a library of this state.
+    func keep(_ collection: PrivateCollection, looked state: String?) {
+        keep(PrivateVault(password: vault.password, collection: collection, looked: state ?? vault.looked))
+    }
+
+    private func keep(_ new: PrivateVault) {
+        guard new != vault else { return }
+        vault = new
+        store.save(new)
+        isReadable = true
+    }
+
     func open() { isOpen = true }
 
     /// What is kept now, locked: a safety copy may have brought back a collection that was lost.
     func reload() {
         lock()
-        vault = PrivateStore.load()
+        let kept = store.load()
+        (vault, isReadable) = (kept ?? PrivateVault(), kept != nil)
     }
 
     func lock() {
@@ -59,7 +82,7 @@ final class PrivateDesk {
 
     func setPassword(_ typed: String) async -> Bool {
         guard let made = await Task.detached(priority: .userInitiated, operation: { PrivatePassword.make(typed) }).value else { return false }
-        vault = PrivateVault(password: made, collection: vault.collection)
+        keep(PrivateVault(password: made, collection: vault.collection, looked: vault.looked))
         return true
     }
 
