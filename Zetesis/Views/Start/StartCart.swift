@@ -12,7 +12,7 @@ struct StartCart: View {
     @State private var words = ""
 
     @State private var isFinding = false
-    /// Where the button for finding a book is, in the window.
+    /// Where the button for finding books is, in the window.
     @State private var finder = CGRect.zero
 
     private static let fieldWidth = 180.0
@@ -50,16 +50,11 @@ struct StartCart: View {
                 .frame(width: Self.fieldWidth)
                 .onSubmit { model.starts.ask(words, for: topic) }
                 .help("Write what the shelf is about in other words, in any language, and press Return")
-            Button("Find a Book", systemImage: "magnifyingglass") { isFinding = true }
+            Button("Find Books", systemImage: "magnifyingglass") { isFinding = true }
                 .fixedSize()
-                .help("Choose a book from your library")
+                .help("Choose books from your library")
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { finder = $0 }
-                .popover(isPresented: $isFinding, arrowEdge: .top) {
-                    LibraryFinder(topic: topic) { book in
-                        isFinding = false
-                        model.putUp(book, on: topic, by: reducesMotion ? nil : flights, from: finder)
-                    }
-                }
+                .finder(isOpen: $isFinding, topic: topic, edge: .top) { model.putUp($0, on: topic, by: reducesMotion ? nil : flights, from: finder) }
             if model.hasMoreFirstBooks(for: topic) {
                 Button("Bring Others", systemImage: "arrow.trianglehead.2.clockwise") { model.bringOthers(for: topic) }
                     .fixedSize()
@@ -84,6 +79,9 @@ struct StartCart: View {
         if let pointed, !isEmpty {
             Text(verbatim: pointed.title).foregroundStyle(.primary)
             Text("From \(Topic.displayName(pointed.topic))")
+        } else if let coming = model.starts.coming[topic]?.count, coming > 0 {
+            ProgressView().controlSize(.small)
+            Text("New books being read for this shelf: \(coming)")
         } else if model.starts.looking == topic, isEmpty {
             ProgressView().controlSize(.small)
             Text("Looking through your books…")
@@ -107,7 +105,7 @@ struct StartCart: View {
     private func putUp(_ book: Book) {
         guard flights?.inAir.contains(book.id) != true else { return }
         pointed = nil
-        model.putUp(book, on: topic, by: reducesMotion ? nil : flights)
+        model.putUp([book], on: topic, by: reducesMotion ? nil : flights)
     }
 
     private func wantCovers(of books: [Book]) {
@@ -120,17 +118,18 @@ extension LibraryModel {
     /// How long the cart has to stop drawing a book before it is moved, as CartTray has.
     private static let handover: Duration = .milliseconds(40)
 
-    /// Puts a book on a new shelf. Where there are shelves in view it flies there: from the cart, or from `place`.
-    func putUp(_ book: Book, on topic: String, by flights: BookFlights?, from place: CGRect? = nil) {
-        guard let flights else { return shelve(book, on: topic) }
+    /// Puts books on a new shelf, to be undone together. Where there are shelves in view they fly there: from the cart, or
+    /// from `place`.
+    func putUp(_ books: [Book], on topic: String, by flights: BookFlights?, from place: CGRect? = nil) {
+        guard let flights else { return setTopic(topic, for: books) }
         if let place {
-            flights.launch(book, from: place, covers: covers)
+            flights.launch(books, from: place, covers: covers)
         } else {
-            flights.launch([book], within: .infinite, covers: covers)
+            flights.launch(books, within: .infinite, covers: covers)
         }
         Task {
             try? await Task.sleep(for: Self.handover)
-            shelve(book, on: topic)
+            setTopic(topic, for: books)
         }
     }
 }

@@ -36,9 +36,9 @@ struct StartPlaces: View {
             HStack(alignment: .bottom, spacing: gap) {
                 ForEach(free, id: \.self) { place in
                     StartPlace(topic: topic, number: place + 1, isNext: place == free.lowerBound, isTargeted: isTargeted,
-                               isOpen: Binding { choosing == place } set: { choosing = $0 ? place : nil }) { book, from in
+                               isOpen: Binding { choosing == place } set: { choosing = $0 ? place : nil }) { books, from in
                         choosing = nil
-                        model.putUp(book, on: topic, by: reducesMotion ? nil : flights, from: from)
+                        model.putUp(books, on: topic, by: reducesMotion ? nil : flights, from: from)
                     }
                     .frame(width: height * Self.aspect, height: height)
                 }
@@ -60,20 +60,20 @@ struct StartPlaces: View {
 }
 
 /// The outline of a book that is to come. The next one to be filled calls a little; a click on any opens the library to
-/// choose its book from.
+/// choose books from.
 private struct StartPlace: View {
     @Environment(\.colorScheme) private var colorScheme
     let topic: String
     let number: Int, isNext: Bool, isTargeted: Bool
     @Binding var isOpen: Bool
-    /// The book that was chosen, and where this place is in the window.
-    let chosen: (Book, CGRect) -> Void
+    /// The books that were chosen, and where this place is in the window.
+    let chosen: ([Book], CGRect) -> Void
     @State private var isHovered = false
     @State private var frame = CGRect.zero
 
     /// Lower than this there is room for the number alone.
     private static let roomy = 70.0
-    /// The book comes down to its place from so far above it.
+    /// The books come down to the shelf from so far above this place.
     private static let above = 90.0
 
     var body: some View {
@@ -96,11 +96,9 @@ private struct StartPlace: View {
         .onHover { isHovered = $0 }
         .animation(.snappy(duration: 0.18), value: isHovered)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-        .help("Choose a book from your library")
-        .accessibilityLabel("Choose a book from your library")
-        .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            LibraryFinder(topic: topic) { chosen($0, frame.offsetBy(dx: 0, dy: -Self.above)) }
-        }
+        .help("Choose books from your library")
+        .accessibilityLabel("Choose books from your library")
+        .finder(isOpen: $isOpen, topic: topic, edge: .bottom) { chosen($0, frame.offsetBy(dx: 0, dy: -Self.above)) }
     }
 }
 

@@ -348,8 +348,13 @@ books would go. **⌘Z** undoes any of these. Your files stay where they are.
 **A new shelf.** A new topic opens with three empty places, its sign, and a cart of books that may belong there, chosen by its
 name. Click a book and it goes up to the shelf; **↩** sends back one that is not for it, and with it those like it. **Bring Others**
 changes the books on the cart. If they are not what you mean, write it in **In other words…**, in any language, and press Return.
-To choose a book yourself, click one of the empty places, or **Find a Book** on the cart: a window opens with your whole library,
-or one topic's books, and a search by title, by author and by words in the pages. With the third book the sign lights up: the shelf knows what it is about, and the cart brings books like those on it. Books you
+To choose books yourself, click one of the empty places, or **Find Books** on the cart: a window opens with your whole library,
+or one topic's books, and a search by title, by author and by words in the pages.
+Click as many as you want, also from one search after another, and then **Put … Books on the Shelf**; **⌘Z** takes them all back.
+When you remember where books are and not what they are called, **From a Folder…** lets you point at a folder, or at the files, anywhere
+on your Mac: you see the books in it. Files your library does not have yet stand under **Not in Your Library Yet**; those you choose are
+copied into a folder of the library with the shelf's name, the originals stay where they are, and they come to the shelf once Zetesis
+has read them. **⌘Z** does not take such a copy out of the library again. With the third book the sign lights up: the shelf knows what it is about, and the cart brings books like those on it. Books you
 filed elsewhere yourself come too, with a pin; a click moves them here, and **⌘Z** puts them back.
 
 **The cart.** Under a topic's books comes a cart, as a librarian leaves one by a shelf: on it wait the books

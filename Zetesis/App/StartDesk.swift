@@ -17,8 +17,22 @@ final class StartDesk {
     var words: [String: String] = [:]
     private(set) var looking: String?
     private(set) var lit: String?
+    /// The files that were copied for each topic and are not among its books yet.
+    private(set) var coming: [String: Set<String>] = [:]
+    /// The window of the library, where books are chosen for a shelf.
+    let finder = FinderDesk()
 
-    func clear() { (begun, found, passed, words, looking, lit) = ([], [:], [:], [:], nil, nil) }
+    func clear() {
+        (begun, found, passed, words, looking, lit, coming) = ([], [:], [:], [:], nil, nil, [:])
+        finder.clear()
+    }
+
+    /// `files` are waited for, in place of the names they had before they were copied.
+    func expect(_ files: [String], for topic: String, inPlaceOf earlier: [String] = []) {
+        coming[topic] = (coming[topic] ?? []).subtracting(earlier).union(files)
+    }
+
+    func arrived(_ files: [String], for topic: String) { coming[topic]?.subtract(files) }
 
     func begin(_ topic: String) {
         begun.insert(topic)

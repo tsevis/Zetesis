@@ -47,13 +47,17 @@ final class BookFlights {
         (inAir, start, launches) = (Set(leaving.map(\.id)), .now, launches + 1)
     }
 
-    /// Sends off one book that stands on no cart, from the middle of a place in the window. It leaves in its own shape,
+    /// Sends off books that stand on no cart, from the middle of a place in the window. Each leaves in its own shape,
     /// whatever the place's is.
-    func launch(_ book: Book, from place: CGRect, covers: CoverDesk) {
-        let size = CartBookFace.size(of: covers.traits(for: book), height: max(place.height, Self.lowest))
-        standing[book.id] = CGRect(x: place.midX - size.width / 2, y: place.midY - size.height / 2, width: size.width, height: size.height)
-        launch([book], within: .infinite, covers: covers)
-        standing[book.id] = nil
+    func launch(_ books: [Book], from place: CGRect, covers: CoverDesk) {
+        let stood = standing
+        for book in books {
+            let size = CartBookFace.size(of: covers.traits(for: book), height: max(place.height, Self.lowest))
+            standing[book.id] = CGRect(x: place.midX - size.width / 2, y: place.midY - size.height / 2, width: size.width, height: size.height)
+        }
+        launch(books, within: .infinite, covers: covers)
+        // What is on the cart as well stands there still.
+        standing = stood
     }
 
     /// Gives each book its place on the shelf as it comes down. Shelves that leave the window meanwhile

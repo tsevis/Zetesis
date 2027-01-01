@@ -542,6 +542,7 @@ final class LibraryModel {
         if let library, !books.isEmpty { desk.refresh(library: library, books: booksByID) }
         if hasReadBooks { tellSpotlight(present, hidden: secret) }
         openAsked()
+        fileNewcomers()
     }
 
     func listTopics() {
