@@ -169,4 +169,8 @@ schemes:
         ZetesisTests: [test]
         EngineSwiftTests: [test]
     test:
-      targets: [ZetesisTests, EngineSwiftTests]
+      targets:
+        - ZetesisTests
+        # Each of its tests makes a library of its own.
+        - name: EngineSwiftTests
+          parallelizable: true

@@ -58,11 +58,15 @@ final class LibraryReportTests: XCTestCase {
         XCTAssertEqual(try engines.lookAtSwift(dump), try engines.python(["-c", dump]))
     }
 
-    /// One such page would stop every update of the library.
-    func testALongRunOfCapitalsIsReadAtOnce() {
-        let started = ContinuousClock.now
-        XCTAssertTrue(Citation.all(in: (String(repeating: "A", count: 60) + " (London: Abcd, 1990). 1991").letters).isEmpty)
-        XCTAssertLessThan(ContinuousClock.now - started, .seconds(0.3))
+    /// One such page would stop every update of the library: the time to cut it into names in every way there is grows with
+    /// about the sixth power of its length. So many capitals leave room on both sides of the wait, also on a busy Mac.
+    func testALongRunOfCapitalsIsReadToItsEnd() {
+        let isRead = expectation(description: "the page is read")
+        Thread.detachNewThread {
+            XCTAssertTrue(Citation.all(in: (String(repeating: "A", count: 240) + " (London: Abcd, 1990). 1991").letters).isEmpty)
+            isRead.fulfill()
+        }
+        wait(for: [isRead], timeout: 30)
     }
 
     /// Books shown to the person as ones the library lacks: a wrong one would be bought twice.

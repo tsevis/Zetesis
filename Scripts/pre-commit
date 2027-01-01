@@ -1,7 +1,48 @@
 #!/bin/sh
-# Lint and test the engine when a commit touches it. Install: ln -s ../../Scripts/pre-commit .git/hooks/pre-commit
-git diff --cached --name-only | grep -qE '^(Engine|EngineTests|Piper|Scripts)/.*\.py$' || exit 0
-if command -v ruff >/dev/null 2>&1; then
-    ruff check Engine EngineTests Piper Scripts || exit 1
+# Lints and runs the tests of what a commit touches. Install: ln -s ../../Scripts/pre-commit .git/hooks/pre-commit
+# For work that is only put by: git commit --no-verify. The gate before main runs all the Swift tests again.
+changed=$(git diff --cached --name-only)
+touches() { printf '%s\n' "$changed" | grep -qE "$1"; }
+
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf "$logs"' EXIT
+# Runs beside the others; a file named after it stays when it fails.
+beside() { name=$1; shift; { "$@" > "$logs/$name.log" 2>&1 || touch "$logs/$name.failed"; } & }
+# Waits for all, and says what the failed ones said: the lines that match $1.
+together() {
+    wait
+    for failed in "$logs"/*.failed; do
+        [ -e "$failed" ] || return 0
+        printf '%s\n' "$(basename "$failed" .failed) failed:"
+        grep -E "$1" "${failed%.failed}.log" | tail -n 40
+    done
+    exit 1
+}
+
+if touches '^(Engine|EngineTests|Piper|Scripts)/.*\.py$'; then
+    if command -v ruff >/dev/null 2>&1; then
+        ruff check Engine EngineTests Piper Scripts || exit 1
+    fi
+    for test in EngineTests/test_*.py; do beside "$(basename "$test" .py)" python3 "$test"; done
+    together '^([^o@]|o[^k])'
 fi
-out=$( { python3 EngineTests/test_engine.py && python3 EngineTests/test_catalogue.py && python3 EngineTests/test_report.py && python3 EngineTests/test_folders.py && python3 EngineTests/test_interrupted.py && python3 EngineTests/test_mend.py && python3 EngineTests/test_untrusted_library.py && python3 EngineTests/test_speak.py; } 2>&1) || { printf '%s\n' "$out" | grep -v '^ok'; exit 1; }
+
+# The Python engine is the referee of the Swift one, so a change in either is a change for both.
+suites=
+touches '^(project\.yml|(Zetesis|ZetesisTests)/.*\.swift)$|^EngineTests/fixture_index\.py$' && suites=ZetesisTests
+touches '^(project\.yml|(EngineSwift|EngineSwiftTests)/.*\.swift|Zetesis/Model/FileMark\.swift|Engine/.*\.py)$' && suites="$suites EngineSwiftTests"
+[ -n "$suites" ] || exit 0
+if ! command -v xcodegen >/dev/null 2>&1 || ! command -v xcodebuild >/dev/null 2>&1; then
+    echo "The Swift tests were not run: xcodegen or Xcode is missing."
+    exit 0
+fi
+products=build/HookDerivedData
+xcodegen generate --quiet || exit 1
+xcodebuild build-for-testing -project Zetesis.xcodeproj -scheme Zetesis -destination platform=macOS -derivedDataPath "$products" \
+    CODE_SIGNING_ALLOWED=NO > "$logs/build.log" 2>&1 || { grep -E 'error:' "$logs/build.log" | sort -u | head -n 20; exit 1; }
+made=$(ls -t "$products"/Build/Products/*.xctestrun | head -n 1)
+for suite in $suites; do
+    beside "$suite" xcodebuild test-without-building -xctestrun "$made" -destination platform=macOS -only-testing:"$suite" \
+        -resultBundlePath "$logs/$suite.xcresult"
+done
+together 'swift:[0-9]+: error: |recorded an issue|^Test [Cc]ase.* failed|EXECUTE FAILED'

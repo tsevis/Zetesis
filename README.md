@@ -326,15 +326,10 @@ come out the same, and `EngineIndexTests` reads a small index made by `EngineTes
 Python 3.10 or later. The tests of the Python engine:
 
 ```bash
-python3 EngineTests/test_engine.py
-python3 EngineTests/test_catalogue.py
-python3 EngineTests/test_report.py
-python3 EngineTests/test_folders.py
-python3 EngineTests/test_untrusted_library.py
-python3 EngineTests/test_speak.py
+for test in EngineTests/test_*.py; do python3 "$test" || break; done
 ```
 
-`Scripts/pre-commit` runs ruff and the engine's tests (a few seconds) when a commit touches the engine.
+`Scripts/pre-commit` runs the tests of what a commit touches: ruff and the Python ones for Python, and the Swift ones, which are built first, for Swift.
 To use it: `ln -s ../../Scripts/pre-commit .git/hooks/pre-commit`.
 
 ## Release
