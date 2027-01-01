@@ -10,6 +10,10 @@ struct StartPlaces: View {
     /// From side to side, with the margins.
     let width: Double
     @State private var isTargeted = false
+    /// The place whose window of books is open.
+    @State private var choosing: Int?
+    @Environment(BookFlights.self) private var flights: BookFlights?
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     /// A cover's width to its height, for a book nobody has chosen yet.
     private static let aspect = 0.7
@@ -31,8 +35,12 @@ struct StartPlaces: View {
         ZStack(alignment: .topLeading) {
             HStack(alignment: .bottom, spacing: gap) {
                 ForEach(free, id: \.self) { place in
-                    StartPlace(number: place + 1, isNext: place == free.lowerBound, isTargeted: isTargeted)
-                        .frame(width: height * Self.aspect, height: height)
+                    StartPlace(topic: topic, number: place + 1, isNext: place == free.lowerBound, isTargeted: isTargeted,
+                               isOpen: Binding { choosing == place } set: { choosing = $0 ? place : nil }) { book, from in
+                        choosing = nil
+                        model.putUp(book, on: topic, by: reducesMotion ? nil : flights, from: from)
+                    }
+                    .frame(width: height * Self.aspect, height: height)
                 }
             }
             .frame(height: floor, alignment: .bottom)
@@ -51,21 +59,48 @@ struct StartPlaces: View {
     }
 }
 
-/// The outline of a book that is to come. The next one to be filled calls a little.
+/// The outline of a book that is to come. The next one to be filled calls a little; a click on any opens the library to
+/// choose its book from.
 private struct StartPlace: View {
     @Environment(\.colorScheme) private var colorScheme
+    let topic: String
     let number: Int, isNext: Bool, isTargeted: Bool
+    @Binding var isOpen: Bool
+    /// The book that was chosen, and where this place is in the window.
+    let chosen: (Book, CGRect) -> Void
+    @State private var isHovered = false
+    @State private var frame = CGRect.zero
+
+    /// Lower than this there is room for the number alone.
+    private static let roomy = 70.0
+    /// The book comes down to its place from so far above it.
+    private static let above = 90.0
 
     var body: some View {
-        let ink = isNext || isTargeted ? House.accent : ShelfLook(colorScheme).ink.opacity(0.5)
-        RoundedRectangle(cornerRadius: 3)
-            .fill(ink.opacity(isTargeted ? 0.22 : 0.07))
-            .strokeBorder(ink, style: StrokeStyle(lineWidth: isNext ? 2 : 1.5, dash: [6, 5]))
-            .overlay {
-                Text(number, format: .number).font(.system(.title, design: .serif).weight(.semibold)).minimumScaleFactor(0.4)
+        let calls = isNext || isTargeted || isHovered || isOpen
+        let ink = calls ? House.accent : ShelfLook(colorScheme).ink.opacity(0.5)
+        Button { isOpen = true } label: {
+            RoundedRectangle(cornerRadius: 3)
+                .fill(ink.opacity(isTargeted || isHovered || isOpen ? 0.22 : 0.07))
+                .strokeBorder(ink, style: StrokeStyle(lineWidth: calls ? 2 : 1.5, dash: [6, 5]))
+                .overlay {
+                    VStack(spacing: 6) {
+                        Text(number, format: .number).font(.system(.title, design: .serif).weight(.semibold)).minimumScaleFactor(0.4)
+                        if frame.height > Self.roomy { Image(systemName: "magnifyingglass").font(.callout.weight(.semibold)) }
+                    }
                     .foregroundStyle(ink).padding(2)
-            }
-            .accessibilityLabel("A place for a book")
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .animation(.snappy(duration: 0.18), value: isHovered)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+        .help("Choose a book from your library")
+        .accessibilityLabel("Choose a book from your library")
+        .popover(isPresented: $isOpen, arrowEdge: .bottom) {
+            LibraryFinder(topic: topic) { chosen($0, frame.offsetBy(dx: 0, dy: -Self.above)) }
+        }
     }
 }
 

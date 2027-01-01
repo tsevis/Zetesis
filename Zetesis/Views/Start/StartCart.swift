@@ -11,9 +11,11 @@ struct StartCart: View {
     @State private var pointed: Book?
     @State private var words = ""
 
-    /// How long the cart has to stop drawing a book before it is moved, as CartTray has.
-    private static let handover: Duration = .milliseconds(40)
-    private static let fieldWidth = 190.0
+    @State private var isFinding = false
+    /// Where the button for finding a book is, in the window.
+    @State private var finder = CGRect.zero
+
+    private static let fieldWidth = 180.0
 
     var body: some View {
         let books = model.firstBooks(for: topic)
@@ -48,6 +50,16 @@ struct StartCart: View {
                 .frame(width: Self.fieldWidth)
                 .onSubmit { model.starts.ask(words, for: topic) }
                 .help("Write what the shelf is about in other words, in any language, and press Return")
+            Button("Find a Book", systemImage: "magnifyingglass") { isFinding = true }
+                .fixedSize()
+                .help("Choose a book from your library")
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { finder = $0 }
+                .popover(isPresented: $isFinding, arrowEdge: .top) {
+                    LibraryFinder(topic: topic) { book in
+                        isFinding = false
+                        model.putUp(book, on: topic, by: reducesMotion ? nil : flights, from: finder)
+                    }
+                }
             if model.hasMoreFirstBooks(for: topic) {
                 Button("Bring Others", systemImage: "arrow.trianglehead.2.clockwise") { model.bringOthers(for: topic) }
                     .fixedSize()
@@ -95,16 +107,30 @@ struct StartCart: View {
     private func putUp(_ book: Book) {
         guard flights?.inAir.contains(book.id) != true else { return }
         pointed = nil
-        guard !reducesMotion, let flights else { return model.shelve(book, on: topic) }
-        flights.launch([book], within: .infinite, covers: model.covers)
-        Task {
-            try? await Task.sleep(for: Self.handover)
-            model.shelve(book, on: topic)
-        }
+        model.putUp(book, on: topic, by: reducesMotion ? nil : flights)
     }
 
     private func wantCovers(of books: [Book]) {
         model.covers.want(books.map(\.key), shelf: CoverDesk.cartShelf())
         if let library = model.library { model.covers.prepare(model.booksByTitle, library: library) }
+    }
+}
+
+extension LibraryModel {
+    /// How long the cart has to stop drawing a book before it is moved, as CartTray has.
+    private static let handover: Duration = .milliseconds(40)
+
+    /// Puts a book on a new shelf. Where there are shelves in view it flies there: from the cart, or from `place`.
+    func putUp(_ book: Book, on topic: String, by flights: BookFlights?, from place: CGRect? = nil) {
+        guard let flights else { return shelve(book, on: topic) }
+        if let place {
+            flights.launch(book, from: place, covers: covers)
+        } else {
+            flights.launch([book], within: .infinite, covers: covers)
+        }
+        Task {
+            try? await Task.sleep(for: Self.handover)
+            shelve(book, on: topic)
+        }
     }
 }

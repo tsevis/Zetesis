@@ -5,6 +5,7 @@ import os
 extension LibraryModel {
     /// Books on the cart of a new shelf at one time.
     static let firstBooksShown = 10
+    private static let booksFoundInside = 60
     private static let startLog = Logger(subsystem: "com.tsevis.zetesis", category: "starts")
 
     /// What the first books of a topic depend on: when it changes, they are looked for again.
@@ -54,6 +55,15 @@ extension LibraryModel {
     func bringOthers(for topic: String) {
         let waiting = waitingFirst(for: topic)
         starts.pass(waiting.prefix(Self.firstBooksShown).map(\.id), of: topic, isLast: waiting.count <= Self.firstBooksShown)
+    }
+
+    /// The books whose pages have the words, the likeliest first. Asked from a window of its own: the search of the
+    /// shelves behind it stays as it is.
+    func booksWithPages(about text: String) async -> [Int64] {
+        guard let engine, text.trimmingCharacters(in: .whitespaces).count >= Self.minimumQueryLength else { return [] }
+        let books = booksByID, pages = max(Double(books.values.reduce(0) { $0 + $1.pages }) / Double(max(books.count, 1)), 1)
+        let found = await reading { try await engine.search(text, books: books, averagePages: pages) }
+        return (found?.hits ?? []).prefix(Self.booksFoundInside).map(\.book.id)
     }
 
     private func waitingFirst(for topic: String) -> [Book] {
