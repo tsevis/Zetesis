@@ -21,6 +21,8 @@ struct EngineHome: Sendable {
 
     var data: String { dataFolder.text }
     var textFolder: PosixPath { dataFolder / "text" }
+    /// What the files of the books hold (BookMarks).
+    var marksFolder: PosixPath { dataFolder / "marks" }
     var inventory: PosixPath { dataFolder / "inventory.json" }
     var topics: PosixPath { dataFolder / "topics.json" }
     var metadata: PosixPath { dataFolder / "metadata.json" }

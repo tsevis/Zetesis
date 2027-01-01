@@ -12238,6 +12238,58 @@
         }
       }
     },
+    "Some of your choices for this library could not be read. Nothing was deleted. Go back to a safety copy, in Settings under Updates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige deiner Entscheidungen zu dieser Bibliothek konnten nicht gelesen werden. Es wurde nichts gelöscht. Kehre zu einer Sicherheitskopie zurück, in den Einstellungen unter „Aktualisierung“."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάποιες επιλογές σου για αυτή τη βιβλιοθήκη δεν διαβάζονται. Δεν σβήστηκε τίποτα. Γύρνα σε ένα αντίγραφο ασφαλείας, στις Ρυθμίσεις, στην Ενημέρωση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer algunas de tus decisiones sobre esta biblioteca. No se ha borrado nada. Vuelve a una copia de seguridad, en Ajustes, en Actualizaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains de tes choix pour cette bibliothèque n’ont pas pu être lus. Rien n’a été supprimé. Reviens à une copie de sécurité, dans Réglages, sous Mises à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere alcune delle tue scelte per questa biblioteca. Non è stato cancellato nulla. Torna a una copia di sicurezza, in Impostazioni, sotto Aggiornamenti."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommige van je keuzes voor deze bibliotheek konden niet worden gelezen. Er is niets verwijderd. Ga terug naar een reservekopie, in Instellingen onder Updates."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler algumas das tuas escolhas para esta biblioteca. Nada foi apagado. Volta a uma cópia de segurança, em Definições, em Atualizações."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деякі твої рішення щодо цієї бібліотеки не вдалося прочитати. Нічого не видалено. Повернися до резервної копії в Параметрах, у розділі «Оновлення»."
+          }
+        }
+      }
+    },
     "Your private collection could not be read: its books may be on the shelves. Go back to a safety copy, in Settings under Updates.": {
       "localizations": {
         "de": {

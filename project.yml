@@ -103,7 +103,10 @@ targets:
   zetesis-engine:
     type: tool
     platform: macOS
-    sources: [EngineSwift]
+    sources:
+      - EngineSwift
+      # How a file is known again, which the app's private collection uses too.
+      - Zetesis/Model/FileMark.swift
     settings:
       base:
         PRODUCT_NAME: zetesis-engine
@@ -117,6 +120,7 @@ targets:
       - EngineSwiftTests
       - path: EngineSwift
         excludes: [main.swift]
+      - Zetesis/Model/FileMark.swift
     dependencies:
       # Built beside the tests, which run it as the app would.
       - target: zetesis-engine
@@ -140,6 +144,7 @@ targets:
       - Zetesis/Services/BookVectorStore.swift
       - Zetesis/Services/PageImages.swift
       - Zetesis/Services/CopyInspector.swift
+      - Zetesis/Services/Decisions.swift
       - Zetesis/Services/Listener.swift
       - Zetesis/Services/LocalSession.swift
       - Zetesis/Services/OpenWeb.swift
@@ -147,6 +152,7 @@ targets:
       - Zetesis/Services/PrivateStore.swift
       - Zetesis/Services/NoteChange.swift
       - Zetesis/Services/NoteCounter.swift
+      - Zetesis/Services/NoteDrafts.swift
       - Zetesis/Services/NoteJournal.swift
       - Zetesis/Services/NoteSaver.swift
       - Zetesis/Services/NoteWords.swift

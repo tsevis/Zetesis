@@ -3,10 +3,8 @@ import Foundation
 /// Books a person sent back from a topic's cart, kept per library by topic as the books' keys:
 /// they are not gathered for that topic again.
 enum SentBack {
-    private static let key = "booksSentBackFromCarts"
-
     static func load(for library: URL) -> [String: Set<String>] {
-        (all()[id(of: library)] ?? [:]).mapValues(Set.init)
+        (DecisionStore.standard.load(.sentBack, for: library) ?? [String: [String]]()).mapValues(Set.init)
     }
 
     static func add(_ books: [String], to topic: String, for library: URL) {
@@ -26,15 +24,6 @@ enum SentBack {
     }
 
     private static func save(_ topics: [String: Set<String>], for library: URL) {
-        let lists = topics.mapValues { $0.sorted() }
-        UserDefaults.standard.set(all().merging([id(of: library): lists]) { _, new in new }, forKey: key)
-    }
-
-    private static func all() -> [String: [String: [String]]] {
-        UserDefaults.standard.dictionary(forKey: key) as? [String: [String: [String]]] ?? [:]
-    }
-
-    private static func id(of library: URL) -> String {
-        library.standardizedFileURL.path(percentEncoded: false)
+        DecisionStore.standard.keep(topics.mapValues { $0.sorted() }, as: .sentBack, for: library)
     }
 }

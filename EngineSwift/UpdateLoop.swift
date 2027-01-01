@@ -93,7 +93,10 @@ struct UpdateLoop {
         say("@phase inventory")
         let isChanged = try LibraryScan.refresh(home: home, full: full)
         say("@phase text")
-        if try TextReading.run(home: home) > 0 || isChanged {
+        let isRead = try TextReading.run(home: home) > 0
+        // Always run: a safety copy may have brought back topics from before a book was moved.
+        try TopicTrail(home: home).follow()
+        if isRead || isChanged {
             say("@phase classify")
             try TopicGuess(home: home).sortNewBooks()
         }

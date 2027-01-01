@@ -42,9 +42,11 @@ enum TextReading {
         try home.textFolder.makeOwnFolder()
         let books = try Book.all(home: home)
         try prune(books, home: home)
+        let present = Set(books.map(\.key))
+        if let topics = try? Topics(home: home) { try BookMarks.prune(keeping: present.union(topics.keys), home: home) }
         let read = Counter()
         try sideBySide(books, atOnce: Self.readers) { book in
-            switch try outcome(of: book, home: home) {
+            switch try outcome(of: book, present: present, home: home) {
             case .cached(let errors): try note(errors, of: book, home: home)
             case .read(let pages, let errors):
                 try note(errors, of: book, home: home)
@@ -85,13 +87,15 @@ enum TextReading {
         return !isThere.contains(true) || (isThere.contains(false) && cache.text.exists)
     }
 
-    private static func outcome(of book: Book, home: EngineHome) throws -> Outcome {
+    private static func outcome(of book: Book, present: Set<ExactText>, home: EngineHome) throws -> Outcome {
         let cache = TextCache(key: book.key, home: home)
         let listed = (book.files + book.markdown).map(home.folders.place)
         for file in listed where file.exists && !file.isReadable { complain("a book's file may not be read: \(file.text)") }
         let files = listed.filter { $0.isReadable && home.folders.holds($0) }
         let now = TextCache.sources(of: book.files + book.markdown, in: home.folders)
-        if try mustWait(book, cache, home) || cache.isFresh(now) { return .cached([]) }
+        if mustWait(book, cache, home) { return .cached([]) }
+        try BookMarks.look(at: book.key, files: book.files + book.markdown, home: home, present: present)
+        if try cache.isFresh(now) { return .cached([]) }
         var reading = Reading()
         for file in files { autoreleasepool { reading.read(file, home: home) } }
         // The disk went away meanwhile: what came out is no reading of the book, and what was read before, recognised

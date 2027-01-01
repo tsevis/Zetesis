@@ -4,7 +4,7 @@ import Foundation
 /// Counts the notes a PDF carries, whoever made them, without drawing a page.
 enum NoteCounter {
     /// A file as it stood when it was looked at.
-    struct Stamp: Sendable, Equatable {
+    struct Stamp: Codable, Sendable, Equatable {
         let bytes: Int64
         let modified: Date
 

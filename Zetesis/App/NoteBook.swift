@@ -80,7 +80,10 @@ final class NoteBook {
     /// A note just stuck on the page, with nothing written on it yet.
     @ObservationIgnored private weak var fresh: PDFAnnotation?
 
-    init() {
+    private let drafts: NoteDrafts?
+
+    init(drafts: NoteDrafts? = nil) {
+        self.drafts = drafts
         // Quitting does not wait for the rest after a change: what is unwritten is written now.
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.flush() }
@@ -320,7 +323,7 @@ final class NoteBook {
         guard saving == .changed || saving == .failed, running == nil, open == nil, !journal.isEmpty,
               let file else { return }
         let batch = journal.batch
-        let save = NoteSave(batch.changes, pages: pages, to: file)
+        let save = NoteSave(batch.changes, pages: pages, to: file, drafts: drafts)
         (saving, running) = (.saving, (save, batch))
         _ = await Task.detached(priority: .userInitiated) { save.result() }.value
         // Another book may have been put on the table, or the app may be quitting: then it was seen to there.
@@ -363,7 +366,7 @@ final class NoteBook {
         _ = end()
         guard !journal.isEmpty, let file else { return }
         let batch = journal.batch
-        running = (NoteSave(batch.changes, pages: pages, to: file), batch)
+        running = (NoteSave(batch.changes, pages: pages, to: file, drafts: drafts), batch)
         if end() { saving = .clean }
     }
 
