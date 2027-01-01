@@ -51,6 +51,11 @@ extension LibraryModel {
         waitingFirst(for: topic).count > Self.firstBooksShown || starts.passed[topic]?.isEmpty == false
     }
 
+    /// Even with all the books that were found for it, the shelf would not have enough to say what it is about.
+    func lacksFirstBooks(for topic: String) -> Bool {
+        starts.found[topic] != nil && starts.passed[topic]?.isEmpty != false && count(inTopic: topic) + waitingFirst(for: topic).count < TopicStart.enough
+    }
+
     /// Others come in place of those on the cart.
     func bringOthers(for topic: String) {
         let waiting = waitingFirst(for: topic)

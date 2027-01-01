@@ -16,7 +16,7 @@ private struct FinderPopover: ViewModifier {
 
     func body(content: Content) -> some View {
         content.popover(isPresented: $isOpen, arrowEdge: edge) {
-            LibraryFinder(topic: topic, put: putUp, point: point)
+            LibraryFinder(topic: topic, put: putUp, point: point, close: nil)
         }
     }
 
@@ -32,9 +32,7 @@ private struct FinderPopover: ViewModifier {
         isOpen = false
         Task {
             let picked = await FolderPicker.chooseBooks()
-            if !picked.isEmpty, let library = model.library {
-                model.starts.finder.look(at: picked, in: model.booksByTitle, library: library, folders: LibraryFolders.load(for: library))
-            }
+            if !picked.isEmpty { model.lookInside(picked) }
             isOpen = true
         }
     }

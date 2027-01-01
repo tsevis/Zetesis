@@ -60,6 +60,10 @@ struct StartCart: View {
                     .fixedSize()
                     .help("Other books come in place of these")
             }
+            // With few books near the name it says what it is; otherwise it is there and keeps quiet.
+            let shop = Button("Books You Do Not Have", systemImage: "storefront") { model.enter(.window) }
+                .help("The shop window of this topic: books your library lacks, and free ones")
+            if model.lacksFirstBooks(for: topic) { shop.fixedSize() } else { shop.labelStyle(.iconOnly) }
             if model.hasSentBack(from: topic) {
                 Button("Bring Back the Books I Sent Away", systemImage: "arrow.uturn.backward") { model.bringBack(to: topic) }
                     .labelStyle(.iconOnly)
@@ -121,8 +125,7 @@ extension LibraryModel {
     /// Puts books on a new shelf, to be undone together. Where there are shelves in view they fly there: from the cart, or
     /// from `place`. Papers among them stand there too: the person chose them for this shelf.
     func putUp(_ books: [Book], on topic: String, by flights: BookFlights?, from place: CGRect? = nil) {
-        if books.contains(where: { papers.ids.contains($0.id) }) { welcomePapers(on: topic) }
-        guard let flights else { return setTopic(topic, for: books) }
+        guard let flights else { return file(books, on: topic) }
         if let place {
             flights.launch(books, from: place, covers: covers)
         } else {
@@ -130,7 +133,7 @@ extension LibraryModel {
         }
         Task {
             try? await Task.sleep(for: Self.handover)
-            setTopic(topic, for: books)
+            file(books, on: topic)
         }
     }
 }

@@ -9,6 +9,8 @@ struct LibraryFinder: View {
     let put: ([Book], [URL]) -> Void
     /// Lets the person point at a folder or at files on the Mac.
     let point: () -> Void
+    /// Where it is a window of its own, which no click beside it closes.
+    let close: (() -> Void)?
     /// What was found in the pages, and for which words.
     @State private var pages: (text: String, books: [Int64]) = ("", [])
     @FocusState private var isFocused: Bool
@@ -57,7 +59,7 @@ struct LibraryFinder: View {
                 }
             }
             Divider()
-            FinderFoot(desk: desk) { put(desk.books, desk.files) }
+            FinderFoot(desk: desk, close: close) { put(desk.books, desk.files) }
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .onAppear {

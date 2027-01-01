@@ -2642,6 +2642,58 @@
         }
       }
     },
+    "Books You Do Not Have": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher, die Ihnen fehlen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βιβλία που δεν έχεις"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libros que no tienes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livres que vous n’avez pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libri che non hai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boeken die je niet hebt"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livros que não tem"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжки, яких у вас немає"
+          }
+        }
+      }
+    },
     "Books you do not have: those your books cite, and free ones": {
       "localizations": {
         "el": {
@@ -11012,6 +11064,58 @@
         }
       }
     },
+    "Put on the shelf “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ins Regal „%@“ stellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Βάλε στο ράφι «%@»"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poner en el estante «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre sur l’étagère « %@ »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti sullo scaffale «%@»"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op de plank ‘%@’ zetten"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pôr na estante “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставити на полицю «%@»"
+          }
+        }
+      }
+    },
     "Put Them on This Shelf": {
       "localizations": {
         "de": {
@@ -13920,6 +14024,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Деякі твої рішення щодо цієї бібліотеки не вдалося прочитати. Нічого не видалено. Повернися до резервної копії в Параметрах, у розділі «Оновлення»."
+          }
+        }
+      }
+    },
+    "The shop window of this topic: books your library lacks, and free ones": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Schaufenster dieses Themas: Bücher, die Ihrer Bibliothek fehlen, und kostenlose"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η βιτρίνα αυτού του θέματος: βιβλία που λείπουν από τη βιβλιοθήκη σου, και δωρεάν"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El escaparate de este tema: libros que faltan en tu biblioteca, y gratuitos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vitrine de ce thème : les livres qui manquent à votre bibliothèque, et des livres gratuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vetrina di questo argomento: libri che mancano alla tua biblioteca, e gratuiti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De etalage van dit onderwerp: boeken die in je bibliotheek ontbreken, en gratis boeken"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A montra deste tema: livros que faltam na sua biblioteca, e gratuitos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вітрина цієї теми: книжки, яких бракує вашій бібліотеці, і безкоштовні"
+          }
+        }
+      }
+    },
+    "There is nothing here that Zetesis can put on this shelf. It reads PDF, EPUB, DjVu, Word, RTF, OpenDocument and plain text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist nichts, was Zetesis in dieses Regal stellen kann. Es liest PDF, EPUB, DjVu, Word, RTF, OpenDocument und reinen Text."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχει εδώ κάτι που μπορεί να βάλει το Zetesis σε αυτό το ράφι. Διαβάζει PDF, EPUB, DjVu, Word, RTF, OpenDocument και απλό κείμενο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí no hay nada que Zetesis pueda poner en este estante. Lee PDF, EPUB, DjVu, Word, RTF, OpenDocument y texto sin formato."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a rien ici que Zetesis puisse mettre sur cette étagère. Il lit les formats PDF, EPUB, DjVu, Word, RTF, OpenDocument et le texte brut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non c’è nulla che Zetesis possa mettere su questo scaffale. Legge PDF, EPUB, DjVu, Word, RTF, OpenDocument e testo semplice."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier is niets dat Zetesis op deze plank kan zetten. Het leest PDF, EPUB, DjVu, Word, RTF, OpenDocument en platte tekst."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há aqui nada que o Zetesis possa pôr nesta estante. Lê PDF, EPUB, DjVu, Word, RTF, OpenDocument e texto simples."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут немає нічого, що Zetesis може поставити на цю полицю. Він читає PDF, EPUB, DjVu, Word, RTF, OpenDocument і звичайний текст."
           }
         }
       }

@@ -45,8 +45,10 @@ struct StartPlaces: View {
             }
             .frame(height: floor, alignment: .bottom)
             .contentShape(Rectangle())
-            .dropDestination(for: String.self) { items, _ in
-                model.fileDropped(BookDrag.ids(in: items), under: topic)
+            .dropDestination(for: ShelfDrop.self) { items, _ in
+                let files = items.compactMap { if case .file(let url) = $0 { url } else { nil } }
+                let books = items.compactMap { if case .book(let text) = $0 { text } else { nil } }
+                return files.isEmpty ? model.fileDropped(BookDrag.ids(in: books), under: topic) : model.takeIn(files, for: topic)
             } isTargeted: { isTargeted = $0 }
             .offset(x: ShelfView.margin + start)
             StartSign(topic: topic)

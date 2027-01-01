@@ -24,6 +24,11 @@ none, so it had no help at all. Until it has three, its name speaks for it (`Top
   read from the disk, where a link to a book of the library is that book, and a file of the library that is not read yet is passed
   over. Files from elsewhere are copied into a folder with the topic's name (`NewcomerShelf`). The engine may guess another topic
   for them, so the one that was chosen is kept and given when they have been read (`LibraryModel+Newcomers`).
+- **Files can be dropped on a topic's shelf** (`FilesTaken`), a new one or not. A file goes there at once; of a folder the person
+  chooses first, in the same window as with **From a Folder…**, for a folder may hold far more than was meant.
+- **The cart leads to the shop window** of the topic. Where even the whole cart would not fill the three places the button says what
+  it is; otherwise it is only its picture. The window itself is as before: for a topic without books it has little to show until it may
+  ask the internet.
 - **Without the model** only the words of the titles answer.
 
 ## How it was measured

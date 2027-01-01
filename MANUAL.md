@@ -360,7 +360,9 @@ Click as many as you want, also from one search after another, and then **Put �
 When you remember where books are and not what they are called, **From a Folder…** lets you point at a folder, or at the files, anywhere
 on your Mac: you see the books in it. Files your library does not have yet stand under **Not in Your Library Yet**; those you choose are
 copied into a folder of the library with the shelf's name, the originals stay where they are, and they come to the shelf once Zetesis
-has read them. **⌘Z** does not take such a copy out of the library again. With the third book the sign lights up: the shelf knows what it is about, and the cart brings books like those on it. Books you
+has read them. **⌘Z** does not take such a copy out of the library again. You can also drag files from the Finder onto the shelf of any
+topic: they go there at once, copied in the same way where the library lacks them. Drag a folder, and a window shows what is in it, for you to choose.
+When your library has little for the topic, **Books You Do Not Have** on the cart opens its [shop window](#22-the-shop-window). With the third book the sign lights up: the shelf knows what it is about, and the cart brings books like those on it. Books you
 filed elsewhere yourself come too, with a pin; a click moves them here, and **⌘Z** puts them back.
 
 **The cart.** Under a topic's books comes a cart, as a librarian leaves one by a shelf: on it wait the books
