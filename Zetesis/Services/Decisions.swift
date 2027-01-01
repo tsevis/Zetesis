@@ -4,11 +4,11 @@ import os
 /// What a person decides about a library, kept in the settings by the library's place.
 enum Decision: String, CaseIterable {
     case declaredTopics, hiddenFindings, study, chosenLanguages
-    case dismissedGroups = "dismissedTopicGroups", sentBack = "booksSentBackFromCarts", lessons = "windowLessons", seenBooks = "windowSeenBooks"
+    case dismissedGroups = "dismissedTopicGroups", sentBack = "booksSentBackFromCarts", lessons = "windowLessons", seenBooks = "windowSeenBooks", brought = "windowDownloads"
     case setAside = "copiesSetAside", movedAside = "copiesMovedAside", folders = "libraryFolders"
 
     /// All the libraries' are one JSON; of the others each library's stands by itself.
-    fileprivate var isJSON: Bool { self == .lessons || self == .seenBooks }
+    fileprivate var isJSON: Bool { [.lessons, .seenBooks, .brought].contains(self) }
 
     /// What is kept for one library is in the form this version writes.
     fileprivate func canRead(_ kept: Any) -> Bool {
@@ -21,6 +21,7 @@ enum Decision: String, CaseIterable {
         case .study: holds(StudyRecord.self)
         case .lessons: holds([String: TopicLessons].self)
         case .seenBooks: holds([String: [WindowBook]].self)
+        case .brought: holds([BroughtBook].self)
         case .movedAside: holds([AsideFolder.Copy].self)
         }
     }

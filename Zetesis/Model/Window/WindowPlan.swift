@@ -5,6 +5,8 @@ struct WindowPlan: Equatable, Sendable {
     let hero: WindowBook?
     let shelf: [WindowBook]
     let free: [WindowBook]
+    /// Books that stood in the window and were downloaded: their places stay empty until the bell rings.
+    let gaps: [WindowBook]
     /// Books of the topic that were not in the window yet, and wait in the shop.
     let waiting: Int
     /// Every book of the topic was seen, and these are the first of them again.
@@ -17,8 +19,10 @@ struct WindowPlan: Equatable, Sendable {
     static let empty = WindowPlan(toBuy: [], scans: [], seen: [])
 
     /// `toBuy` and `scans` come best first. The books that were `seen` stay out, until every one of them was.
-    /// Those `standing` in the window keep their places when others are found.
-    init(toBuy: [WindowBook], scans: [WindowBook], seen: [WindowBook], standing: [WindowBook] = []) {
+    /// Those `standing` in the window keep their places when others are found. What was `brought` home is in it no more.
+    init(toBuy: [WindowBook], scans: [WindowBook], seen: [WindowBook], standing: [WindowBook] = [], brought: [WindowBook] = []) {
+        let toBuy = Self.left(of: toBuy, without: brought), scans = Self.left(of: scans, without: brought), home = WorkNames(brought)
+        gaps = standing.filter { home.place(of: $0) != nil }
         // The same work is known by other entries another day.
         let known = WorkNames(seen), places = WorkNames(standing)
         let new = (toBuy: toBuy.filter { known.place(of: $0) == nil }, scans: scans.filter { known.place(of: $0) == nil })
@@ -30,20 +34,31 @@ struct WindowPlan: Equatable, Sendable {
         let round = isAgain ? (toBuy: toBuy, scans: scans) : (toBuy: new.toBuy, scans: cart)
         let wanted = places.first(in: round.toBuy), copies = places.first(in: round.scans)
         // When only free books are left, they have the window too.
-        let shown = Array((wanted.isEmpty ? copies : wanted).prefix(Self.shelfCount + 1))
+        let glassGaps = wanted.isEmpty ? min(gaps.count, Self.shelfCount + 1) : 0
+        let shown = Array((wanted.isEmpty ? copies : wanted).prefix(Self.shelfCount + 1 - glassGaps))
         hero = shown.first
         shelf = Array(shown.dropFirst())
         // A book already in the window does not stand in the cart too.
         let others = copies.filter { copy in !shown.contains { $0.isSameWork(as: copy) } }
-        free = Array(others.prefix(Self.freeCount))
+        // No other takes an empty place; those that stand there stay, whatever was downloaded elsewhere.
+        let staying = others.count { places.place(of: $0) != nil }
+        free = Array(others.prefix(min(max(Self.freeCount - gaps.count + glassGaps, staying), Self.freeCount)))
         let inside = shown + free
         waiting = (wanted + (isCartAgain ? [] : copies)).count { book in !inside.contains { $0.id == book.id || $0.isSameWork(as: book) } }
         isAll = waiting == 0 && (seen.isEmpty || isAgain)
     }
 
     var books: [WindowBook] { [hero].compactMap(\.self) + shelf + free }
+    /// What has a place in the window, also the places that downloaded books left empty.
+    var places: [WindowBook] { books + gaps }
     /// The bell brings books that were not seen.
     var hasNext: Bool { waiting > 0 && !isAgain }
+
+    /// The books that were not downloaded yet, under any of their entries.
+    static func left(of books: [WindowBook], without brought: [WindowBook]) -> [WindowBook] {
+        let home = WorkNames(brought)
+        return books.filter { home.place(of: $0) == nil }
+    }
 
     /// The books that were seen once these have been: none, when these were the last and the round begins again.
     func seen(after seen: [WindowBook]) -> [WindowBook] {

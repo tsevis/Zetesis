@@ -77,6 +77,9 @@ final class WindowDesk {
     private(set) var downloads: [String: Download] = [:]
     /// The books of the downloads, the latest last.
     private(set) var downloaded: [WindowBook] = []
+    /// The free books that were downloaded, the latest last, kept for each library: they are in the cart no more.
+    private(set) var brought: [BroughtBook] = []
+    @ObservationIgnored private var library: URL?
     @ObservationIgnored private var sought: Set<String> = []
     /// The window may ask Open Library and the Internet Archive. Off until the person opens it.
     var isOnline = UserDefaults.standard.bool(forKey: WindowDesk.onlineKey) {
@@ -132,9 +135,38 @@ final class WindowDesk {
         service.stop()
         (covers, trouble, downloads) = ([:], nil, [:])
         (freeCopies, sought, seeking, downloaded) = ([:], [], nil, [])
+        (brought, library) = ([], nil)
     }
 
-    func open(_ library: URL) { (seen, lessons) = (SeenBooks.load(for: library), LessonStore.load(for: library)) }
+    func open(_ library: URL) {
+        self.library = library
+        (seen, lessons, brought) = (SeenBooks.load(for: library), LessonStore.load(for: library), BroughtBooks.load(for: library))
+    }
+
+    /// The free copies of missing books that were not downloaded yet, by the ids of these.
+    var copiesLeft: [String: WindowBook] {
+        let left = Set(WindowPlan.left(of: Array(freeCopies.values), without: brought.map(\.book)).map(\.id))
+        return freeCopies.filter { left.contains($0.value.id) }
+    }
+
+    /// Where a book that was downloaded is.
+    func file(of book: WindowBook) -> URL? { brought.first { $0.id == book.id }?.file }
+
+    /// A download that is not there any more, or is wanted again: the book can stand in the cart.
+    func putBack(_ book: BroughtBook) {
+        guard let library else { return }
+        brought = brought.filter { $0.id != book.id }
+        downloads[book.id] = nil
+        BroughtBooks.save(brought, for: library)
+    }
+
+    /// The book has come, into the library that was open when it was asked for.
+    private func note(_ book: WindowBook, at file: URL, for library: URL?) {
+        guard let library else { return }
+        let all = BroughtBooks.load(for: library).filter { $0.id != book.id } + [BroughtBook(book: book, path: file.path(percentEncoded: false))]
+        BroughtBooks.save(all, for: library)
+        if library == self.library { brought = all }
+    }
 
     /// Keeps what the person taught, with what its books mean where that is known.
     func learn(_ taught: [String: TopicLessons], meaning: [String: [Float]] = [:], in library: URL) {
@@ -150,7 +182,7 @@ final class WindowDesk {
 
     /// Puts away the books that are in a topic's window, for the next ones.
     func turn(_ topic: String, from plan: WindowPlan, in library: URL?) {
-        before[topic, default: []].append(Round(seen: seen[topic] ?? [], standing: plan.books))
+        before[topic, default: []].append(Round(seen: seen[topic] ?? [], standing: plan.places))
         remember(Round(seen: plan.seen(after: seen[topic] ?? []), standing: []), for: topic, in: library)
     }
 
@@ -328,6 +360,7 @@ final class WindowDesk {
                 Task { @MainActor in if self?.downloads[book.id]?.isRunning == true { self?.downloads[book.id] = .running(part) } }
             }
             downloads[book.id] = .done(target)
+            note(book, at: target, for: library)
         } catch {
             downloads[book.id] = Task.isCancelled ? nil : .failed(error.localizedDescription)
         }

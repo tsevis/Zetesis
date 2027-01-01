@@ -45,14 +45,14 @@ struct ShopWindowView: View {
         return WindowStage(season: Season(.now), name: Topic.displayName(topic), plan: plan, began: service.began) { book, room in
             LiveCover(book: book, room: room)
         } bell: { scale, isNight in
-            if !plan.books.isEmpty {
+            if !plan.places.isEmpty {
                 ShopBell(plan: plan, isBusy: service.isBusy, isLooking: model.window.isLooking, rings: service.rings, isNight: isNight, scale: scale) {
                     model.ringForBooks(isStill: reducesMotion)
                 }
             }
         }
         .onDisappear { service.stop() }
-        .onChange(of: plan.books, initial: true) { model.window.stand(plan.books, for: topic) }
+        .onChange(of: plan.places, initial: true) { model.window.stand(plan.places, for: topic) }
         .contentShape(Rectangle())
         .onTapGesture { model.window.chosen = nil }
         .overlay(alignment: .bottom) {
@@ -67,7 +67,7 @@ struct ShopWindowView: View {
                         Button("Allow") { model.window.asksAboutOwnBooks = true }.buttonStyle(.borderedProminent)
                     }
                 }
-                WindowNotices(emptyText: plan.books.isEmpty ? "Nothing for this topic that Zetesis is sure of." : nil)
+                WindowNotices(emptyText: plan.places.isEmpty ? "Nothing for this topic that Zetesis is sure of." : nil)
             }
         }
         .animation(.smooth(duration: 0.3), value: plan)
@@ -82,6 +82,7 @@ struct WindowTools: View {
     var body: some View {
         if model.isWindowReady, let topic = model.windowTopic {
             let window = model.window
+            BroughtButton(left: model.freeLeft(for: topic))
             if window.isOnline || window.lessons[topic]?.isEmpty == false {
                 Button { isTeaching = true } label: {
                     Label { Text(verbatim: model.windowWords(for: topic).joined(separator: " · ")).lineLimit(1) } icon: { Image(systemName: "globe") }

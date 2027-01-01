@@ -785,7 +785,9 @@ files them better by the numbers librarians gave them. Papers are left out, and 
 internet was on before Zetesis did this, the window asks you first. **Better topics from the librarians**, in Settings under
 Library, turns it off or on.
 
-**Download the PDF…** asks where to keep one; put it in your library and the next update reads it. The scans are of books old enough to be free in the United States; the rules of your
+**Download the PDF…** asks where to keep one; put it in your library and the next update reads it. A book that has come leaves the
+cart, and no other takes its place until you ring the bell. **Downloaded**, at the top right, says how many you have brought and opens their list,
+with how many free ones are left for the topic. There you find each in the Finder, or put it back in the cart. Zetesis remembers them for each library. The scans are of books old enough to be free in the United States; the rules of your
 country may differ.
 
 ## 23. The globe

@@ -7,7 +7,7 @@ struct MissingBooks: View {
     static let freeOnlyKey = "windowShowsFreeOnly"
 
     var body: some View {
-        let all = model.shownReport.missing, copies = model.window.freeCopies
+        let all = model.shownReport.missing, copies = model.window.copiesLeft
         // With no free ones known there is nothing to choose by.
         let books = showsFreeOnly && !copies.isEmpty ? all.filter { copies[$0.id] != nil } : all
         CardShelves(items: books) { card($0, copy: copies[$0.id]) }
@@ -56,10 +56,11 @@ struct MissingTools: View {
     @State private var isAsking = false
 
     var body: some View {
-        let window = model.window
+        let window = model.window, copies = window.copiesLeft
+        BroughtButton()
         if window.isOnline && window.seeksCopies {
-            if !window.freeCopies.isEmpty {
-                Toggle(isOn: $showsFreeOnly) { Text("Only the Free Ones \(window.freeCopies.count)") }.toggleStyle(.button)
+            if !copies.isEmpty {
+                Toggle(isOn: $showsFreeOnly) { Text("Only the Free Ones \(copies.count)") }.toggleStyle(.button)
                     .help("Books whose rights have ended, scanned by libraries for the Internet Archive")
             }
         } else if !model.shownReport.missing.isEmpty {
