@@ -76,7 +76,7 @@ final class SafetyTests: XCTestCase {
         let looks = Looks()
         var strain = Strain { looks.count += 1; return looks.count < 50 }
         strain.pause = 0.001
-        try UpdateLoop(home: engines.swiftHome(), strain: strain).run(now: true, full: false)
+        _ = try UpdateLoop(home: engines.swiftHome(), strain: strain).run(now: true, full: false)
         XCTAssertEqual(looks.count, 0)
     }
 

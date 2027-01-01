@@ -71,14 +71,17 @@ struct FreeBookActions: View {
                     Text("Bringing it from the Internet Archive…").foregroundStyle(.secondary)
                     Button("Stop") { model.window.stopDownload(book) }.controlSize(.small)
                 }
-            case .done(let file):
-                Button("Show in Finder", systemImage: "checkmark.circle.fill") { NSWorkspace.shared.activateFileViewerSelecting([file]) }.buttonStyle(.houseLink)
+            case .done(let file): found(file)
             case .failed(let why): Text(why).foregroundStyle(.red)
-            case nil: EmptyView()
+            case nil: if let file = model.window.file(of: book) { found(file) }
             }
             Text("Printed long enough ago to be free in the United States. The rules of your country may differ.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func found(_ file: URL) -> some View {
+        Button("Show in Finder", systemImage: "checkmark.circle.fill") { NSWorkspace.shared.activateFileViewerSelecting([file]) }.buttonStyle(.houseLink)
     }
 }
 

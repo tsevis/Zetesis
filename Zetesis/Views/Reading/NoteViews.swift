@@ -8,6 +8,7 @@ struct NoteLayer: View {
     let notes: NoteBook
     /// Reads aloud from the chosen words; nil where that is switched off.
     let read: (() -> Void)?
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @State private var cardSize = NoteLayer.cardSize
 
     var body: some View {
@@ -26,7 +27,7 @@ struct NoteLayer: View {
                     .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.15), value: notes.pick)
+        .animation(reducesMotion ? nil : .easeOut(duration: 0.15), value: notes.pick)
     }
 }
 
@@ -176,6 +177,7 @@ struct NotesSlip: View {
 
 /// The pencil case's place in the slip at the foot of the room.
 struct NoteFoot: View {
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     let notes: NoteBook
     @Binding var showsNotes: Bool
 
@@ -188,7 +190,7 @@ struct NoteFoot: View {
             .disabled(!notes.canWrite)
             .help(notes.canWrite ? String(localized: "Stick a note on the page") : String(localized: "This file cannot be changed"))
             .accessibilityLabel("Stick a note on the page")
-            Button { withAnimation(.easeInOut(duration: 0.2)) { showsNotes.toggle() } } label: {
+            Button { withAnimation(reducesMotion ? nil : .easeInOut(duration: 0.2)) { showsNotes.toggle() } } label: {
                 Label { Text(verbatim: String(notes.lines.count)) } icon: { Image(systemName: "list.bullet.rectangle") }
                     .labelStyle(.titleAndIcon)
             }

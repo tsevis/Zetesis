@@ -42,6 +42,18 @@ struct UpdateLoop {
         return status
     }
 
+    /// What to end with after an error: of a full disk, and of a library that is away, the app tells the person in words of their own.
+    static func status(after error: any Error) -> Int32 {
+        if error is LibraryUnreachable { return LibraryUnreachable.status }
+        return DiskFull.isCause(of: error) ? DiskFull.status : EXIT_FAILURE
+    }
+
+    /// The cause goes in the journal, and what to end with comes back.
+    private func failed(_ what: String, _ error: any Error) -> Int32 {
+        journal.note("\(what): \(error.localizedDescription)")
+        return Self.status(after: error)
+    }
+
     private func rounds(settle: Double, full: Bool, checksIndex: Bool) -> Int32 {
         var full = full, isMended = false
         do {
@@ -59,29 +71,24 @@ struct UpdateLoop {
                 journal.note(isNew ? "index updated" : "no change")
                 say("@done \(isNew ? 1 : 0)")
             } catch let error as LibraryUnreachable {
-                journal.note("the library is not reachable (disk not connected?): \(error.localizedDescription)")
-                return LibraryUnreachable.status
+                return failed("the library is not reachable (disk not connected?)", error)
             } catch let error as DatabaseError where error.isDamaged && !isMended {
                 isMended = true
-                do { full = try mendIndex() } catch {
-                    journal.note("the damaged index could not be mended: \(error.localizedDescription)")
-                    return EXIT_FAILURE
-                }
+                do { full = try mendIndex() } catch { return failed("the damaged index could not be mended", error) }
                 continue
             } catch {
-                journal.note("the update failed: \(error.localizedDescription)")
-                return DiskFull.isCause(of: error) ? DiskFull.status : EXIT_FAILURE
+                return failed("the update failed", error)
             }
             if !changes.movedOn(since: started) {
                 tellOfLibrary(since: started)
                 if care.isDue, !isMended, isIndexDamaged() {
                     isMended = true
-                    guard let anew = try? mendIndex() else { return EXIT_FAILURE }
-                    full = anew
+                    do { full = try mendIndex() } catch { return failed("the damaged index could not be mended", error) }
                     continue
                 }
-                guard let isInterrupted = longWork(since: started) else { return EXIT_FAILURE }
-                if !isInterrupted { return EXIT_SUCCESS }
+                do {
+                    if try !longWork(since: started) { return EXIT_SUCCESS }
+                } catch { return Self.status(after: error) }
             }
             journal.note("files were added during the update, once more")
         }
@@ -164,8 +171,8 @@ struct UpdateLoop {
 
     // MARK: The long work
 
-    /// True if the library changed meanwhile, nil if it failed.
-    private func longWork(since: Double) -> Bool? {
+    /// True if the library changed meanwhile.
+    private func longWork(since: Double) throws -> Bool {
         // Hours of work, and the programs that do it, give way to what the person does. Not as background work of macOS
         // (PRIO_DARWIN_BG), which made recognition many times slower (documents/swift-engine.md).
         if getpriority(PRIO_PROCESS, 0) < Self.patient { setpriority(PRIO_PROCESS, 0, Self.patient) }
@@ -173,7 +180,7 @@ struct UpdateLoop {
             if try recogniseScans(since: since) { return true }
         } catch {
             journal.note("text recognition failed: \(error.localizedDescription)")
-            return nil
+            throw error
         }
         guard home.describesPages else { return false }
         say("@phase meaning")
@@ -191,7 +198,7 @@ struct UpdateLoop {
             }
         } catch {
             journal.note("search by meaning failed: \(error.localizedDescription)")
-            return nil
+            throw error
         }
     }
 

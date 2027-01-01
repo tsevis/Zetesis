@@ -44,9 +44,11 @@ enum Shelf: Hashable, Sendable {
 
     /// Where a search looks from here. The places that hold no books of the library's own, or only
     /// some to decide on, look through all of it.
-    var searched: Shelf {
+    /// - Parameter amongStars: the room of the table shows the galaxy, where what is found lights up.
+    func searched(amongStars: Bool) -> Shelf {
         switch room {
-        case .shelves, .study, .galaxy: self
+        case .shelves, .study: self
+        case .galaxy: amongStars ? self : .all
         case .library, .window, .sorting, .globe: .all
         }
     }

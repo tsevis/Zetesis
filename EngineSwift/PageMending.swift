@@ -69,6 +69,8 @@ struct PageMending {
             if !found.pages.isEmpty { try cache.write(CachedPage.merged(rows, found.pages)) }
             try cache.write(note: Self.marked(note, cutShort: found.cutShort))
             return Result(pages: found.pages.count, cutShort: found.cutShort)
+        } catch where DiskFull.isCause(of: error) {
+            throw error  // it says nothing about the book, whose turn comes again once there is room
         } catch {
             if book.isOutOfReach(home) { return Result() }
             let why = "\(type(of: error)): \(error.localizedDescription)"

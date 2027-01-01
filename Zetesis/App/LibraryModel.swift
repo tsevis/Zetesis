@@ -112,8 +112,8 @@ final class LibraryModel {
     var searchText = "" {
         didSet { if searchText != oldValue { scheduleSearch() } }
     }
-    /// How many times the menu has called for the search field: each time it takes the keys.
-    var searchCalls = 0
+    /// The menu called for the search field, which answers by taking the keys, as soon as it is on screen.
+    var isSearchCalled = false
     /// The search field looks for pages by meaning rather than by their words.
     var searchesByMeaning = EmbeddingTools.searchesByMeaning {
         didSet {
@@ -275,7 +275,7 @@ final class LibraryModel {
     /// The shelf's books when nothing is searched.
     var shelfBooks: [Book] {
         let place = place(in: .shelves)
-        let books = booksByTitle.filter { isOn(isQuerying ? shelf.searched : place, $0) }
+        let books = booksByTitle.filter { isOn(isQuerying ? searchedShelf : place, $0) }
         switch sortOrder {
         case .added: return books.sorted { $0.added > $1.added }
         case .hits: return books.sorted { $0.pages > $1.pages }
@@ -302,7 +302,7 @@ final class LibraryModel {
         return counts
     }
 
-    func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? shelf.searched : shelf, book) }
+    func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? searchedShelf : shelf, book) }
 
     private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
         switch shelf {
@@ -324,7 +324,7 @@ final class LibraryModel {
     }
 
     var shelfTitle: String {
-        switch isQuerying ? shelf.searched : shelf {
+        switch isQuerying ? searchedShelf : shelf {
         case .library: String(localized: "Library")
         case .all: String(localized: "All Books")
         case .recent: String(localized: "Recent")
@@ -550,7 +550,7 @@ final class LibraryModel {
         guard let engine else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
         let outcome = outcome
         return try await SearchRecord.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
-                                            scope: shelf.searched == .all ? nil : shelfTitle, library: nil) { book in
+                                            scope: searchScope, library: nil) { book in
             try await self.pages(of: book, limit: MarkdownExport.passagesPerBook, engine: engine, in: outcome)
         }
     }
@@ -558,7 +558,7 @@ final class LibraryModel {
     /// `keepsFiles` links every book and page to its file on this Mac; without it the file can be given away.
     func exportMarkdown(keepsFiles: Bool) async throws -> String {
         guard let engine, let library else { throw SQLiteError(message: String(localized: "There is no index yet.")) }
-        let (outcome, scope) = (outcome, shelf.searched == .all ? nil : shelfTitle)
+        let (outcome, scope) = (outcome, searchScope)
         return try await MarkdownExport.build(outcome: outcome, hits: visibleHits, titleMatches: visibleTitleMatches,
                                               scope: scope, library: keepsFiles ? library : nil,
                                               folders: LibraryFolders.load(for: library)) { book in

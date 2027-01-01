@@ -59,6 +59,8 @@ struct ScanRecognition {
             }
             try cache.write(.done)
             return "text recognised: \(book.key.string) (\(found.pages.count) pages)"
+        } catch where DiskFull.isCause(of: error) {
+            throw error  // it says nothing about the book, whose turn comes again once there is room
         } catch {
             if isAway() { return nil }
             try cache.write(note: Self.failed(before, files, "\(type(of: error)): \(error.localizedDescription)"))

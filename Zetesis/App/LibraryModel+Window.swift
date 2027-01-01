@@ -18,8 +18,12 @@ extension LibraryModel {
 
     func windowPlan(for topic: String) -> WindowPlan {
         let shelves = windowShelves(for: topic)
-        return WindowPlan(toBuy: shelves.toBuy, scans: shelves.free, seen: window.seen[topic] ?? [], standing: window.standing[topic] ?? [])
+        return WindowPlan(toBuy: shelves.toBuy, scans: shelves.free, seen: window.seen[topic] ?? [], standing: window.standing[topic] ?? [],
+                          brought: window.brought.map(\.book))
     }
+
+    /// The free books of a topic that were not downloaded yet, in the cart or waiting for it.
+    func freeLeft(for topic: String) -> Int { WindowPlan.left(of: windowShelves(for: topic).free, without: window.brought.map(\.book)).count }
 
     /// Rings the shop's bell: the assistant brings the next books of the topic.
     func ringForBooks(isStill: Bool) {

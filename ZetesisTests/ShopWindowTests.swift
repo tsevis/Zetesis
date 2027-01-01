@@ -279,6 +279,40 @@ import Testing
         #expect(plan.free.map(\.title) == ["Roman Pavements"])
     }
 
+    @Test func aDownloadedBookLeavesTheCartAndItsPlaceStaysEmpty() {
+        let letters = "ABCDEFGHIJ".map { String(repeating: $0, count: 3) }
+        let books = letters.map { Self.book("Book \($0)") }, scans = letters.map { Self.book("Scan \($0)") }
+        let first = WindowPlan(toBuy: books, scans: scans, seen: [])
+        let plan = WindowPlan(toBuy: books, scans: scans, seen: [], standing: first.places, brought: [scans[2]])
+        #expect(plan.free == [0, 1, 3, 4, 5].map { scans[$0] })
+        #expect(plan.hero == first.hero && plan.shelf == first.shelf && plan.waiting == first.waiting)
+        // The window is asked again at every change, with what stood in it last; also after an update has found the book in the library.
+        #expect(WindowPlan(toBuy: books, scans: scans, seen: [], standing: plan.places, brought: [scans[2]]) == plan)
+        let without = scans.filter { $0 != scans[2] }
+        #expect(WindowPlan(toBuy: books, scans: without, seen: [], standing: plan.places, brought: [scans[2]]).free == plan.free)
+        // The bell fills the cart, and never with that one again.
+        let next = WindowPlan(toBuy: books, scans: scans, seen: plan.seen(after: []), brought: [scans[2]])
+        #expect(next.free == Array(scans[6...]))
+        // Put back, it stands where it was.
+        #expect(WindowPlan(toBuy: books, scans: scans, seen: [], standing: plan.places).free.contains(scans[2]))
+    }
+
+    @Test func aBookDownloadedFromTheListTakesNoOtherOutOfTheCart() {
+        // It stood behind the glass under another entry; the cart is full, and keeps its six.
+        let books = "ABCDEFGHIJ".map { Self.book("Book \(String(repeating: $0, count: 3))", author: "A. Writer") }
+        let scans = "ABCDEF".map { Self.book("Scan \(String(repeating: $0, count: 3))") }
+        let first = WindowPlan(toBuy: books, scans: scans, seen: []), copy = Self.book("Book BBB: a scan", author: "Writer, A.")
+        let plan = WindowPlan(toBuy: books, scans: scans, seen: [], standing: first.places, brought: [copy])
+        #expect(!plan.books.contains(books[1]) && plan.free == scans)
+    }
+
+    @Test func aTopicWithFreeBooksAloneIsNotFilledAgainByADownload() {
+        let scans = "ABCDEFGHIJKLMNOP".map { Self.book("Scan \(String(repeating: $0, count: 3))") }
+        let first = WindowPlan(toBuy: [], scans: scans, seen: [])
+        let plan = WindowPlan(toBuy: [], scans: scans, seen: [], standing: first.places, brought: [scans[0], scans[9]])
+        #expect(Set(plan.books) == Set(first.books).subtracting([scans[0], scans[9]]) && plan.waiting == 3)
+    }
+
     @Test func aTitleIsNotCutAtAShortenedWord() {
         #expect(Self.book("Materials for the study of the mosaics of St. Sophia at Istanbul").mainTitle.hasSuffix("Istanbul"))
         #expect(Self.book("The mosaics of Norman Sicily. With plates").mainTitle == "The mosaics of Norman Sicily")

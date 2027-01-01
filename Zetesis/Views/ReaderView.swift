@@ -11,6 +11,7 @@ struct ReaderView: View {
     /// How long a word to the reader stays.
     private static let notice: Duration = .seconds(4)
     @Environment(LibraryModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @Environment(\.dismiss) private var dismiss
     let target: ReaderTarget
     @State private var hits: [PageHit] = []
@@ -143,7 +144,7 @@ struct ReaderView: View {
                     if canReadAloud { VoiceFoot(voice: voice, start: readAloud) }
                 }
             }
-            .animation(.spring(duration: 0.3), value: voice.isActive)
+            .animation(reducesMotion ? nil : .spring(duration: 0.3), value: voice.isActive)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .padding(.bottom, 9)
             if let menuAt {
@@ -190,7 +191,7 @@ struct ReaderView: View {
 
     private var menu: some View {
         RoomMenu(layout: $layout, scene: $scene, margin: $margin, picturePath: $picturePath, picture: picture,
-                 hits: hits.isEmpty ? nil : $showsHits.animation(.easeInOut(duration: 0.2)),
+                 hits: hits.isEmpty ? nil : $showsHits.animation(reducesMotion ? nil : .easeInOut(duration: 0.2)),
                  acrobat: book.flatMap { Acrobat.pdf(of: $0, in: model.library) }.map { file in { Acrobat.open(file) } },
                  finder: pdf.map { file in { NSWorkspace.shared.activateFileViewerSelecting([file]) } },
                  link: book.map { book in { OwnAddress.copy(book, page: page) } })
@@ -299,7 +300,7 @@ struct ReaderView: View {
     }
 
     private func toggleMenu(at point: CGPoint) {
-        withAnimation(.spring(duration: 0.22)) { menuAt = menuAt == nil ? point : nil }
+        withAnimation(reducesMotion ? nil : .spring(duration: 0.22)) { menuAt = menuAt == nil ? point : nil }
     }
 
     /// What the index answers; the reader is told when it does not.
@@ -380,6 +381,7 @@ private struct Sheet<Content: View>: View {
 /// For books without a PDF (md, EPUB, text): the indexed text of the page, highlighted.
 struct TextPage: View {
     @Environment(LibraryModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     let rowid: Int64
     let terms: [String]
     /// What the voice is saying on this page.
@@ -402,7 +404,7 @@ struct TextPage: View {
                 guard let sentence, !raw.isEmpty else { return }
                 // As far down the sheet as down the window: the sentence is in view wherever it stands.
                 let down = Double(sentence.location) / Double(raw.utf16.count)
-                withAnimation(.easeInOut(duration: 0.5)) { scroll.scrollTo(Self.sheet, anchor: UnitPoint(x: 0.5, y: down)) }
+                withAnimation(reducesMotion ? nil : .easeInOut(duration: 0.5)) { scroll.scrollTo(Self.sheet, anchor: UnitPoint(x: 0.5, y: down)) }
             }
         }
         .task(id: "\(rowid)#\(model.engine?.databaseURL.path ?? "")") {

@@ -34,7 +34,7 @@ extension LibraryModel {
         func ordered(_ books: [Book]) -> [Book] {
             level == .wall && !isSortedAcrossTopics ? ShelfPlan.byColour(books, traits: covers.traits(for:)) : books
         }
-        guard (isQuerying ? shelf.searched : place(in: .shelves)) == .all, !isSortedAcrossTopics else { return [(nil, ordered(books))] }
+        guard (isQuerying ? searchedShelf : place(in: .shelves)) == .all, !isSortedAcrossTopics else { return [(nil, ordered(books))] }
         if arrangement == .language {
             let byLanguage = Dictionary(grouping: books, by: languages.code(of:))
             return languageCodes.compactMap { code in byLanguage[code].map { (BookFact.language.name(of: code), ordered($0)) } }

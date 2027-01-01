@@ -14,7 +14,7 @@ struct ShopBell: View {
     @State private var isHovered = false
 
     /// Where the bell hangs from its arm, in its picture.
-    private static let hinge = UnitPoint(x: 0.5, y: 0.2)
+    private nonisolated static let hinge = UnitPoint(x: 0.5, y: 0.2)
     private static let night = Color(.sRGB, red: 0.72, green: 0.71, blue: 0.70)
 
     private var isEmpty: Bool { plan.isAll || isWaiting }
@@ -26,7 +26,7 @@ struct ShopBell: View {
             ZStack(alignment: .topLeading) {
                 ZStack {
                     picture("WindowHook")
-                    picture("WindowBell").keyframeAnimator(initialValue: 0.0, trigger: rings) { bell, angle in
+                    picture("WindowBell").keyframeAnimator(initialValue: 0.0, trigger: rings) { [reducesMotion] bell, angle in
                         bell.rotationEffect(.degrees(reducesMotion ? 0 : angle), anchor: Self.hinge)
                     } keyframes: { _ in
                         KeyframeTrack { for turn in [24.0, -20, 15, -10, 6, -3, 0] { CubicKeyframe(turn, duration: 0.17) } }

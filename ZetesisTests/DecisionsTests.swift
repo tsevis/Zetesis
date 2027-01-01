@@ -82,4 +82,14 @@ struct DecisionsTests {
             #expect(store.settings.array(forKey: decision.rawValue + "Unreadable") as? [[String: Int]] == [[id: 7]])
         }
     }
+
+    @Test("The list of downloads is found again, and is not taken for one that cannot be read")
+    func downloads() throws {
+        try withStore { store in
+            let brought = [BroughtBook(book: WindowBook(id: "a", title: "Mosaics", author: "", year: "1900", scan: "mosaics00"), path: "/Books/Mosaics.pdf")]
+            store.keepJSON(brought, as: .brought, for: library)
+            #expect(store.loadJSON(.brought, for: library) == brought)
+            #expect(store.unreadable(for: library).isEmpty)
+        }
+    }
 }
