@@ -4,13 +4,29 @@ import Foundation
 extension LibraryModel {
     var papers: Papers { study.papers(books: booksByID, revision: booksRevision) }
 
-    /// The book stands on the shelves: a paper does only when papers are not kept apart, or while searching.
-    func isShelved(_ book: Book) -> Bool { isQuerying || !study.keepsPapersApart || !papers.ids.contains(book.id) }
+    /// The book stands on the shelves: a paper does only when papers are not kept apart, or not from its own topic's shelf,
+    /// or while searching.
+    func isShelved(_ book: Book) -> Bool {
+        isQuerying || !study.keepsPapersApart || paperShelves.contains(book.topic) || !papers.ids.contains(book.id)
+    }
 
     /// The papers of a topic that its shelf leaves out.
     func papersApart(in topic: String) -> Int {
+        paperShelves.contains(topic) ? 0 : papersKept(in: topic)
+    }
+
+    /// The papers that stand on a topic's shelf because the person wants them there.
+    func papersWelcome(in topic: String) -> Int { paperShelves.contains(topic) ? papersKept(in: topic) : 0 }
+
+    private func papersKept(in topic: String) -> Int {
         guard study.keepsPapersApart, !isQuerying else { return 0 }
         return papers.ids.count { booksByID[$0]?.topic == topic }
+    }
+
+    func welcomePapers(_ isOn: Bool = true, on topic: String) {
+        guard let library, paperShelves.contains(topic) != isOn else { return }
+        PaperShelves.set(isOn, topic, for: library)
+        paperShelves = PaperShelves.load(for: library)
     }
 
     private var paperList: PaperList { PaperList(papers: papers, books: booksByID, record: study.record) }

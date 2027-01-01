@@ -119,8 +119,9 @@ extension LibraryModel {
     private static let handover: Duration = .milliseconds(40)
 
     /// Puts books on a new shelf, to be undone together. Where there are shelves in view they fly there: from the cart, or
-    /// from `place`.
+    /// from `place`. Papers among them stand there too: the person chose them for this shelf.
     func putUp(_ books: [Book], on topic: String, by flights: BookFlights?, from place: CGRect? = nil) {
+        if books.contains(where: { papers.ids.contains($0.id) }) { welcomePapers(on: topic) }
         guard let flights else { return setTopic(topic, for: books) }
         if let place {
             flights.launch(books, from: place, covers: covers)

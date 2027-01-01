@@ -10,15 +10,23 @@ enum ScholarSearch {
     }
 }
 
-/// On a topic's shelf: its papers are in the room of the papers.
+/// On a topic's shelf: its papers are in the room of the papers, or stand here as well.
 struct PapersElsewhere: View {
     @Environment(LibraryModel.self) private var model
 
     var body: some View {
-        if case .topic(let topic) = model.place(in: .shelves), case let count = model.papersApart(in: topic), count > 0 {
-            HStack {
-                Label("This topic has papers too: \(count)", systemImage: "doc.richtext")
-                Spacer()
+        if case .topic(let topic) = model.place(in: .shelves), case let apart = model.papersApart(in: topic),
+           case let here = model.papersWelcome(in: topic), apart + here > 0 {
+            HStack(spacing: 12) {
+                if apart > 0 {
+                    Label("This topic has papers too: \(apart)", systemImage: "doc.richtext")
+                    Spacer()
+                    Button("Put Them on This Shelf") { model.welcomePapers(on: topic) }.buttonStyle(.houseLink)
+                } else {
+                    Label("Papers on this shelf: \(here)", systemImage: "doc.richtext").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Keep Them off This Shelf") { model.welcomePapers(false, on: topic) }.buttonStyle(.houseLink)
+                }
                 Button("See Them") {
                     model.showPapers(.topic(topic))
                     model.go(to: .study)

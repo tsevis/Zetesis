@@ -72,6 +72,8 @@ final class LibraryModel {
     let table = TableDesk()
     /// Books sent back from a topic's cart, by topic, as their keys.
     var sentBack: [String: Set<String>] = [:]
+    /// The topics whose papers stand on their shelf too (PaperShelves).
+    var paperShelves: Set<String> = []
     private var searchTask: Task<Void, Never>?
     private var bestPages: [Int64: [PageHit]] = [:]
     /// Counts the searches shown, so passages fetched for an earlier one are not kept for this one
@@ -246,6 +248,7 @@ final class LibraryModel {
         declaredTopics = DeclaredTopics.load(for: folder)
         dismissedGroups = DismissedGroups.load(for: folder)
         sentBack = SentBack.load(for: folder)
+        paperShelves = PaperShelves.load(for: folder)
         setAside = SetAside.load(for: folder)
         movedAside = MovedAside.load(for: folder)
         study.record = StudyStore.load(for: folder)

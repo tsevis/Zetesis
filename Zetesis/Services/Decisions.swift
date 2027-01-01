@@ -3,7 +3,7 @@ import os
 
 /// What a person decides about a library, kept in the settings by the library's place.
 enum Decision: String, CaseIterable {
-    case declaredTopics, hiddenFindings, study, chosenLanguages
+    case declaredTopics, hiddenFindings, study, chosenLanguages, paperShelves
     case dismissedGroups = "dismissedTopicGroups", sentBack = "booksSentBackFromCarts", lessons = "windowLessons", seenBooks = "windowSeenBooks", brought = "windowDownloads"
     case setAside = "copiesSetAside", movedAside = "copiesMovedAside", folders = "libraryFolders"
 
@@ -14,7 +14,7 @@ enum Decision: String, CaseIterable {
     fileprivate func canRead(_ kept: Any) -> Bool {
         func holds<Value: Decodable>(_ type: Value.Type) -> Bool { Self.value(kept, as: type) != nil }
         return switch self {
-        case .declaredTopics, .hiddenFindings, .setAside: kept is [String]
+        case .declaredTopics, .hiddenFindings, .setAside, .paperShelves: kept is [String]
         case .dismissedGroups: kept is [[String]]
         case .sentBack: kept is [String: [String]]
         case .chosenLanguages, .folders: kept is [String: String]

@@ -708,7 +708,8 @@ topic a course: what to read first, what came of it, and what is new.
 
 Zetesis tells papers from books at each update, and they leave the book
 shelves; a search still finds both. A topic's shelf says when it has papers too. To keep them with the books as well,
-switch off **Keep Papers off the Book Shelves** in the menu at the top right.
+switch off **Keep Papers off the Book Shelves** in the menu at the top right. For one topic alone, press **Put Them on This Shelf** over its
+shelf; **Keep Them off This Shelf** takes them away again. Papers you choose yourself for a [new shelf](#9-topics) stand on it from the start.
 
 1. **Choose a course** at the left; in a narrow window the courses are in a menu at the top. The numbers say how many of its lessons you have read.
 2. **Read Next**, the large one on the board, is the paper to read now. **Read** opens it.
