@@ -86,6 +86,8 @@ extension LibraryModel {
         if let library {
             SentBack.rename(name, to: target, for: library)
             sentBack = SentBack.load(for: library)
+            PaperShelves.rename(name, to: target, for: library)
+            paperShelves = PaperShelves.load(for: library)
             window.learn(window.lessons.renaming(name, to: target), in: library)
         }
         let declared = declaredTopics.filter { $0 != name } + (declaredTopics.contains(name) ? [target] : [])

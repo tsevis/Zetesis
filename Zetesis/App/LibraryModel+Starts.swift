@@ -44,7 +44,7 @@ extension LibraryModel {
     }
 
     /// The books on the cart of a new shelf. Papers stand in a room of their own, so a shelf that is still empty is not
-    /// offered them while there are books.
+    /// offered them while there are books, unless the person wants papers on it.
     func firstBooks(for topic: String) -> [Book] { Array(waitingFirst(for: topic).prefix(Self.firstBooksShown)) }
 
     func hasMoreFirstBooks(for topic: String) -> Bool {
@@ -69,7 +69,7 @@ extension LibraryModel {
     private func waitingFirst(for topic: String) -> [Book] {
         let refused = sentBack[topic] ?? [], passed = starts.passed[topic] ?? []
         let all = (starts.found[topic] ?? []).compactMap { booksByID[$0] }.filter { $0.topic != topic && !refused.contains($0.key) }
-        let books = count(inTopic: topic) < TopicStart.enough ? all.filter(isShelved) : all
+        let books = count(inTopic: topic) < TopicStart.enough && !paperShelves.contains(topic) ? all.filter(isShelved) : all
         return (books.count >= TopicStart.enough ? books : all).filter { !passed.contains($0.id) }
     }
 

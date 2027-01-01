@@ -18,6 +18,8 @@ none, so it had no help at all. Until it has three, its name speaks for it (`Top
 - **The person can choose any books, several at once**: an empty place and the cart's **Find Books** open the library (`LibraryFinder`). Title and
   author are looked through first (`BookFinder`, the round table's search too); below come the books that have the words in their
   pages, from the same index as the search of the shelves, which stays as it was.
+- **Papers the person chooses stand on the shelf**, and with them the topic's other papers (`PaperShelves`). Filed but not shown, as
+  before, they left a shelf of 35 works looking almost empty.
 - **A folder of the Mac can be pointed at** (`PickedPlaces`). One of the library's own is answered from the index; any other is
   read from the disk, where a link to a book of the library is that book, and a file of the library that is not read yet is passed
   over. Files from elsewhere are copied into a folder with the topic's name (`NewcomerShelf`). The engine may guess another topic

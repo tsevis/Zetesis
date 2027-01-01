@@ -19,6 +19,8 @@ extension LibraryModel {
         guard let library, !files.isEmpty else { return }
         let originals = files.map(\.path)
         starts.expect(originals, for: topic)
+        // Whether they are papers is known once they are read: the person chose them for this shelf, whatever they are.
+        welcomePapers(on: topic)
         Task {
             do {
                 let here = try await Task.detached(priority: .userInitiated) { try NewcomerShelf.copy(files, for: topic, into: library) }.value

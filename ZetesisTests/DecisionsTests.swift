@@ -70,7 +70,7 @@ struct DecisionsTests {
         }
     }
 
-    @Test("A list of another form is put aside too, and a sound one is not", arguments: [Decision.hiddenFindings, .setAside, .declaredTopics])
+    @Test("A list of another form is put aside too, and a sound one is not", arguments: [Decision.hiddenFindings, .setAside, .declaredTopics, .paperShelves])
     func lists(_ decision: Decision) throws {
         try withStore { store in
             store.keep(["a"], as: decision, for: library)

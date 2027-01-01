@@ -114,7 +114,7 @@ struct LibraryFinder: View {
     }
 
     private func tile(_ book: Book) -> some View {
-        FinderTile(book: book, isPaper: !model.isShelved(book), isChosen: desk.books.contains { $0.id == book.id }) { desk.toggle(book) }
+        FinderTile(book: book, isPaper: model.papers.ids.contains(book.id), isChosen: desk.books.contains { $0.id == book.id }) { desk.toggle(book) }
     }
 
     /// Return puts up what is chosen; with nothing chosen, the first book found.
@@ -123,7 +123,7 @@ struct LibraryFinder: View {
         if !books.isEmpty || !desk.files.isEmpty { put(books, desk.files) }
     }
 
-    /// Papers come after the books: they are of the topic too, but stand in their own room.
+    /// Papers that are kept off the shelves come after the books.
     private var books: [Book] {
         let there = desk.spot.map { Set($0.found.books) }
         let all = model.booksByTitle.filter { book in
