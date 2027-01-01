@@ -110,7 +110,7 @@ Each room is as you left it when you come back; only the shop window opens on th
   side as its books need, and its name on the rail under them. Drag, scroll or use the arrow keys to walk along the wall; pinch, or press
   ⌘+ and ⌘−, to go nearer and farther, until you read the titles on the spines; ⌘0 shows the whole library again. Point at a book to read its title
   below. Click a book or a bay and you go to it: the same books grow to their places on the shelves. The name at the top left of
-  the shelves takes you back. **New Topic**, at the bottom right, puts up an empty bay. The wall is that of a national
+  the shelves takes you back. **New Topic**, at the bottom right, puts up an empty bay and opens [its shelf](#9-topics), with a cart of first books for it. The wall is that of a national
   library, of a university's reading room, or of steel stacks: choose in [Settings](#17-settings), under **The Library Room**.
 - **From room to room** you walk: through a door to the one beside it, up over the roof when you left the round table at its galaxy, down a floor to
   Sorting. With **Reduce Motion** on in macOS the rooms only fade.
@@ -333,7 +333,7 @@ never moves a book you placed.
 
 | To | Do this |
 |---|---|
-| Make a topic | Press **New Topic** at the bottom right of the library (⌘1) |
+| Make a topic | Press **New Topic** at the bottom right of the library (⌘1), and click the first three books on its cart |
 | File books | ⌥-drag them off the shelf onto a topic's label, drag them there from the results or the list, or right-click them. ⌘-click chooses several |
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
@@ -344,6 +344,12 @@ holds. A file that was changed and moved between two updates is a new book for i
 
 Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
 books would go. **⌘Z** undoes any of these. Your files stay where they are.
+
+**A new shelf.** A new topic opens with three empty places, its sign, and a cart of books that may belong there, chosen by its
+name. Click a book and it goes up to the shelf; **↩** sends back one that is not for it, and with it those like it. **Bring Others**
+changes the books on the cart. If they are not what you mean, write it in **In other words…**, in any language, and press Return.
+With the third book the sign lights up: the shelf knows what it is about, and the cart brings books like those on it. Books you
+filed elsewhere yourself come too, with a pin; a click moves them here, and **⌘Z** puts them back.
 
 **The cart.** Under a topic's books comes a cart, as a librarian leaves one by a shelf: on it wait the books
 of other topics that are like this one's. Point at a book and press **+** to put it on the shelf, or **↩** when

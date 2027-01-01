@@ -45,6 +45,8 @@ struct ShelfPlan {
     let zoom: ShelfZoom
     /// Pages found per book; nil when nothing is searched.
     let found: [Int64: Int]?
+    /// A shelf of a few books shows their covers, from near and from far.
+    var facesOut = false
 
     /// Taller books are drawn this tall, in centimetres.
     static let tallest = 30.0
@@ -82,7 +84,7 @@ struct ShelfPlan {
     private func item(_ book: Book, _ traits: CoverTraits, isTurned: Bool, isCrowded: Bool) -> ShelfItem {
         let pages = found?[book.id]
         let standing: ShelfItem.Standing = found == nil ? .idle : pages.map { .match(pages: $0) } ?? .other
-        let pose: ShelfItem.Pose = isTurned || zoom.level != .spines ? .cover : .spine
+        let pose: ShelfItem.Pose = isTurned || facesOut || zoom.level != .spines ? .cover : .spine
         // On the wall every tile is as tall as the row.
         let height = zoom.level == .wall ? zoom.rowHeight
             : min(traits.height ?? CoverTraits.defaultHeight, Self.tallest) * zoom.scale

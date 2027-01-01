@@ -55,6 +55,9 @@ struct ShelfView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+                .overlay(alignment: .topLeading) {
+                    if let topic = signedTopic { StartPlaces(topic: topic, zoom: zoom, filled: rows.first, width: width) }
+                }
                 .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { wall.frame = $0 }
             }
@@ -111,20 +114,25 @@ struct ShelfView: View {
         })
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { room.frame = $0 }
         .clipped()
-        .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty) }
+        .overlay { emptyMessage(isEmpty: width > 0 && rows.isEmpty && model.startingTopic == nil) }
         .leafsThrough(leaves)
         .background { RoomWall() }
         .safeAreaInset(edge: .top, spacing: 0) { PapersElsewhere() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 // Each topic has a cart of its own: one topic's cart does not roll away for another's.
-                if let topic = model.cartTopic { TopicCart(topic: topic).id(topic) }
+                if let topic = model.startingTopic {
+                    StartCart(topic: topic).id(topic)
+                } else if let topic = model.cartTopic {
+                    TopicCart(topic: topic).id(topic)
+                }
                 ShelfBar(pointer: pointer, leaves: leaves)
             }
         }
         .overlay { BookFlightsView(flights: flights, rows: rows, zoom: zoom, wall: wall) }
         .environment(flights)
         .overlay { CopyBalloonLayer(desk: balloon) }
+        .lightsSign(of: model.cartTopic)
         .environment(balloon)
         .onScrollPhaseChange { _, phase in if phase != .idle { balloon.close() } }
         .task(id: model.booksRevision) {
@@ -141,6 +149,11 @@ struct ShelfView: View {
     private func foot(_ rows: Int, _ zoom: ShelfZoom) -> Double {
         guard zoom.level != .wall else { return Self.padding }
         return max(0, height - Self.padding - Double(rows) * Self.pitch(zoom))
+    }
+
+    /// The topic whose shelf waits for its first books, or has just got the last of them.
+    private var signedTopic: String? {
+        model.startingTopic.flatMap { model.count(inTopic: $0) < TopicStart.enough || model.starts.lit == $0 ? $0 : nil }
     }
 
     @ViewBuilder

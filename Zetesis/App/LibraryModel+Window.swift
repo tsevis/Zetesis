@@ -106,7 +106,7 @@ extension LibraryModel {
         }
     }
 
-    private var windowSearch: WindowSearch? {
+    var windowSearch: WindowSearch? {
         guard let library else { return nil }
         let books = booksByID, desk = desk, embedder = embedder, vectors = window.vectors
         return WindowSearch(web: window.web, library: library, compare: { texts in

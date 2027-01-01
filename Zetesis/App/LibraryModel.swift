@@ -124,6 +124,8 @@ final class LibraryModel {
 
     let updater = IndexUpdater()
     let desk = TopicDesk()
+    /// The shelves that were begun, and the first books for them.
+    let starts = StartDesk()
     let covers = CoverDesk()
     let languages = FactDesk(.language)
     /// Where the books were published.
@@ -209,6 +211,7 @@ final class LibraryModel {
             pendingTopics = PendingTopics()
             outcome = .empty
             desk.clear()
+            starts.clear()
             covers.clear()
             languages.clear()
             languages.chosen = ChosenLanguagesStore.load(for: folder)

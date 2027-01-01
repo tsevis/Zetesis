@@ -90,6 +90,14 @@ final class TopicDesk {
         }.value
     }
 
+    /// The first books for a topic that has too few; without vectors by the words of their titles.
+    func gather(_ question: TopicStart.Question, books: [Int64: Book]) async -> [Int64] {
+        let block = hasVectors ? block : nil
+        return await Task.detached(priority: .userInitiated) {
+            TopicStart.gather(question, books: books, matrix: block.map { VectorMatrix($0) }).map(\.book)
+        }.value
+    }
+
     /// Where the books of `topic` would go without it.
     func adviceWithout(_ topic: String, books: [Int64: Book]) async -> [TopicAdvice] {
         guard let block else { return [] }
