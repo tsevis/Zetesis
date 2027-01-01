@@ -41,6 +41,25 @@ final class OddFilesTests: XCTestCase {
         XCTAssertTrue(try text(of: "Good").contains("mosaics"))
     }
 
+    /// A few kilobytes can unpack to gigabytes, and the size that the package gives need not be true.
+    func testAPackedFileIsUnpackedNoFurtherThanAsked() throws {
+        try engines.python(["-c", """
+            import os, zipfile
+            with zipfile.ZipFile(os.path.join(os.environ["ZETESIS_LIBRARY"], "Bomb.epub"), "w", zipfile.ZIP_DEFLATED) as z: z.writestr("a.xhtml", "x" * 3_000_000)
+            """])
+        let zip = try ZipArchive(PosixPath(engines.library.appending(path: "Bomb.epub").path)), entry = try XCTUnwrap(zip.entry(named: "a.xhtml"))
+        XCTAssertEqual(try zip.read(entry, limit: 1000).count, 1000)
+    }
+
+    /// The engine's folder may be on a disk that others write to: what it adds to its log must not go where a link leads.
+    func testNothingIsAddedToAFileThroughALink() throws {
+        let theirs = engines.folder.appending(path: "theirs.txt"), log = engines.folder.appending(path: "engine.log")
+        try Data("dear".utf8).write(to: theirs)
+        try FileManager.default.createSymbolicLink(at: log, withDestinationURL: theirs)
+        XCTAssertThrowsError(try SafeWrite.append("a line\n", to: PosixPath(log.path)))
+        XCTAssertEqual(try Data(contentsOf: theirs), Data("dear".utf8))
+    }
+
     func testAPipeWithABooksNameIsNoBook() throws {
         let names = ["Pipe.epub", "Pipe.txt"].map { engines.library.appending(path: $0) }
         for name in names { XCTAssertEqual(mkfifo(name.path, 0o600), 0) }

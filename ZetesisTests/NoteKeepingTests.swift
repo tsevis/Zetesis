@@ -51,6 +51,19 @@ import Testing
         #expect(try names() == ["Book.pdf"])
     }
 
+    @Test("Notes do not go into another book that took this one's place, and the person is told that it is another")
+    func anotherBook() throws {
+        let changes = try adding("ours"), other = PDFDocument()
+        for page in 0..<2 { other.insert(PDFPage(), at: page) }
+        #expect(other.write(to: file))
+        let before = try Data(contentsOf: file)
+        #expect { try NoteSaver.write(changes, pages: 1, to: file, drafts: drafts) } throws: { error in
+            if case NoteSaver.Failure.anotherBook = error { true } else { false }
+        }
+        #expect(try Data(contentsOf: file) == before)
+        #expect(try names() == ["Book.pdf"])
+    }
+
     @Test("The book keeps its dates of birth, its rights and its tags")
     func keepsItsFacts() throws {
         let born = Date(timeIntervalSince1970: 1_000_000_000), files = FileManager.default
