@@ -54,12 +54,7 @@ struct StartCart: View {
                 .fixedSize()
                 .help("Choose books from your library")
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { finder = $0 }
-                .popover(isPresented: $isFinding, arrowEdge: .top) {
-                    LibraryFinder(topic: topic) { books in
-                        isFinding = false
-                        model.putUp(books, on: topic, by: reducesMotion ? nil : flights, from: finder)
-                    }
-                }
+                .finder(isOpen: $isFinding, topic: topic, edge: .top) { model.putUp($0, on: topic, by: reducesMotion ? nil : flights, from: finder) }
             if model.hasMoreFirstBooks(for: topic) {
                 Button("Bring Others", systemImage: "arrow.trianglehead.2.clockwise") { model.bringOthers(for: topic) }
                     .fixedSize()
@@ -84,6 +79,9 @@ struct StartCart: View {
         if let pointed, !isEmpty {
             Text(verbatim: pointed.title).foregroundStyle(.primary)
             Text("From \(Topic.displayName(pointed.topic))")
+        } else if let coming = model.starts.coming[topic]?.count, coming > 0 {
+            ProgressView().controlSize(.small)
+            Text("New books being read for this shelf: \(coming)")
         } else if model.starts.looking == topic, isEmpty {
             ProgressView().controlSize(.small)
             Text("Looking through your books…")

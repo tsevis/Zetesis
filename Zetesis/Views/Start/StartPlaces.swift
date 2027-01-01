@@ -98,9 +98,7 @@ private struct StartPlace: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
         .help("Choose books from your library")
         .accessibilityLabel("Choose books from your library")
-        .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            LibraryFinder(topic: topic) { chosen($0, frame.offsetBy(dx: 0, dy: -Self.above)) }
-        }
+        .finder(isOpen: $isOpen, topic: topic, edge: .bottom) { chosen($0, frame.offsetBy(dx: 0, dy: -Self.above)) }
     }
 }
 
