@@ -352,6 +352,7 @@ never moves a book you placed.
 |---|---|
 | Make a topic | Press **New Topic** at the bottom right of the library (⌘1), and click the first three books on its cart |
 | File books | ⌥-drag them off the shelf onto a topic's label, drag them there from the results or the list, or right-click them. ⌘-click chooses several |
+| Ask only some books | Choose them and press **Ask These … Books** below them, or right-click a topic and press **Ask This Topic** ([AnaZetesis](#14-anazetesis)) |
 | Change one book's topic | Click the topic in the book's page |
 | Confirm an automatic topic | Click the topic, then **Correct, Keep It** |
 | Rename, merge or remove a topic | Right-click its label or its bay in the library |

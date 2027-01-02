@@ -228,7 +228,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **AnaZetesis.** [AnaZetesis](https://github.com/tsevis/AnaZetesis) is the app for questions that one
   search does not answer: it reads the pages of the same library that speak about a question and writes
   a report with the quotations, the books and the pages. Its button in the bar of every room
-  opens it, and **Ask AnaZetesis** hands it the words of a search as a question. A book that its reports quote lists them, and AnaZetesis opens
+  opens it, and **Ask AnaZetesis** hands it the words of a search as a question. Chosen books, or a whole topic, can go there for a question to them alone. A book that its reports quote lists them, and AnaZetesis opens
   a book here at the page it quotes. It reads the index and never writes to it.
 - **Always current.** While the app is open, a book copied into the library is indexed once the copy
   has finished. Switched on in Settings, macOS does the same while the app is closed, and lists it in
