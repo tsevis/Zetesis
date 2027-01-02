@@ -18,6 +18,16 @@ final class OddFilesTests: XCTestCase {
         try String(contentsOf: engines.data("swift").appending(path: "text/\(TwoEngines.cacheName(key)).jsonl"), encoding: .utf8)
     }
 
+    /// What the work takes of the processor, in nanoseconds: by the clock it would also count the time other programs had it.
+    /// The least of three, for the first also pays for what is made once, and any may fall on a slower core.
+    private func cost(_ work: () -> Void) -> Double {
+        (0..<3).map { _ in
+            let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+            work()
+            return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start)
+        }.min() ?? 0
+    }
+
     /// The last entry of the package says it is 2^63 - 1 bytes long.
     private static let hugeEPUB = #"""
         import io, os, struct, zipfile
@@ -113,9 +123,8 @@ final class OddFilesTests: XCTestCase {
     func testAccentsComeOffLongTextInATimeThatGrowsWithIt() {
         let line = "Η ιστορία της τέχνης, από τον Όμηρο ώς τον Θεοτοκόπουλο· 각 e\u{301}\u{323} Å ﬁ ΐ\n"
         func time(_ count: Int, _ fold: (String) -> Int) -> Double {
-            let text = String(repeating: line, count: count), start = ContinuousClock.now
-            XCTAssertGreaterThan(fold(text), 0)
-            return (ContinuousClock.now - start) / .seconds(1)
+            let text = String(repeating: line, count: count)
+            return cost { XCTAssertGreaterThan(fold(text), 0) }
         }
         for fold in [{ $0.folded.utf8.count }, { Letters($0.unicodeScalars).folded.count }] as [(String) -> Int] {
             XCTAssertLessThan(time(16_000, fold) / time(4_000, fold), 9)
@@ -130,9 +139,8 @@ final class OddFilesTests: XCTestCase {
 
     func testAHyphenBeforeManyEmptyLinesIsLookedAtOnce() {
         func time(_ count: Int) -> Double {
-            let text = Letters(("a-" + String(repeating: "\n", count: count) + "!").unicodeScalars), start = ContinuousClock.now
-            _ = TitleWords.oneLine(text)
-            return (ContinuousClock.now - start) / .seconds(1)
+            let text = Letters(("a-" + String(repeating: "\n", count: count) + "!").unicodeScalars)
+            return cost { _ = TitleWords.oneLine(text) }
         }
         XCTAssertLessThan(time(20_000) / time(5_000), 9)
         XCTAssertEqual(TitleWords.oneLine(Letters("mosa-\n \nics and glass-\nware".unicodeScalars)).string, "mosaics and glassware")
@@ -179,9 +187,8 @@ final class OddFilesTests: XCTestCase {
     /// Garbled text may be one letter with thousands of accents. Unicode itself asks nobody to follow more than thirty.
     func testALetterWithEndlessAccentsIsComposedInATimeThatGrowsWithThem() {
         func time(_ count: Int) -> Double {
-            let text = Letters(("e" + String(repeating: "\u{323}\u{301}", count: count)).unicodeScalars), start = ContinuousClock.now
-            _ = text.composed
-            return (ContinuousClock.now - start) / .seconds(1)
+            let text = Letters(("e" + String(repeating: "\u{323}\u{301}", count: count)).unicodeScalars)
+            return cost { _ = text.composed }
         }
         XCTAssertLessThan(time(40_000) / time(10_000), 9)
         XCTAssertEqual(Letters("ο\u{301}ρος e\u{301}\u{323}".unicodeScalars).composed, "όρος \u{1EB9}\u{301}".precomposedStringWithCanonicalMapping.letters)
