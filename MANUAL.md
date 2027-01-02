@@ -1,10 +1,14 @@
 # Zetesis Manual
 
-Version 1.18.1, macOS 15 or later. Free and open source under the MIT License.
+Version 1.19.0, macOS 15 or later. Free and open source under the MIT License.
 
 Zetesis searches inside every book of a folder you choose. This manual follows the order in which you
 meet things: the first launch, searching, reading and writing notes, the shelves, topics and their carts, duplicates, the
 galaxy, AnaZetesis, the settings, the papers, the shop window, the globe, the private collection, and Zetesis in other programs. What the app is made of, and how to build it, is in the [README](README.md).
+
+**New in version 1.19**
+
+- **[Ask only some books](#14-anazetesis).** Choose books, or a whole topic, and take them to the desk of AnaZetesis for a question to them alone.
 
 **New in version 1.18**
 
@@ -558,7 +562,7 @@ the books and the pages. It reads the index of Zetesis and never changes it, or 
   takes the words of the search there as a question; nothing is read until you start the research there.
 - To ask only some books, choose them on the shelves or in the list with ⌘-click. The line under the shelves, and the menu of a
   right-click, read **Ask These … Books** and take them to the desk of AnaZetesis, where you write the question. The menu of a topic
-  has **Ask This Topic**. While AnaZetesis is open, you can also drag books to its desk. This needs an AnaZetesis newer than 1.3.1;
+  has **Ask This Topic**. While AnaZetesis is open, you can also drag books to its desk. This needs AnaZetesis 1.4 or later;
   with an older one the buttons are not shown.
 - A book that its reports quote lists them on its page, under **Quoted in … researches**. Click one to open
   the report in AnaZetesis.
@@ -892,7 +896,8 @@ password of your Mac you set a new one. Whoever knows the password of your Mac c
 
 **What it does not hide.** The collection hides books inside Zetesis; it does not encrypt them. The files stay in their folder,
 where Finder and other apps open them, the topic folders link to them if you keep those, the index, the covers, the log, the settings
-and the safety copies on the disk still have them, and [AnaZetesis](#14-anazetesis) still reads them. For complete privacy, give your children their own user account on the Mac.
+and the safety copies on the disk still have them. [AnaZetesis](#14-anazetesis) leaves them out of every new research since its version 1.4, unless you allow it in its own
+settings; older versions still read them. For complete privacy, give your children their own user account on the Mac.
 
 ## 25. Zetesis in other programs
 
