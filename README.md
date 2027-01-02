@@ -247,6 +247,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   pages of a PDF that have no text of their own, handing Greek pages to Tesseract when it is
   installed; the engine runs it one book at a time. With `--pages` it reads the given pages whatever text they
   have, for `PageMending`, which finds the garbled ones and judges the new reading.
+- `DrawTool/` (Swift, PDFKit). `zetesis-draw`, in `Contents/MacOS` too, draws covers and pages for the app (`PageArtist`), which a page that
+  takes too long or brings down who draws it then cannot reach. The reader draws the book that is open by itself.
 - Search by meaning. The engine (`PageMeaning`) runs `llama-server` with bge-m3 and stores one vector per
   page in the index (int8 with a scale, about 1 KB a page), keeping them across full rebuilds for
   books whose text did not change. The app embeds the query with its own `llama-server`, stopped

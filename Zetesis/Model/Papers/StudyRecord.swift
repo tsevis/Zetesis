@@ -88,6 +88,23 @@ struct StudyRecord: Codable, Equatable, Sendable {
         return next
     }
 
+    /// The books the person said something of, by key.
+    var keys: Set<String> { Set(kinds.keys).union(trays.values.joined()).union(corrections.keys).union(plan.parts.keys).union(plan.order) }
+
+    /// The same, where files went elsewhere.
+    func following(_ moves: [String: String]) -> StudyRecord {
+        // A paper is in one tray: where its new place is in any, the old one leaves its own.
+        var placed = Set(trays.values.joined()), next = self
+        // Of copies that are one file now, the one the person came farthest with.
+        for tray in Tray.allCases.reversed() {
+            guard let keys = trays[tray] else { continue }
+            next.trays[tray] = keys.compactMap { key in moves[key].map { placed.insert($0).inserted ? $0 : nil } ?? key }
+        }
+        (next.kinds, next.corrections) = (kinds.following(moves), corrections.following(moves))
+        next.plan = Course.Plan(parts: plan.parts.following(moves), order: plan.order.following(moves))
+        return next
+    }
+
     /// Nil takes the answer back.
     func answering(_ work: String, _ answer: Answer?) -> StudyRecord {
         var next = self

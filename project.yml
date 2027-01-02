@@ -42,6 +42,11 @@ targets:
         embed: true
         copy:
           destination: executables
+      # What draws the pages of PDFs for the app; there too.
+      - target: zetesis-draw
+        embed: true
+        copy:
+          destination: executables
       # The indexing engine, there too.
       - target: zetesis-engine
         embed: true
@@ -98,6 +103,19 @@ targets:
         PRODUCT_NAME: zetesis-ocr
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
+  # Draws covers and pages apart from the app, which a page made to take for ever or to bring it down cannot reach.
+  zetesis-draw:
+    type: tool
+    platform: macOS
+    sources:
+      - DrawTool
+      - Zetesis/Services/PageDrawing.swift
+      - Zetesis/Model/CoverTraits.swift
+    settings:
+      base:
+        PRODUCT_NAME: zetesis-draw
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
   # The indexing engine: a program of its own inside the app. The Python it was written from (Engine) stays here as the
   # tests' referee and does not go into the app.
   zetesis-engine:
@@ -143,6 +161,8 @@ targets:
       - Zetesis/Services/VectorStore.swift
       - Zetesis/Services/BookVectorStore.swift
       - Zetesis/Services/PageImages.swift
+      - Zetesis/Services/PageDrawing.swift
+      - Zetesis/Services/PageArtist.swift
       - Zetesis/Services/CopyInspector.swift
       - Zetesis/Services/Decisions.swift
       - Zetesis/Services/Listener.swift
@@ -157,6 +177,11 @@ targets:
       - Zetesis/Services/NoteSaver.swift
       - Zetesis/Services/NoteWords.swift
       - Zetesis/App/NoteBook.swift
+    dependencies:
+      # Built beside the tests, which run it as the app would.
+      - target: zetesis-draw
+        link: false
+        embed: false
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -166,6 +191,7 @@ schemes:
       targets:
         Zetesis: all
         zetesis-engine: [test]
+        zetesis-draw: [test]
         ZetesisTests: [test]
         EngineSwiftTests: [test]
     test:

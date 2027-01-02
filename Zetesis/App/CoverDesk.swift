@@ -156,7 +156,8 @@ final class CoverDesk {
         let url = LibraryLocation.url(pdf, in: library)
         guard (try? url.checkResourceIsReachable()) == true else { return nil }
         return autoreleasepool {
-            guard let made = CoverMaker.make(pdf: url, book: book) else { return .cloth(seed: book.id) }
+            let made: CoverMaker.Made
+            do { made = try CoverMaker.make(pdf: url, book: book) } catch PageArtist.Trouble.file { return .cloth(seed: book.id) } catch { return nil }
             guard let picture = made.picture else { return made.traits }
             do {
                 try store.keep(picture, for: book.key)

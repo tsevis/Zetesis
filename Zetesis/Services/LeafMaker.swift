@@ -43,18 +43,20 @@ enum LeafMaker {
         }
     }
 
-    /// Every lane opens the PDF for itself: a PDFDocument is not to be drawn from several threads.
+    /// Every lane has a program of its own that draws (PageArtist).
     private static func draw(_ wanted: [Int], of pdf: URL, yield: (Leaf) -> Void) async {
         let (drawn, output) = AsyncStream.makeStream(of: Drawn.self)
         let work = Task.detached(priority: .userInitiated) {
             await withTaskGroup(of: Void.self) { group in
                 for lane in 0..<min(lanes, wanted.count) {
                     group.addTask {
-                        guard let document = PDFDocument(url: pdf) else { return }
-                        for place in Swift.stride(from: lane, to: wanted.count, by: lanes) {
-                            guard !Task.isCancelled else { return }
-                            output.yield(Drawn(place: place, image: picture(wanted[place], of: document)))
+                        var places = Array(Swift.stride(from: lane, to: wanted.count, by: lanes))[...]
+                        try? PageArtist.standard.pages(places.map { wanted[$0] + 1 }, of: pdf, side: side, .userInitiated) { page in
+                            guard let place = places.popFirst() else { return }
+                            output.yield(Drawn(place: place, image: page.flatMap(picture)))
                         }
+                        // A page that was too much for it took the rest of the lane along: the others are shown without them.
+                        for place in places { output.yield(Drawn(place: place, image: nil)) }
                     }
                 }
             }
@@ -75,12 +77,9 @@ enum LeafMaker {
         } onCancel: { work.cancel() }
     }
 
-    /// Nil for a page that cannot be drawn or is blank.
-    private static func picture(_ index: Int, of document: PDFDocument) -> CGImage? {
-        autoreleasepool {
-            guard let page = document.page(at: index), let image = CoverMaker.picture(of: page, side: side),
-                  CoverMaker.analysis(of: image)?.isBlank != true else { return nil }
-            return image
-        }
+    /// Nil for a blank page.
+    private static func picture(_ page: DrawnPage) -> CGImage? {
+        guard let image = page.image, PageDrawing.analysis(of: image)?.isBlank != true else { return nil }
+        return image
     }
 }

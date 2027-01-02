@@ -352,7 +352,8 @@ never moves a book you placed.
 | Rename, merge or remove a topic | Right-click its label or its bay in the library |
 
 A book you filed yourself keeps its topic when its file is renamed or goes to another folder: Zetesis knows the file again by what it
-holds. A file that was changed and moved between two updates is a new book for it.
+holds. The language you chose for it goes along too, and so does what you said of a paper: how far you are with it, its corrections and its
+place in the course. A file that was changed and moved between two updates is a new book for it.
 
 Giving a topic the name of another one joins the two. Before a topic is removed you see where each of its
 books would go. **⌘Z** undoes any of these. Your files stay where they are.
