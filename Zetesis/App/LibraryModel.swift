@@ -139,6 +139,7 @@ final class LibraryModel {
     let study = StudyDesk()
     let shoots = ShootDesk()
     let window = WindowDesk()
+    let finding = FindDesk()
     /// Reading aloud.
     let voices = VoiceDesk()
     let catalogue = CatalogueDesk()
@@ -230,6 +231,7 @@ final class LibraryModel {
             shoots.clear()
             shoots.open(folder)
             window.clear()
+            finding.clear()
             catalogue.stop()
             window.open(folder)
             noteDesk.open(folder)
@@ -319,7 +321,7 @@ final class LibraryModel {
         case .privateBooks: privateIDs.contains(book.id)
         case .duplicates: twins.groupOf[book.id] != nil
         case .suggestions: desk.adviceByBook[book.id].map(stillHolds) ?? false
-        case .lacking, .window, .formats: false
+        case .lacking, .window, .finding, .wanted, .formats: false
         case .study: papers.ids.contains(book.id)
         case .topic(let name): book.topic == name && isShelved(book)
         case .language(let code): languages.code(of: book) == code && isShelved(book)
@@ -340,6 +342,8 @@ final class LibraryModel {
         case .galaxy: table.showsGalaxy ? String(localized: "Galaxy") : String(localized: "Round Table")
         case .suggestions: String(localized: "Sorting")
         case .lacking: String(localized: "Not in the Library")
+        case .finding: String(localized: "Find")
+        case .wanted: String(localized: "Wanted")
         case .formats: String(localized: "Other Formats")
         case .study: String(localized: "Papers")
         case .window: windowTopic.map(Topic.displayName) ?? String(localized: "Shop Window")

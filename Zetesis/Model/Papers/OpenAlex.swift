@@ -17,6 +17,10 @@ enum OpenAlex {
         var about = ""
         /// Its number at arXiv, where its pages are free.
         var arxiv = ""
+        /// Its pages are free somewhere.
+        var isFree = false
+
+        var isBook: Bool { ["book", "monograph"].contains(type) }
     }
 
     struct Page: Sendable {
@@ -28,7 +32,7 @@ enum OpenAlex {
     static let host = "api.openalex.org"
     /// As many as one question takes, and as many titles as leave each of them room on the page.
     static let mostNumbers = 50, mostTitles = 8, mostWorks = 100, pageSize = 200
-    private static let titleAnswers = 100
+    private static let titleAnswers = 100, mostFound = 50
     private static let brief = "id,doi,title,publication_year,cited_by_count,type"
 
     static func numbers(_ numbers: [String]) -> URL? {
@@ -48,6 +52,17 @@ enum OpenAlex {
     /// Who wrote these works, what they are about, and where they are free.
     static func details(_ ids: [String]) -> URL? {
         address(filter: "openalex:" + ids.joined(separator: "|"), select: brief + ",authorships,abstract_inverted_index,locations", size: mostWorks)
+    }
+
+    /// The works that a question of the person's is about, the nearest first.
+    static func find(_ words: String, in field: WorkQuestion.Field) -> URL? {
+        let filter = switch field {
+        case .topic: "title_and_abstract.search:\(words)"
+        case .title: "title.search:\(words)"
+        // One person's name, with room for a middle one.
+        case .author: "raw_author_name.search:\"\(words)\"~1"
+        }
+        return address(filter: filter, select: brief + ",authorships,locations,open_access", size: mostFound)
     }
 
     static func page(_ data: Data) throws -> Page {
@@ -90,6 +105,7 @@ private extension OpenAlex {
             let author: Author?
         }
         struct Location: Decodable { let landing_page_url: String? }
+        struct Access: Decodable { let is_oa: Bool? }
 
         let id: String, title: String
         let doi: String?, type: String?
@@ -98,6 +114,7 @@ private extension OpenAlex {
         let authorships: [Authorship]?
         let abstract_inverted_index: [String: [Int]]?
         let locations: [Location]?
+        let open_access: Access?
 
         /// Any other number is a mistake of the catalogue.
         private static let years = 1000...9999
@@ -107,7 +124,7 @@ private extension OpenAlex {
             let places = [number] + (locations ?? []).compactMap(\.landing_page_url)
             return Work(id: Self.name(id), title: title.withoutMarkup, year: publication_year.flatMap { Self.years.contains($0) ? $0 : nil }, doi: number, citedBy: cited_by_count ?? 0,
                         type: type ?? "", refers: (referenced_works ?? []).map(Self.name), authors: (authorships ?? []).compactMap(\.author?.display_name),
-                        about: about, arxiv: places.lazy.compactMap(ArXiv.number).first ?? "")
+                        about: about, arxiv: places.lazy.compactMap(ArXiv.number).first ?? "", isFree: open_access?.is_oa ?? false)
         }
 
         /// The catalogue gives an abstract as the places of its words.

@@ -95,11 +95,14 @@ extension LibraryModel {
     }
 
     func answer(_ work: MissingWorks.Work, _ answer: StudyRecord.Answer?) {
-        say(answer, to: work.id, named: String(localized: "Missing from the Course"))
+        say(answer, to: FoundWork(work.work), named: String(localized: "Missing from the Course"))
     }
 
-    /// What the person says to a work the library lacks, by its id.
-    func say(_ answer: StudyRecord.Answer?, to work: String, named: String) { decide(study.record.answering(work, answer), named: named) }
+    /// What the person says to a work the library lacks. What they want goes to their list too.
+    func say(_ answer: StudyRecord.Answer?, to work: FoundWork, named: String) {
+        let record = study.record.answering(work.id, answer)
+        decide(answer == .wanted ? record.wanting(work) : record.unwanting(work, marked: markable), named: named)
+    }
 
     func keysOfCopies(of book: Book) -> [String] { papers.copies(of: book.id).compactMap { booksByID[$0]?.key } }
 

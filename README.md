@@ -79,6 +79,8 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **[The shop window](MANUAL.md#22-the-shop-window).** Books you do not have, one topic at a time, dressed for the
   season: only those that your own books cite and that belong to the topic, and, if you switch the internet on, more
   of them from Open Library and free scans of old ones.
+- **Find and Wanted.** Looks for any book or paper in Open Library and OpenAlex, when you allow it, and says which you have. What you want
+  waits in one list, to copy as text or BibTeX.
 - **[The globe](MANUAL.md#23-the-globe).** Your books on the countries that published them, by language and by author too.
 - **[Books by language](MANUAL.md#2-the-window)**, and all the books of an author on one shelf.
 - **[Reading aloud](MANUAL.md#reading-aloud).** The voices of the Mac, or Piper's, read a book to you.
@@ -271,7 +273,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
   (`Vouching`) or many courses assign it, and it belongs to the topic: by its nearest books in meaning and those that cite
   it (`WindowJudge`), or by the heading librarians file it under (`SubjectHeadings`). Open Library
   and the Internet Archive only propose. How this was measured: [documents/shop-window.md](documents/shop-window.md). `OpenWeb` is the door to the internet for books and papers: off until it is
-  switched on, open to its own hosts alone (openlibrary.org and archive.org here, openalex.org and arxiv.org for the papers), without cookies. A download is asked for, checked to be a
+  switched on, open to its own hosts alone (openlibrary.org and archive.org here, openalex.org and arxiv.org for the papers, openlibrary.org and openalex.org for what the person looks for), without cookies. A download is asked for, checked to be a
   PDF, and marked for macOS as a file from the internet.
 - Reading aloud. `ReadingVoice` goes through the book a sentence at a time and `Mouth` says each, with a voice of the Mac or
   through `PiperEngine`, which asks `Piper/speak.py`, a program of its own. A voice of Piper's comes from huggingface.co only when

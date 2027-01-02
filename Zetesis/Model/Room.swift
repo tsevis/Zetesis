@@ -15,8 +15,8 @@ enum Shelf: Hashable, Sendable {
     /// The books behind the password, while it is open.
     case privateBooks
     case study
-    /// The shop window, and every book the library cites and lacks.
-    case window, lacking
+    /// The shop window, every book the library cites and lacks, what the person finds on the internet, and what they want.
+    case window, lacking, finding, wanted
     case galaxy
     /// The books on the countries that published them.
     case globe
@@ -29,7 +29,7 @@ enum Shelf: Hashable, Sendable {
         case .library: .library
         case .all, .recent, .unchecked, .privateBooks, .topic, .language, .author, .country: .shelves
         case .study: .study
-        case .window, .lacking: .window
+        case .window, .lacking, .finding, .wanted: .window
         case .galaxy: .galaxy
         case .globe: .globe
         case .suggestions, .duplicates, .formats: .sorting

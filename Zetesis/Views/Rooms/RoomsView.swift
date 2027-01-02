@@ -94,7 +94,7 @@ private struct BesideView: View {
         if model.room == .window {
             if model.shelf == .window, let book = model.window.chosen {
                 WindowBookView(book: book).id(book.id)
-            } else if let book = model.chosenMissingBook {
+            } else if model.shelf == .lacking, let book = model.chosenMissingBook {
                 MissingBookView(book: book).id(book.id)
             }
         } else if let book = model.selectedBook {
@@ -112,7 +112,7 @@ extension LibraryModel {
 
     fileprivate var isBesideOpen: Bool {
         switch room {
-        case .window: shelf == .window ? window.chosen != nil : chosenMissingBook != nil
+        case .window: shelf == .window ? window.chosen != nil : shelf == .lacking && chosenMissingBook != nil
         case .library: false
         case .shelves, .study, .galaxy, .globe: !selectedBookIDs.isEmpty
         // The rack of copies tells of them where they stand.

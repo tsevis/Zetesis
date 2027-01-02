@@ -29,7 +29,7 @@ extension LibraryModel {
 
     func isWanted(_ shoot: Shoot) -> Bool { study.record.answers[shoot.id] == .wanted }
 
-    func answer(_ shoot: Shoot, _ answer: StudyRecord.Answer?) { say(answer, to: shoot.id, named: String(localized: "Just Out")) }
+    func answer(_ shoot: Shoot, _ answer: StudyRecord.Answer?) { say(answer, to: FoundWork(shoot), named: String(localized: "Just Out")) }
 
     /// Each paper once, with its number from whichever copy carries one.
     private var seeds: [NewShoots.Seed] {

@@ -601,7 +601,7 @@ catalogue, with a drawer for each page. Click a drawer and its card comes out. *
   **Add Folder…** adds a folder to this one, and **Remove** takes an added folder's books out of it; the files stay
   where they are.
   **Shop window on the internet** lets [the shop window](#22-the-shop-window) ask for covers and free books, and lets
-  Zetesis ask for the numbers librarians gave your own books, to file them better.
+  Zetesis ask for the numbers librarians gave your own books, to file them better. **Find books and papers on the internet** switches **Find** there on or off.
 - **The Library Room** changes the library your books stand in: **National Library**, **Reading Room** or **Steel Stacks**.
 - **Updates**
   - **Update Now** looks for new books.
@@ -702,7 +702,8 @@ In the galaxy:
 | `~/Library/Application Support/Zetesis/Voices` | The voices of Piper you downloaded |
 | `~/Library/Logs/Zetesis.log` | The log |
 
-Everything is done on your Mac. No book, note or search is sent anywhere. The internet is asked only where you say so. [The new papers of
+Everything is done on your Mac. No book or note is sent anywhere, and no search among your books. The internet is asked only where you say so.
+What you write in **Find**, in [the shop window](#22-the-shop-window), goes to Open Library and OpenAlex when you press Return, and Zetesis keeps no record of it. [The new papers of
 your courses](#21-the-papers) come from OpenAlex, asked with the numbers of your papers, and the titles of those it does not find by a number. [The shop window](#22-the-shop-window)
 asks with a topic's words and the titles and authors it shows. A [voice of Piper's](#reading-aloud) is fetched from huggingface.co when you press **Download**. And Zetesis asks Open Library with
 the ISBNs, or the titles and authors, of your own books, to file them by the numbers librarians gave them. Your books are never moved or
@@ -814,6 +815,16 @@ Library, turns it off or on.
 cart, and no other takes its place until you ring the bell. **Downloaded**, at the top right, says how many you have brought and opens their list,
 with how many free ones are left for the topic. There you find each in the Finder, or put it back in the cart. Zetesis remembers them for each library. The scans are of books old enough to be free in the United States; the rules of your
 country may differ.
+
+**Find.** The third place at the top left looks for any book or paper, not only for those of a topic. The first time, press **Turn On**. Choose **Topic**, **Title** or
+**Author**, write a few words and press Return. Books come from Open Library and OpenAlex, papers from OpenAlex. Under a title you read whether you have the work, with a
+link to your copy, how many of your books cite it, where Zetesis knows that, and whether it is free to read somewhere. **To Its Page** opens
+its page in your browser, and **Look for It** has the bookshops and libraries. When one catalogue does not answer, Zetesis says so and shows what the other found.
+Open Library has few Greek books. OpenAlex answers a certain number of questions for free each day.
+
+**Wanted.** The fourth place is your list of what you want: whatever you marked with **I Want It** in Find, in the menu of a book in the window or under
+**Not in the Library**, or in [the papers](#21-the-papers). Write a note of your own under a title. When the work comes to your library, the list says
+so with a link to it, and leaves it there until you take it off with **I Want It** or ⌘Z. **Copy the List** puts all of it on the clipboard, as text or as BibTeX.
 
 ## 23. The globe
 

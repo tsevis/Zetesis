@@ -62,6 +62,8 @@ extension LibraryModel {
             return String(localized: "Pages: \(pages.formatted()) · books: \(hits.count.formatted()) · \(ms) ms")
         }
         if shelf == .lacking { return String(localized: "Missing: \(shownReport.missing.count)") }
+        if shelf == .finding { return String(localized: "Books and papers on the internet") }
+        if shelf == .wanted { return String(localized: "Wanted: \(wants.count)") }
         if shelf == .formats { return String(localized: "\(reportDesk.toConvert.convertible.count) books in other formats") }
         if shelf == .study { return String(localized: "\(papers.ids.count) papers") }
         if shelf == .library { return String(localized: "\(count(on: .all)) books") }

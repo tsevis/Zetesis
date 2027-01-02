@@ -4,7 +4,8 @@ import Synchronization
 
 /// The door Zetesis has to the internet for books and papers (`PiperStore` fetches voices). One leads to Open Library and the Internet Archive, for the shop
 /// window and the librarians' numbers of the library's books (`WindowDesk.isOnline`); another to OpenAlex and arXiv, for
-/// the new shoots of the papers (`ShootDesk.isOnline`). Each has its own switch, and lets out only to its own hosts.
+/// the new shoots of the papers (`ShootDesk.isOnline`); a third to Open Library and OpenAlex, for what the person looks
+/// for there (`FindDesk.isOnline`). Each has its own switch, and lets out only to its own hosts.
 /// Answers and covers are kept, so nothing is asked twice.
 actor OpenWeb {
     enum Failure: LocalizedError {
@@ -32,7 +33,8 @@ actor OpenWeb {
     private static let mostScan: Int64 = 2_000_000_000
     /// A paper is much smaller, and arXiv does not say beforehand how large.
     private static let mostPaper: Int64 = 300_000_000
-    static let bookHosts = ["openlibrary.org", "archive.org"], paperHosts = [OpenAlex.host, ArXiv.host]
+    static let bookHosts = ["openlibrary.org", "archive.org"], paperHosts = [OpenAlex.host, ArXiv.host],
+               catalogueHosts = [OpenLibrary.host, OpenAlex.host]
     /// Too many questions.
     private static let tooMany = 429
 
@@ -41,8 +43,8 @@ actor OpenWeb {
     private let session: URLSession
     private let folder: URL
     private let hosts: [String]
-    /// When Open Library may be asked again.
-    private var nextQuestion = ContinuousClock.now
+    /// When Open Library may be asked again, through whichever door: it counts the questions of the whole Mac.
+    private static let nextQuestion = Mutex(ContinuousClock.now)
 
     init(hosts: [String] = OpenWeb.bookHosts, folder: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "com.tsevis.zetesis/Window")) {
         let setup = URLSessionConfiguration.ephemeral
@@ -107,8 +109,11 @@ actor OpenWeb {
 
     private func waitForTurn(at address: URL) async throws {
         guard address.host() == OpenLibrary.host else { return }
-        let turn = max(nextQuestion, .now)
-        nextQuestion = turn + OpenLibrary.pause
+        let turn = Self.nextQuestion.withLock { next in
+            let turn = max(next, .now)
+            next = turn + OpenLibrary.pause
+            return turn
+        }
         try await Task.sleep(until: turn)
     }
 

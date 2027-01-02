@@ -14,9 +14,10 @@ enum OpenLibrary {
         let numbers: [String]?
         let isbns: [String]?
         let cover: Int?
+        let access: String?
 
         enum CodingKeys: String, CodingKey {
-            case key, title, authors = "author_name", year = "first_publish_year", courses = "osp_count", subjects = "subject", numbers = "ddc", isbns = "isbn", cover = "cover_i"
+            case key, title, authors = "author_name", year = "first_publish_year", courses = "osp_count", subjects = "subject", numbers = "ddc", isbns = "isbn", cover = "cover_i", access = "ebook_access"
         }
     }
 
@@ -29,7 +30,7 @@ enum OpenLibrary {
     /// The service asks those who do not say who they are for one question a second.
     static let pause: Duration = .seconds(1)
     private static let bookFields = "key,title,author_name,first_publish_year,osp_count,subject,ddc,isbn,cover_i"
-    private static let limit = 400, coreLimit = 250, numbersLimit = 200
+    private static let limit = 400, coreLimit = 250, numbersLimit = 200, mostFound = 50
     /// A book that fewer courses have on their list is left to the other question.
     private static let leastCourses = 5
     /// Stories are not what a topic of a working library asks for.
@@ -54,6 +55,16 @@ enum OpenLibrary {
         let filed = numbers.isEmpty ? "subject_key:(\(keys))" : "(subject_key:(\(keys)) OR ddc:(\(numbers)))"
         return address([("q", "\(filed) AND osp_count:[\(WindowJudge.coreCourses) TO *]"), ("sort", Order.taught.rawValue),
                         ("limit", "\(coreLimit)"), ("fields", bookFields)])
+    }
+
+    /// The books that a question of the person's is about, the nearest first.
+    static func find(_ words: String, in field: WorkQuestion.Field) -> URL? {
+        let name = switch field {
+        case .topic: "q"
+        case .title: "title"
+        case .author: "author"
+        }
+        return address([(name, words), ("limit", "\(mostFound)"), ("fields", "key,title,author_name,first_publish_year,isbn,ebook_access")])
     }
 
     static func search(for book: WindowBook) -> URL? {
@@ -81,6 +92,14 @@ enum OpenLibrary {
             let book = WindowBook(id: work.key, title: work.title, author: author, year: work.year.map(String.init) ?? "",
                                   courses: work.courses ?? 0, cover: work.cover)
             return Candidate(book: book, subjects: subjects, numbers: work.numbers ?? [], isbns: work.isbns ?? [])
+        }
+    }
+
+    /// The books of an answer to the person's own question, whatever they are.
+    static func works(in answer: Data) throws -> [FoundWork] {
+        try JSONDecoder().decode(Answer.self, from: answer).docs.compactMap(\.value).map { work in
+            FoundWork(id: work.key, kind: .book, title: work.title, author: (work.authors ?? []).joined(separator: "; "), year: work.year.map(String.init) ?? "",
+                      isbn: work.isbns?.first { $0.count == 13 } ?? work.isbns?.first ?? "", source: .openLibrary, isFree: work.access == "public")
         }
     }
 
