@@ -64,7 +64,7 @@ struct CartBookView: View {
                 // click opened it, and every click also chose it and moved the cart from under the pointer.
                 .gesture(TapGesture(count: 2).onEnded { read() })
                 .simultaneousGesture(TapGesture().onEnded { picked(book) })
-                .draggable(BookDrag.payload(book.id))
+                .draggable(model.held(book.id))
         }
         .frame(minWidth: CGFloat(actions.count) * (Self.buttonSide + 5))
         .contentShape(Rectangle())

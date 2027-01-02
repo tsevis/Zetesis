@@ -75,7 +75,7 @@ struct PaperRow: View {
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .accessibilityElement(children: .combine)
         .tag(book.id)
-        .draggable(BookDrag.payload(book.id))
+        .draggable(model.held(book.id))
     }
 }
 

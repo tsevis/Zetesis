@@ -48,6 +48,18 @@ enum Sibling {
         address("ask", "q", String(question.trimmingCharacters(in: .whitespacesAndNewlines).prefix(longestQuestion)))
     }
 
+    static let mostBooks = 5000
+
+    /// A question for these books alone; `topic` when they are all of one. Nil for none, or for more than AnaZetesis takes.
+    static func ask(books ids: [Int64], topic: String? = nil, in library: URL) -> URL? {
+        guard !ids.isEmpty, ids.count <= mostBooks else { return nil }
+        var parts = URLComponents()
+        (parts.scheme, parts.host) = ("anazetesis", "books")
+        parts.queryItems = [URLQueryItem(name: "library", value: library.path(percentEncoded: false)), URLQueryItem(name: "ids", value: ids.map(String.init).joined(separator: ","))]
+            + (topic.map { [URLQueryItem(name: "topic", value: $0)] } ?? [])
+        return parts.url
+    }
+
     static func research(_ folder: String) -> URL? { address("research", "folder", folder) }
 
     // MARK: - Addresses of our own, which Spotlight, Shortcuts and other programs open

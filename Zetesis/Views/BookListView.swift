@@ -9,7 +9,7 @@ struct BookListView: View {
         let books = model.shelfBooks
         ScrollViewReader { scroller in
             List(books, selection: $model.selectedBookIDs) { book in
-                BookRow(book: book).tag(book.id).draggable(BookDrag.payload(book.id))
+                BookRow(book: book).tag(book.id).draggable(model.held(book.id))
                     .onAppear { model.covers.want([book.key], shelf: CoverDesk.listShelf(book.id)) }
                     .onDisappear { model.covers.want([], shelf: CoverDesk.listShelf(book.id)) }
             }
@@ -38,6 +38,7 @@ struct BookListView: View {
                     TopicCart(topic: topic).id(topic)
                 }
                 FootBar {
+                    if model.selectedBookIDs.count > 1 { ChosenFoot() }
                     Spacer(minLength: 12)
                     SortPicker().pickerStyle(.menu).labelsHidden().fixedSize()
                     ShelvesOrList()

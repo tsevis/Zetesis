@@ -255,7 +255,10 @@ struct ShelfBar: View {
 
     var body: some View {
         FootBar {
-            if let book = leaves.book ?? pointer.book.flatMap({ model.booksByID[$0] }) {
+            // It stays while the pointer goes to its button over other books.
+            if leaves.book == nil, model.selectedBookIDs.count > 1 {
+                ChosenFoot()
+            } else if let book = leaves.book ?? pointer.book.flatMap({ model.booksByID[$0] }) {
                 Text(book.title).fontWeight(.semibold).lineLimit(1)
                 if !book.author.isEmpty { Text(book.author).foregroundStyle(.secondary).lineLimit(1) }
                 TopicChip(book: book).fixedSize()

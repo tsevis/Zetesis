@@ -9,6 +9,9 @@ enum AnaZetesis {
 
     static var app: URL? { Sibling.installed(among: NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID)) }
 
+    /// Whether the copy on this Mac can be asked about some books alone: an earlier one would only come forward.
+    static let takesBooks: Bool = app.flatMap { Bundle(url: $0) }?.object(forInfoDictionaryKey: "AnaZetesisTakesBooks") as? Bool ?? false
+
     /// Its own icon, small enough for a button.
     static let icon: NSImage? = app.map { app in
         let icon = NSWorkspace.shared.icon(forFile: app.path)

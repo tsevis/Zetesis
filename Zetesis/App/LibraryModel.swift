@@ -314,7 +314,7 @@ final class LibraryModel {
 
     func isOnShelf(_ book: Book) -> Bool { isOn(isQuerying ? searchedShelf : shelf, book) }
 
-    private func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
+    func isOn(_ shelf: Shelf, _ book: Book) -> Bool {
         switch shelf {
         case .galaxy, .globe: true
         case .library, .all: isShelved(book)
