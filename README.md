@@ -7,7 +7,7 @@ ones too), EPUB, DjVu, Word, RTF, OpenDocument, plain text and folders of Markdo
 folder of books works, Calibre libraries included; nothing in it is moved but the copies you choose not to keep, and nothing is written in a book but the notes you make. Named after *zetesis* (ζήτησις), the ancient
 philosophers' word for inquiry: the search that goes on until it finds.
 
-**Version 1.18.1.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
+**Version 1.19.0.** SwiftUI, macOS 15 or later. Free and open source under the [MIT License](LICENSE);
 [download the app](https://github.com/tsevis/Zetesis/releases/latest), signed and notarized. The interface is in English, Greek, Italian, German,
 French, Spanish, Portuguese, Dutch and Ukrainian: English at first, the others from Settings.
 
@@ -54,6 +54,7 @@ How to use it, from the first launch to the shelves: **[the manual](MANUAL.md)**
 - **Calmer movement.** Rooms are ready before they come into view, and the shelves follow the hand while their size changes.
 - **An engine in Swift.** The part that reads the books is written anew, and waits while the Mac is hot or short of memory.
 - **Keyboard and VoiceOver.** Return opens the chosen book, and VoiceOver says more of the shelves.
+- **In 1.19**, you can ask only some of your books: choose them, or a whole topic, and [AnaZetesis](MANUAL.md#14-anazetesis) reads those alone. It needs AnaZetesis 1.4 or later.
 - **In 1.18.1**, a book's language and all you said of a paper follow its file when it is renamed or moved, and covers and pages are drawn by a program of their own, which an odd PDF cannot use to hold Zetesis.
 - **In 1.18**, the [shop window's room](MANUAL.md#22-the-shop-window) has two more places: **Find** looks for any book or paper in Open Library and OpenAlex, once you allow it, and **Wanted** keeps one list of what you want.
 - **In 1.17.1**, files dragged from the Finder go to the [shelf of a topic](MANUAL.md#9-topics), and the cart of a new shelf opens its shop window.
