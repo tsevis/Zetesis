@@ -54,7 +54,7 @@ private struct StandingPaper: View {
         .onTapGesture(perform: choose)
         .simultaneousGesture(TapGesture(count: 2).onEnded(read))
         .contextMenu { PapersMenu(ids: isChosen ? model.selectedBookIDs : [book.id]) }
-        .draggable(BookDrag.payload(book.id))
+        .draggable(model.held(book.id))
         .help(model.paperTitle(book))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)

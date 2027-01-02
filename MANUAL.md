@@ -556,6 +556,10 @@ the books and the pages. It reads the index of Zetesis and never changes it, or 
 
 - The button with its icon, at the top of every room, opens it. During a search a button above the results reads **Ask AnaZetesis** and
   takes the words of the search there as a question; nothing is read until you start the research there.
+- To ask only some books, choose them on the shelves or in the list with ⌘-click. The line under the shelves, and the menu of a
+  right-click, read **Ask These … Books** and take them to the desk of AnaZetesis, where you write the question. The menu of a topic
+  has **Ask This Topic**. While AnaZetesis is open, you can also drag books to its desk. This needs an AnaZetesis newer than 1.3.1;
+  with an older one the buttons are not shown.
 - A book that its reports quote lists them on its page, under **Quoted in … researches**. Click one to open
   the report in AnaZetesis.
 - In AnaZetesis, **Show in Zetesis** opens a book here, at the page that is quoted. A book that is not in this

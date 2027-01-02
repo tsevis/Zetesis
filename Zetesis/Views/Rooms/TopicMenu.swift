@@ -9,6 +9,7 @@ struct TopicMenu: View {
 
     var body: some View {
         if !Topic.isUnsorted(name) {
+            AskTopicButton(name: name)
             Button("Rename…") { ask(.rename(name)) }
             if model.count(inTopic: name) > 0 {
                 Menu("Merge Into") {

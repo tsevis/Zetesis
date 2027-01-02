@@ -178,7 +178,9 @@ struct BookHandle: View {
             .onDrag {
                 model.showsAllTopics = true
                 model.isFiling = true
-                return NSItemProvider(object: BookDrag.payload(ids) as NSString)
+                let provider = NSItemProvider()
+                provider.register(model.held(ids))
+                return provider
             } preview: {
                 Label(ids.count == 1 ? model.booksByID[ids[0]]?.title ?? "" : "\(ids.count)", systemImage: "book.closed.fill")
                     .lineLimit(1)

@@ -7,6 +7,14 @@ extension LibraryModel {
         openAsked()
     }
 
+    /// Takes books to AnaZetesis, for a question to them alone.
+    func askAbout(_ books: [Book], topic: String? = nil) {
+        guard let library, let address = Sibling.ask(books: books.map(\.id), topic: topic, in: library) else { return }
+        AnaZetesis.open(address)
+    }
+
+    func askAbout(topic name: String) { askAbout(booksByTitle.filter { isOn(.topic(name), $0) }, topic: name) }
+
     func openAsked() {
         guard let request = asked, let library, !booksByID.isEmpty else { return }
         asked = nil

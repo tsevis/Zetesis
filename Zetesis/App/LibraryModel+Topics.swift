@@ -136,6 +136,11 @@ extension LibraryModel {
         return (dropped.isDisjoint(with: selectedBookIDs) ? dropped : dropped.union(selectedBookIDs)).compactMap { booksByID[$0] }
     }
 
+    /// A book that is dragged, with the rest of the selection when it is part of it.
+    func held(_ id: Int64) -> HeldBooks { held(selectedBookIDs.contains(id) ? [id] + selectedBookIDs.subtracting([id]).sorted() : [id]) }
+
+    func held(_ ids: [Int64]) -> HeldBooks { HeldBooks(library: library?.path(percentEncoded: false) ?? "", ids: ids) }
+
     /// Shows the moves at once, has the engine write them, and registers the way back.
     private func move(_ asked: [TopicMove], declared: [String]? = nil) {
         guard let library, !asked.isEmpty || declared != nil else { return }

@@ -12,12 +12,12 @@ struct PassagesView: View {
         List(selection: $model.selectedBookIDs) {
             if !titles.isEmpty {
                 heading("In the title, author or topic · \(titles.count)")
-                ForEach(titles.prefix(Self.titlesShown)) { BookRow(book: $0).tag($0.id).draggable(BookDrag.payload($0.id)) }
+                ForEach(titles.prefix(Self.titlesShown)) { BookRow(book: $0).tag($0.id).draggable(model.held($0.id)) }
             }
             heading("Inside the texts · \(hits.count) books")
             ForEach(hits) { hit in
                 HitRow(hit: hit, query: model.outcome.query).tag(hit.book.id)
-                    .draggable(BookDrag.payload(hit.book.id))
+                    .draggable(model.held(hit.book.id))
             }
         }
         .bookList()

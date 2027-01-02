@@ -54,6 +54,14 @@ final class SiblingTests: XCTestCase {
         XCTAssertEqual(address?.scheme, "anazetesis")
     }
 
+    /// As AnaZetesis reads it: its SiblingTests have the same address.
+    func testBooksAreNamedByTheirNumbers() {
+        XCTAssertEqual(Sibling.ask(books: [12, 7], topic: "Lace & gold", in: library)?.absoluteString, "anazetesis://books?library=/Volumes/Books/&ids=12,7&topic=Lace%20%26%20gold")
+        XCTAssertEqual(Sibling.ask(books: [12], in: library)?.absoluteString, "anazetesis://books?library=/Volumes/Books/&ids=12")
+        XCTAssertNil(Sibling.ask(books: [], in: library))
+        XCTAssertNil(Sibling.ask(books: Array(1...Int64(Sibling.mostBooks + 1)), in: library))
+    }
+
     func testABookKnowsTheResearchesThatQuoteIt() throws {
         let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         func write(version: Int) throws {

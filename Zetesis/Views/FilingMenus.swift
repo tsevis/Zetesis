@@ -7,6 +7,10 @@ struct FilingMenus: View {
 
     var body: some View {
         if !books.isEmpty {
+            if AskBooksButton.canAsk(books.count) {
+                AskBooksButton(books: books)
+                Divider()
+            }
             Menu("Move to Topic") {
                 ForEach(model.topics, id: \.name) { topic in
                     Button(Topic.displayName(topic.name)) { model.setTopic(topic.name, for: books) }

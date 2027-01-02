@@ -25,6 +25,47 @@ struct AskButton: View {
     }
 }
 
+/// Takes books to AnaZetesis, for a question to them alone. Only where the AnaZetesis of this Mac knows how.
+struct AskBooksButton: View {
+    @Environment(LibraryModel.self) private var model
+    let books: [Book]
+
+    static func canAsk(_ count: Int) -> Bool { AnaZetesis.takesBooks && (1...Sibling.mostBooks).contains(count) }
+
+    var body: some View {
+        if Self.canAsk(books.count) {
+            Button { model.askAbout(books) } label: {
+                Label { books.count == 1 ? Text("Ask This Book") : Text("Ask These \(books.count) Books") } icon: { SiblingIcon() }
+            }
+            .help("AnaZetesis reads only these books and answers your question")
+        }
+    }
+}
+
+/// At the foot of the shelves, while several books are chosen.
+struct ChosenFoot: View {
+    @Environment(LibraryModel.self) private var model
+
+    var body: some View {
+        Text("\(model.selectedBookIDs.count) Books Selected").fontWeight(.semibold).fixedSize()
+        AskBooksButton(books: model.selectedBooks).labelStyle(.titleAndIcon).buttonStyle(.borderedProminent).buttonBorderShape(.capsule).fixedSize()
+        Button("Let Them Go") { model.selectedBookIDs = [] }.buttonStyle(.houseLink).fixedSize()
+    }
+}
+
+/// Of a topic's menu.
+struct AskTopicButton: View {
+    @Environment(LibraryModel.self) private var model
+    let name: String
+
+    var body: some View {
+        if AskBooksButton.canAsk(model.count(inTopic: name)) {
+            Button { model.askAbout(topic: name) } label: { Label { Text("Ask This Topic") } icon: { SiblingIcon() } }
+            Divider()
+        }
+    }
+}
+
 private struct SiblingIcon: View {
     var body: some View {
         if let icon = AnaZetesis.icon { Image(nsImage: icon) } else { Image(systemName: "text.book.closed") }
