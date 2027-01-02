@@ -13,6 +13,7 @@ import Foundation
 //   keep-watch             what macOS runs for it; needs no library
 //   vouch, catalogue       which books the library names, and what to ask a catalogue of the internet: the question
 //                          comes on standard input and the answer goes to standard output, both as JSON
+//   moved                  where books went that are not where they were, by their keys: both as JSON, in the same way
 //   inventory, text, classify, index, topic-folders, papers, books, report, scans, garbled, meaning
 //                          one step of it; --full looks at everything afresh
 //
@@ -55,6 +56,7 @@ private let jobs: [String: (EngineHome, Options) throws -> Void] = [
         try FileHandle.standardOutput.write(contentsOf: answer)
     },
     "catalogue": { home, _ in try FileHandle.standardOutput.write(contentsOf: try Catalogue.step(input(), home: home)) },
+    "moved": { home, _ in try FileHandle.standardOutput.write(contentsOf: try MovedBooks.answer(input(), home: home)) },
     "scans": { home, _ in try updating(home) { try ScanRecognition(home: home)?.run(shouldStop: { false }, onBook: {}) } },
     "garbled": { home, _ in try updating(home) { try PageMending(home: home)?.run(shouldStop: { false }, onBook: {}) } },
     "meaning": { home, _ in try updating(home) { try PageMeaning(home: home).run { false } } },

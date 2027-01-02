@@ -61,6 +61,8 @@ final class LibraryModel {
     let privacy = PrivateDesk()
     /// The private books while they are locked: they are in nothing that is shown.
     private(set) var lockedBooks: [Book] = []
+    /// Books that something was said of and that are nowhere, and the books there were when they were looked for (followMoved).
+    @ObservationIgnored var soughtInVain: (lost: Set<String>, present: Set<String>)?
     /// The private books among those that are shown, once the password is given.
     private(set) var privateIDs: Set<Int64> = []
     /// All the private books of this library, shown or not.
@@ -486,6 +488,7 @@ final class LibraryModel {
             countries.read(books, library: library, database: url)
             await reportDesk.load(library: library)
             await study.load(library: library)
+            followMoved()
             let updated = await engine.lastUpdated()
             guard opening == openings else { return }
             lastUpdated = updated

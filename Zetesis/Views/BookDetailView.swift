@@ -269,7 +269,8 @@ struct PageHitCard: View {
 enum Cover {
     /// By the library's path and the book's key: the numbers of the books start anew in every library.
     @MainActor private static let cache = NSCache<NSString, NSImage>()
-    static let size = CGSize(width: 220, height: 300)
+    /// Longest side, in pixels: 300 points on a Retina screen.
+    nonisolated private static let side = 600
 
     @MainActor
     static func image(for book: Book, library: URL?) async -> NSImage? {
@@ -278,8 +279,9 @@ enum Cover {
         if let cached = cache.object(forKey: name) { return cached }
         let url = LibraryLocation.url(pdf, in: library)
         let image = await Task.detached(priority: .utility) { () -> NSImage? in
-            guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
-            return page.thumbnail(of: size, for: .cropBox)
+            var drawn: DrawnPage?
+            try? PageArtist.standard.pages([1], of: url, side: side) { drawn = $0 }
+            return drawn?.image.map { NSImage(cgImage: $0, size: .zero) }
         }.value
         if let image { cache.setObject(image, forKey: name) }
         return image

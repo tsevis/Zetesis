@@ -40,6 +40,23 @@ final class KeptDecisionsTests: XCTestCase {
         try String(contentsOf: engines.data("swift").appending(path: "text/\(TwoEngines.cacheName(key)).jsonl"), encoding: .utf8)
     }
 
+    // MARK: What the app keeps
+
+    /// The trays and the languages a person chose are the app's: it asks where their books went.
+    func testTheAppIsToldWhereABookWent() throws {
+        try engines.put("Art/Twin.txt", "a book with a copy")
+        try engines.put("Art/Unclear.txt", "a book that may be either")
+        try update()
+        try move("Art/Tesserae.txt", to: "Elsewhere/Glass and Gold.txt")
+        try move("Art/Twin.txt", to: "Elsewhere/Twin.txt")
+        try engines.put("Art/A copy.txt", "a book with a copy")
+        try move("Art/Unclear.txt", to: "Elsewhere/One.txt")
+        try engines.put("Elsewhere/Two.txt", "a book that may be either")
+        try update()
+        let asked = ["Art/Tesserae", "Art/Twin", "Art/Unclear", "Art/Other", "Art/Never there"]
+        XCTAssertEqual(try MovedBooks.places(of: asked, home: engines.swiftHome()), ["Art/Tesserae": "Elsewhere/Glass and Gold", "Art/Twin": "Elsewhere/Twin"])
+    }
+
     // MARK: Topics
 
     func testATopicSetByHandFollowsItsFile() throws {
