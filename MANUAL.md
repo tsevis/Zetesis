@@ -839,7 +839,7 @@ its page in your browser, and **Look for It** has the bookshops and libraries. W
 Open Library has few Greek books. OpenAlex answers a certain number of questions for free each day.
 
 **Wanted.** The fourth place is your list of what you want: whatever you marked with **I Want It** in Find, in the menu of a book in the window or under
-**Not in the Library**, or in [the papers](#21-the-papers). Write a note of your own under a title. When the work comes to your library, the list says
+**Not in the Library**, in [the papers](#21-the-papers), or on the cart of a report of [AnaZetesis](#14-anazetesis). Write a note of your own under a title. When the work comes to your library, the list says
 so with a link to it, and leaves it there until you take it off with **I Want It** or ⌘Z. **Copy the List** puts all of it on the clipboard, as text or as BibTeX.
 
 ## 23. The globe

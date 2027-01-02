@@ -150,6 +150,8 @@ final class LibraryModel {
     var settingsPage: SettingsPage?
     /// A book AnaZetesis asked for, until the books are read.
     @ObservationIgnored var asked: Sibling.Asked?
+    /// Works it asked to put on the list of the wanted, until the report is read.
+    @ObservationIgnored var wished: [Sibling.Wanted] = []
     /// A reader window to open.
     var reading: ReaderTarget?
     /// Counts the times the books were loaded or changed.
@@ -211,7 +213,7 @@ final class LibraryModel {
     func open(_ folder: URL) {
         if folder != library {
             hasReadBooks = false
-            if library != nil { asked = nil }
+            if library != nil { (asked, wished) = (nil, []) }
             // Nothing of the previous library may linger while the new one has no index yet.
             pendingTopics = PendingTopics()
             outcome = .empty
@@ -491,6 +493,7 @@ final class LibraryModel {
             followMoved()
             let updated = await engine.lastUpdated()
             guard opening == openings else { return }
+            grantWishes()
             lastUpdated = updated
             let isKnown = DecisionStore.standard.unreadable(for: library).allSatisfy { $0 == .seenBooks }
             errorMessage = privacy.isReadable ? (isKnown ? nil : DecisionStore.trouble)

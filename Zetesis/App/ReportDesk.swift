@@ -20,7 +20,7 @@ final class ReportDesk {
     private static let log = Logger(subsystem: "com.tsevis.zetesis", category: "report")
 
     func clear() {
-        (report, isReady, hidden, chosenMissing, toConvert) = (.empty, false, [], nil, FolderSurvey())
+        (report, isReady, hidden, chosenMissing, toConvert, asked) = (.empty, false, [], nil, FolderSurvey(), nil)
     }
 
     /// The groups of copies that are shown, worked out once for each state of the books and the report:

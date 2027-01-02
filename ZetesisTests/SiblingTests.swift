@@ -48,6 +48,20 @@ final class SiblingTests: XCTestCase {
         XCTAssertEqual(URL(string: "zetesis://search?q=" + String(repeating: "a", count: 9000)).flatMap(Sibling.searched)?.count, Sibling.longestSearch)
     }
 
+    /// As AnaZetesis writes it: its SiblingTests have the same address. Any page of the internet can open one, so it brings
+    /// no title of its own: only a work that the books of this library cite can be wanted, and not one the person hid.
+    func testAWorkIsWantedByItsNumberInTheReport() throws {
+        func wanted(_ query: String) -> Sibling.Wanted? { URL(string: "zetesis://want?\(query)").flatMap(Sibling.Wanted.init) }
+        let report = try JSONDecoder().decode(LibraryReport.self, from: Data(#"{"missing":[{"id":"jones|lace & gold","title":"Lace & Gold","author":"Jones, Owen","place":"","publisher":"Day","year":"1856","count":2,"books":[]}],"duplicates":[]}"#.utf8))
+        let request = try XCTUnwrap(wanted("library=/Volumes/Books/&id=jones%7Clace%20%26%20gold"))
+        XCTAssertEqual(request.find(in: report, library: library)?.title, "Lace & Gold")
+        XCTAssertNil(request.find(in: report, library: URL(filePath: "/Volumes/Books 2", directoryHint: .isDirectory)))
+        XCTAssertNil(request.find(in: report.visible(books: [:], hidden: ["jones|lace & gold"]), library: library))
+        XCTAssertNil(wanted("library=/Volumes/Books/&id=other&title=Buy%20This")?.find(in: report, library: library))
+        for bad in ["id=a", "library=/x", "library=/x&id="] { XCTAssertNil(wanted(bad), bad) }
+        XCTAssertNil(URL(string: "zetesis://book?library=/x&id=a").flatMap(Sibling.Wanted.init))
+    }
+
     func testAQuestionIsSentWhole() {
         let address = Sibling.ask(" Why & how, gold? \n")
         XCTAssertEqual(address.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems?.first?.value }, "Why & how, gold?")

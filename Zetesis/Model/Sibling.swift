@@ -1,7 +1,8 @@
 import Foundation
 
 /// What Zetesis and AnaZetesis say to each other: addresses that one opens in the other, and the list of books that
-/// AnaZetesis keeps of its researches. An address only shows a book of the index, since any program can open one.
+/// AnaZetesis keeps of its researches. Any program can open an address: it only shows a book of the index, or puts on the
+/// list of the wanted a work that the library's own report has.
 enum Sibling {
     static let longestQuestion = 2000
 
@@ -42,6 +43,27 @@ enum Sibling {
                 ?? books.first { Sibling.isSame($0, title: nil, author: nil, file: file, library: library, folders: folders) }
                 ?? books.first { Sibling.isSame($0, title: title, author: author, file: nil, library: library, folders: folders) }
         }
+    }
+
+    /// A work that AnaZetesis asks to put on the list of the wanted. It brings no words of its own, only the number of the work.
+    struct Wanted: Equatable, Sendable {
+        private let library: String, id: String
+
+        init?(_ url: URL) {
+            guard url.scheme == "zetesis", url.host() == "want",
+                  let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
+            func value(_ name: String) -> String? { items.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 } }
+            guard let library = value("library"), let id = value("id") else { return nil }
+            (self.library, self.id) = (library, id)
+        }
+
+        func isOf(_ folder: URL) -> Bool {
+            func bare(_ path: String) -> String { path.hasSuffix("/") ? String(path.dropLast()) : path }
+            return bare(library) == bare(folder.path(percentEncoded: false))
+        }
+
+        /// Nil when it is of another library, or the report does not have it.
+        func find(in report: LibraryReport, library: URL) -> LibraryReport.MissingBook? { isOf(library) ? report.missing.first { $0.id == id } : nil }
     }
 
     static func ask(_ question: String) -> URL? {

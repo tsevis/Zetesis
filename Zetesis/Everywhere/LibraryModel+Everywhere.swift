@@ -35,7 +35,7 @@ extension LibraryModel {
         return booksByTitle.filter { !privateIDs.contains($0.id) }
     }
 
-    /// An address of Zetesis that was opened, by whatever program.
+    /// An address of Zetesis that was opened, by whatever program. False when it has nothing to show.
     func open(address: URL) -> Bool {
         if let words = Sibling.searched(address) {
             uncover()
@@ -43,6 +43,7 @@ extension LibraryModel {
         } else if let request = Sibling.Asked(address) {
             show(request)
         } else {
+            if let wish = Sibling.Wanted(address) { grant(wish) }
             return false
         }
         return true
